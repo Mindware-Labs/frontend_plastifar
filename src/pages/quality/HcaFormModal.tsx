@@ -44,9 +44,11 @@ import {
   DateField,
   SelectField,
   TextAreaField,
+  TEXTAREA_AUTO_GROW_CLASS,
   type FieldState,
 } from "../../components/ui/Field";
 import { Modal } from "../../components/ui/Modal";
+import { FormCodeTag } from "../../components/ui/FormCodeTag";
 import { LookupSelect } from "../../components/ui/LookupSelect";
 import { RowAction } from "../../components/ui/RowAction";
 import { useAuth } from "../../context/useAuth";
@@ -288,10 +290,9 @@ function HcaParticipantWhoCell({
                     e.stopPropagation();
                     onKindChange(index, "manual");
                   }}
-                  tabIndex={-1}
                   title="Escribir nombre manualmente"
                   aria-label="Escribir nombre manualmente"
-                  className="flex h-5.5 w-5.5 items-center justify-center rounded text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer"
+                  className="flex h-5.5 w-5.5 items-center justify-center rounded text-faint hover:text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red/20"
                 >
                   <PenLine className="h-3.5 w-3.5" />
                 </button>
@@ -312,10 +313,9 @@ function HcaParticipantWhoCell({
           <button
             type="button"
             onClick={() => onKindChange(index, "personal")}
-            tabIndex={-1}
             title="Buscar usuario en el sistema"
             aria-label="Buscar usuario en el sistema"
-            className="absolute right-1.5 top-1/2 -translate-y-1/2 flex h-5.5 w-5.5 items-center justify-center rounded text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer"
+            className="absolute right-1.5 top-1/2 -translate-y-1/2 flex h-5.5 w-5.5 items-center justify-center rounded text-faint hover:text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red/20"
           >
             <Users className="h-3.5 w-3.5" />
           </button>
@@ -331,7 +331,6 @@ function HcaParticipantWhoCell({
 }
 
 const LIST_ROW_REMOVE_MS = 280;
-const HCA_TEXTAREA_AUTO = "min-h-0 resize-none overflow-hidden";
 /** Una línea (13px + py-2.5 + borde), mismo mínimo que autoResize en causas y plan. */
 const HCA_CAUSE_LINE_MIN_PX = 42;
 /** Campos dentro de celdas: etiqueta solo para lectores de pantalla. */
@@ -396,10 +395,9 @@ function HcaPlanWhoCell({
                     e.stopPropagation();
                     onModeChange(index, "manual");
                   }}
-                  tabIndex={-1}
                   title="Escribir nombre manualmente"
                   aria-label="Escribir nombre manualmente"
-                  className="flex h-5.5 w-5.5 items-center justify-center rounded text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer"
+                  className="flex h-5.5 w-5.5 items-center justify-center rounded text-faint hover:text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red/20"
                 >
                   <PenLine className="h-3.5 w-3.5" />
                 </button>
@@ -421,10 +419,9 @@ function HcaPlanWhoCell({
           <button
             type="button"
             onClick={() => onModeChange(index, "sistema")}
-            tabIndex={-1}
             title="Buscar usuario en el sistema"
             aria-label="Buscar usuario en el sistema"
-            className="absolute right-1.5 top-1/2 -translate-y-1/2 flex h-5.5 w-5.5 items-center justify-center rounded text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer"
+            className="absolute right-1.5 top-1/2 -translate-y-1/2 flex h-5.5 w-5.5 items-center justify-center rounded text-faint hover:text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red/20"
           >
             <Users className="h-3.5 w-3.5" />
           </button>
@@ -1225,12 +1222,12 @@ export function HcaFormModal({
             <div className="flex flex-col text-left min-w-0 hidden md:flex">
               <span
                 className={`text-[12px] font-heading font-semibold truncate transition-colors ${
-                  step === n ? "text-zinc-900" : step > n ? "text-zinc-700" : "text-zinc-400"
+                  step === n ? "text-zinc-900" : step > n ? "text-zinc-700" : "text-faint"
                 }`}
               >
                 {stepLabels[n].title}
               </span>
-              <span className="text-[10px] text-zinc-400 truncate">{stepLabels[n].hint}</span>
+              <span className="text-[10px] text-faint truncate">{stepLabels[n].hint}</span>
             </div>
           </button>
           {idx < 3 && (
@@ -1276,7 +1273,7 @@ export function HcaFormModal({
               )}
             />
             <div className="px-3 py-2.5 flex flex-col justify-center">
-              <span className="text-[10px] font-heading font-bold uppercase tracking-wider text-zinc-400">
+              <span className="text-[10px] font-heading font-bold uppercase tracking-wider text-faint">
                 Elaborado por
               </span>
               <span className="text-sm font-medium text-zinc-800 mt-0.5 truncate" title={elaboradoLabel}>
@@ -1374,10 +1371,9 @@ export function HcaFormModal({
                             e.stopPropagation();
                             handleResponsibleModeChange("manual");
                           }}
-                          tabIndex={-1}
                           title="Escribir nombre manualmente"
                           aria-label="Escribir nombre manualmente"
-                          className="flex h-5.5 w-5.5 items-center justify-center rounded text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer"
+                          className="flex h-5.5 w-5.5 items-center justify-center rounded text-faint hover:text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red/20"
                         >
                           <PenLine className="h-3.5 w-3.5" />
                         </button>
@@ -1398,10 +1394,9 @@ export function HcaFormModal({
                   <button
                     type="button"
                     onClick={() => handleResponsibleModeChange("sistema")}
-                    tabIndex={-1}
                     title="Buscar usuario en el sistema"
                     aria-label="Buscar usuario en el sistema"
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 flex h-5.5 w-5.5 items-center justify-center rounded text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 flex h-5.5 w-5.5 items-center justify-center rounded text-faint hover:text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red/20"
                   >
                     <Users className="h-3.5 w-3.5" />
                   </button>
@@ -1433,7 +1428,7 @@ export function HcaFormModal({
           label="Descripción del hecho / no conformidad"
           required
           rows={3}
-          className={HCA_TEXTAREA_AUTO}
+          className={TEXTAREA_AUTO_GROW_CLASS}
           placeholder="Describe qué ocurrió: lote, cantidad, efecto y contexto operativo…"
           error={errors.description?.message}
           {...bindAutoResizeTextarea(descriptionField, 96, (element) => {
@@ -1444,7 +1439,7 @@ export function HcaFormModal({
           <TextAreaField
             label="Acción inmediata (opcional)"
             rows={2}
-            className={HCA_TEXTAREA_AUTO}
+            className={TEXTAREA_AUTO_GROW_CLASS}
             placeholder="Contención aplicada al detectar el problema…"
             error={errors.immediateAction?.message}
             {...bindAutoResizeTextarea(immediateActionField, 64, (element) => {
@@ -1472,7 +1467,7 @@ export function HcaFormModal({
                       htmlFor={causeFieldId}
                       className="flex items-center gap-1.5 font-heading text-xs font-semibold tracking-wide text-zinc-700"
                     >
-                      <span className="font-mono text-[11px] font-bold text-zinc-400">
+                      <span className="font-mono text-[11px] font-bold text-faint">
                         {index + 1}.
                       </span>
                       <span>{causeLabel}</span>
@@ -1484,7 +1479,7 @@ export function HcaFormModal({
                         aria-label={`Quitar ${causeLabel.toLowerCase()}`}
                         disabled={isExiting}
                         onClick={() => handleRemoveCause(field.id)}
-                        className="inline-flex size-6 cursor-pointer items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-brand-red active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="inline-flex size-6 cursor-pointer items-center justify-center rounded-md text-faint transition-colors hover:bg-zinc-100 hover:text-brand-red active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         <Trash2 className="size-3.5" />
                       </button>
@@ -1501,7 +1496,7 @@ export function HcaFormModal({
                       causeError
                         ? "border-brand-red bg-brand-red/[0.02] focus:ring-3 focus:ring-brand-red/10"
                         : "border-line-strong hover:border-hairline-hover focus:border-brand-red focus:ring-3 focus:ring-brand-red/10"
-                    } ${HCA_TEXTAREA_AUTO}`}
+                    } ${TEXTAREA_AUTO_GROW_CLASS}`}
                     {...bindAutoResizeTextarea(causeField, HCA_CAUSE_LINE_MIN_PX, (element) => {
                       if (element) causeTextareaRefs.current.set(field.id, element);
                       else causeTextareaRefs.current.delete(field.id);
@@ -1622,7 +1617,7 @@ function PlanMotionCell({
                       innerClassName="py-2.5 pl-2 flex items-center justify-center min-h-[38px]"
                       className="align-middle text-center"
                     >
-                      <span className="font-heading text-[11.5px] font-normal tabular-nums leading-none text-zinc-400">
+                      <span className="font-heading text-[11.5px] font-normal tabular-nums leading-none text-faint">
                         {index + 1}
                       </span>
                     </PlanMotionCell>
@@ -1640,7 +1635,7 @@ function PlanMotionCell({
                             planErrors?.description?.message
                               ? "border-brand-red bg-brand-red/[0.02] focus:ring-2 focus:ring-brand-red/10"
                               : "border-transparent hover:border-zinc-200 focus:border-brand-red/40 focus:ring-2 focus:ring-brand-red/10"
-                          } ${HCA_TEXTAREA_AUTO}`}
+                          } ${TEXTAREA_AUTO_GROW_CLASS}`}
                           {...bindAutoResizeTextarea(descriptionField, HCA_CAUSE_LINE_MIN_PX, (element) => {
                             if (element) planTextareaRefs.current.set(planField.id, element);
                             else planTextareaRefs.current.delete(planField.id);
@@ -1712,7 +1707,7 @@ function PlanMotionCell({
                           aria-label="Quitar acción"
                           disabled={isExiting}
                           onClick={() => handleRemovePlanRow(planField.id)}
-                          className="inline-flex size-7 cursor-pointer items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-brand-red active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+                          className="inline-flex size-7 cursor-pointer items-center justify-center rounded-md text-faint transition-colors hover:bg-zinc-100 hover:text-brand-red active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           <Trash2 className="size-3.5" />
                         </button>
@@ -1747,7 +1742,7 @@ function PlanMotionCell({
             return (
               <AppleMotionBlock key={field.id} phase={phase} rowPreset="composer">
                 <div className="rounded-lg border border-zinc-100 bg-zinc-50/40 p-3">
-                  <span className="text-[10px] font-heading font-bold uppercase text-zinc-400">
+                  <span className="text-[10px] font-heading font-bold uppercase text-faint">
                     Evidencia · Acción {index + 1}
                   </span>
                   <TextAreaField
@@ -1802,7 +1797,7 @@ function PlanMotionCell({
                         className="font-heading text-[11.5px] font-semibold text-faint"
                       >
                         Elaboró
-                        <span className="ml-1 font-normal text-zinc-400">· tu usuario</span>
+                        <span className="ml-1 font-normal text-faint">· tu usuario</span>
                       </label>
                       {participantFields.fields.length < 2 ? (
                         <button
@@ -1905,7 +1900,7 @@ function PlanMotionCell({
                   errors.comments?.message
                     ? "border-brand-red bg-brand-red/[0.02] focus:ring-3 focus:ring-brand-red/10"
                     : "border-line-strong hover:border-hairline-hover focus:border-brand-red focus:ring-3 focus:ring-brand-red/10"
-                } ${HCA_TEXTAREA_AUTO}`}
+                } ${TEXTAREA_AUTO_GROW_CLASS}`}
                 {...bindAutoResizeTextarea(commentsField, HCA_CAUSE_LINE_MIN_PX, (element) => {
                   commentsTextareaRef.current = element;
                 })}
@@ -1977,7 +1972,7 @@ function PlanMotionCell({
   };
 
   const renderFooterLeft = () => (
-    <span className="text-[11px] text-zinc-400 select-none">
+    <span className="text-[11px] text-faint select-none">
       Paso {step} de 4
       {step === 4 && (
         <span className="hidden sm:inline ml-2">
@@ -2082,13 +2077,11 @@ function PlanMotionCell({
               </button>
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-heading text-[10px] font-bold uppercase tracking-wider text-brand-red bg-brand-red/10 border border-brand-red/20 px-1.5 py-0.5 rounded">
-                    PF-FOR-109
-                  </span>
+                  <FormCodeTag code="PF-FOR-109" />
                   <span className="text-xs text-zinc-500">{stepLabels[step].hint}</span>
                 </div>
                 <h2 className="text-base sm:text-lg font-bold text-zinc-900 font-heading truncate mt-0.5">
-                  {isEdit ? `Editar ${sheet!.number}` : "Hecho, Causa y Acción"}
+                  {isEdit ? `Editar ${sheet!.number}` : "Hecho, Causa y Acción (HCA)"}
                 </h2>
               </div>
             </div>
@@ -2152,7 +2145,7 @@ function HeaderField({
 }) {
   return (
     <div className="px-3 py-2.5 flex flex-col justify-center min-h-[52px]">
-      <span className="text-[10px] font-heading font-bold uppercase tracking-wider text-zinc-400">
+      <span className="text-[10px] font-heading font-bold uppercase tracking-wider text-faint">
         {label}
       </span>
       <span

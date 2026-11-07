@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { formatDay } from "../../lib/dates";
+import { isHcaOverdue, isPlanItemOverdue } from "../../lib/quality";
 import type { ActionPlanItem, CorrectiveActionSheet } from "../../types/quality";
 import { HcaStatusBadge, PlanItemStatusBadge } from "./StatusBadges";
 
@@ -31,11 +32,11 @@ export function HcaExecutiveSummary({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 flex-1 text-left">
             <div className="flex flex-wrap items-center justify-start gap-2">
-              <h3 className="text-base font-bold text-zinc-900">Acción Correctiva (HCA)</h3>
+              <h3 className="text-base font-bold text-zinc-900">Hecho, Causa y Acción (HCA)</h3>
 
 
 
-              <HcaStatusBadge status={sheet.status} />
+              <HcaStatusBadge status={sheet.status} overdue={isHcaOverdue(sheet)} />
             </div>
             <p className="mt-1.5 text-[11.5px] text-zinc-500">
               Formulario oficial de no conformidad y acción correctiva (PF-FOR-109)
@@ -185,7 +186,7 @@ export function HcaExecutiveSummary({
                       {formatDay(item.dueDate)}
                     </td>
                     <td className="py-2 px-2.5">
-                      <PlanItemStatusBadge status={item.status} />
+                      <PlanItemStatusBadge status={item.status} overdue={isPlanItemOverdue(item)} />
                     </td>
                   </tr>
                 ))}

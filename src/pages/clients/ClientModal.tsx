@@ -1,6 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  AlertCircle,
   Boxes,
   CopyCheck,
   Landmark,
@@ -16,7 +15,6 @@ import { z } from "zod";
 import { ApiError } from "../../api/client";
 import { clientsApi } from "../../api/clients";
 import { Alert } from "../../components/ui/Alert";
-import { Button } from "../../components/ui/Button";
 import {
   CheckboxField,
   LookupField,
@@ -25,11 +23,14 @@ import {
   type FieldState,
 } from "../../components/ui/Field";
 import { Modal } from "../../components/ui/Modal";
+import { SegmentedChoice } from "../../components/ui/SegmentedChoice";
+import { FormModalFooter } from "../../components/ui/FormModalFooter";
 import { useModalAnimation } from "../../hooks/useModalAnimation";
 import { formatPhoneNumber } from "../../lib/format";
 import { resolveStaffLabel, searchSalesRepStaff } from "../../lib/lookups";
 import type { Client, ClientType, DuplicateSignal, SaveClientRequest, SimilarClient } from "../../types/clients";
 import { fieldForServerError, type FieldRule } from "../../lib/serverFieldErrors";
+import { FormDivider } from "../../components/ui/FormDivider";
 
 /**
  * 4 tipos de cliente con micro-ícono y etiqueta compacta.
@@ -115,17 +116,6 @@ function similarQueryKey(name: string, taxId: string, email: string, phone: stri
     email.includes("@") ||
     phone.replace(/\D/g, "").length >= 10;
   return meaningful ? JSON.stringify([name.trim(), taxId.trim(), email.trim(), phone.trim()]) : null;
-}
-
-function FormDivider({ title }: { title: string }) {
-  return (
-    <div className="flex items-center gap-2 pt-2 border-t border-zinc-100 first:border-0 first:pt-0">
-      <span className="font-heading text-[10px] font-bold uppercase tracking-[0.08em] text-zinc-400 select-none">
-        {title}
-      </span>
-      <div className="h-px flex-1 bg-zinc-100" />
-    </div>
-  );
 }
 
 export function ClientModal({ client, onClose, onSaved }: ClientModalProps) {
@@ -269,21 +259,14 @@ export function ClientModal({ client, onClose, onSaved }: ClientModalProps) {
       isExiting={isExiting}
       onRequestClose={requestClose}
       footer={
-        <div className="flex w-full items-center justify-between gap-3">
-          <span className="hidden sm:inline-flex items-center gap-1 text-[11px] text-zinc-400 select-none">
-            <kbd className="rounded border border-zinc-200 bg-zinc-100 px-1 py-0.5 text-[10px] font-mono text-zinc-500">
-              Ctrl
-            </kbd>
-            <span>+</span>
-            <kbd className="rounded border border-zinc-200 bg-zinc-100 px-1 py-0.5 text-[10px] font-mono text-zinc-500">
-              Enter
-            </kbd>
-            <span className="ml-0.5">para guardar</span>
-          </span>
-          <div className="flex items-center gap-2 ml-auto">
-            <Button type="button" variant="secondary" size="sm" onClick={requestClose}>
-              Cancelar
-            </Button>
+        <FormModalFooter
+          formId="client-form"
+          isEdit={isEdit}
+          createLabel="Crear cliente"
+          isSubmitting={isSubmitting}
+          onCancel={requestClose}
+          size="sm"
+          submit={
             <SubmitValidationButton
               formId="client-form"
               ready={clientFormMissing.length === 0}
@@ -294,8 +277,8 @@ export function ClientModal({ client, onClose, onSaved }: ClientModalProps) {
             >
               {isEdit ? "Guardar cambios" : "Crear cliente"}
             </SubmitValidationButton>
-          </div>
-        </div>
+          }
+        />
       }
     >
       <form
@@ -373,49 +356,16 @@ export function ClientModal({ client, onClose, onSaved }: ClientModalProps) {
           name="type"
           control={control}
           render={({ field }) => (
-            <div className="flex flex-col gap-1">
-              <label className="font-heading text-[11.5px] font-semibold text-faint">
-                Tipo de cliente <span className="text-brand-red">*</span>
-              </label>
-              <div
-                role="radiogroup"
-                aria-label="Tipo de cliente"
-                className="grid grid-cols-2 sm:grid-cols-4 gap-1 rounded-lg border border-zinc-200 bg-zinc-50/70 p-0.5"
-              >
-                {CLIENT_TYPES_ITEMS.map((item) => {
-                  const isSelected = field.value === item.value;
-                  const Icon = item.icon;
-                  return (
-                    <button
-                      key={item.value}
-                      type="button"
-                      role="radio"
-                      aria-checked={isSelected}
-                      onClick={() => field.onChange(item.value)}
-                      className={`inline-flex h-7 items-center justify-center gap-1.5 rounded-md px-2 text-[12px] transition-all cursor-pointer select-none ${
-                        isSelected
-                          ? "border border-zinc-200 bg-white font-semibold text-zinc-900 shadow-2xs"
-                          : "border border-transparent font-medium text-zinc-600 hover:text-zinc-900 hover:bg-white/50"
-                      }`}
-                    >
-                      <Icon
-                        className={`h-3 w-3 shrink-0 ${isSelected ? "text-brand-red" : "text-zinc-400"}`}
-                      />
-                      <span className="truncate">{item.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-              {errors.type?.message && (
-                <p
-                  title={errors.type.message}
-                  className="animate-plf-shake flex items-center gap-1 text-[11px] font-medium text-brand-red-dark leading-none truncate"
-                >
-                  <AlertCircle className="h-3 w-3 shrink-0" />
-                  <span className="truncate">{errors.type.message}</span>
-                </p>
-              )}
-            </div>
+            <SegmentedChoice
+              label="Tipo de cliente"
+              required
+              options={CLIENT_TYPES_ITEMS}
+              value={field.value}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+              error={errors.type?.message}
+              gridClassName="grid-cols-2 sm:grid-cols-4"
+            />
           )}
         />
 
@@ -507,7 +457,7 @@ export function ClientModal({ client, onClose, onSaved }: ClientModalProps) {
           className="text-[12.5px] py-1.5"
           placeholder="Observaciones de entrega, horarios de recepción, particularidades…"
           hint={
-            <span className="flex items-center justify-between text-[11px] text-zinc-400">
+            <span className="flex items-center justify-between text-[11px] text-faint">
               <span>Instrucciones operativas internas</span>
               <span
                 className={`tabular-nums ${

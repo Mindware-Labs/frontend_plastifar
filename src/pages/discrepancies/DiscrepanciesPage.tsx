@@ -31,7 +31,7 @@ import { exportDiscrepanciesListToExcel, exportDiscrepanciesListToPdf } from "..
 import { formatDay } from "../../lib/dates";
 import { resolveClientLabel, searchClients } from "../../lib/lookups";
 import type { DiscrepancyStatus, DiscrepancySummary } from "../../types/discrepancies";
-import { DiscrepancyStatusBadge } from "./DiscrepancyStatusBadge";
+import { DiscrepancyStatusBadge, discrepancyStatusChipTone } from "./DiscrepancyStatusBadge";
 import { DiscrepancySummaryDrawer } from "./DiscrepancySummaryDrawer";
 
 type ChipKey = "todas" | DiscrepancyStatus | "hallazgo";
@@ -258,7 +258,7 @@ export function DiscrepanciesPage() {
                   setChip("En investigación");
                   setPage(1);
                 }}
-                tone="blue"
+                tone={discrepancyStatusChipTone("En investigación")}
                 dot
                 title="Filtrar por discrepancias registradas"
               />
@@ -271,7 +271,7 @@ export function DiscrepanciesPage() {
                   setChip("Completada");
                   setPage(1);
                 }}
-                tone="blue"
+                tone={discrepancyStatusChipTone("Completada")}
                 dot
                 title="Filtrar por discrepancias completadas"
               />
@@ -284,7 +284,7 @@ export function DiscrepanciesPage() {
                   setChip("Aprobada");
                   setPage(1);
                 }}
-                tone="emerald"
+                tone={discrepancyStatusChipTone("Aprobada")}
                 dot
                 title="Filtrar por investigaciones aprobadas"
               />
@@ -297,7 +297,7 @@ export function DiscrepanciesPage() {
                   setChip("Devuelta");
                   setPage(1);
                 }}
-                tone="red"
+                tone={discrepancyStatusChipTone("Devuelta")}
                 dot
                 title="Filtrar por investigaciones devueltas"
               />
@@ -310,13 +310,13 @@ export function DiscrepanciesPage() {
                   setChip("hallazgo");
                   setPage(1);
                 }}
-                tone="red"
+                tone="amber"
                 dot
                 title="Filtrar por discrepancias con hallazgo de seguridad"
               />
             </div>
           ) : (
-            <span className="inline-flex items-center gap-1.5 text-[12px] text-zinc-400">
+            <span className="inline-flex items-center gap-1.5 text-[12px] text-faint">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-zinc-300" />
               Cargando las investigaciones de discrepancia…
             </span>
@@ -345,7 +345,7 @@ export function DiscrepanciesPage() {
                 value={search}
                 onChange={setSearch}
                 placeholder="Número, ticket, cliente, factura o producto…"
-                className="w-[300px]"
+                className="w-full sm:w-[300px]"
               />
 
               <LookupFilterDropdown

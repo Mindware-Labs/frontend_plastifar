@@ -3,11 +3,11 @@ import { useEffect, useState } from "react";
 import { departmentsApi } from "../../api/departments";
 import { settingsApi } from "../../api/settings";
 import { ModuleHeader } from "../../components/app/ModuleHeader";
+import { ErrorRetry } from "../../components/ui/ErrorRetry";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { ConfirmDialog, type ConfirmDialogProps } from "../../components/ui/ConfirmDialog";
 import { DataTable, HeadRow, Row, Td, Th } from "../../components/ui/DataTable";
-import { ClearFiltersButton } from "../../components/ui/FilterDropdown";
 import { HeaderTag } from "../../components/ui/HeaderTag";
 import { ListEmptyState } from "../../components/ui/ListEmptyState";
 import { ListPanel } from "../../components/ui/ListPanel";
@@ -84,7 +84,9 @@ export function MailboxesSection() {
   const departmentsRef = useReferenceData<DepartmentResponse[]>(["departments", "all"], departmentsApi.list, []);
   const departments = departmentsRef.data;
 
-  useLoadErrorReceipt(error, "settings-mailboxes-list", refresh);
+  // El aviso en línea cubre la carga inicial; el toast solo avisa cuando
+  // la tabla sigue mostrando datos previos y el aviso no se ve.
+  useLoadErrorReceipt(data === null || isStale ? null : error, "settings-mailboxes-list", refresh);
   useLoadErrorReceipt(
     departmentsRef.failed ? "No se pudieron cargar los departamentos: la columna queda sin nombre." : null,
     "settings-mailboxes-departments",
@@ -224,7 +226,7 @@ export function MailboxesSection() {
               />
             </div>
           ) : (
-            <span className="inline-flex items-center gap-1.5 text-[12px] text-zinc-400">
+            <span className="inline-flex items-center gap-1.5 text-[12px] text-faint">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-zinc-300" />
               Cargando los buzones configurados…
             </span>
@@ -251,14 +253,8 @@ export function MailboxesSection() {
               value={search}
               onChange={(value) => changeCriteria(() => setSearch(value))}
               placeholder="Buscar por correo o nombre…"
-              className="w-[260px]"
+              className="w-full sm:w-[260px]"
             />
-            {search && (
-              <ClearFiltersButton
-                onClick={() => changeCriteria(() => setSearch(""))}
-                title="Limpiar búsqueda"
-              />
-            )}
           </>
         }
         footer={
@@ -278,7 +274,11 @@ export function MailboxesSection() {
         }
       >
         {listLoading ? (
-          error === null && <TableSkeleton rows={pageSize} columns={6} />
+          error !== null ? (
+            <ErrorRetry className="p-4" onRetry={refresh}>{error}</ErrorRetry>
+          ) : (
+            <TableSkeleton rows={pageSize} columns={6} />
+          )
         ) : rows.length === 0 ? (
           <ListEmptyState
             icon={Inbox}

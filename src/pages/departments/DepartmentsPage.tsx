@@ -10,11 +10,15 @@ import {
   Trash2,
   UserCheck,
   Users,
+  Building2,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { departmentsApi } from "../../api/departments";
 import { sedesApi } from "../../api/sedes";
 import { ModuleHeader } from "../../components/app/ModuleHeader";
+import { ListEmptyState } from "../../components/ui/ListEmptyState";
+import { EmptyResult } from "../../components/ui/EmptyResult";
+import { ErrorRetry } from "../../components/ui/ErrorRetry";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { ConfirmDialog, type ConfirmDialogProps } from "../../components/ui/ConfirmDialog";
@@ -101,7 +105,9 @@ export function DepartmentsPage() {
   const listLoading = data === null || isStale;
   const rows = isStale ? [] : (data?.items ?? []);
 
-  useLoadErrorReceipt(error, "departments-list", refresh);
+  // El aviso en línea cubre la carga inicial; el toast solo avisa cuando
+  // la tabla sigue mostrando datos previos y el aviso no se ve.
+  useLoadErrorReceipt(data === null || isStale ? null : error, "departments-list", refresh);
 
   const { data: sedesList } = useReferenceData(
     ["sedes", "active"],
@@ -420,7 +426,7 @@ export function DepartmentsPage() {
               />
             </div>
           ) : (
-            <span className="inline-flex items-center gap-1.5 text-[12px] text-zinc-400">
+            <span className="inline-flex items-center gap-1.5 text-[12px] text-faint">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-zinc-300" />
               Cargando departamentos…
             </span>
@@ -485,7 +491,7 @@ export function DepartmentsPage() {
                     value={search}
                     onChange={setSearch}
                     placeholder="Buscar por departamento, sede o correo…"
-                    className="w-[260px] sm:w-[280px]"
+                    className="w-full sm:w-[280px]"
                   />
                   <FilterDropdown
                     title="Seleccionar tipo"
@@ -540,13 +546,39 @@ export function DepartmentsPage() {
           }
         >
           {listLoading ? (
+            error !== null ? (
+            <ErrorRetry className="p-4" onRetry={refresh}>{error}</ErrorRetry>
+          ) : (
             <TableSkeleton rows={pageSize} columns={7} />
+          )
           ) : rows.length === 0 ? (
-            <p className="py-14 text-center text-[13.5px] text-faint">
-              {isFiltering
-                ? "Ningún departamento coincide con este filtro o búsqueda."
-                : "Todavía no hay ningún departamento registrado."}
-            </p>
+            isFiltering ? (
+              <EmptyResult
+                message="Ningún departamento coincide con este filtro o búsqueda."
+                onClear={() => {
+                  setSearch("");
+                  setTypeChip("todos");
+                  setChip("todos");
+                  setSelectedSedeId("todas");
+                  setPage(1);
+                }}
+              />
+            ) : (
+              <ListEmptyState
+                icon={Building2}
+                isFiltered={false}
+                filteredTitle=""
+                emptyTitle="Todavía no hay ningún departamento registrado."
+                action={
+                  canWrite && (
+                    <Button size="sm" onClick={() => setModal("nuevo")}>
+                      <Plus className="h-[15px] w-[15px]" />
+                      Nuevo departamento
+                    </Button>
+                  )
+                }
+              />
+            )
           ) : (
             <div className="plf-results-in">
               <DataTable>
@@ -600,7 +632,7 @@ export function DepartmentsPage() {
                               <span className="truncate">{d.sedeName}</span>
                             </span>
                           ) : (
-                            <span className="text-[12px] text-zinc-400 italic">Sin sede</span>
+                            <span className="text-[12px] text-faint">Sin sede</span>
                           )}
                         </Td>
 
@@ -634,7 +666,7 @@ export function DepartmentsPage() {
                               <span className="truncate">{d.managerName}</span>
                             </span>
                           ) : (
-                            <span className="text-[12px] text-zinc-400 italic">Sin administrador</span>
+                            <span className="text-[12px] text-faint">Sin administrador</span>
                           )}
                         </Td>
 
@@ -646,7 +678,7 @@ export function DepartmentsPage() {
                               <span>{d.defaultRoleName}</span>
                             </span>
                           ) : (
-                            <span className="text-[12px] text-zinc-400 italic">Sin rol</span>
+                            <span className="text-[12px] text-faint">Sin rol</span>
                           )}
                         </Td>
 
@@ -696,7 +728,7 @@ export function DepartmentsPage() {
       {/* Modal para cambiar sede en lote */}
       {bulkSedeModalOpen && (
         <Modal
-          maxWidth="max-w-md"
+          size="sm"
           title={`Cambiar sede (${selectedIds.size} departamentos)`}
           description="Elige la sede a la que deseas asignar los departamentos seleccionados."
           onClose={() => setBulkSedeModalOpen(false)}

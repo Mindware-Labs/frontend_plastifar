@@ -1,7 +1,10 @@
-import { Globe, Pencil, Plus, Power, Trash2 } from "lucide-react";
+import { Globe, Pencil, Plus, Power, Trash2, Factory } from "lucide-react";
 import { useState } from "react";
 import { settingsApi } from "../../api/settings";
 import { ModuleHeader } from "../../components/app/ModuleHeader";
+import { ListEmptyState } from "../../components/ui/ListEmptyState";
+import { EmptyResult } from "../../components/ui/EmptyResult";
+import { ErrorRetry } from "../../components/ui/ErrorRetry";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { ConfirmDialog, type ConfirmDialogProps } from "../../components/ui/ConfirmDialog";
@@ -64,7 +67,9 @@ export function PlantsSection() {
     fallbackError: "No se pudieron cargar las plantas",
   });
 
-  useLoadErrorReceipt(error, "settings-plants-list", refresh);
+  // El aviso en línea cubre la carga inicial; el toast solo avisa cuando
+  // la tabla sigue mostrando datos previos y el aviso no se ve.
+  useLoadErrorReceipt(data === null || isStale ? null : error, "settings-plants-list", refresh);
 
   const listLoading = data === null || isStale;
   const rows = isStale ? [] : (data?.items ?? []);
@@ -211,7 +216,7 @@ export function PlantsSection() {
               />
             </div>
           ) : (
-            <span className="inline-flex items-center gap-1.5 text-[12px] text-zinc-400">
+            <span className="inline-flex items-center gap-1.5 text-[12px] text-faint">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-zinc-300" />
               Cargando las plantas configuradas…
             </span>
@@ -234,7 +239,7 @@ export function PlantsSection() {
               value={search}
               onChange={setSearch}
               placeholder="Buscar planta…"
-              className="w-[240px]"
+              className="w-full sm:w-[240px]"
             />
 
             <FilterDropdown
@@ -273,13 +278,39 @@ export function PlantsSection() {
         }
       >
         {listLoading ? (
-          error === null && <TableSkeleton rows={pageSize} columns={4} />
+          error !== null ? (
+            <ErrorRetry className="p-4" onRetry={refresh}>{error}</ErrorRetry>
+          ) : (
+            <TableSkeleton rows={pageSize} columns={4} />
+          )
         ) : rows.length === 0 ? (
-          <p className="py-14 text-center text-[13.5px] text-faint">
-            {isFiltering
-              ? "Ninguna planta coincide con este filtro o búsqueda."
-              : "Todavía no hay ninguna planta registrada."}
-          </p>
+          isFiltering ? (
+            <EmptyResult
+              message="Ninguna planta coincide con este filtro o búsqueda."
+              onClear={() => {
+                setSearch("");
+                setChip("todas");
+                setCountry("todos");
+                setOnlyWithoutManager(false);
+                setPage(1);
+              }}
+            />
+          ) : (
+            <ListEmptyState
+              icon={Factory}
+              isFiltered={false}
+              filteredTitle=""
+              emptyTitle="Todavía no hay ninguna planta registrada."
+              action={
+                canWrite && (
+                  <Button size="sm" onClick={() => setModal("nueva")}>
+                    <Plus className="h-[15px] w-[15px]" />
+                    Nueva planta
+                  </Button>
+                )
+              }
+            />
+          )
         ) : (
           <div className="plf-results-in">
             <DataTable>

@@ -354,171 +354,46 @@ function StatesCard() {
 }
 
 function TopicsCard() {
+  /* Barras horizontales de `TicketByCategory`: por fila, rótulo con cifra
+     arriba (12 px) y barra de 8 px debajo; ordenadas de mayor a menor. */
+  const rows = [
+    { name: "w-32", bar: 100 },
+    { name: "w-28", bar: 74 },
+    { name: "w-24", bar: 52 },
+    { name: "w-24", bar: 38 },
+    { name: "w-28", bar: 24 },
+  ];
   return (
-    <SkCard>
-      <SkHead title="w-32" delay={60} />
-      <div style={{ ...ROW, gap: 16, flexWrap: "wrap", marginTop: 2 }}>
-        {/* Dona de `TicketByCategory`: 124 px, radio 46, trazo 16. */}
-        <span style={{ position: "relative", width: 124, height: 124, margin: "4px 10px 4px 2px" }}>
-          <svg aria-hidden viewBox="0 0 124 124" width={124} height={124} className="motion-safe:animate-pulse">
-            <circle cx={62} cy={62} r={46} fill="none" stroke={RAIL} strokeWidth={16} />
-          </svg>
-          <span
-            style={{
-              position: "absolute",
-              inset: 0,
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 6,
-            }}
-          >
-            <Skeleton className="h-4 w-7" delay={60} />
-            <Skeleton className="h-2 w-10" delay={90} />
-          </span>
-        </span>
-        <ul style={{ listStyle: "none", margin: 0, padding: 0, flex: 1, minWidth: 168 }}>
-          {["w-32", "w-28", "w-24", "w-24", "w-28"].map((width, i) => (
-            <li
-              key={i}
-              style={{ ...ROW, justifyContent: "space-between", height: 25, padding: "0 5px" }}
+    <SkCard bodyStyle={{ display: "flex", flexDirection: "column" }}>
+      <SkHead title="w-32" right={<Skeleton className="h-2.5 w-14" delay={60} />} delay={60} />
+      <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 2 }}>
+        {rows.map((row, i) => (
+          <li key={i} style={{ display: "flex", flexDirection: "column", gap: 5, padding: "6px 6px 7px" }}>
+            <span style={{ ...ROW, justifyContent: "space-between", height: 15.6 }}>
+              <Skeleton className={`h-2.5 ${row.name}`} delay={i * 50} />
+              <span style={{ ...ROW, gap: 8 }}>
+                <Skeleton className="h-2 w-6" delay={i * 50 + 15} />
+                <Skeleton className="h-2.5 w-7" delay={i * 50 + 25} />
+              </span>
+            </span>
+            <span
+              aria-hidden
+              style={{ display: "block", height: 8, borderRadius: 99, background: "#F1F4F8", overflow: "hidden" }}
             >
-              <span style={{ ...ROW, gap: 7 }}>
-                <Dot round={false} />
-                <Skeleton className={`h-2.5 ${width}`} delay={i * 50} />
-              </span>
-              <Skeleton className="h-2.5 w-4" delay={i * 50 + 25} />
-            </li>
-          ))}
-        </ul>
-      </div>
-    </SkCard>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/*  4 — Bandeja reciente                                                       */
-/* -------------------------------------------------------------------------- */
-
-/** Anchos relativos de las siete columnas, tomados del tablero cargado. */
-const TABLE_COLS = "minmax(0,2.4fr) minmax(0,1.8fr) minmax(0,0.65fr) minmax(0,0.75fr) minmax(0,1.05fr) minmax(0,1.3fr) minmax(0,0.85fr)";
-
-function RecentCard() {
-  const tabs = [40, 54, 44, 112, 110, 70];
-  return (
-    <SkCard>
-      <SkHead title="w-36" right={<ControlPill width={230} delay={40} />} />
-      {/* Riel de pestañas: seis, en una pastilla `chip`. */}
-      <div
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          gap: 3,
-          margin: "12px 0",
-          background: "#F0F2F5",
-          borderRadius: 999,
-          padding: 3,
-          width: "fit-content",
-          maxWidth: "100%",
-        }}
-      >
-        {tabs.map((width, i) => (
-          <span
-            key={i}
-            style={{
-              ...ROW,
-              justifyContent: "center",
-              width: width + 24,
-              height: 25,
-              borderRadius: 999,
-              background: i === 0 ? "#fff" : undefined,
-            }}
-          >
-            {/* Sobre el gris del riel el brillo del esqueleto no se distingue:
-                las inactivas van en `rail`, un paso mas oscuro, y quietas. */}
-            {i === 0 ? (
-              <Skeleton className="h-2 w-2/3 !rounded-full" />
-            ) : (
-              <span aria-hidden style={{ width: "66%", height: 8, borderRadius: 99, background: RAIL }} />
-            )}
-          </span>
-        ))}
-      </div>
-      <div style={{ overflowX: "auto" }}>
-        <div style={{ minWidth: 640 }}>
-          <div style={{ display: "grid", gridTemplateColumns: TABLE_COLS, height: 23, alignItems: "start" }}>
-            {[12, 12, 10, 14, 10, 18, 14].map((width, col) => (
               <span
-                key={col}
-                style={{ padding: "0 10px", display: "flex", justifyContent: col === 6 ? "flex-end" : "flex-start" }}
-              >
-                <span style={{ width: width * 4 }}>
-                  <Skeleton className="h-2" delay={col * 25} />
-                </span>
-              </span>
-            ))}
-          </div>
-          {Array.from({ length: 5 }).map((_, row) => {
-            const d = Math.min(row * 60, 300);
-            return (
-              <div
-                key={row}
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: TABLE_COLS,
-                  alignItems: "center",
-                  height: 50,
-                  borderTop: HAIR2,
-                }}
-              >
-                <span style={{ padding: "0 10px", display: "flex", flexDirection: "column", gap: 6 }}>
-                  <Skeleton className="h-3 w-20" delay={d} />
-                  <Skeleton className="h-2.5 w-44 max-w-full" delay={d + 20} />
-                </span>
-                <span style={{ padding: "0 10px" }}>
-                  <Skeleton className="h-3 w-4/5" delay={d + 40} />
-                </span>
-                <span style={{ padding: "0 10px" }}>
-                  <Skeleton className="h-3 w-12" delay={d + 60} />
-                </span>
-                <span style={{ padding: "0 10px" }}>
-                  <Skeleton className="h-3 w-12" delay={d + 80} />
-                </span>
-                <span style={{ padding: "0 10px" }}>
-                  <Skeleton className="h-[21px] w-20 !rounded-full" delay={d + 100} />
-                </span>
-                <span style={{ ...ROW, gap: 7, padding: "0 10px" }}>
-                  <Skeleton className="h-[22px] w-[22px] shrink-0 !rounded-full" delay={d + 120} />
-                  <Skeleton className="h-3 w-12" delay={d + 120} />
-                </span>
-                <span style={{ padding: "0 10px", display: "flex", justifyContent: "flex-end" }}>
-                  <Skeleton className="h-2.5 w-20" delay={d + 140} />
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-      <div
-        style={{
-          ...ROW,
-          justifyContent: "space-between",
-          marginTop: 10,
-          paddingTop: 9,
-          borderTop: "1px solid #E9ECF1",
-          height: 15.4 + 9,
-        }}
-      >
-        <Skeleton className="h-2.5 w-12" delay={300} />
-        <Skeleton className="h-2.5 w-32" delay={330} />
-      </div>
+                className="plf-skeleton"
+                style={{ display: "block", height: "100%", width: `${row.bar}%`, borderRadius: 99, background: RAIL }}
+              />
+            </span>
+          </li>
+        ))}
+      </ul>
     </SkCard>
   );
 }
 
 /* -------------------------------------------------------------------------- */
-/*  5 — Canales + responsables                                                 */
+/*  4 — Canales + responsables                                               */
 /* -------------------------------------------------------------------------- */
 
 function ChannelsCard() {
@@ -648,8 +523,6 @@ export function DashboardSkeleton() {
         <StatesCard />
         <TopicsCard />
       </div>
-
-      <RecentCard />
 
       <div className="cx-pair" style={WIDE}>
         <ChannelsCard />

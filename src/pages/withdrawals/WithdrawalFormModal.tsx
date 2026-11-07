@@ -21,6 +21,7 @@ import { Alert } from "../../components/ui/Alert";
 import { Button } from "../../components/ui/Button";
 import { DateField, LookupField, SelectField } from "../../components/ui/Field";
 import { Modal } from "../../components/ui/Modal";
+import { FormCodeTag } from "../../components/ui/FormCodeTag";
 import { useReceipts } from "../../context/useReceipts";
 import { useDialogMotion } from "../../hooks/useDialogMotion";
 import { useModalAnimation } from "../../hooks/useModalAnimation";
@@ -34,7 +35,13 @@ import {
 import { getWithdrawalStepMissing } from "../../lib/enterpriseFormValidation";
 import { focusFormField } from "../../lib/validationItems";
 import { today } from "../../lib/quality";
-import { computeLineValue, computeTotal, WITHDRAWAL_FORM_CONTROL } from "../../lib/withdrawals";
+import {
+  computeLineValue,
+  computeTotal,
+  MAX_LINE_INPUT,
+  MAX_PACK_DETAIL_CHARS,
+  WITHDRAWAL_FORM_CONTROL,
+} from "../../lib/withdrawals";
 import { WithdrawalLinesSpreadsheet } from "./WithdrawalLinesSpreadsheet";
 import type { TicketProductResponse } from "../../types/api";
 import {
@@ -163,6 +170,22 @@ function parseOptionalPrice(raw: string): { valid: boolean; value: number | null
   const num = Number(clean);
   if (!Number.isFinite(num) || num < 0) return { valid: false, value: null };
   return { valid: true, value: num };
+}
+
+/** Mismo tope que WithdrawalRules: de valor, no de caracteres. */
+function unitPriceError(raw: string): string | undefined {
+  const price = parseOptionalPrice(raw);
+  if (!price.valid) return "Precio cero o mayor.";
+  if (price.value !== null && price.value > MAX_LINE_INPUT) {
+    return `Precio máximo: ${MAX_LINE_INPUT.toLocaleString("es-DO")}.`;
+  }
+  return undefined;
+}
+
+function packDetailError(raw: string): string | undefined {
+  return raw.trim().length > MAX_PACK_DETAIL_CHARS
+    ? `Máximo ${MAX_PACK_DETAIL_CHARS} caracteres.`
+    : undefined;
 }
 
 /** RF-W1 / RF-W2 / PF-FOR-068: asistente por pasos para registrar o editar la Solicitud de... */
@@ -435,14 +458,10 @@ export function WithdrawalFormModal({
         } else if (line.quantityUnit.trim().length > 5) {
           bucket.quantityUnit = "Máximo 5 caracteres (p. ej. CAJ).";
         }
-        if (line.packDetail.trim().length > 60) {
-          bucket.packDetail = "Máximo 60 caracteres.";
-        }
-        if (line.unitPrice.trim().length > 6) {
-          bucket.unitPrice = "Máximo 6 caracteres.";
-        } else if (!parseOptionalPrice(line.unitPrice).valid) {
-          bucket.unitPrice = "Precio cero o mayor.";
-        }
+        const packError = packDetailError(line.packDetail);
+        if (packError) bucket.packDetail = packError;
+        const priceError = unitPriceError(line.unitPrice);
+        if (priceError) bucket.unitPrice = priceError;
         if (Object.keys(bucket).length > 0) {
           next.byLine[line.key] = bucket;
         }
@@ -489,9 +508,10 @@ export function WithdrawalFormModal({
       if (parsePositiveDecimal(line.quantity) === null) bucket.quantity = "Cantidad mayor que cero.";
       if (!line.quantityUnit.trim()) bucket.quantityUnit = "Indica la unidad (p. ej. CAJ).";
       else if (line.quantityUnit.trim().length > 5) bucket.quantityUnit = "Máximo 5 caracteres (p. ej. CAJ).";
-      if (line.packDetail.trim().length > 60) bucket.packDetail = "Máximo 60 caracteres.";
-      if (line.unitPrice.trim().length > 6) bucket.unitPrice = "Máximo 6 caracteres.";
-      else if (!parseOptionalPrice(line.unitPrice).valid) bucket.unitPrice = "Precio cero o mayor.";
+      const packError = packDetailError(line.packDetail);
+      if (packError) bucket.packDetail = packError;
+      const priceError = unitPriceError(line.unitPrice);
+      if (priceError) bucket.unitPrice = priceError;
       if (Object.keys(bucket).length > 0) {
         next.byLine[line.key] = bucket;
       }
@@ -667,12 +687,12 @@ export function WithdrawalFormModal({
               <div className="hidden min-w-0 flex-col text-left md:flex">
                 <span
                   className={`truncate font-heading text-[12px] font-semibold ${
-                    isCurrent ? "text-zinc-900" : isCompleted ? "text-zinc-700" : "text-zinc-400"
+                    isCurrent ? "text-zinc-900" : isCompleted ? "text-zinc-700" : "text-faint"
                   }`}
                 >
                   {item.label}
                 </span>
-                <span className="truncate text-[10px] text-zinc-400">{item.hint}</span>
+                <span className="truncate text-[10px] text-faint">{item.hint}</span>
               </div>
             </li>
             {idx < STEPS.length - 1 ? (
@@ -690,7 +710,7 @@ export function WithdrawalFormModal({
   );
 
   const renderFooterLeft = () => (
-    <span className="text-[11.5px] text-zinc-400 select-none">
+    <span className="text-[11.5px] text-faint select-none">
       Paso {step} de {STEPS.length}
     </span>
   );
@@ -858,7 +878,7 @@ export function WithdrawalFormModal({
           {/** Fecha, Origen del error y Moneda */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <DateField
-              label="Fecha de solicitud (DIA / MES / AÑO)"
+              label="Fecha de solicitud (DÍA / MES / AÑO)"
               required
               value={requestDate}
               maxDate={today()}
@@ -933,12 +953,10 @@ export function WithdrawalFormModal({
             </button>
             <h2 className="min-w-0 flex-1 truncate font-heading text-base font-bold leading-none text-zinc-900 sm:text-lg">
               {isEditing
-                ? `Editar solicitud · ${displayTicketNumber ?? ""}`
+                ? `Editar solicitud ${withdrawal?.number ?? ""}`
                 : "Solicitud de retiro de mercancía"}
             </h2>
-            <span className="shrink-0 rounded border border-brand-red/20 bg-brand-red/10 px-1.5 py-0.5 font-heading text-[10px] font-bold uppercase tracking-wider text-brand-red">
-              {WITHDRAWAL_FORM_CONTROL.code}
-            </span>
+            <FormCodeTag code={WITHDRAWAL_FORM_CONTROL.code} />
           </header>
           <div className="border-b border-zinc-100 px-4 py-3 sm:px-6">{renderStepper()}</div>
           <div className="p-4 sm:p-6">{wizardBody}</div>
@@ -981,7 +999,7 @@ export function WithdrawalFormModal({
         <Modal
           title="¿Salir del formulario?"
           onClose={() => setConfirmCloseOpen(false)}
-          maxWidth="max-w-md"
+          size="sm"
           footer={
             <div className="flex w-full items-center justify-between gap-2">
               <Button
@@ -1076,7 +1094,7 @@ function WithdrawalTicketContextBar({
   return (
     <div className="grid grid-cols-1 overflow-hidden rounded-xl border border-zinc-200/90 bg-zinc-50/70 sm:grid-cols-2 sm:divide-x sm:divide-zinc-200/90">
       <div className="flex min-h-[3.25rem] min-w-0 flex-col justify-center gap-0.5 border-b border-zinc-200/90 px-4 py-3 sm:border-b-0">
-        <span className="font-heading text-[10px] font-bold uppercase tracking-[0.08em] text-zinc-400">
+        <span className="font-heading text-[10px] font-bold uppercase tracking-[0.08em] text-faint">
           {codeLabel}
         </span>
         <span className="truncate font-mono text-[13px] font-semibold leading-snug text-zinc-900" title={ticketNumber}>
@@ -1084,7 +1102,7 @@ function WithdrawalTicketContextBar({
         </span>
       </div>
       <div className="flex min-h-[3.25rem] min-w-0 flex-col justify-center gap-0.5 px-4 py-3">
-        <span className="font-heading text-[10px] font-bold uppercase tracking-[0.08em] text-zinc-400">
+        <span className="font-heading text-[10px] font-bold uppercase tracking-[0.08em] text-faint">
           Nombre empresa
         </span>
         <span className="truncate text-[13px] font-semibold leading-snug text-zinc-900" title={companyName}>

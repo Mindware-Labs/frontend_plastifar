@@ -6,11 +6,15 @@ import {
   Plus,
   Power,
   Trash2,
+  MapPin,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { ApiError } from "../../api/client";
 import { sedesApi } from "../../api/sedes";
 import { ModuleHeader } from "../../components/app/ModuleHeader";
+import { ListEmptyState } from "../../components/ui/ListEmptyState";
+import { EmptyResult } from "../../components/ui/EmptyResult";
+import { ErrorRetry } from "../../components/ui/ErrorRetry";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { ConfirmDialog, type ConfirmDialogProps } from "../../components/ui/ConfirmDialog";
@@ -68,7 +72,9 @@ export function SedesPage() {
     fallbackError: "No se pudieron cargar las sedes",
   });
 
-  useLoadErrorReceipt(error, "sedes-list", refresh);
+  // El aviso en línea cubre la carga inicial; el toast solo avisa cuando
+  // la tabla sigue mostrando datos previos y el aviso no se ve.
+  useLoadErrorReceipt(data === null || isStale ? null : error, "sedes-list", refresh);
   useActionErrorReceipt(actionError, "sedes-action");
 
   const listLoading = data === null || isStale;
@@ -271,7 +277,7 @@ export function SedesPage() {
               />
             </div>
           ) : (
-            <span className="inline-flex items-center gap-1.5 text-[12px] text-zinc-400">
+            <span className="inline-flex items-center gap-1.5 text-[12px] text-faint">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-zinc-300" />
               Cargando catálogo de sedes…
             </span>
@@ -296,7 +302,7 @@ export function SedesPage() {
                   value={search}
                   onChange={setSearch}
                   placeholder="Buscar sede por nombre o dirección…"
-                  className="w-[260px] sm:w-[300px]"
+                  className="w-full sm:w-[300px]"
                 />
                 {isFiltering && (
                   <ClearFiltersButton
@@ -356,13 +362,37 @@ export function SedesPage() {
           }
         >
           {listLoading ? (
-            error === null && <TableSkeleton rows={pageSize} columns={5} />
+            error !== null ? (
+            <ErrorRetry className="p-4" onRetry={refresh}>{error}</ErrorRetry>
+          ) : (
+            <TableSkeleton rows={pageSize} columns={5} />
+          )
           ) : rows.length === 0 ? (
-            <p className="py-14 text-center text-[13.5px] text-faint">
-              {isFiltering
-                ? "Ninguna sede coincide con este filtro o búsqueda."
-                : "Todavía no hay ninguna sede registrada."}
-            </p>
+            isFiltering ? (
+              <EmptyResult
+                message="Ninguna sede coincide con este filtro o búsqueda."
+                onClear={() => {
+                  setSearch("");
+                  setChip("todos");
+                  setPage(1);
+                }}
+              />
+            ) : (
+              <ListEmptyState
+                icon={MapPin}
+                isFiltered={false}
+                filteredTitle=""
+                emptyTitle="Todavía no hay ninguna sede registrada."
+                action={
+                  canWrite && (
+                    <Button size="sm" onClick={() => setModal("nuevo")}>
+                      <Plus className="h-[15px] w-[15px]" />
+                      Nueva sede
+                    </Button>
+                  )
+                }
+              />
+            )
           ) : (
             <div className="plf-results-in">
               <DataTable>
@@ -421,7 +451,7 @@ export function SedesPage() {
                       {sede.address ? (
                         <span className="text-[12.5px] text-zinc-700">{sede.address}</span>
                       ) : (
-                        <span className="text-[12px] text-zinc-400 italic">Sin dirección registrada</span>
+                        <span className="text-[12px] text-faint">Sin dirección registrada</span>
                       )}
                     </Td>
 

@@ -2,10 +2,10 @@ import { useQuery } from "@tanstack/react-query";
 import { useRef, type CSSProperties } from "react";
 import "./dashboard.css";
 import { ModuleHeader } from "../../components/app/ModuleHeader";
+import { ErrorRetry } from "../../components/ui/ErrorRetry";
 import { AgentPerformance } from "./components/AgentPerformance";
 import { CallDetails } from "./components/CallDetails";
 import { KpiRow } from "./components/KpiRow";
-import { RecentTickets } from "./components/RecentTickets";
 import { TicketByState } from "./components/TicketByState";
 import { TicketByCategory } from "./components/TicketByCategory";
 import { TicketByStage } from "./components/TicketByStage";
@@ -80,7 +80,7 @@ const SCROLL: CSSProperties = {
 /** La ventana, en días. Ver «LA VENTANA NO SE ELIGE» arriba. */
 const DIAS = 30;
 
-export function CXDashboard({ query }: { query?: string }) {
+export function CXDashboard() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const dashboard = useQuery({
     queryKey: ["dashboard", DIAS],
@@ -91,7 +91,8 @@ export function CXDashboard({ query }: { query?: string }) {
   const error = dashboard.isError ? "No se pudo cargar el tablero" : null;
   const { refetch } = dashboard;
 
-  useLoadErrorReceipt(error, "cx-dashboard", () => void refetch());
+  // Sin datos, el aviso va en línea; con datos previos en pantalla, basta el toast.
+  useLoadErrorReceipt(data === null ? null : error, "cx-dashboard", () => void refetch());
 
   /* Lo que la barra de aplicación muestra cuando esta pantalla ya scrolleó. El
      ítem `danger` es el único que sobrevive al condensado, así que lleva lo
@@ -110,10 +111,13 @@ export function CXDashboard({ query }: { query?: string }) {
     scrollRoot: scrollRef,
   });
 
-  if (error !== null) {
+  if (error !== null && data === null) {
     return (
       <div className="cxhub" style={{ padding: "2px 3px" }}>
         <ModuleHeader title="Dashboard" summary="Tablero de operaciones" />
+        <ErrorRetry className="mt-4" onRetry={() => void refetch()}>
+          {error}
+        </ErrorRetry>
       </div>
     );
   }
@@ -168,12 +172,7 @@ export function CXDashboard({ query }: { query?: string }) {
           <TicketByCategory />
         </div>
 
-        {/* 4 — LA COLA. El único panel desde el que se actúa: ancho completo. */}
-        <div className="plf-band">
-          <RecentTickets query={query} />
-        </div>
-
-        {/* 5 — POR DÓNDE ENTRA Y DE QUIÉN ES. */}
+        {/* 4 — POR DÓNDE ENTRA Y DE QUIÉN ES. */}
         <div className="cx-pair plf-band" style={WIDE}>
           <CallDetails />
           <AgentPerformance />

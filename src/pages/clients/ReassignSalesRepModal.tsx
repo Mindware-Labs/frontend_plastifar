@@ -4,23 +4,13 @@ import { Controller, useForm } from "react-hook-form";
 import { ApiError } from "../../api/client";
 import { clientsApi } from "../../api/clients";
 import { Alert } from "../../components/ui/Alert";
-import { Button } from "../../components/ui/Button";
 import { LookupField } from "../../components/ui/Field";
 import { Modal } from "../../components/ui/Modal";
+import { FormModalFooter } from "../../components/ui/FormModalFooter";
 import { useModalAnimation } from "../../hooks/useModalAnimation";
 import { resolveStaffLabel, searchSalesRepStaff } from "../../lib/lookups";
 import type { Client } from "../../types/clients";
-
-function FormDivider({ title }: { title: string }) {
-  return (
-    <div className="flex items-center gap-2 pt-2 border-t border-zinc-100 first:border-0 first:pt-0">
-      <span className="font-heading text-[10px] font-bold uppercase tracking-[0.08em] text-zinc-400 select-none">
-        {title}
-      </span>
-      <div className="h-px flex-1 bg-zinc-100" />
-    </div>
-  );
-}
+import { FormDivider } from "../../components/ui/FormDivider";
 
 interface ReassignSalesRepModalProps {
   client: Client;
@@ -83,7 +73,7 @@ export function ReassignSalesRepModal({ client, onClose, onSaved }: ReassignSale
 
   return (
     <Modal
-      maxWidth="max-w-md"
+      size="sm"
       eyebrow={`Cliente #${client.id} · ${client.code}`}
       title="Reasignar vendedor"
       description={`Actualiza quién atiende comercialmente a ${client.name}.`}
@@ -91,31 +81,15 @@ export function ReassignSalesRepModal({ client, onClose, onSaved }: ReassignSale
       isExiting={isExiting}
       onRequestClose={requestClose}
       footer={
-        <div className="flex w-full items-center justify-between gap-3">
-          <span className="hidden sm:inline-flex items-center gap-1 text-[11px] text-zinc-400 select-none">
-            <kbd className="rounded border border-zinc-200 bg-zinc-100 px-1 py-0.5 text-[10px] font-mono text-zinc-500">
-              Ctrl
-            </kbd>
-            <span>+</span>
-            <kbd className="rounded border border-zinc-200 bg-zinc-100 px-1 py-0.5 text-[10px] font-mono text-zinc-500">
-              Enter
-            </kbd>
-            <span className="ml-0.5">para guardar</span>
-          </span>
-          <div className="flex items-center gap-2 ml-auto">
-            <Button type="button" variant="secondary" size="sm" onClick={requestClose}>
-              Cancelar
-            </Button>
-            <Button
-              type="submit"
-              form="reassign-form"
-              size="sm"
-              isLoading={formState.isSubmitting}
-            >
-              Guardar cambios
-            </Button>
-          </div>
-        </div>
+        <FormModalFooter
+          formId="reassign-form"
+          isEdit={false}
+          createLabel="Guardar cambios"
+          isSubmitting={formState.isSubmitting}
+          onCancel={requestClose}
+          size="sm"
+          shortcut
+        />
       }
     >
       <form
@@ -130,22 +104,22 @@ export function ReassignSalesRepModal({ client, onClose, onSaved }: ReassignSale
         {/* 1. INFORMACIÓN DEL CLIENTE */}
         <FormDivider title="Cliente" />
 
-        <div className="rounded-lg border border-zinc-200/80 bg-zinc-50/70 p-3">
+        <div className="rounded-edge border border-line bg-canvas p-3">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[11px] font-semibold text-zinc-500">
+            <span className="font-mono text-[11px] font-semibold text-subtle">
               {client.code}
             </span>
-            <span className="inline-flex items-center rounded-md border border-zinc-200/80 bg-white px-2 py-0.5 text-[11px] font-medium text-zinc-600 shadow-2xs">
+            <span className="inline-flex items-center rounded-edge border border-line bg-white px-2 py-0.5 text-[11px] font-medium text-subtle shadow-2xs">
               {client.type}
             </span>
           </div>
-          <p className="mt-1 text-[13.5px] font-semibold text-zinc-900 truncate" title={client.name}>
+          <p className="mt-1 text-[13.5px] font-semibold text-ink truncate" title={client.name}>
             {client.name}
           </p>
-          <div className="mt-2.5 flex items-center gap-1.5 border-t border-zinc-200/60 pt-2 text-[12px] text-zinc-500">
-            <UserCheck className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
+          <div className="mt-2.5 flex items-center gap-1.5 border-t border-line pt-2 text-[12px] text-subtle">
+            <UserCheck className="h-3.5 w-3.5 shrink-0 text-faint" />
             <span>Vendedor actual:</span>
-            <span className="font-medium text-zinc-800">
+            <span className="font-medium text-ink">
               {currentRepName ?? (client.salesRepStaffId ? "Cargando…" : "Sin vendedor asignado")}
             </span>
           </div>

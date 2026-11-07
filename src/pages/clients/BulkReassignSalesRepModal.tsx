@@ -3,23 +3,13 @@ import { Controller, useForm } from "react-hook-form";
 import { ApiError } from "../../api/client";
 import { clientsApi } from "../../api/clients";
 import { Alert } from "../../components/ui/Alert";
-import { Button } from "../../components/ui/Button";
 import { LookupField } from "../../components/ui/Field";
 import { Modal } from "../../components/ui/Modal";
+import { FormModalFooter } from "../../components/ui/FormModalFooter";
 import { useModalAnimation } from "../../hooks/useModalAnimation";
 import { resolveStaffLabel, searchSalesRepStaff } from "../../lib/lookups";
 import type { Client } from "../../types/clients";
-
-function FormDivider({ title }: { title: string }) {
-  return (
-    <div className="flex items-center gap-2 pt-2 border-t border-zinc-100 first:border-0 first:pt-0">
-      <span className="font-heading text-[10px] font-bold uppercase tracking-[0.08em] text-zinc-400 select-none">
-        {title}
-      </span>
-      <div className="h-px flex-1 bg-zinc-100" />
-    </div>
-  );
-}
+import { FormDivider } from "../../components/ui/FormDivider";
 
 interface BulkReassignSalesRepModalProps {
   clients: Client[];
@@ -64,7 +54,7 @@ export function BulkReassignSalesRepModal({ clients, onClose, onSaved }: BulkRea
 
   return (
     <Modal
-      maxWidth="max-w-md"
+      size="sm"
       eyebrow={`${clients.length} ${clients.length === 1 ? "cliente seleccionado" : "clientes seleccionados"}`}
       title="Reasignar vendedor en lote"
       description={
@@ -76,31 +66,15 @@ export function BulkReassignSalesRepModal({ clients, onClose, onSaved }: BulkRea
       isExiting={isExiting}
       onRequestClose={requestClose}
       footer={
-        <div className="flex w-full items-center justify-between gap-3">
-          <span className="hidden sm:inline-flex items-center gap-1 text-[11px] text-zinc-400 select-none">
-            <kbd className="rounded border border-zinc-200 bg-zinc-100 px-1 py-0.5 text-[10px] font-mono text-zinc-500">
-              Ctrl
-            </kbd>
-            <span>+</span>
-            <kbd className="rounded border border-zinc-200 bg-zinc-100 px-1 py-0.5 text-[10px] font-mono text-zinc-500">
-              Enter
-            </kbd>
-            <span className="ml-0.5">para guardar</span>
-          </span>
-          <div className="flex items-center gap-2 ml-auto">
-            <Button type="button" variant="secondary" size="sm" onClick={requestClose}>
-              Cancelar
-            </Button>
-            <Button
-              type="submit"
-              form="bulk-reassign-form"
-              size="sm"
-              isLoading={formState.isSubmitting}
-            >
-              {clients.length === 1 ? "Reasignar cliente" : `Reasignar ${clients.length} clientes`}
-            </Button>
-          </div>
-        </div>
+        <FormModalFooter
+          formId="bulk-reassign-form"
+          isEdit={false}
+          createLabel={clients.length === 1 ? "Reasignar cliente" : `Reasignar ${clients.length} clientes`}
+          isSubmitting={formState.isSubmitting}
+          onCancel={requestClose}
+          size="sm"
+          shortcut
+        />
       }
     >
       <form
@@ -115,16 +89,16 @@ export function BulkReassignSalesRepModal({ clients, onClose, onSaved }: BulkRea
         {/* 1. CLIENTES AFECTADOS */}
         <FormDivider title="Clientes seleccionados" />
 
-        <div className="rounded-lg border border-zinc-200/80 bg-zinc-50/70 p-3">
-          <ul className="flex flex-col divide-y divide-zinc-200/60 text-[12.5px]">
+        <div className="rounded-edge border border-line bg-canvas p-3">
+          <ul className="flex flex-col divide-y divide-line text-[12.5px]">
             {shown.map((client) => (
               <li key={client.id} className="flex items-center justify-between gap-2 py-1.5 first:pt-0 last:pb-0">
-                <span className="truncate font-medium text-zinc-900">{client.name}</span>
-                <span className="shrink-0 font-mono text-[11px] text-zinc-500">{client.code}</span>
+                <span className="truncate font-medium text-ink">{client.name}</span>
+                <span className="shrink-0 font-mono text-[11px] text-subtle">{client.code}</span>
               </li>
             ))}
             {overflow > 0 && (
-              <li className="pt-2 text-[11.5px] font-medium text-zinc-400">
+              <li className="pt-2 text-[11.5px] font-medium text-faint">
                 + {overflow} {overflow === 1 ? "cliente más" : "clientes más"}
               </li>
             )}

@@ -131,6 +131,12 @@ export const C = {
 
   /** NO ES TEXTO. Marcas de eje sin peso. */
   faintMark: "#B6BDC9",
+  /**
+   * Marca de dato NEUTRA (p. ej. «En espera»): sin tono de estado, pero una
+   * marca que se compara tiene que verse. 3,4:1 sobre blanco y 3,2:1 sobre el
+   * panel hundido; `faintMark` daba 1,9:1 y solo sirve para ejes.
+   */
+  neutralMark: "#858C99",
 
   /** Barra en reposo de una serie temporal. El azul de serie, lavado. */
   barRest: "#AEC0E8",
@@ -241,8 +247,6 @@ export const CARD_PAD = "16px 18px";
 /** Tres pasos de radio. Nada cuadrado, nada exagerado. */
 export const R = { card: 16, inset: 12, control: 10 } as const;
 
-/** Compatibilidad con los componentes que ya leían un radio único. */
-export const CARD_RADIUS = R.card;
 
 /**
  * Alto de las graficas.

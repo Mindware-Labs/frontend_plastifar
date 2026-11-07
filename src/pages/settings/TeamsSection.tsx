@@ -1,7 +1,10 @@
-import { Pencil, Plus, Power, Trash2 } from "lucide-react";
+import { Pencil, Plus, Power, Trash2, Users } from "lucide-react";
 import { useState } from "react";
 import { settingsApi } from "../../api/settings";
 import { ModuleHeader } from "../../components/app/ModuleHeader";
+import { ListEmptyState } from "../../components/ui/ListEmptyState";
+import { EmptyResult } from "../../components/ui/EmptyResult";
+import { ErrorRetry } from "../../components/ui/ErrorRetry";
 import { Button } from "../../components/ui/Button";
 import { ConfirmDialog, type ConfirmDialogProps } from "../../components/ui/ConfirmDialog";
 import { DataTable, HeadRow, Row, Td, Th } from "../../components/ui/DataTable";
@@ -57,7 +60,9 @@ export function TeamsSection() {
     fallbackError: "No se pudieron cargar los equipos",
   });
 
-  useLoadErrorReceipt(error, "settings-teams-list", refresh);
+  // El aviso en línea cubre la carga inicial; el toast solo avisa cuando
+  // la tabla sigue mostrando datos previos y el aviso no se ve.
+  useLoadErrorReceipt(data === null || isStale ? null : error, "settings-teams-list", refresh);
 
   const listLoading = data === null || isStale;
   const rows = isStale ? [] : (data?.items ?? []);
@@ -202,7 +207,7 @@ export function TeamsSection() {
               />
             </div>
           ) : (
-            <span className="inline-flex items-center gap-1.5 text-[12px] text-zinc-400">
+            <span className="inline-flex items-center gap-1.5 text-[12px] text-faint">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-zinc-300" />
               Cargando los equipos de trabajo…
             </span>
@@ -225,7 +230,7 @@ export function TeamsSection() {
               value={search}
               onChange={setSearch}
               placeholder="Buscar equipo…"
-              className="w-[260px]"
+              className="w-full sm:w-[260px]"
             />
             {search && <ClearFiltersButton onClick={() => setSearch("")} title="Limpiar búsqueda" />}
           </>
@@ -247,13 +252,38 @@ export function TeamsSection() {
         }
       >
         {listLoading ? (
-          error === null && <TableSkeleton rows={pageSize} columns={4} />
+          error !== null ? (
+            <ErrorRetry className="p-4" onRetry={refresh}>{error}</ErrorRetry>
+          ) : (
+            <TableSkeleton rows={pageSize} columns={4} />
+          )
         ) : rows.length === 0 ? (
-          <p className="py-14 text-center text-[13.5px] text-faint">
-            {isFiltering
-              ? "Ningún equipo coincide con este filtro o búsqueda."
-              : "Todavía no hay ningún equipo registrado."}
-          </p>
+          isFiltering ? (
+            <EmptyResult
+              message="Ningún equipo coincide con este filtro o búsqueda."
+              onClear={() => {
+                setSearch("");
+                setChip("todos");
+                setOnlyWithoutMembers(false);
+                setPage(1);
+              }}
+            />
+          ) : (
+            <ListEmptyState
+              icon={Users}
+              isFiltered={false}
+              filteredTitle=""
+              emptyTitle="Todavía no hay ningún equipo registrado."
+              action={
+                canWrite && (
+                  <Button size="sm" onClick={() => setModal("nuevo")}>
+                    <Plus className="h-[15px] w-[15px]" />
+                    Nuevo equipo
+                  </Button>
+                )
+              }
+            />
+          )
         ) : (
           <div className="plf-results-in">
             <DataTable>

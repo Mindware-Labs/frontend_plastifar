@@ -1,10 +1,13 @@
-import { Ban, CheckCircle2, KeyRound, Lock, Pencil, Plus, ShieldCheck, Trash2, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { Ban, CheckCircle2, KeyRound, Lock, Pencil, Plus, ShieldCheck, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ApiError } from "../../api/client";
 import { useSearchParams } from "react-router-dom";
 import { permissionsApi } from "../../api/permissions";
 import { rolesApi, type RoleQuery } from "../../api/roles";
 import { ModuleHeader } from "../../components/app/ModuleHeader";
+import { ListEmptyState } from "../../components/ui/ListEmptyState";
+import { EmptyResult } from "../../components/ui/EmptyResult";
+import { ErrorRetry } from "../../components/ui/ErrorRetry";
 import { SegmentedTabs } from "../../components/ui/SegmentedTabs";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
@@ -71,13 +74,24 @@ export function RolesPage() {
 
   // Catálogo completo de permisos en caché para el drawer
   const [matrix, setMatrix] = useState<PermissionMatrixResponse | null>(null);
+  const [matrixError, setMatrixError] = useState<string | null>(null);
 
-  useEffect(() => {
+  // Antes el fallo se tragaba en silencio y el drawer giraba para siempre.
+  const loadMatrix = useCallback(() => {
+    setMatrixError(null);
     permissionsApi
       .matrix()
       .then(setMatrix)
-      .catch(() => {});
+      .catch((err: unknown) =>
+        setMatrixError(
+          err instanceof ApiError ? err.message : "No se pudo cargar el catálogo de permisos",
+        ),
+      );
   }, []);
+
+  useEffect(() => {
+    loadMatrix();
+  }, [loadMatrix]);
 
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<FilterKey>("todos");
@@ -90,7 +104,9 @@ export function RolesPage() {
     fallbackError: "No se pudieron cargar los roles",
   });
 
-  useLoadErrorReceipt(error, "roles-list", refresh);
+  // El aviso en línea cubre la carga inicial; el toast solo avisa cuando
+  // la tabla sigue mostrando datos previos y el aviso no se ve.
+  useLoadErrorReceipt(data === null || isStale ? null : error, "roles-list", refresh);
   useActionErrorReceipt(actionError, "roles-action");
 
   const listLoading = data === null || isStale;
@@ -260,14 +276,14 @@ export function RolesPage() {
       >
         {currentTab === "permisos" ? (
           <PermissionsView
-            title="Roles y Permisos"
+            title="Roles y permisos"
             headerExtra={tabSwitcher}
             onMatrixLoaded={setMatrix}
           />
         ) : (
           <>
       <ModuleHeader
-        title="Roles y Permisos"
+        title="Roles y permisos"
         summary={
           counts ? (
             <div className="flex flex-wrap items-center gap-1.5 tabular-nums">
@@ -329,7 +345,7 @@ export function RolesPage() {
               />
             </div>
           ) : (
-            <span className="inline-flex items-center gap-1.5 text-[12px] text-zinc-400">
+            <span className="inline-flex items-center gap-1.5 text-[12px] text-faint">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-zinc-300" />
               Cargando los roles del sistema…
             </span>
@@ -356,19 +372,8 @@ export function RolesPage() {
                 value={search}
                 onChange={setSearch}
                 placeholder="Buscar por nombre de rol…"
-                className="w-[240px] sm:w-[260px]"
+                className="w-full sm:w-[260px]"
               />
-              {search && (
-                <button
-                  type="button"
-                  onClick={() => setSearch("")}
-                  title="Limpiar búsqueda"
-                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 text-[12.5px] font-medium text-zinc-600 shadow-2xs hover:bg-zinc-50 hover:border-zinc-300 transition-all cursor-pointer active:scale-[0.98]"
-                >
-                  <X className="h-3.5 w-3.5 text-zinc-400" />
-                  <span>Limpiar</span>
-                </button>
-              )}
             </div>
           }
           selection={
@@ -418,7 +423,11 @@ export function RolesPage() {
           }
         >
         {listLoading ? (
-          error === null && <TableSkeleton rows={pageSize} columns={6} />
+          error !== null ? (
+            <ErrorRetry className="p-4" onRetry={refresh}>{error}</ErrorRetry>
+          ) : (
+            <TableSkeleton rows={pageSize} columns={6} />
+          )
         ) : (
           <div className="plf-results-in">
             <DataTable>
@@ -552,13 +561,31 @@ export function RolesPage() {
               </tbody>
             </DataTable>
 
-            {rows.length === 0 && (
-              <p className="py-14 text-center text-[13.5px] text-faint">
-                {unfiltered
-                  ? "Todavía no hay roles creados."
-                  : "Ningún rol coincide con este filtro o búsqueda."}
-              </p>
-            )}
+            {rows.length === 0 &&
+              (unfiltered ? (
+                <ListEmptyState
+                  icon={ShieldCheck}
+                  isFiltered={false}
+                  filteredTitle=""
+                  emptyTitle="Todavía no hay roles creados."
+                  action={
+                    isAdmin && (
+                      <Button size="sm" onClick={() => setModal("nuevo")}>
+                        <Plus className="h-[15px] w-[15px]" />
+                        Nuevo rol
+                      </Button>
+                    )
+                  }
+                />
+              ) : (
+                <EmptyResult
+                  message="Ningún rol coincide con este filtro o búsqueda."
+                  onClear={() => {
+                    setSearch("");
+                    setFilter("todos");
+                  }}
+                />
+              ))}
           </div>
         )}
         </ListPanel>
@@ -594,6 +621,8 @@ export function RolesPage() {
         <RolePermissionsDrawer
           role={permissionDrawerRole}
           matrix={matrix}
+          matrixError={matrixError}
+          onRetryMatrix={loadMatrix}
           onClose={() => setPermissionDrawerRole(null)}
           onSaved={(updated) => {
             receipts.done({ action: "permisos-rol", title: "Permisos del rol actualizados", detail: updated.name });
