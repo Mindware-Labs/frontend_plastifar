@@ -36,6 +36,7 @@ import {
 } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ReturnToOriginBanner } from "../../components/app/ReturnToOriginBanner";
+import { useSensitiveSendGuard } from "../../components/app/useSensitiveSendGuard";
 import type { PlfListLocationState } from "../../lib/enterpriseListReturn";
 import { departmentsApi } from "../../api/departments";
 import { ticketsApi } from "../../api/tickets";
@@ -692,7 +693,14 @@ export function TicketDetailPage() {
     if (index >= 0) setPreview({ attachments, index });
   };
 
-  const sendReply = async () => {
+  const { guard: guardSensitive, dialog: sensitiveDialog } = useSensitiveSendGuard();
+
+  const sendReply = () => {
+    if (ticketId == null || !replyReady || replySending || replyCelebrating) return;
+    guardSensitive(replyText, sendReplyNow);
+  };
+
+  const sendReplyNow = async (sensitiveConfirmed: string | undefined) => {
     if (ticketId == null || !replyReady || replySending || replyCelebrating) return;
     try {
       setReplySending(true);
@@ -701,6 +709,7 @@ export function TicketDetailPage() {
       const formData = new FormData();
       formData.append("Direction", "Saliente");
       formData.append("BodyText", replyText.trim());
+      if (sensitiveConfirmed) formData.append("SensitiveConfirmed", sensitiveConfirmed);
       // El formato lo lleva el HTML; el texto plano viaja como alternativa del correo.
       formData.append("BodyHtml", blocksToEmailHtml(replyBlocks));
       replyAttachments.forEach((file) => formData.append("Attachments", file));
@@ -1376,6 +1385,7 @@ export function TicketDetailPage() {
         detailEnterMotion ? "animate-plf-side-panel-in motion-reduce:animate-none" : ""
       }`}
     >
+      {sensitiveDialog}
       {viewingDocumentForm ? (
         <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden animate-plf-receipt-in print:block print:h-auto print:min-h-0 print:overflow-visible print:animate-none">
           <TicketFormDocumentView form={viewingDocumentForm} onBack={() => setViewingDocumentForm(null)} />

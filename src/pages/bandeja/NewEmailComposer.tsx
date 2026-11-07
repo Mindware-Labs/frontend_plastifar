@@ -30,6 +30,7 @@ import {
 } from "../../lib/recipientValidation";
 import { type ValidationItem } from "../../lib/validationItems";
 import { ComposerFieldMotionRow } from "./ComposerFieldMotionRow";
+import { useSensitiveSendGuard } from "../../components/app/useSensitiveSendGuard";
 import { ComposerSendSuccessLayer } from "./ComposerSendSuccessLayer";
 import {
   invalidateMailContactDirectory,
@@ -83,6 +84,7 @@ export function NewEmailComposer({ onSent, onCancel, panelExiting = false }: New
   const bccRef = useRef<HTMLInputElement>(null);
   const fieldMotion = useComposerFieldMotion(ccOpen, bccOpen);
   const { celebration, celebrate, isCelebrating, isExiting } = useComposerSendCelebration();
+  const { guard: guardSensitive, dialog: sensitiveDialog } = useSensitiveSendGuard();
   const [sendHold, setSendHold] = useState<ComposerSendCelebrationPayload | null>(null);
   const successPayload = celebration ?? sendHold;
   const successVisible = successPayload !== null;
@@ -174,7 +176,12 @@ export function NewEmailComposer({ onSent, onCancel, panelExiting = false }: New
     triggerAttachedFeedback();
   }
 
-  async function handleSend() {
+  function handleSend() {
+    if (sending || isCelebrating || !ready) return;
+    guardSensitive(`${subject}\n${blocksToText(blocks)}`, sendNow);
+  }
+
+  async function sendNow(sensitiveConfirmed: string | undefined) {
     if (sending || isCelebrating || !ready) return;
     setSending(true);
     setError(null);
@@ -200,6 +207,7 @@ export function NewEmailComposer({ onSent, onCancel, panelExiting = false }: New
         bodyHtml: blocksToEmailHtml(resolvedBlocks),
         files,
         clientToken: tokenRef.current,
+        sensitiveConfirmed,
       });
       setSending(false);
       invalidateMailContactDirectory();
@@ -502,6 +510,7 @@ export function NewEmailComposer({ onSent, onCancel, panelExiting = false }: New
           </div>
         </>
       )}
+      {sensitiveDialog}
     </div>
   );
 }

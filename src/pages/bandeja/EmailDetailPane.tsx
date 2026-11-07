@@ -53,6 +53,7 @@ import type {
   EmailNoteResponse,
 } from "../../types/api";
 import { EmailBodyFrame } from "../../components/ui/EmailBodyFrame";
+import { useSensitiveSendGuard } from "../../components/app/useSensitiveSendGuard";
 import { LazyBlockEditor } from "../../components/ui/LazyBlockEditor";
 import { openOverlay } from "../../hooks/overlayStack";
 import { useSidePanelMotion } from "../../hooks/useSidePanelMotion";
@@ -666,7 +667,14 @@ export function EmailDetailPane({
     };
   }, [openReplyId, replyBodies, email]);
 
-  async function handleReply() {
+  const { guard: guardSensitive, dialog: sensitiveDialog } = useSensitiveSendGuard();
+
+  function handleReply() {
+    if (!email || sending || isCelebrating || !replyReady) return;
+    guardSensitive(replyText, sendReplyNow);
+  }
+
+  async function sendReplyNow(sensitiveConfirmed: string | undefined) {
     if (!email || sending || isCelebrating || !replyReady) return;
     setSending(true);
     setReplyError(null);
@@ -678,6 +686,7 @@ export function EmailDetailPane({
       bcc: replyBcc.trim() || undefined,
       files,
       clientToken: tokenRef.current,
+      sensitiveConfirmed,
     };
 
     try {
@@ -989,6 +998,7 @@ export function EmailDetailPane({
 
   return (
     <div className="relative flex h-full w-full flex-1 min-h-0 flex-col overflow-hidden bg-white">
+      {sensitiveDialog}
       {replySuccessVisible && replySuccessPayload && (
         <ComposerSendSuccessLayer
           kind={replySuccessPayload.kind}

@@ -39,12 +39,15 @@ export interface OutboundInput {
   bcc?: string;
   files?: File[];
   clientToken?: string;
+  /** Tipos de datos sensibles que la persona aceptó enviar («card,password»); queda en la bitácora. */
+  sensitiveConfirmed?: string;
 }
 
 function buildForm(input: OutboundInput) {
   const form = new FormData();
   form.append("body", input.body);
   if (input.clientToken) form.append("clientToken", input.clientToken);
+  if (input.sensitiveConfirmed) form.append("sensitiveConfirmed", input.sensitiveConfirmed);
   if (input.bodyHtml) form.append("bodyHtml", input.bodyHtml);
   if (input.cc) form.append("cc", input.cc);
   if (input.bcc) form.append("bcc", input.bcc);
