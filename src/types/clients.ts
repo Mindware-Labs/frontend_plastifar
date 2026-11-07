@@ -126,6 +126,15 @@ export interface DuplicateListResponse {
   groups: DuplicateGroup[];
 }
 
+/** Ficha existente parecida a la que se está escribiendo. */
+export interface SimilarClient {
+  id: number;
+  code: string;
+  name: string;
+  isActive: boolean;
+  signals: DuplicateSignal[];
+}
+
 /** Lo que una fusión movió del duplicado al cliente conservado. */
 export interface ClientMergeCounts {
   tickets: number;

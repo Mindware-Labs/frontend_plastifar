@@ -8,6 +8,7 @@ import type {
   ClientMergeCounts,
   Contact,
   DuplicateListResponse,
+  SimilarClient,
   SaveClientRequest,
   SaveContactRequest,
 } from "../types/clients";
@@ -68,6 +69,10 @@ export const clientsApi = {
   remove: (id: number) => apiRequest<void>(`/api/clients/${id}`, { method: "DELETE" }),
 
   duplicates: () => apiRequest<DuplicateListResponse>("/api/clients/duplicates"),
+
+  /** Fichas que se parecen a lo que se está escribiendo; `excludeId` es la propia al editar. */
+  similar: (query: { name?: string; taxId?: string; email?: string; phone?: string; excludeId?: number }) =>
+    apiRequest<SimilarClient[]>(`/api/clients/similar${toQuery({ ...query })}`),
 
   /** Fusiona `sourceClientId` en `targetId`: el primero queda dado de baja. */
   merge: (targetId: number, sourceClientId: number) =>

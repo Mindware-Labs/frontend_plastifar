@@ -2,11 +2,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import {
   AlertCircle,
   Boxes,
+  CopyCheck,
   Landmark,
   Store,
   Truck,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { SubmitValidationButton } from "../../components/app/SubmitValidationButton";
 import { buildValidationItems, focusFormField } from "../../lib/validationItems";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -26,7 +28,7 @@ import { Modal } from "../../components/ui/Modal";
 import { useModalAnimation } from "../../hooks/useModalAnimation";
 import { formatPhoneNumber } from "../../lib/format";
 import { resolveStaffLabel, searchSalesRepStaff } from "../../lib/lookups";
-import type { Client, ClientType, SaveClientRequest } from "../../types/clients";
+import type { Client, ClientType, DuplicateSignal, SaveClientRequest, SimilarClient } from "../../types/clients";
 import { fieldForServerError, type FieldRule } from "../../lib/serverFieldErrors";
 
 /**
@@ -98,6 +100,23 @@ interface ClientModalProps {
   onSaved: (client: Client) => void;
 }
 
+const SIGNAL_LABELS: Record<DuplicateSignal, string> = {
+  TaxId: "mismo RNC",
+  Email: "mismo correo",
+  Name: "mismo nombre",
+  Phone: "mismo teléfono",
+};
+
+/** Solo se pregunta al servidor cuando hay algo con lo que comparar de verdad. */
+function similarQueryKey(name: string, taxId: string, email: string, phone: string): string | null {
+  const meaningful =
+    name.trim().length >= 4 ||
+    taxId.replace(/\D/g, "").length >= 9 ||
+    email.includes("@") ||
+    phone.replace(/\D/g, "").length >= 10;
+  return meaningful ? JSON.stringify([name.trim(), taxId.trim(), email.trim(), phone.trim()]) : null;
+}
+
 function FormDivider({ title }: { title: string }) {
   return (
     <div className="flex items-center gap-2 pt-2 border-t border-zinc-100 first:border-0 first:pt-0">
@@ -141,6 +160,35 @@ export function ClientModal({ client, onClose, onSaved }: ClientModalProps) {
   const notesValue = useWatch({ control, name: "notes" }) ?? "";
   const clientName = useWatch({ control, name: "name" }) ?? "";
   const clientType = useWatch({ control, name: "type" }) ?? "";
+  const clientTaxId = useWatch({ control, name: "taxId" }) ?? "";
+  const clientEmail = useWatch({ control, name: "email" }) ?? "";
+  const clientPhone = useWatch({ control, name: "phone" }) ?? "";
+
+  // Aviso de posible duplicado: no bloquea, solo ofrece abrir la ficha que ya existe.
+  const similarKey = useDebouncedValue(similarQueryKey(clientName, clientTaxId, clientEmail, clientPhone), 500);
+  const [similar, setSimilar] = useState<{ key: string; items: SimilarClient[] } | null>(null);
+  useEffect(() => {
+    if (similarKey === null) return;
+    const [name, taxId, email, phone] = JSON.parse(similarKey) as string[];
+    let cancelled = false;
+    clientsApi
+      .similar({
+        name: name || undefined,
+        taxId: taxId || undefined,
+        email: email || undefined,
+        phone: phone || undefined,
+        excludeId: client?.id,
+      })
+      .then((items) => {
+        if (!cancelled) setSimilar({ key: similarKey, items });
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [similarKey, client?.id]);
+  // Lo que respondió el servidor para otra consulta ya no aplica a lo que hay escrito.
+  const similarClients = similar !== null && similar.key === similarKey ? similar.items : [];
   const clientFormMissing = useMemo(
     () =>
       buildValidationItems([
@@ -285,6 +333,40 @@ export function ClientModal({ client, onClose, onSaved }: ClientModalProps) {
             />
           </div>
         </div>
+
+        {similarClients.length > 0 && (
+          <div
+            role="status"
+            className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-[12px] leading-relaxed text-amber-900"
+          >
+            <CopyCheck aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+            <div className="min-w-0">
+              <p className="font-semibold">
+                {similarClients.length === 1 ? "Ya existe una ficha parecida" : "Ya existen fichas parecidas"}
+              </p>
+              <ul className="mt-1 space-y-0.5">
+                {similarClients.map((match) => (
+                  <li key={match.id}>
+                    <a
+                      href={`/clientes/${match.id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-mono font-semibold text-amber-950 underline decoration-amber-400 hover:decoration-amber-700"
+                    >
+                      {match.code}
+                    </a>{" "}
+                    {match.name}
+                    {!match.isActive && <span className="text-amber-700"> (inactivo)</span>}
+                    <span className="text-amber-700"> · {match.signals.map((s) => SIGNAL_LABELS[s]).join(", ")}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-1 text-amber-800">
+                Si es el mismo cliente, usa esa ficha en vez de {isEdit ? "repetir sus datos aquí" : "crear otra"}.
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* 2. TIPO DE CLIENTE */}
         <Controller
