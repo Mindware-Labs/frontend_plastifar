@@ -6,6 +6,7 @@ import type {
   StaffOptionResponse,
   EmailBulkAction,
   EmailBulkResponse,
+  EmailBodyResponse,
   EmailDetailResponse,
   EmailFolderCounts,
   EmailListResponse,
@@ -73,6 +74,9 @@ export const emailsApi = {
   markAssignmentSeen: (id: number) => apiRequest<void>(`/api/emails/${id}/assign/seen`, { method: "POST" }),
 
   get: (id: number) => apiRequest<EmailDetailResponse>(`/api/emails/${id}`),
+
+  /** Cuerpo completo de un correo del hilo: el detalle solo trae un extracto de cada uno. */
+  body: (id: number) => apiRequest<EmailBodyResponse>(`/api/emails/${id}/body`),
 
   linkedTasks: (id: number) => apiRequest<EmailLinkedTask[]>(`/api/emails/${id}/tasks`),
 

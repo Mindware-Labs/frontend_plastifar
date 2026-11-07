@@ -11,6 +11,7 @@ import { TaskDetailPage } from "./pages/tasks/TaskDetailPage";
 import { TasksPage } from "./pages/tasks/TasksPage";
 import { ClaimsPage } from "./pages/claims/ClaimsPage";
 import { ClientDetailPage } from "./pages/clients/ClientDetailPage";
+import { ClientDuplicatesPage } from "./pages/clients/ClientDuplicatesPage";
 import { ClientsPage } from "./pages/clients/ClientsPage";
 import { CXDashboard } from "./features/cx-dashboard";
 import { DashboardPage } from "./pages/dashboard/DashboardPage";
@@ -142,6 +143,7 @@ export default function App() {
 
         <Route element={<PermissionRoute permission="clients.read"><Outlet /></PermissionRoute>}>
           <Route path="/clientes" element={<ClientsPage />} />
+          <Route path="/clientes/duplicados" element={<ClientDuplicatesPage />} />
           <Route path="/clientes/:id" element={<ClientDetailPage section="datos" />} />
           <Route path="/clientes/:id/actividad" element={<ClientDetailPage section="actividad" />} />
           <Route path="/clientes/:id/contactos" element={<ClientDetailPage section="contactos" />} />

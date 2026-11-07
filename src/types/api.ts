@@ -307,6 +307,18 @@ export interface EmailThreadMessageResponse {
   authFailed: boolean;
   /** Bandeja | Tickets. En un entrante, el modulo del envio que el cliente contesto. */
   origin: string;
+  /** En el hilo del detalle el cuerpo no viaja: indica si hay HTML que pedir a /body. */
+  hasHtml?: boolean;
+  /** El texto llega recortado al extracto; el completo se pide a /body. */
+  textTruncated?: boolean;
+}
+
+/** GET /api/emails/{id}/body: el cuerpo completo de un correo del hilo. */
+export interface EmailBodyResponse {
+  id: number;
+  bodyHtml: string | null;
+  bodyText: string;
+  attachments: EmailAttachmentResponse[];
 }
 
 /** Respuesta paginada de la bandeja (GET /api/emails). */

@@ -1,4 +1,4 @@
-import { Ban, Building2, CheckCircle2, Pencil, Plus, Ticket, Trash2, UserCheck, UserCog, Users } from "lucide-react";
+import { Ban, Building2, CheckCircle2, Pencil, Plus, ScanSearch, Ticket, Trash2, UserCheck, UserCog, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { clientsApi, type ClientQuery } from "../../api/clients";
@@ -403,12 +403,18 @@ export function ClientsPage() {
           </HeaderCounts>
         }
         action={
-          canWrite && (
-            <Button size="sm" onClick={() => setModal("nuevo")}>
-              <Plus className="h-[15px] w-[15px]" />
-              Nuevo cliente
+          <div className="flex items-center gap-2">
+            <Button size="sm" variant="secondary" onClick={() => navigate("/clientes/duplicados")}>
+              <ScanSearch className="h-[15px] w-[15px]" />
+              Posibles duplicados
             </Button>
-          )
+            {canWrite && (
+              <Button size="sm" onClick={() => setModal("nuevo")}>
+                <Plus className="h-[15px] w-[15px]" />
+                Nuevo cliente
+              </Button>
+            )}
+          </div>
         }
       />
 

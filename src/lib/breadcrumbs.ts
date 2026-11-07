@@ -92,6 +92,10 @@ const detailPatterns: BreadcrumbPattern[] = [
     build: (name) => [{ label: "Clientes", to: "/clientes" }, { label: name ?? "Cliente" }],
   },
   {
+    path: "/clientes/duplicados",
+    build: () => [{ label: "Clientes", to: "/clientes" }, { label: "Posibles duplicados" }],
+  },
+  {
     path: "/clientes/:id/actividad",
     build: (name, { id }) => [
       { label: "Clientes", to: "/clientes" },

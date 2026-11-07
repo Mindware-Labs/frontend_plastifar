@@ -5,7 +5,9 @@ import type {
   Client,
   ClientDetailResponse,
   ClientListResponse,
+  ClientMergeCounts,
   Contact,
+  DuplicateListResponse,
   SaveClientRequest,
   SaveContactRequest,
 } from "../types/clients";
@@ -64,6 +66,15 @@ export const clientsApi = {
   activate: (id: number) => apiRequest<void>(`/api/clients/${id}/activate`, { method: "POST" }),
 
   remove: (id: number) => apiRequest<void>(`/api/clients/${id}`, { method: "DELETE" }),
+
+  duplicates: () => apiRequest<DuplicateListResponse>("/api/clients/duplicates"),
+
+  /** Fusiona `sourceClientId` en `targetId`: el primero queda dado de baja. */
+  merge: (targetId: number, sourceClientId: number) =>
+    apiRequest<ClientMergeCounts>(`/api/clients/${targetId}/merge`, {
+      method: "POST",
+      body: JSON.stringify({ sourceClientId }),
+    }),
 
   bulkReassignSalesRep: (data: BulkReassignSalesRepRequest) =>
     apiRequest<BulkReassignSalesRepResponse>("/api/clients/bulk/sales-rep", {

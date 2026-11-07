@@ -99,3 +99,42 @@ export interface BulkReassignSalesRepResponse {
   updated: number;
 }
 
+/** Qué comparten los clientes de un grupo, del indicio más fuerte al más débil. */
+export type DuplicateSignal = "TaxId" | "Email" | "Name" | "Phone";
+
+export interface DuplicateClientRow {
+  id: number;
+  code: string;
+  name: string;
+  taxId: string | null;
+  phone: string | null;
+  email: string | null;
+  isActive: boolean;
+  createdAt: string;
+  ticketCount: number;
+  contactCount: number;
+}
+
+export interface DuplicateGroup {
+  signals: DuplicateSignal[];
+  clients: DuplicateClientRow[];
+}
+
+export interface DuplicateListResponse {
+  /** Grupos encontrados; `groups` trae como mucho los 200 primeros. */
+  total: number;
+  groups: DuplicateGroup[];
+}
+
+/** Lo que una fusión movió del duplicado al cliente conservado. */
+export interface ClientMergeCounts {
+  tickets: number;
+  tasks: number;
+  discrepancyLines: number;
+  withdrawals: number;
+  correctiveActionSheets: number;
+  creditRequests: number;
+  contactsMoved: number;
+  contactsMerged: number;
+}
+

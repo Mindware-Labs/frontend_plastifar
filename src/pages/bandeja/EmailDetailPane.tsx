@@ -48,6 +48,7 @@ import {
 import type {
   ComposingPresence,
   EmailAttachmentResponse,
+  EmailBodyResponse,
   EmailDetailResponse,
   EmailNoteResponse,
 } from "../../types/api";
@@ -644,6 +645,27 @@ export function EmailDetailPane({
     };
   }, [openReplyId]);
 
+  // El hilo trae solo un extracto de cada correo: el cuerpo se pide al abrirlo y se guarda por id.
+  const [replyBodies, setReplyBodies] = useState<Record<number, EmailBodyResponse | "error">>({});
+  useEffect(() => {
+    if (openReplyId === null || replyBodies[openReplyId] !== undefined) return;
+    const message = email?.thread?.find((m) => m.id === openReplyId);
+    if (!message || message.bodyHtml || (!message.hasHtml && !message.textTruncated)) return;
+
+    let cancelled = false;
+    emailsApi
+      .body(openReplyId)
+      .then((body) => {
+        if (!cancelled) setReplyBodies((current) => ({ ...current, [openReplyId]: body }));
+      })
+      .catch(() => {
+        if (!cancelled) setReplyBodies((current) => ({ ...current, [openReplyId]: "error" }));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [openReplyId, replyBodies, email]);
+
   async function handleReply() {
     if (!email || sending || isCelebrating || !replyReady) return;
     setSending(true);
@@ -948,6 +970,16 @@ export function EmailDetailPane({
   // El correo abierto ya se ve completo arriba: en la tira va el resto de la conversacion.
   const others = thread.filter((message) => message.id !== email.id);
   const openReply = thread.find((message) => message.id === openReplyId) ?? null;
+  // Lo enviado desde aquí ya trae su cuerpo; lo demás espera la respuesta de /body.
+  const fetchedReplyBody = openReply ? replyBodies[openReply.id] : undefined;
+  const loadedReplyBody = fetchedReplyBody && fetchedReplyBody !== "error" ? fetchedReplyBody : null;
+  const openReplyNeedsBody =
+    openReply !== null && !openReply.bodyHtml && Boolean(openReply.hasHtml || openReply.textTruncated);
+  const openReplyLoading = openReplyNeedsBody && fetchedReplyBody === undefined;
+  const openReplyFailed = openReplyNeedsBody && fetchedReplyBody === "error";
+  const openReplyHtml = openReply?.bodyHtml ?? loadedReplyBody?.bodyHtml ?? null;
+  const openReplyText = loadedReplyBody?.bodyText ?? openReply?.bodyText ?? "";
+  const openReplyAttachments = loadedReplyBody?.attachments ?? openReply?.attachments ?? [];
   const threadHistoryCollapsible = others.length >= THREAD_HISTORY_COLLAPSE_AT;
   const threadHistoryHiddenCount = Math.max(0, others.length - THREAD_HISTORY_COLLAPSED_VISIBLE);
   const visibleThreadOthers =
@@ -1596,22 +1628,48 @@ export function EmailDetailPane({
               </div>
             )}
 
-            {openReply.bodyHtml ? (
+            {openReplyLoading ? (
+              <div className="min-h-0 flex-1 space-y-2 px-4 py-3" aria-busy="true">
+                <div className="h-3 w-3/4 animate-pulse rounded bg-fill" />
+                <div className="h-3 w-full animate-pulse rounded bg-fill" />
+                <div className="h-3 w-2/3 animate-pulse rounded bg-fill" />
+              </div>
+            ) : openReplyFailed ? (
+              <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
+                <div className="mb-2 flex items-center gap-2 text-[12px] text-brand-gray">
+                  <span>No se pudo cargar el correo completo; abajo va un extracto.</span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setReplyBodies((current) => {
+                        const next = { ...current };
+                        delete next[openReply.id];
+                        return next;
+                      })
+                    }
+                    className="font-medium text-brand-red hover:underline"
+                  >
+                    Reintentar
+                  </button>
+                </div>
+                <div className="whitespace-pre-wrap text-[13px] leading-relaxed text-ink">{openReply.bodyText}</div>
+              </div>
+            ) : openReplyHtml ? (
               <EmailBodyFrame
                 key={openReply.id}
-                html={openReply.bodyHtml}
+                html={openReplyHtml}
                 title={`Correo de ${openReply.fromEmail}`}
                 className="min-h-0 flex-1"
               />
             ) : (
               <div className="min-h-0 flex-1 overflow-y-auto whitespace-pre-wrap px-4 py-3 text-[13px] leading-relaxed text-ink">
-                {openReply.bodyText}
+                {openReplyText}
               </div>
             )}
 
-            {openReply.attachments.length > 0 && (
+            {openReplyAttachments.length > 0 && (
               <div className="flex shrink-0 flex-wrap gap-1.5 border-t border-line px-4 py-2">
-                {openReply.attachments.map((attachment, position) => (
+                {openReplyAttachments.map((attachment, position) => (
                   <button
                     key={attachment.id}
                     type="button"
@@ -1619,7 +1677,7 @@ export function EmailDetailPane({
                     onClick={() =>
                       openAttachment({
                         emailId: openReply.id,
-                        attachments: openReply.attachments,
+                        attachments: openReplyAttachments,
                         index: position,
                       })
                     }

@@ -122,9 +122,14 @@ async function readError(response: Response): Promise<ApiError> {
   const retryAfter = body?.retryAfterSeconds ?? (Number.isFinite(header) && header > 0 ? header : undefined);
   const error = new ApiError(response.status, message, body?.code, retryAfter);
 
-  // Cualquier endpoint puede informar el bloqueo (login, recuperacion o una sesion desde una IP bloqueada).
-  if (isAuthLockout(error)) authLockout.lockFor(error.retryAfterSeconds);
+  // Cualquier endpoint puede informar el bloqueo; con el correo de la sesion, recargar vuelve a consultar el de su cuenta.
+  if (isAuthLockout(error)) authLockout.lockFor(error.retryAfterSeconds, sessionEmail());
   return error;
+}
+
+function sessionEmail(): string | undefined {
+  const token = tokenStore.getAccessToken();
+  return (token && decodeAccessToken(token)?.email) || undefined;
 }
 
 /** Arma el query string omitiendo lo vacio, para no enviar filtros sin valor. */
