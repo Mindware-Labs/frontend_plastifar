@@ -1,7 +1,7 @@
 import { Check } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { prefersReducedMotion } from "../../../hooks/motion";
-import { APPLE_LIST_ENTER_MS, APPLE_LIST_EXIT_MS } from "../../../hooks/useAppleListMotion";
+import { prefersReducedMotion } from "../../../../hooks/motion";
+import { APPLE_LIST_ENTER_MS, APPLE_LIST_EXIT_MS } from "../../../../hooks/useAppleListMotion";
 import type { UpdateCategory } from "./ticketTransitions";
 
 interface TicketUpdateStepNavProps {

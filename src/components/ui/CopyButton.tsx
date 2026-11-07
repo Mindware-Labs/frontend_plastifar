@@ -2,18 +2,21 @@ import { Check, Copy } from "lucide-react";
 import { useState } from "react";
 
 const baseClass =
-  "inline-flex h-5 w-5 items-center justify-center rounded text-faint hover:text-zinc-700 hover:bg-zinc-100 transition-colors";
+  "inline-flex h-5 w-5 items-center justify-center rounded hover:text-zinc-700 hover:bg-zinc-100 transition-colors";
 
 interface CopyButtonProps {
   text: string;
   label?: string;
+  /** Color del icono en reposo; por defecto `text-faint`. */
+  toneClassName?: string;
   /** Clases que se suman al final de las base (p. ej. "cursor-pointer"). */
   className?: string;
 }
 
 /** Copia el texto al portapapeles y muestra un check durante 1,5 s. */
-export function CopyButton({ text, label = "Copiar", className }: CopyButtonProps) {
+export function CopyButton({ text, label = "Copiar", toneClassName = "text-faint", className }: CopyButtonProps) {
   const [copied, setCopied] = useState(false);
+  const toned = `${baseClass} ${toneClassName}`;
 
   return (
     <button
@@ -25,7 +28,7 @@ export function CopyButton({ text, label = "Copiar", className }: CopyButtonProp
         setCopied(true);
         setTimeout(() => setCopied(false), 1500);
       }}
-      className={className ? `${baseClass} ${className}` : baseClass}
+      className={className ? `${toned} ${className}` : toned}
     >
       {copied ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
     </button>

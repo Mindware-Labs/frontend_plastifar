@@ -1,4 +1,4 @@
-import { ComposerSendSuccessLayer } from "../../bandeja/ComposerSendSuccessLayer";
+import { ComposerSendSuccessLayer } from "../../../bandeja/ComposerSendSuccessLayer";
 import { ticketUpdateCelebrationCopy } from "./ticketNotifyClient";
 import type { UpdateCategory } from "./ticketTransitions";
 
