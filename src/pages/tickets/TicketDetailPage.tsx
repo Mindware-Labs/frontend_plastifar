@@ -426,6 +426,8 @@ export function TicketDetailPage() {
     }
   }, [searchParams]);
   const [tasksCount, setTasksCount] = useState(0);
+  // Las que impiden solucionar o cancelar; la API además cuenta las tareas independientes ligadas.
+  const [openTasksCount, setOpenTasksCount] = useState(0);
   const [viewingDocumentForm, setViewingDocumentForm] = useState<RegisteredFormItem | null>(null);
 
   useEffect(() => {
@@ -577,6 +579,7 @@ export function TicketDetailPage() {
       setTicket(ticketData);
       if (tasksData) {
         setTasksCount(tasksData.length);
+        setOpenTasksCount(tasksData.filter((t) => t.status === "Pendiente" || t.status === "EnProgreso").length);
       }
     } catch (err) {
       if (seq !== refreshSeq.current) return;
@@ -935,8 +938,16 @@ export function TicketDetailPage() {
           short: "una opción",
           valid: updateTargetStatus.length > 0,
         },
+        {
+          id: "update-status-radiogroup",
+          label: `Hay ${openTasksCount} ${openTasksCount === 1 ? "tarea abierta" : "tareas abiertas"}: complétalas o elimínalas antes de cerrar el ticket`,
+          short: "cerrar las tareas",
+          valid:
+            openTasksCount === 0 ||
+            (updateTargetStatus !== "Solucionado" && updateTargetStatus !== "Cancelado"),
+        },
       ]),
-    [updateTargetStatus],
+    [updateTargetStatus, openTasksCount],
   );
 
   const updateStatusVerdictStep2Missing = useMemo(
@@ -2135,7 +2146,7 @@ export function TicketDetailPage() {
                     <div className="min-w-0 flex-1">
                       <TicketTasksTab
                         ticketId={ticket.id}
-                        isClosed={isClosed}
+                        isClosed={isClosed || isSolucionado}
                         assignableStaff={assignableStaff}
                         currentStaffId={user?.staffId ?? 0}
                         canCreateTask={canCreateTask}
