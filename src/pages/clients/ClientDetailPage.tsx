@@ -58,11 +58,12 @@ import { PriorityCell, StatusCell } from "../tickets/ticketCells";
 import { TicketSummaryDrawer } from "../tickets/TicketSummaryDrawer";
 import { useEnterpriseListReturnRestore } from "../../hooks/useEnterpriseListReturnRestore";
 import { captureListScrollY, navigateToTicketFullView } from "../../lib/enterpriseListReturn";
+import { ClientActivityPanel } from "./ClientActivityPanel";
 import { ClientModal } from "./ClientModal";
 import { ContactModal } from "./ContactModal";
 
 interface ClientDetailPageProps {
-  section: "datos" | "contactos" | "historial";
+  section: "datos" | "actividad" | "contactos" | "historial";
 }
 
 type ContactChipKey = "todos" | "activos" | "inactivos";
@@ -161,7 +162,8 @@ export function ClientDetailPage({ section }: ClientDetailPageProps) {
   const ticketsLoading = ticketPage === null || ticketsStale;
   const ticketRows = ticketsStale ? [] : (ticketPage?.items ?? []);
   const ticketCounts = ticketPage?.counts;
-  const totalTickets = ticketCounts?.all ?? ticketPage?.total ?? client?.ticketCount ?? 0;
+  // Sin caer en client.ticketCount: ese cuenta todos los tickets y la lista solo los que puedes ver.
+  const totalTickets = ticketCounts?.all ?? ticketPage?.total ?? null;
 
   const navigate = useNavigate();
 
@@ -346,8 +348,12 @@ export function ClientDetailPage({ section }: ClientDetailPageProps) {
 
   const sections = [
     { label: "Datos", to: `/clientes/${id}` },
+    { label: "Actividad", to: `/clientes/${id}/actividad` },
     { label: `Contactos (${totalContacts})`, to: `/clientes/${id}/contactos` },
-    { label: `Historial de tickets (${totalTickets})`, to: `/clientes/${id}/historial` },
+    {
+      label: totalTickets === null ? "Historial de tickets" : `Historial de tickets (${totalTickets})`,
+      to: `/clientes/${id}/historial`,
+    },
   ];
 
   if (error !== null && client === null) {
@@ -726,7 +732,7 @@ export function ClientDetailPage({ section }: ClientDetailPageProps) {
                         className="p-2.5 rounded-lg bg-zinc-50 hover:bg-zinc-100/80 border border-zinc-100 transition-colors block"
                       >
                         <div className="font-heading text-[18px] font-bold text-zinc-900 tabular-nums">
-                          {totalTickets}
+                          {totalTickets ?? "…"}
                         </div>
                         <div className="text-[11px] font-medium text-zinc-500 mt-0.5">
                           Tickets
@@ -966,6 +972,15 @@ export function ClientDetailPage({ section }: ClientDetailPageProps) {
             </>
           )}
 
+          {section === "actividad" && (
+            <ClientActivityPanel
+              key={client.id}
+              clientId={client.id}
+              ticketsOpen={ticketCounts?.open ?? null}
+              ticketsTotal={totalTickets}
+            />
+          )}
+
           {section === "historial" && (
             <>
               {ticketsError !== null && (
@@ -1001,9 +1016,9 @@ export function ClientDetailPage({ section }: ClientDetailPageProps) {
                       className="inline-flex h-8 items-center gap-0.5 rounded-lg border border-zinc-200 bg-zinc-50 p-0.5"
                     >
                       {[
-                        { key: "todos" as const, label: "Todos", count: ticketCounts?.all ?? totalTickets },
+                        { key: "todos" as const, label: "Todos", count: totalTickets ?? 0 },
                         { key: "abiertos" as const, label: "Abiertos", count: ticketCounts?.open ?? 0 },
-                        { key: "cerrados" as const, label: "Cerrados", count: (ticketCounts?.all ?? totalTickets) - (ticketCounts?.open ?? 0) },
+                        { key: "cerrados" as const, label: "Cerrados", count: (totalTickets ?? 0) - (ticketCounts?.open ?? 0) },
                       ].map(({ key, label, count }) => {
                         const isActive = ticketChip === key;
                         return (

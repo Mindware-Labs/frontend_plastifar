@@ -6,14 +6,36 @@ import {
   readPrefs,
   showArrival,
   showAssignment,
+  showStoredNotification,
   showTicketAssignment,
   showTicketSlaAlert,
 } from "../../lib/notifications";
 
-/** Escucha eventos en vivo de correos y tickets para notificaciones. */
+/** Escucha eventos en vivo de correos, tickets y tareas para notificaciones. */
 export function InboxAlerts() {
-  const { onInboxReceived, onInboxAssigned, onTicketAssigned, onTicketSlaAlert } = useEmailCounts();
+  const { onInboxReceived, onInboxAssigned, onTicketAssigned, onTicketSlaAlert, onNotification } =
+    useEmailCounts();
   const navigate = useNavigate();
+
+  // Sin evento propio en vivo: suenan la asignación de tareas y el escalamiento que recibe el responsable.
+  useEffect(
+    () =>
+      onNotification((notice) => {
+        if (notice.kind !== "TaskAssigned" && notice.kind !== "TicketEscalated") return;
+
+        const prefs = readPrefs();
+        if (prefs.sound) playChime();
+
+        const away = document.visibilityState !== "visible" || !document.hasFocus();
+        if (prefs.desktop && away) {
+          showStoredNotification(notice, () => {
+            window.focus();
+            navigate(notice.link);
+          });
+        }
+      }),
+    [onNotification, navigate],
+  );
 
   useEffect(
     () =>

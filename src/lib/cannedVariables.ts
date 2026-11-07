@@ -5,6 +5,8 @@ export interface CannedVariableContext {
   agentName?: string | null;
   agentEmail?: string | null;
   ticketId?: number | null;
+  /** Número visible del ticket; si falta se deriva del Id. */
+  ticketNumber?: string | null;
 }
 
 export interface CannedVariableDefinition {
@@ -23,6 +25,13 @@ export const CANNED_VARIABLES: CannedVariableDefinition[] = [
     hint: "Se sustituye por el correo real del destinatario",
     example: "cliente@empresa.com",
     legacyLabels: ["Correo cliente", "Correo del cliente", "Email del cliente"],
+  },
+  {
+    token: "{cliente.nombre}",
+    label: "Nombre cliente",
+    hint: "Se sustituye por el nombre del destinatario (o su correo si no hay nombre)",
+    example: "María Pérez",
+    legacyLabels: ["Nombre cliente", "Nombre del cliente"],
   },
   {
     token: "{agente.nombre}",
@@ -53,7 +62,7 @@ export const CANNED_VARIABLES: CannedVariableDefinition[] = [
     token: "{ticket.numero}",
     label: "Ticket",
     hint: "Se sustituye por el número de ticket vinculado al hilo",
-    example: "#1042",
+    example: "PLT-001042",
     legacyLabels: ["Ticket", "N° ticket", "Número de ticket", "N° pedido"],
   },
 ];
@@ -65,10 +74,9 @@ const KEY_ALIASES: Record<string, string> = {
   "correo_cliente": "cliente.correo",
   "email.cliente": "cliente.correo",
   "email_cliente": "cliente.correo",
-  "cliente.nombre": "cliente.correo",
-  "cliente.name": "cliente.correo",
-  "nombre.cliente": "cliente.correo",
-  "nombre_cliente": "cliente.correo",
+  "cliente.name": "cliente.nombre",
+  "nombre.cliente": "cliente.nombre",
+  "nombre_cliente": "cliente.nombre",
   "agente.email": "agente.correo",
   "agente.mail": "agente.correo",
   "correo.agente": "agente.correo",
@@ -122,9 +130,10 @@ function formatToday(): string {
   }).format(new Date());
 }
 
+// Mismo formato que TicketNumbers.FromId en la API.
 function formatTicketNumber(ticketId?: number | null): string {
   if (ticketId == null) return "";
-  return `#${ticketId}`;
+  return `PLT-${String(ticketId).padStart(6, "0")}`;
 }
 
 export function resolveCannedVariable(keyOrToken: string, ctx: CannedVariableContext): string | undefined {
@@ -132,6 +141,8 @@ export function resolveCannedVariable(keyOrToken: string, ctx: CannedVariableCon
   switch (normalized) {
     case "cliente.correo":
       return ctx.contactEmail?.trim() || undefined;
+    case "cliente.nombre":
+      return ctx.contactName?.trim() || ctx.contactEmail?.trim() || undefined;
     case "agente.nombre":
       return ctx.agentName?.trim() || undefined;
     case "agente.correo":
@@ -139,7 +150,7 @@ export function resolveCannedVariable(keyOrToken: string, ctx: CannedVariableCon
     case "fecha.hoy":
       return formatToday();
     case "ticket.numero":
-      return ctx.ticketId != null ? formatTicketNumber(ctx.ticketId) : undefined;
+      return ctx.ticketNumber?.trim() || (ctx.ticketId != null ? formatTicketNumber(ctx.ticketId) : undefined);
     default:
       return undefined;
   }
@@ -193,6 +204,18 @@ export function replaceRecipientVariablesInText(
     }
     for (const candidate of emailCandidates) {
       out = out.replace(new RegExp(escapeRegExp(candidate), "g"), nextEmail);
+    }
+  }
+
+  const nextName = nextCtx.contactName?.trim();
+  if (nextName) {
+    const nameCandidates = new Set<string>(["Nombre cliente"]);
+    const prevName = prevCtx?.contactName?.trim();
+    if (prevName && prevName !== nextName && prevName !== prevCtx?.contactEmail?.trim()) {
+      nameCandidates.add(prevName);
+    }
+    for (const candidate of nameCandidates) {
+      out = out.replace(new RegExp(escapeRegExp(candidate), "g"), nextName);
     }
   }
 
@@ -287,6 +310,7 @@ export function buildCannedVariableContext(input: {
   contactName?: string | null;
   contactEmail?: string | null;
   ticketId?: number | null;
+  ticketNumber?: string | null;
 }): CannedVariableContext {
   const agentName = [input.user?.firstName, input.user?.lastName].filter(Boolean).join(" ").trim();
   return {
@@ -295,5 +319,6 @@ export function buildCannedVariableContext(input: {
     agentName: agentName || undefined,
     agentEmail: input.user?.email,
     ticketId: input.ticketId,
+    ticketNumber: input.ticketNumber,
   };
 }

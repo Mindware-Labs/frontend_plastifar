@@ -553,7 +553,7 @@ export function StaffDetailSkeleton({ section = "datos" }: { section?: "datos" |
 export function ClientDetailSkeleton({
   section = "datos",
 }: {
-  section?: "datos" | "contactos" | "historial";
+  section?: "datos" | "actividad" | "contactos" | "historial";
 }) {
   const cardHead = (delay: number, width = "w-28") => (
     <div className="flex items-center justify-between border-b border-zinc-100 bg-zinc-50/50 px-4 py-2.5">

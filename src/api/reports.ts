@@ -27,6 +27,51 @@ export interface QualityReport {
   };
 }
 
+/** Un plazo de SLA: `compliance` es null cuando ningún ticket lo cumplió ni lo venció todavía. */
+export interface SlaDeadline {
+  met: number;
+  breached: number;
+  pending: number;
+  compliance: number | null;
+  averageHours: number | null;
+}
+
+/** Cifras de SLA de un grupo (total, un departamento o un motivo) de los tickets creados en el período. */
+export interface SlaRow {
+  id: number | null;
+  name: string;
+  tickets: number;
+  cancelled: number;
+  firstResponse: SlaDeadline & { responded: number };
+  resolution: SlaDeadline & { resolved: number };
+  waiting: { tickets: number; now: number; hours: number; averageHours: number | null };
+}
+
+export interface SlaReport {
+  range: { from: string; to: string };
+  /** true cuando solo cuenta los departamentos que quien consulta puede ver. */
+  scoped: boolean;
+  totals: SlaRow;
+  byDepartment: SlaRow[];
+  byTopic: SlaRow[];
+}
+
+export interface VerdictCount {
+  id: number | null;
+  name: string;
+  count: number;
+}
+
+/** Tickets resueltos en el período, por veredicto y por motivo. */
+export interface VerdictsReport {
+  range: { from: string; to: string };
+  scoped: boolean;
+  resolved: number;
+  withoutVerdict: number;
+  byVerdict: VerdictCount[];
+  byTopic: { id: number | null; name: string; resolved: number; verdicts: VerdictCount[] }[];
+}
+
 /** Lo que acota un reporte de Calidad ademas del rango de fechas. */
 export interface QualityFilters {
   clientId?: number;
@@ -135,6 +180,11 @@ export const reportsApi = {
 
   clients: (filters: ClientsFilters = {}) =>
     apiRequest<ClientsReport>(`/api/reports/clients${toQuery({ ...filters })}`),
+
+  sla: (from: string, to: string) => apiRequest<SlaReport>(`/api/reports/sla${toQuery({ from, to })}`),
+
+  verdicts: (from: string, to: string) =>
+    apiRequest<VerdictsReport>(`/api/reports/verdicts${toQuery({ from, to })}`),
 
   audit: (from: string, to: string, page: number, pageSize: number) =>
     apiRequest<AuditReport>(`/api/reports/audit${toQuery({ from, to, page, pageSize })}`),

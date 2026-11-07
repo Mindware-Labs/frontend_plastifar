@@ -10,6 +10,8 @@ import {
   type AuditSliceReport,
   type ClientsReport,
   type QualityReport,
+  type SlaReport,
+  type VerdictsReport,
 } from "../../api/reports";
 import { ModuleHeader } from "../../components/app/ModuleHeader";
 import { useActionErrorReceipt, useLoadErrorReceipt } from "../../hooks/useNoticeReceipts";
@@ -20,7 +22,7 @@ import { usePermissions } from "../../hooks/usePermissions";
 import { REPORT_CATALOG, type ReportDefinition } from "../../types/reports";
 import type { ProductLine } from "../../types/settings";
 import { ReportFilters, type ReferenceData, type ReportCriteria } from "./ReportFilters";
-import { AuditSliceResult, ClientsResult, QualityResult } from "./results";
+import { AuditSliceResult, ClientsResult, QualityResult, SlaResult, VerdictsResult } from "./results";
 import { defaultRange } from "./useDateRange";
 
 /**
@@ -66,6 +68,8 @@ const CLIENT_TYPES = ["Distribuidor", "Mayorista", "Detallista", "Institucional"
 type Payload =
   | { kind: "quality"; data: QualityReport }
   | { kind: "clients"; data: ClientsReport }
+  | { kind: "sla"; data: SlaReport }
+  | { kind: "verdicts"; data: VerdictsReport }
   | { kind: "audit"; data: AuditReport | AuditSliceReport };
 
 function findReport(id: string | null): ReportDefinition {
@@ -137,7 +141,18 @@ export function ReportsPage() {
       setHasRun(true);
 
       const run = (): Promise<Payload> => {
+        // Vive en la familia Calidad pero agrega tickets, no HCA.
+        if (target.id === "veredictos-por-motivo") {
+          return reportsApi
+            .verdicts(values.from, values.to)
+            .then((data) => ({ kind: "verdicts", data }) as Payload);
+        }
+
         switch (target.family) {
+          case "sla":
+            return reportsApi
+              .sla(values.from, values.to)
+              .then((data) => ({ kind: "sla", data }) as Payload);
           case "calidad":
             return reportsApi
               .quality(values.from, values.to, {
@@ -352,6 +367,12 @@ export function ReportsPage() {
               <QualityResult report={report} data={payload.data} criteria={criteria} />
             )}
             {payload?.kind === "clients" && <ClientsResult report={report} data={payload.data} />}
+            {payload?.kind === "sla" && (
+              <SlaResult report={report} data={payload.data} criteria={criteria} />
+            )}
+            {payload?.kind === "verdicts" && (
+              <VerdictsResult report={report} data={payload.data} criteria={criteria} />
+            )}
             {payload?.kind === "audit" && (
               <>
                 <AuditSliceResult report={report} data={payload.data} criteria={criteria} />

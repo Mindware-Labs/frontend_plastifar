@@ -273,6 +273,8 @@ export interface EmailDetailResponse {
   assignedStaffId: number | null;
   assignedStaffName: string | null;
   starred: boolean;
+  /** Número visible del ticket vinculado (PLT-… u OST-… si vino del sistema anterior). */
+  ticketNumber?: string | null;
   /** spf=/dkim=/dmarc= tal como los resumió el proveedor. Null si no llegó la cabecera. */
   authResult: string | null;
   /** true si spf, dkim o dmarc marcaron fail: el remitente podría estar suplantado. */
@@ -983,8 +985,14 @@ export type NotificationKind =
   | "TicketReply"
   | "TicketSlaWarning"
   | "TicketSlaBreach"
+  | "TicketEscalated"
   | "EmailAssigned"
-  | "EmailReceived";
+  | "EmailReceived"
+  | "TaskAssigned"
+  | "TaskComment"
+  | "TaskCompleted"
+  | "TaskCancelled"
+  | "TaskReopened";
 
 /** Notificación guardada para la persona conectada. */
 export interface AppNotification {

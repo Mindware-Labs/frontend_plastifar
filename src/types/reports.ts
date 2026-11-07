@@ -82,12 +82,12 @@ export const REPORT_CATALOG: ReportDefinition[] = [
   { id: "carga-por-agente", family: "operacion", name: "Carga por agente", description: "Tickets abiertos que tiene cada persona hoy.", blockedBy: TICKETS, filters: [] },
   { id: "tickets-por-vencer", family: "operacion", name: "Tickets por vencer", description: "Dentro del margen de SLA, pero cerca del límite.", blockedBy: TICKETS, filters: [] },
   { id: "tickets-vencidos", family: "operacion", name: "Tickets vencidos", description: "Ya pasaron su fecha de compromiso.", blockedBy: TICKETS, filters: [] },
-  // SLA y tiempos (5) — el ticket todavia no guarda fechas de compromiso.
-  { id: "cumplimiento-primera-respuesta", family: "sla", name: "Cumplimiento de primera respuesta", description: "% de tickets respondidos dentro del compromiso.", blockedBy: TICKETS, filters: [] },
-  { id: "cumplimiento-resolucion", family: "sla", name: "Cumplimiento de resolución", description: "% de tickets resueltos dentro del compromiso.", blockedBy: TICKETS, filters: [] },
-  { id: "tiempo-medio-primera-respuesta", family: "sla", name: "Tiempo medio de primera respuesta", description: "Promedio real, en horario laboral.", blockedBy: TICKETS, filters: [] },
-  { id: "tiempo-medio-resolucion", family: "sla", name: "Tiempo medio de resolución", description: "Promedio real, en horario laboral.", blockedBy: TICKETS, filters: [] },
-  { id: "tiempo-espera-cliente", family: "sla", name: "Tiempo acumulado en espera del cliente", description: "El tiempo que no cuenta contra el agente.", blockedBy: TICKETS, filters: [] },
+  // SLA y tiempos (5) — los cinco salen de /api/reports/sla sobre los tickets creados en el período.
+  { id: "cumplimiento-primera-respuesta", family: "sla", name: "Cumplimiento de primera respuesta", description: "% de tickets respondidos dentro del compromiso.", blockedBy: null, filters: ["range"] },
+  { id: "cumplimiento-resolucion", family: "sla", name: "Cumplimiento de resolución", description: "% de tickets resueltos dentro del compromiso.", blockedBy: null, filters: ["range"] },
+  { id: "tiempo-medio-primera-respuesta", family: "sla", name: "Tiempo medio de primera respuesta", description: "Promedio en horas de reloj desde la creación.", blockedBy: null, filters: ["range"] },
+  { id: "tiempo-medio-resolucion", family: "sla", name: "Tiempo medio de resolución", description: "Promedio en horas de reloj, sin la espera del cliente.", blockedBy: null, filters: ["range"] },
+  { id: "tiempo-espera-cliente", family: "sla", name: "Tiempo acumulado en espera del cliente", description: "El tiempo que no cuenta contra el agente.", blockedBy: null, filters: ["range"] },
   // Productividad (4)
   { id: "resueltos-por-agente", family: "productividad", name: "Resueltos por agente", description: "Volumen cerrado por persona en el período.", blockedBy: TICKETS, filters: [] },
   { id: "resueltos-por-departamento", family: "productividad", name: "Resueltos por departamento", description: "Volumen cerrado por cola en el período.", blockedBy: TICKETS, filters: [] },
@@ -100,6 +100,7 @@ export const REPORT_CATALOG: ReportDefinition[] = [
   { id: "creditos-emitidos", family: "calidad", name: "Notas de crédito emitidas y monto acumulado", description: "Cuánto se ha acreditado y por qué.", blockedBy: null, filters: ["range", "client"] },
   { id: "reclamaciones-por-motivo", family: "calidad", name: "Reclamaciones por motivo", description: "Qué tipo de reclamo pesa más.", blockedBy: TICKETS, filters: [] },
   { id: "reclamaciones-por-linea", family: "calidad", name: "Reclamaciones por línea de producto", description: "Qué línea concentra más no conformidades.", blockedBy: TICKETS, filters: [] },
+  { id: "veredictos-por-motivo", family: "calidad", name: "Veredictos de cierre por motivo", description: "Con qué veredicto se resuelve cada motivo.", blockedBy: null, filters: ["range"] },
   // Clientes (4 del plan + cartera por territorio) — sin rango: es una foto.
   { id: "actividad-vendedor", family: "clientes", name: "Actividad por vendedor", description: "Cartera asignada a cada vendedor activo.", blockedBy: null, filters: ["salesRep", "clientType", "activeOnly"] },
   { id: "ranking-volumen", family: "clientes", name: "Ranking por volumen de tickets", description: "Quién abre más solicitudes.", blockedBy: TICKETS, filters: [] },

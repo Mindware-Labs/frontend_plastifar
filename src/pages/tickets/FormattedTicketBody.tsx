@@ -1,4 +1,5 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
+import { splitTextQuote } from "../../lib/emailQuotes";
 
 interface FormattedTicketBodyProps {
   text?: string | null;
@@ -19,11 +20,15 @@ export function FormattedTicketBody({ text, html }: FormattedTicketBodyProps) {
     return "";
   }, [text, html]);
 
+  // El historial que el cliente arrastra al responder se pliega; el mensaje nuevo se lee primero.
+  const split = useMemo(() => splitTextQuote(content), [content]);
+  const [showQuoted, setShowQuoted] = useState(false);
+
   const blocks = useMemo(() => {
-    const normalized = content.replace(/\r\n/g, "\n").replace(/\r/g, "\n").trim();
+    const normalized = split.body.replace(/\r\n/g, "\n").replace(/\r/g, "\n").trim();
     if (!normalized) return [];
     return normalized.split(/\n{2,}/);
-  }, [content]);
+  }, [split.body]);
 
   if (!content.trim()) {
     return null;
@@ -183,6 +188,24 @@ export function FormattedTicketBody({ text, html }: FormattedTicketBodyProps) {
           </p>
         );
       })}
+
+      {split.quoted && (
+        <div className="pt-1">
+          <button
+            type="button"
+            onClick={() => setShowQuoted((open) => !open)}
+            aria-expanded={showQuoted}
+            className="inline-flex items-center rounded-full border border-zinc-200 bg-zinc-100 px-2.5 py-0.5 text-[11.5px] text-zinc-500 transition-colors hover:bg-zinc-200/70 hover:text-zinc-800"
+          >
+            {showQuoted ? "Ocultar texto citado" : "Mostrar texto citado"}
+          </button>
+          {showQuoted && (
+            <div className="mt-2 whitespace-pre-wrap border-l-2 border-zinc-200 pl-3 text-[12.5px] leading-relaxed text-zinc-500">
+              {split.quoted}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

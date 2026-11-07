@@ -25,6 +25,7 @@ export interface TaskQuery {
   status?: string;
   sort?: string;
   dir?: "asc" | "desc";
+  clientId?: number;
 }
 
 export const tasksApi = {

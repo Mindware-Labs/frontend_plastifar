@@ -1,7 +1,9 @@
-import { AlertTriangle, Eye, FileText, Lock, Mail } from "lucide-react";
+import { AlertTriangle, ChevronsUpDown, Eye, FileText, Lock, Mail, Paperclip } from "lucide-react";
+import { Fragment, useState } from "react";
 import { Avatar } from "../../components/ui/Avatar";
 import { Badge } from "../../components/ui/Badge";
 import { EmailBodyFrame } from "../../components/ui/EmailBodyFrame";
+import { splitTextQuote } from "../../lib/emailQuotes";
 import { DELIVERY_LABELS, formatBytes, formatDateTime } from "../../lib/format";
 import type { TicketAttachmentResponse, TicketMessageResponse } from "../../types/api";
 import { FormattedTicketBody } from "./FormattedTicketBody";
@@ -191,5 +193,113 @@ export function TicketMessageCard({
         )}
       </div>
     </article>
+  );
+}
+
+/** Primeras palabras del mensaje nuevo, sin el historial que arrastra. */
+function messageSnippet(message: TicketMessageResponse): string {
+  const raw =
+    message.bodyText?.trim() ||
+    (message.bodyHtml
+      ? new DOMParser().parseFromString(message.bodyHtml.replace(/<br\s*\/?>/gi, "\n"), "text/html").body.textContent ?? ""
+      : "");
+  const own = splitTextQuote(raw).body.replace(/\s+/g, " ").trim();
+  return own.length > 160 ? `${own.slice(0, 159)}…` : own;
+}
+
+/** Fila plegada: quién, cuándo y de qué iba, sin montar el cuerpo ni su marco. */
+function CollapsedMessageRow({
+  message,
+  requesterName,
+  onExpand,
+}: {
+  message: TicketMessageResponse;
+  requesterName: string | null | undefined;
+  onExpand: () => void;
+}) {
+  const author = message.authorStaffName ?? message.authorContactName ?? requesterName ?? "Remitente";
+  const isOutbound = message.direction.toLowerCase() === "saliente";
+  const seed = message.authorStaffId ?? message.authorContactId ?? 1;
+
+  return (
+    <button
+      type="button"
+      onClick={onExpand}
+      className="flex w-full items-center gap-2.5 rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-left shadow-2xs transition-colors hover:bg-zinc-50"
+    >
+      <Avatar name={author} seed={seed} size={20} />
+      <span className="shrink-0 text-[12.5px] font-semibold text-zinc-900">{author}</span>
+      <span className="shrink-0 rounded-md bg-zinc-100 px-1.5 py-0.5 font-heading text-[9px] font-bold uppercase tracking-[0.06em] text-zinc-500">
+        {message.isOrigin ? "Correo inicial" : isOutbound ? "Respuesta" : "Cliente"}
+      </span>
+      <span className="min-w-0 flex-1 truncate text-[12px] text-zinc-500">{messageSnippet(message)}</span>
+      {message.attachments.length > 0 && <Paperclip aria-label="Con adjuntos" className="size-3.5 shrink-0 text-zinc-400" />}
+      <time dateTime={message.createdAt} className="shrink-0 text-[11px] tabular-nums text-zinc-400">
+        {formatDateTime(message.createdAt)}
+      </time>
+    </button>
+  );
+}
+
+/** A partir de este largo el hilo pliega los mensajes intermedios. */
+const COLLAPSE_FROM = 6;
+/** Los más recientes siempre se ven completos. */
+const KEEP_LATEST = 2;
+
+/**
+ * Hilo de conversación del ticket. En hilos largos deja completos el primero y los dos últimos;
+ * los del medio quedan como filas que se abren una a una o todas a la vez.
+ */
+export function TicketThread({
+  messages,
+  channel,
+  requesterName,
+  onOpenAttachment,
+}: {
+  messages: TicketMessageResponse[];
+  channel: string;
+  requesterName: string | null | undefined;
+  onOpenAttachment: (attachments: TicketAttachmentResponse[], attachmentId: number) => void;
+}) {
+  const [expandAll, setExpandAll] = useState(false);
+  const [opened, setOpened] = useState<ReadonlySet<number>>(() => new Set());
+
+  const collapsible = !expandAll && messages.length >= COLLAPSE_FROM;
+  const isFolded = (message: TicketMessageResponse, index: number) =>
+    collapsible && index > 0 && index < messages.length - KEEP_LATEST && !opened.has(message.id);
+  const foldedCount = messages.filter(isFolded).length;
+
+  return (
+    <>
+      {messages.map((message, index) => (
+        <Fragment key={message.id}>
+          {index === 1 && foldedCount > 0 && (
+            <button
+              type="button"
+              onClick={() => setExpandAll(true)}
+              className="mx-auto flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-[11.5px] font-medium text-zinc-600 transition-colors hover:bg-white hover:text-zinc-900"
+            >
+              <ChevronsUpDown className="size-3.5" />
+              {foldedCount === 1 ? "Expandir 1 mensaje plegado" : `Expandir los ${foldedCount} mensajes plegados`}
+            </button>
+          )}
+          {isFolded(message, index) ? (
+            <CollapsedMessageRow
+              message={message}
+              requesterName={requesterName}
+              onExpand={() => setOpened((current) => new Set(current).add(message.id))}
+            />
+          ) : (
+            <TicketMessageCard
+              message={message}
+              channel={channel}
+              requesterName={requesterName}
+              isLatest={messages.length > 1 && index === messages.length - 1}
+              onOpenAttachment={onOpenAttachment}
+            />
+          )}
+        </Fragment>
+      ))}
+    </>
   );
 }

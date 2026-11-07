@@ -1,5 +1,6 @@
 import DOMPurify from "dompurify";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { foldHtmlQuotes } from "../../lib/emailQuotes";
 
 interface EmailBodyFrameProps {
   html: string;
@@ -7,6 +8,8 @@ interface EmailBodyFrameProps {
   className?: string;
   /** Ajusta la altura del marco al tamaño exacto de su contenido */
   fit?: boolean;
+  /** Pliega el historial citado detrás de «Mostrar texto citado». */
+  foldQuotes?: boolean;
 }
 
 const SANITIZE_OPTIONS = {
@@ -18,8 +21,15 @@ const SANITIZE_OPTIONS = {
 const FRAME_CSP =
   "default-src 'none'; img-src data: https:; style-src 'unsafe-inline'";
 
+// flow-root: los márgenes del primer y último bloque quedan dentro del body y la medida no los pierde.
 const FRAME_STYLE =
-  "body{margin:0;padding:0;overflow:hidden;font-family:system-ui,sans-serif;font-size:13.5px;line-height:1.6;color:#1B1B1D;word-break:break-word}img{max-width:100%}";
+  "body{margin:0;padding:0;overflow:hidden;display:flow-root;font-family:system-ui,sans-serif;font-size:13.5px;line-height:1.6;color:#1B1B1D;word-break:break-word}img{max-width:100%}" +
+  "details.plf-quote{margin-top:10px}" +
+  "details.plf-quote>summary{display:inline-flex;cursor:pointer;list-style:none;user-select:none;font-size:11.5px;line-height:1.4;color:#6B6B70;background:#F4F4F5;border:1px solid #E4E4E7;border-radius:999px;padding:2px 10px}" +
+  "details.plf-quote>summary::-webkit-details-marker{display:none}" +
+  "details.plf-quote>summary:hover{color:#1B1B1D;background:#ECECEE}" +
+  "details.plf-quote[open]>summary{margin-bottom:8px}" +
+  "details.plf-quote[open] .plf-show,details.plf-quote:not([open]) .plf-hide{display:none}";
 
 function buildDocument(clean: string): string {
   return (
@@ -40,9 +50,13 @@ function estimateInitialHeight(clean: string): number {
 }
 
 /** Marco aislado con CSP y sandbox para renderizado seguro de HTML externo. */
-export function EmailBodyFrame({ html, title, className = "", fit = false }: EmailBodyFrameProps) {
+export function EmailBodyFrame({ html, title, className = "", fit = false, foldQuotes = true }: EmailBodyFrameProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
-  const clean = useMemo(() => DOMPurify.sanitize(html, SANITIZE_OPTIONS), [html]);
+  const resizeObserverRef = useRef<ResizeObserver | null>(null);
+  const clean = useMemo(() => {
+    const sanitized = DOMPurify.sanitize(html, SANITIZE_OPTIONS);
+    return foldQuotes ? foldHtmlQuotes(sanitized) : sanitized;
+  }, [html, foldQuotes]);
   const srcDoc = useMemo(() => buildDocument(clean), [clean]);
 
   const [measuredHeight, setMeasuredHeight] = useState<number>(() =>
@@ -63,9 +77,8 @@ export function EmailBodyFrame({ html, title, className = "", fit = false }: Ema
       const doc = iframeRef.current.contentDocument || iframeRef.current.contentWindow?.document;
       if (!doc || !doc.body) return;
 
-      const scrollH = doc.documentElement?.scrollHeight || doc.body.scrollHeight || 0;
-      const offsetH = doc.documentElement?.offsetHeight || doc.body.offsetHeight || 0;
-      const actualHeight = Math.max(scrollH, offsetH);
+      // Se mide el body y no el documento: el documento nunca baja de la altura del marco y no dejaría encoger al plegar.
+      const actualHeight = Math.max(doc.body.scrollHeight, doc.body.offsetHeight);
 
       if (actualHeight > 0) {
         setMeasuredHeight(actualHeight);
@@ -88,6 +101,20 @@ export function EmailBodyFrame({ html, title, className = "", fit = false }: Ema
     };
   }, [clean, fit, measureHeight]);
 
+  // Abrir o cerrar la cita y las imágenes que llegan tarde cambian el alto: se vuelve a medir.
+  const handleLoad = useCallback(() => {
+    measureHeight();
+    resizeObserverRef.current?.disconnect();
+    resizeObserverRef.current = null;
+    const frameWindow = iframeRef.current?.contentWindow as (Window & typeof globalThis) | null | undefined;
+    const body = iframeRef.current?.contentDocument?.body;
+    if (!fit || !frameWindow?.ResizeObserver || !body) return;
+    resizeObserverRef.current = new frameWindow.ResizeObserver(() => measureHeight());
+    resizeObserverRef.current.observe(body);
+  }, [fit, measureHeight]);
+
+  useEffect(() => () => resizeObserverRef.current?.disconnect(), []);
+
   return (
     <iframe
       ref={iframeRef}
@@ -95,7 +122,7 @@ export function EmailBodyFrame({ html, title, className = "", fit = false }: Ema
       referrerPolicy="no-referrer"
       srcDoc={srcDoc}
       title={title}
-      onLoad={measureHeight}
+      onLoad={handleLoad}
       style={fit && measuredHeight > 0 ? { height: `${measuredHeight}px` } : undefined}
       className={`w-full border-0 bg-white transition-[height] duration-150 ${className}`}
     />

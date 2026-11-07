@@ -1,4 +1,4 @@
-import type { EmailAssignment, InboxArrival, TicketAssignmentNotice, TicketSlaNotice } from "../types/api";
+import type { AppNotification, EmailAssignment, InboxArrival, TicketAssignmentNotice, TicketSlaNotice } from "../types/api";
 
 /** Preferencias de aviso de cada persona. Viven en este navegador, como los borradores. */
 export interface NotifyPrefs {
@@ -178,6 +178,28 @@ export function showAssignment(assignment: EmailAssignment, onOpen: () => void):
 }
 
 /** Notificacion del sistema para un ticket recién asignado. */
+/** Aviso del sistema a partir de una notificación guardada: el servidor ya redactó título y cuerpo. */
+export function showStoredNotification(notice: AppNotification, onOpen: () => void): Notification | null {
+  if (desktopState() !== "granted") return null;
+
+  try {
+    const notification = new Notification(notice.title, {
+      body: notice.body ?? undefined,
+      tag: `plf-notification-${notice.id}`,
+      icon: "/brand/plastifar-isotipo.png",
+    });
+
+    notification.onclick = () => {
+      onOpen();
+      notification.close();
+    };
+
+    return notification;
+  } catch {
+    return null;
+  }
+}
+
 export function showTicketAssignment(notice: TicketAssignmentNotice, onOpen: () => void): Notification | null {
   if (desktopState() !== "granted") return null;
 

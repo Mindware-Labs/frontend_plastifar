@@ -432,6 +432,7 @@ export function EmailDetailPane({
           contactName: parsedForward.name ?? parsedForward.email,
           contactEmail: parsedForward.email,
           ticketId: email.ticketId,
+          ticketNumber: email.ticketNumber,
         });
       }
     }
@@ -441,6 +442,7 @@ export function EmailDetailPane({
       contactName: threadName,
       contactEmail: threadEmail,
       ticketId: email.ticketId,
+      ticketNumber: email.ticketNumber,
     });
   }, [composerMode, email, forwardTo, user]);
 

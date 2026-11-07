@@ -92,6 +92,7 @@ export function CannedResponseStudio({ item, initialData, onClose, onSaved }: Ca
     () =>
       buildCannedVariableContext({
         user,
+        contactName: "María Pérez",
         contactEmail: "cliente@empresa.com",
         ticketId: 1042,
       }),

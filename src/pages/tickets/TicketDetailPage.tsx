@@ -115,7 +115,7 @@ import { parseTicketDetailId } from "./ticketLegacy";
 import { TaskCommentsAside, type TaskCommentsAsideHandle } from "./TaskCommentsAside";
 import { InternalNoteThread } from "../../components/notes/InternalNoteThread";
 import { FormattedTicketBody } from "./FormattedTicketBody";
-import { AttachmentChip, TicketMessageCard } from "./TicketMessageCard";
+import { AttachmentChip, TicketThread } from "./TicketMessageCard";
 import { TicketTasksTab } from "./TicketTasksTab";
 import { TicketTimelineSheet, type TicketDetailTab, type TimelineItem } from "./TicketTimelineSheet";
 import { TicketFormsTab, type RegisteredFormItem } from "./TicketFormsTab";
@@ -494,6 +494,7 @@ export function TicketDetailPage() {
       contactName,
       contactEmail: replyRecipientEmail,
       ticketId: ticket.id,
+      ticketNumber: ticket.number,
     });
   }, [ticket, replyRecipientEmail, user]);
 
@@ -1297,17 +1298,15 @@ export function TicketDetailPage() {
   const replyText = blocksToText(replyBlocks);
   const replyReady = Boolean(recipientEmail) && replyText.trim().length > 0;
 
-  const renderThread = (messages: typeof clientThread) =>
-    messages.map((message, index) => (
-      <TicketMessageCard
-        key={message.id}
-        message={message}
-        channel={ticket.channel}
-        requesterName={ticket.requesterName}
-        isLatest={messages.length > 1 && index === messages.length - 1}
-        onOpenAttachment={openAttachment}
-      />
-    ));
+  const renderThread = (messages: typeof clientThread) => (
+    <TicketThread
+      key={ticket.id}
+      messages={messages}
+      channel={ticket.channel}
+      requesterName={ticket.requesterName}
+      onOpenAttachment={openAttachment}
+    />
+  );
 
   const replyToInternalNote = async (parentId: number, body: string) => {
     if (ticketId == null) return;

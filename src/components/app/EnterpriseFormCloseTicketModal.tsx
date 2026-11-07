@@ -65,11 +65,9 @@ export function EnterpriseFormCloseTicketModal({
     ticketVerdictsApi
       .list({ page: 1, pageSize: 100, status: "activos" })
       .then((res) => {
-        const active = res.items.map((v) => ({ id: v.id, name: v.name }));
-        setVerdicts(active);
-        if (active.length > 0) {
-          setSelectedVerdictId(String(active[0].id));
-        }
+        // Sin preselección: el veredicto debe elegirse a conciencia para que los informes sean fiables.
+        setVerdicts(res.items.map((v) => ({ id: v.id, name: v.name })));
+        setSelectedVerdictId("");
       })
       .catch(() => setVerdicts([]));
   }, [open, initialReason]);
@@ -88,15 +86,9 @@ export function EnterpriseFormCloseTicketModal({
 
     setClosing(true);
     try {
-      const finalVerdictId = selectedVerdictId
-        ? Number(selectedVerdictId)
-        : verdicts.length > 0
-        ? verdicts[0].id
-        : undefined;
-
       await ticketsApi.updateStatus(ticketId, {
         status: "Solucionado",
-        verdictId: finalVerdictId,
+        verdictId: selectedVerdictId ? Number(selectedVerdictId) : undefined,
         reason: closeReason.trim() || initialReason,
       });
 
@@ -144,7 +136,7 @@ export function EnterpriseFormCloseTicketModal({
             type="button"
             variant="primary"
             size="sm"
-            disabled={closing || ticketId <= 0}
+            disabled={closing || ticketId <= 0 || !selectedVerdictId}
             onClick={handleConfirmClose}
           >
             <CheckCircle2 className="mr-1.5 size-4" />

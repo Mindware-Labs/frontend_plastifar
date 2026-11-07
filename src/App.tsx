@@ -143,6 +143,7 @@ export default function App() {
         <Route element={<PermissionRoute permission="clients.read"><Outlet /></PermissionRoute>}>
           <Route path="/clientes" element={<ClientsPage />} />
           <Route path="/clientes/:id" element={<ClientDetailPage section="datos" />} />
+          <Route path="/clientes/:id/actividad" element={<ClientDetailPage section="actividad" />} />
           <Route path="/clientes/:id/contactos" element={<ClientDetailPage section="contactos" />} />
           <Route path="/clientes/:id/historial" element={<ClientDetailPage section="historial" />} />
         </Route>

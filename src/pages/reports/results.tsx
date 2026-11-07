@@ -3,6 +3,10 @@ import type {
   AuditSliceReport,
   ClientsReport,
   QualityReport,
+  SlaDeadline,
+  SlaReport,
+  SlaRow,
+  VerdictsReport,
 } from "../../api/reports";
 import { DataTable, HeadRow, Row, Td, Th } from "../../components/ui/DataTable";
 import { formatAmount } from "../../lib/numbers";
@@ -302,6 +306,353 @@ export function ClientsResult({
           </tbody>
         </DataTable>
       )}
+    </>
+  );
+}
+
+const decimal = new Intl.NumberFormat("es-DO", { maximumFractionDigits: 1 });
+
+function percent(value: number | null): string {
+  return value === null ? "—" : `${decimal.format(value)} %`;
+}
+
+/** Horas de reloj; por encima de dos días se lee mejor en días. */
+function duration(hours: number | null): string {
+  if (hours === null) return "—";
+  return hours >= 48 ? `${decimal.format(hours / 24)} días` : `${decimal.format(hours)} h`;
+}
+
+function SectionTitle({ children }: { children: React.ReactNode }) {
+  return (
+    <h3 className="mb-2 mt-6 font-heading text-[13px] font-semibold tracking-[-0.01em] text-ink">
+      {children}
+    </h3>
+  );
+}
+
+interface SlaColumn {
+  label: string;
+  value: (row: SlaRow) => string;
+}
+
+function deadlineColumns(pick: (row: SlaRow) => SlaDeadline): SlaColumn[] {
+  return [
+    { label: "En plazo", value: (r) => String(pick(r).met) },
+    { label: "Fuera de plazo", value: (r) => String(pick(r).breached) },
+    { label: "Pendientes", value: (r) => String(pick(r).pending) },
+    { label: "Cumplimiento", value: (r) => percent(pick(r).compliance) },
+  ];
+}
+
+/** Las columnas que responden a la pregunta del reporte elegido; el CSV las lleva todas. */
+function slaColumns(reportId: string): SlaColumn[] {
+  switch (reportId) {
+    case "cumplimiento-primera-respuesta":
+      return deadlineColumns((r) => r.firstResponse);
+    case "cumplimiento-resolucion":
+      return deadlineColumns((r) => r.resolution);
+    case "tiempo-medio-primera-respuesta":
+      return [
+        { label: "Respondidos", value: (r) => String(r.firstResponse.responded) },
+        { label: "Tiempo medio", value: (r) => duration(r.firstResponse.averageHours) },
+      ];
+    case "tiempo-medio-resolucion":
+      return [
+        { label: "Resueltos", value: (r) => String(r.resolution.resolved) },
+        { label: "Tiempo medio", value: (r) => duration(r.resolution.averageHours) },
+      ];
+    default:
+      return [
+        { label: "Con espera", value: (r) => String(r.waiting.tickets) },
+        { label: "En espera ahora", value: (r) => String(r.waiting.now) },
+        { label: "Espera total", value: (r) => duration(r.waiting.hours) },
+        { label: "Media por ticket", value: (r) => duration(r.waiting.averageHours) },
+      ];
+  }
+}
+
+function SlaTable({
+  label,
+  rows,
+  totals,
+  columns,
+}: {
+  label: string;
+  rows: SlaRow[];
+  totals: SlaRow;
+  columns: SlaColumn[];
+}) {
+  return (
+    <DataTable>
+      <thead>
+        <HeadRow>
+          <Th>{label}</Th>
+          <Th className="text-right">Tickets</Th>
+          {columns.map((column) => (
+            <Th key={column.label} className="text-right">
+              {column.label}
+            </Th>
+          ))}
+        </HeadRow>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <Row key={row.id ?? "none"}>
+            <Td className="text-[12.5px] text-brand-gray">{row.name}</Td>
+            <Td className="text-right text-[12.5px] tabular-nums text-brand-gray">{row.tickets}</Td>
+            {columns.map((column) => (
+              <Td key={column.label} className="text-right text-[12.5px] tabular-nums text-brand-gray">
+                {column.value(row)}
+              </Td>
+            ))}
+          </Row>
+        ))}
+      </tbody>
+      <tfoot>
+        <tr className="border-t border-line">
+          <th scope="row" className="px-3 py-2 text-left text-[12.5px] font-medium text-ink">
+            Total del período
+          </th>
+          <td className="px-3 py-2 text-right text-[12.5px] font-medium tabular-nums text-ink">
+            {totals.tickets}
+          </td>
+          {columns.map((column) => (
+            <td
+              key={column.label}
+              className="px-3 py-2 text-right text-[12.5px] font-medium tabular-nums text-ink"
+            >
+              {column.value(totals)}
+            </td>
+          ))}
+        </tr>
+      </tfoot>
+    </DataTable>
+  );
+}
+
+function DeadlineTiles({ deadline, what }: { deadline: SlaDeadline; what: string }) {
+  const decided = deadline.met + deadline.breached;
+  return (
+    <>
+      <StatTile
+        label="Cumplimiento"
+        value={percent(deadline.compliance)}
+        hint={
+          deadline.compliance === null
+            ? `Ningún plazo de ${what} se cumplió ni venció aún`
+            : `Sobre ${decided} con el plazo ya decidido`
+        }
+      />
+      <StatTile
+        label="En plazo"
+        value={String(deadline.met)}
+        tone={deadline.met > 0 ? "green" : "neutral"}
+      />
+      <StatTile
+        label="Fuera de plazo"
+        value={String(deadline.breached)}
+        tone={deadline.breached > 0 ? "red" : "neutral"}
+      />
+      <StatTile label="Pendientes" value={String(deadline.pending)} hint="Plazo aún abierto o reloj detenido" />
+    </>
+  );
+}
+
+function SlaTiles({ reportId, totals }: { reportId: string; totals: SlaRow }) {
+  switch (reportId) {
+    case "cumplimiento-primera-respuesta":
+      return <DeadlineTiles deadline={totals.firstResponse} what="respuesta" />;
+    case "cumplimiento-resolucion":
+      return <DeadlineTiles deadline={totals.resolution} what="resolución" />;
+    case "tiempo-medio-primera-respuesta":
+      return (
+        <>
+          <StatTile
+            label="Tiempo medio"
+            value={duration(totals.firstResponse.averageHours)}
+            hint={`Sobre ${totals.firstResponse.responded} con respuesta registrada`}
+          />
+          <StatTile label="Respondidos" value={String(totals.firstResponse.responded)} />
+          <StatTile label="Tickets creados" value={String(totals.tickets)} />
+          <StatTile label="Cancelados" value={String(totals.cancelled)} hint="No entran en el promedio" />
+        </>
+      );
+    case "tiempo-medio-resolucion":
+      return (
+        <>
+          <StatTile
+            label="Tiempo medio"
+            value={duration(totals.resolution.averageHours)}
+            hint="Sin contar la espera del cliente"
+          />
+          <StatTile label="Resueltos" value={String(totals.resolution.resolved)} />
+          <StatTile label="Tickets creados" value={String(totals.tickets)} />
+          <StatTile label="Cancelados" value={String(totals.cancelled)} hint="No entran en el promedio" />
+        </>
+      );
+    default:
+      return (
+        <>
+          <StatTile label="Espera total" value={duration(totals.waiting.hours)} hint="Esperas ya terminadas" />
+          <StatTile label="Tickets con espera" value={String(totals.waiting.tickets)} />
+          <StatTile label="Media por ticket" value={duration(totals.waiting.averageHours)} />
+          <StatTile
+            label="En espera ahora"
+            value={String(totals.waiting.now)}
+            tone={totals.waiting.now > 0 ? "warn" : "neutral"}
+          />
+        </>
+      );
+  }
+}
+
+/** Los cinco reportes de SLA comparten datos; cada uno enseña sus cifras y columnas. */
+export function SlaResult({
+  report,
+  data,
+  criteria,
+}: {
+  report: ReportDefinition;
+  data: SlaReport;
+  criteria: ReportCriteria;
+}) {
+  if (data.totals.tickets === 0) {
+    return (
+      <Empty>
+        No se creó ningún ticket entre el {criteria.from} y el {criteria.to}
+        {data.scoped ? " en los departamentos que puedes ver" : ""}.
+      </Empty>
+    );
+  }
+
+  const columns = slaColumns(report.id);
+
+  return (
+    <>
+      {data.scoped && (
+        <ReportScopeNotice
+          action="report-sla-scope"
+          detail="Solo cuenta los tickets de los departamentos que puedes ver en la bandeja."
+        />
+      )}
+      <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <SlaTiles reportId={report.id} totals={data.totals} />
+      </div>
+
+      <SectionTitle>Por departamento</SectionTitle>
+      <SlaTable label="Departamento" rows={data.byDepartment} totals={data.totals} columns={columns} />
+
+      <SectionTitle>Por motivo</SectionTitle>
+      <SlaTable label="Motivo" rows={data.byTopic} totals={data.totals} columns={columns} />
+
+      <p className="mt-2 text-[12px] text-faint">
+        Cuenta los tickets creados en el período, en horas de reloj. Los cancelados no entran en el
+        cumplimiento; un ticket en espera del cliente sin responder queda pendiente porque su reloj
+        está detenido, y si se resolvió sin respuesta previa, la solución cuenta como respuesta.
+      </p>
+    </>
+  );
+}
+
+export function VerdictsResult({
+  data,
+  criteria,
+}: {
+  report: ReportDefinition;
+  data: VerdictsReport;
+  criteria: ReportCriteria;
+}) {
+  if (data.resolved === 0) {
+    return (
+      <Empty>
+        No se resolvió ningún ticket entre el {criteria.from} y el {criteria.to}
+        {data.scoped ? " en los departamentos que puedes ver" : ""}.
+      </Empty>
+    );
+  }
+
+  const share = (count: number, of: number) => percent(of === 0 ? null : Math.round((1000 * count) / of) / 10);
+
+  return (
+    <>
+      {data.scoped && (
+        <ReportScopeNotice
+          action="report-verdicts-scope"
+          detail="Solo cuenta los tickets de los departamentos que puedes ver en la bandeja."
+        />
+      )}
+      <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <StatTile label="Resueltos en el período" value={String(data.resolved)} />
+        <StatTile
+          label="Veredictos usados"
+          value={String(data.byVerdict.filter((v) => v.id !== null).length)}
+        />
+        <StatTile
+          label="Sin veredicto"
+          value={String(data.withoutVerdict)}
+          tone={data.withoutVerdict > 0 ? "warn" : "neutral"}
+          hint={data.withoutVerdict > 0 ? "Cierres de antes de que fuera obligatorio" : undefined}
+        />
+      </div>
+
+      <SectionTitle>Por veredicto</SectionTitle>
+      <DataTable>
+        <thead>
+          <HeadRow>
+            <Th>Veredicto</Th>
+            <Th className="text-right">Tickets</Th>
+            <Th className="text-right">% de los resueltos</Th>
+          </HeadRow>
+        </thead>
+        <tbody>
+          {data.byVerdict.map((verdict) => (
+            <Row key={verdict.id ?? "none"}>
+              <Td className={`text-[12.5px] ${verdict.id === null ? "text-faint" : "text-brand-gray"}`}>
+                {verdict.name}
+              </Td>
+              <Td className="text-right text-[12.5px] tabular-nums text-brand-gray">{verdict.count}</Td>
+              <Td className="text-right text-[12.5px] tabular-nums text-brand-gray">
+                {share(verdict.count, data.resolved)}
+              </Td>
+            </Row>
+          ))}
+        </tbody>
+      </DataTable>
+
+      <SectionTitle>Por motivo</SectionTitle>
+      <DataTable>
+        <thead>
+          <HeadRow>
+            <Th>Motivo</Th>
+            <Th className="text-right">Resueltos</Th>
+            <Th>Veredictos</Th>
+          </HeadRow>
+        </thead>
+        <tbody>
+          {data.byTopic.map((topic) => (
+            <Row key={topic.id ?? "none"}>
+              <Td className="text-[12.5px] text-brand-gray">{topic.name}</Td>
+              <Td className="text-right text-[12.5px] tabular-nums text-brand-gray">{topic.resolved}</Td>
+              <Td className="text-[12.5px] text-brand-gray">
+                {topic.verdicts.map((verdict, index) => (
+                  <span key={verdict.id ?? "none"}>
+                    {index > 0 && <span className="text-faint"> · </span>}
+                    <span className={verdict.id === null ? "text-faint" : undefined}>{verdict.name}</span>{" "}
+                    <span className="tabular-nums text-faint">
+                      {verdict.count} ({share(verdict.count, topic.resolved)})
+                    </span>
+                  </span>
+                ))}
+              </Td>
+            </Row>
+          ))}
+        </tbody>
+      </DataTable>
+
+      <p className="mt-2 text-[12px] text-faint">
+        Cuenta los tickets resueltos en el período, con el veredicto que tienen hoy. Un ticket reabierto
+        sale del reporte hasta que se vuelve a resolver.
+      </p>
     </>
   );
 }
