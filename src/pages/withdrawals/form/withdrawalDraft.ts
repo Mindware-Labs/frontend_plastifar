@@ -1,5 +1,5 @@
 import type { WithdrawalReason } from "../../../types/withdrawals";
-import type { WithdrawalLineDraft } from "../WithdrawalLinesSpreadsheet";
+import type { WithdrawalLineDraft } from "../lines/spreadsheetCells";
 import { linesFromDraft } from "./withdrawalLines.ts";
 
 /** Forma del borrador PF-FOR-068 en el navegador; se conserva para no perder los ya guardados. */

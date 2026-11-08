@@ -1,5 +1,5 @@
 import type { SaveWithdrawalRequest, WithdrawalErrorOrigin, WithdrawalReason } from "../../../types/withdrawals";
-import type { WithdrawalLineDraft } from "../WithdrawalLinesSpreadsheet";
+import type { WithdrawalLineDraft } from "../lines/spreadsheetCells";
 import { parseOptionalPrice, parsePositiveDecimal } from "./withdrawalLines.ts";
 
 export interface WithdrawalFields {

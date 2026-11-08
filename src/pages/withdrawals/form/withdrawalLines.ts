@@ -1,7 +1,7 @@
 import { computeLineValue, computeTotal, MAX_LINE_INPUT, MAX_PACK_DETAIL_CHARS } from "../../../lib/withdrawals.ts";
 import type { TicketProductResponse } from "../../../types/api";
 import type { MerchandiseWithdrawal } from "../../../types/withdrawals";
-import type { WithdrawalLineDraft, WithdrawalLineFieldErrors } from "../WithdrawalLinesSpreadsheet";
+import type { WithdrawalLineDraft, WithdrawalLineFieldErrors } from "../lines/spreadsheetCells";
 
 /** Renglón prellenado al migrar desde otro formulario del ticket. */
 export interface InitialWithdrawalLine {

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { WithdrawalLineDraft } from "../WithdrawalLinesSpreadsheet";
+import type { WithdrawalLineDraft } from "../lines/spreadsheetCells";
 import { emptyLine } from "./withdrawalLines";
 
 /** Renglones del paso 2: alta, baja, edición y el renglón resaltado, que se lleva a la vista. */

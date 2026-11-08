@@ -1,4 +1,4 @@
-import type { WithdrawalLineDraft, WithdrawalLineFieldErrors } from "../WithdrawalLinesSpreadsheet";
+import type { WithdrawalLineDraft, WithdrawalLineFieldErrors } from "../lines/spreadsheetCells";
 import { lineFieldErrors } from "./withdrawalLines.ts";
 
 export interface WithdrawalFormErrors {
