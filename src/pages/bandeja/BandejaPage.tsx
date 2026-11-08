@@ -22,7 +22,7 @@ import { useEmptyPaneReveal } from "./inbox/useEmptyPaneReveal";
 import { useInboxList } from "./inbox/useInboxList";
 import { useInboxSelection } from "./inbox/useInboxSelection";
 import { useSelectedEmail } from "./inbox/useSelectedEmail";
-import { useSelectionTransition } from "./inbox/useSelectionTransition";
+import { useSelectionTransition } from "../../hooks/useSelectionTransition";
 import { useStarOverrides } from "./inbox/useStarOverrides";
 
 interface BandejaPageProps {

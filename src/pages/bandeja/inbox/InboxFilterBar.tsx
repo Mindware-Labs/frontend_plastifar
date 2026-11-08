@@ -2,7 +2,7 @@ import type { EmailBulkAction, EmailListResponse } from "../../../types/api";
 import { SelectionBar } from "../SelectionBar";
 import { InboxFilterTabs } from "./InboxFilterTabs";
 import type { FolderKey, TicketFilter } from "./inboxModel";
-import type { useSelectionTransition } from "./useSelectionTransition";
+import type { useSelectionTransition } from "../../../hooks/useSelectionTransition";
 
 interface InboxFilterBarProps {
   folder: FolderKey;

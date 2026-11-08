@@ -1,0 +1,74 @@
+import { useState } from "react";
+import { useDebouncedValue } from "../../../hooks/useDebouncedValue";
+import type { TicketQuery } from "../../../types/api";
+import type { TicketFilterOption } from "../TicketFilterDropdown";
+import type { TicketOriginFilter } from "../ticketLegacy";
+import { parseSortValue, type TicketFilterKey, type TicketSort } from "./ticketListModel";
+
+/** Búsqueda, vista de estado, departamento, prioridad, orden y tamaño de página de la lista. */
+export function useTicketListCriteria(origin: TicketOriginFilter, departmentOptions: TicketFilterOption[]) {
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState<TicketFilterKey>("todos");
+  const [departmentId, setDepartmentId] = useState<number | "todos">("todos");
+  const [priority, setPriority] = useState<string>("todas");
+  const [sort, setSort] = useState<TicketSort>({ key: "actividad", dir: "desc" });
+  const [pageSize, setPageSize] = useState(9);
+  const debouncedSearch = useDebouncedValue(search).trim();
+
+  // «Por vencer» ya no es vista aparte: mismo criterio que ordenar por SLA próximo a vencer.
+  if (filter === "por-vencer") {
+    setFilter("todos");
+    setSort({ key: "sla", dir: "asc" });
+  }
+
+  // Un departamento que ya no está entre los que puede leer vuelve a «todos».
+  if (departmentId !== "todos" && !departmentOptions.some((option) => Number(option.value) === departmentId)) {
+    setDepartmentId("todos");
+  }
+
+  const queryCriteria: Omit<TicketQuery, "page"> = {
+    pageSize,
+    search: debouncedSearch || undefined,
+    departmentId: departmentId === "todos" ? undefined : departmentId,
+    priority: priority === "todas" ? undefined : priority,
+    status: filter,
+    origin,
+    sort: sort.key,
+    dir: sort.dir,
+  };
+
+  const clearFilters = () => {
+    setSearch("");
+    setDepartmentId("todos");
+    setPriority("todas");
+  };
+
+  return {
+    search,
+    setSearch,
+    filter,
+    setFilter,
+    departmentId,
+    setDepartmentId,
+    priority,
+    setPriority,
+    pageSize,
+    setPageSize,
+    queryCriteria,
+    sortValue: `${sort.key}:${sort.dir}`,
+    changeSort: (value: string) => {
+      const next = parseSortValue(value);
+      if (next) setSort(next);
+    },
+    /** Hay búsqueda o algún filtro: una lista vacía es «sin coincidencias», no «sin tickets». */
+    hasCriteria: Boolean(debouncedSearch) || filter !== "todos" || departmentId !== "todos" || priority !== "todas",
+    hasActiveFilters: Boolean(search) || departmentId !== "todos" || priority !== "todas",
+    clearFilters,
+    clearCriteria: () => {
+      clearFilters();
+      setFilter("todos");
+    },
+  };
+}
+
+export type TicketListCriteria = ReturnType<typeof useTicketListCriteria>;

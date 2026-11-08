@@ -4,7 +4,7 @@ const SELECTION_EXIT_MS = 180;
 const TABS_EXIT_MS = 160;
 
 /**
- * Relevo animado entre las pestañas de filtro y la barra de selección, que ocupan el mismo hueco.
+ * Relevo animado entre los filtros de una lista y su barra de selección, que ocupan el mismo hueco.
  * Mientras la barra sale conserva el conteo que tenía para no mostrar «0».
  */
 export function useSelectionTransition(isSelecting: boolean, count: number, pageState: boolean | "mixed") {
