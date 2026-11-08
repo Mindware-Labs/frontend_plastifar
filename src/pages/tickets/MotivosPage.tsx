@@ -8,13 +8,23 @@ import { Pagination } from "../../components/ui/Pagination";
 import { TableSkeleton } from "../../components/ui/Skeleton";
 import { useAuth } from "../../context/useAuth";
 import { useTablePageSelection } from "../../hooks/useTablePageSelection";
+import { ticketTopicsApi } from "../../api/ticketTopics";
 import { departmentPaths } from "../../lib/departments";
+import type { TicketTopicResponse } from "../../types/api";
+import { catalogStatusTags } from "./catalog/catalogModel";
+import { useTicketCatalogActions, type CatalogCopy } from "./catalog/useTicketCatalogActions";
 import { MotivoModal } from "./MotivoModal";
 import { MotivoListToolbar } from "./motivos/MotivoListToolbar";
-import { isFilteredList, MOTIVO_STATUS_TAGS } from "./motivos/motivoListModel";
+import { isFilteredList } from "./motivos/motivoListModel";
 import { MotivoTable } from "./motivos/MotivoTable";
-import { useMotivoActions } from "./motivos/useMotivoActions";
 import { useMotivoCatalog } from "./motivos/useMotivoCatalog";
+
+const MOTIVO_COPY: CatalogCopy = {
+  singular: "motivo",
+  plural: "motivos",
+  reactivated: "Volverán a ofrecerse al crear o clasificar tickets.",
+  offeredWhen: "al crear tickets",
+};
 
 /** Gestión del catálogo de motivos y departamentos asociados. */
 export function MotivosPage() {
@@ -24,21 +34,16 @@ export function MotivosPage() {
   const { rows, data, error, listLoading, counts, filters } = catalog;
 
   const { selectedIds, pageState, togglePage, toggleSelect, clearSelection } = useTablePageSelection(catalog.pageIds);
-  const actions = useMotivoActions({ selectedIds, clearSelection, refresh: catalog.refresh });
+  const actions = useTicketCatalogActions<TicketTopicResponse>({
+    api: ticketTopicsApi,
+    copy: MOTIVO_COPY,
+    receiptKey: "motivos-action",
+    selectedIds,
+    clearSelection,
+    refresh: catalog.refresh,
+  });
 
-  const tags = counts
-    ? MOTIVO_STATUS_TAGS.map((t) => {
-        const count = counts[t.countKey];
-        return {
-          key: t.key,
-          label: count === 1 ? t.singular : t.plural,
-          count,
-          tone: t.tone,
-          dot: t.dot,
-          title: t.title,
-        };
-      })
-    : null;
+  const tags = counts ? catalogStatusTags(counts, MOTIVO_COPY.singular, MOTIVO_COPY.plural) : null;
 
   return (
     <div className="flex h-full flex-col">

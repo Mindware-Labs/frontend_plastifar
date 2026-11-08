@@ -5,7 +5,8 @@ import { useDebouncedValue } from "../../../hooks/useDebouncedValue";
 import { useLoadErrorReceipt } from "../../../hooks/useNoticeReceipts";
 import { usePagedList } from "../../../hooks/usePagedList";
 import type { DepartmentResponse, TicketTopicListResponse } from "../../../types/api";
-import { motivoCriteria, type MotivoFilters, type MotivoStatusFilter } from "./motivoListModel";
+import type { CatalogStatusFilter } from "../catalog/catalogModel";
+import { motivoCriteria, type MotivoFilters } from "./motivoListModel";
 
 /** Catálogo de motivos paginado con sus filtros y los departamentos para filtrar y editar. */
 export function useMotivoCatalog() {
@@ -13,7 +14,7 @@ export function useMotivoCatalog() {
   const [departmentId, setDepartmentId] = useState<number | "todos">("todos");
   const [priority, setPriority] = useState<string>("todas");
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState<MotivoStatusFilter>("todos");
+  const [status, setStatus] = useState<CatalogStatusFilter>("todos");
   const [pageSize, setPageSize] = useState(10);
   const debouncedSearch = useDebouncedValue(search, 300).trim();
 
@@ -58,7 +59,7 @@ export function useMotivoCatalog() {
     rows,
     pageIds,
     counts: data?.counts,
-    selectStatus: (next: MotivoStatusFilter) => {
+    selectStatus: (next: CatalogStatusFilter) => {
       setStatus(next);
       setPage(1);
     },

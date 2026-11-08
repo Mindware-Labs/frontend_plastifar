@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
-  bulkDeleteShortfall,
   hasToolbarFilters,
   isFilteredList,
   motivoCriteria,
@@ -43,13 +42,5 @@ describe("filtros activos", () => {
 describe("priorityBadgeClass", () => {
   it("una prioridad desconocida se pinta como Normal", () => {
     assert.equal(priorityBadgeClass("Rara"), priorityBadgeClass("Normal"));
-  });
-});
-
-describe("bulkDeleteShortfall", () => {
-  it("avisa solo si el borrado omitió motivos", () => {
-    assert.equal(bulkDeleteShortfall("delete", { updatedCount: 3, totalRequested: 3 }), null);
-    assert.equal(bulkDeleteShortfall("deactivate", { updatedCount: 1, totalRequested: 3 }), null);
-    assert.match(bulkDeleteShortfall("delete", { updatedCount: 1, totalRequested: 3 }) ?? "", /^Se eliminaron 1 de 3\./);
   });
 });

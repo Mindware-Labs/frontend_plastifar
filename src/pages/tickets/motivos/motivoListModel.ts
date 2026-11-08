@@ -1,31 +1,13 @@
 import type { TicketTopicQuery } from "../../../api/ticketTopics";
-import type { HeaderTagTone } from "../../../components/ui/HeaderTag";
-import type { TicketTopicCounts } from "../../../types/api";
-
-export type MotivoStatusFilter = "todos" | "activos" | "inactivos";
-export type MotivoBulkAction = "activate" | "deactivate" | "delete";
+import type { CatalogStatusFilter } from "../catalog/catalogModel";
 
 export interface MotivoFilters {
   search: string;
-  status: MotivoStatusFilter;
+  status: CatalogStatusFilter;
   departmentId: number | "todos";
   priority: string;
   pageSize: number;
 }
-
-export const MOTIVO_STATUS_TAGS: {
-  key: MotivoStatusFilter;
-  countKey: keyof TicketTopicCounts;
-  singular: string;
-  plural: string;
-  tone: HeaderTagTone;
-  dot?: boolean;
-  title: string;
-}[] = [
-  { key: "todos", countKey: "all", singular: "motivo", plural: "motivos", tone: "neutral", title: "Mostrar todos los motivos" },
-  { key: "activos", countKey: "active", singular: "activo", plural: "activos", tone: "emerald", dot: true, title: "Filtrar por motivos activos" },
-  { key: "inactivos", countKey: "inactive", singular: "inactivo", plural: "inactivos", tone: "red", dot: true, title: "Filtrar por motivos inactivos" },
-];
 
 /** El tono no decora: dice cuánta prisa mete cada motivo en el SLA del ticket. */
 const PRIORITY_BADGE_CLASS: Record<string, string> = {
@@ -60,13 +42,4 @@ export function isFilteredList(filters: MotivoFilters, debouncedSearch: string):
   return Boolean(
     debouncedSearch || filters.status !== "todos" || filters.departmentId !== "todos" || filters.priority !== "todas",
   );
-}
-
-/** Aviso cuando un borrado en lote omite motivos que algún ticket usa. */
-export function bulkDeleteShortfall(
-  action: MotivoBulkAction,
-  result: { updatedCount: number; totalRequested: number },
-): string | null {
-  if (action !== "delete" || result.updatedCount >= result.totalRequested) return null;
-  return `Se eliminaron ${result.updatedCount} de ${result.totalRequested}. Los demás están en uso en tickets; desactívalos en su lugar.`;
 }
