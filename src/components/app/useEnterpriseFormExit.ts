@@ -7,10 +7,12 @@ interface EnterpriseFormExitOptions<T> {
   inline: boolean;
   onSaved: (saved: T) => void;
   onClose: () => void;
+  /** En modal, tras guardar se cierra sin animar la salida (así lo hace la reclamación). */
+  closeModalOnSave?: boolean;
 }
 
 /** Salida animada de un formulario empresarial (PF-FOR): avisa `onSaved` o `onClose` según cómo terminó. */
-export function useEnterpriseFormExit<T>({ inline, onSaved, onClose }: EnterpriseFormExitOptions<T>) {
+export function useEnterpriseFormExit<T>({ inline, onSaved, onClose, closeModalOnSave = false }: EnterpriseFormExitOptions<T>) {
   const savedResultRef = useRef<T | null>(null);
   const modalAnimation = useModalAnimation();
   const inlineMotion = useDialogMotion(() => {
@@ -21,9 +23,14 @@ export function useEnterpriseFormExit<T>({ inline, onSaved, onClose }: Enterpris
 
   /** En página entrega lo guardado al terminar la salida; en modal lo entrega ya y empieza a cerrar. */
   const exitWithSaved = (saved: T) => {
-    if (inline) savedResultRef.current = saved;
-    else onSaved(saved);
-    requestClose();
+    if (inline) {
+      savedResultRef.current = saved;
+      requestClose();
+      return;
+    }
+    onSaved(saved);
+    if (closeModalOnSave) onClose();
+    else requestClose();
   };
 
   return {
