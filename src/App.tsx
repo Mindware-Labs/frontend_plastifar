@@ -6,11 +6,10 @@ import { BandejaPage } from "./pages/bandeja/BandejaPage";
 import { ForgotPasswordPage } from "./pages/auth/ForgotPasswordPage";
 import { LoginPage } from "./pages/auth/LoginPage";
 import { ResetPasswordPage } from "./pages/auth/ResetPasswordPage";
-// Reclamaciones deshabilitado temporalmente. Ver rutas comentadas abajo.
-// import { ClaimDetailPage } from "./pages/claims/ClaimDetailPage";
+import { ClaimDetailPage } from "./pages/claims/ClaimDetailPage";
 import { TaskDetailPage } from "./pages/tasks/TaskDetailPage";
 import { TasksPage } from "./pages/tasks/TasksPage";
-// import { ClaimsPage } from "./pages/claims/ClaimsPage";
+import { ClaimsPage } from "./pages/claims/ClaimsPage";
 import { ClientDetailPage } from "./pages/clients/ClientDetailPage";
 import { ClientDuplicatesPage } from "./pages/clients/ClientDuplicatesPage";
 import { ClientsPage } from "./pages/clients/ClientsPage";
@@ -39,6 +38,7 @@ import { StaffDetailPage } from "./pages/staff/StaffDetailPage";
 import { StaffPage } from "./pages/staff/StaffPage";
 import { RespuestasPage } from "./pages/respuestas/RespuestasPage";
 import { NotificationsLabPage } from "./pages/dev/NotificationsLabPage";
+import { TicketCardLabPage } from "./pages/dev/TicketCardLabPage";
 import { TicketDetailPage } from "./pages/tickets/TicketDetailPage";
 import { TicketsListLayout } from "./pages/tickets/TicketsListLayout";
 import { ticketDetailReservedRedirect } from "./pages/tickets/ticketLegacy";
@@ -84,6 +84,7 @@ export default function App() {
         <Route path="/dashboard" element={<CXDashboard />} />
         <Route path="/dashboard-calidad" element={<DashboardPage />} />
         <Route path="/notificaciones-lab" element={<NotificationsLabPage />} />
+        <Route path="/tarjeta-ticket-lab" element={<TicketCardLabPage />} />
 
         <Route element={<PermissionRoute permission="tickets.read"><Outlet /></PermissionRoute>}>
           {/* Rutas anidadas: historico/motivos/veredictos deben resolverse antes que :id numérico. */}
@@ -161,13 +162,11 @@ export default function App() {
 
         {/* Reclamación de clientes, PF-FOR-034 (docs/plan/03). Clave propia:
             la llena Ventas y la trata Calidad, y ninguna de las dos es
-            quality.read. La vista de impresión va fuera del armazón, abajo.
-            Deshabilitado temporalmente: sin estas rutas, /reclamaciones cae
-            en el comodín y redirige al inicio. */}
-        {/* <Route element={<PermissionRoute permission="claims.read"><Outlet /></PermissionRoute>}>
+            quality.read. La vista de impresión va fuera del armazón, abajo. */}
+        <Route element={<PermissionRoute permission="claims.read"><Outlet /></PermissionRoute>}>
           <Route path="/reclamaciones" element={<ClaimsPage />} />
           <Route path="/reclamaciones/:id" element={<ClaimDetailPage />} />
-        </Route> */}
+        </Route>
 
         {/* Investigación de discrepancia de carga, PF-FOR-291 (docs/plan/06).
             Clave propia; la vista de impresión va fuera del armazón, abajo. */}
@@ -238,8 +237,7 @@ export default function App() {
           </ProtectedRoute>
         }
       >
-        {/* Reclamaciones deshabilitado temporalmente.
-        <Route path="/reclamaciones/:id/imprimir" element={<RedirectToDocument basePath="/reclamaciones" />} /> */}
+        <Route path="/reclamaciones/:id/imprimir" element={<RedirectToDocument basePath="/reclamaciones" />} />
         <Route path="/calidad/hca/:id/imprimir" element={<RedirectToDocument basePath="/calidad/hca" />} />
         <Route path="/discrepancias/:id/imprimir" element={<RedirectToDocument basePath="/discrepancias" />} />
         <Route path="/retiros/:id/imprimir" element={<RedirectToDocument basePath="/retiros" />} />
