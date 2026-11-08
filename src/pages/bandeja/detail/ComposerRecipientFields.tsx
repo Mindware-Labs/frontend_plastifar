@@ -1,0 +1,104 @@
+import { X } from "lucide-react";
+import type { RefObject } from "react";
+import { hasInvalidRecipients } from "../../../lib/recipientValidation";
+import { ComposerFieldMotionRow } from "../ComposerFieldMotionRow";
+import { RecipientInput } from "../RecipientInput";
+import { fieldCloseClass, fieldLabelClass, fieldToggleClass } from "../toolbarStyles";
+import type { EmailReplyComposer } from "./useEmailReplyComposer";
+
+type Recipients = Omit<EmailReplyComposer["recipients"], "inputRefs">;
+
+interface ComposerRecipientFieldsProps {
+  recipients: Recipients;
+  inputRefs: Record<"to" | "cc" | "bcc", RefObject<HTMLInputElement | null>>;
+  isForward: boolean;
+  /** Remitente al que va la respuesta (en reenvío se escribe el destinatario). */
+  replyTo: string;
+  /** Quienes ya estaban en el hilo, para «Todos». */
+  replyAll: string[];
+}
+
+const RECIPIENTS_PLACEHOLDER = "correo@dominio.com, otro@dominio.com";
+
+/** «Para» (fijo al responder, editable al reenviar) y las copias CC y CCO, que se abren a demanda. */
+export function ComposerRecipientFields({ recipients, inputRefs, isForward, replyTo, replyAll }: ComposerRecipientFieldsProps) {
+  return (
+    <>
+      <div className="flex shrink-0 items-center gap-3 border-b border-zinc-100 px-4 py-1.5 transition-colors focus-within:bg-zinc-50/50">
+        <span className={fieldLabelClass}>Para</span>
+        {isForward ? (
+          <RecipientInput
+            inputRef={inputRefs.to}
+            value={recipients.forwardTo}
+            onChange={recipients.setForwardTo}
+            invalid={hasInvalidRecipients(recipients.forwardTo)}
+            placeholder={RECIPIENTS_PLACEHOLDER}
+            autoFocus
+          />
+        ) : (
+          <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium text-zinc-900">{replyTo}</span>
+        )}
+        {!isForward && !recipients.ccOpen && replyAll.length > 0 && (
+          <button
+            type="button"
+            onClick={() => recipients.copyEveryone(replyAll)}
+            title="Copiar a todos los de la conversación"
+            className={fieldToggleClass}
+          >
+            Todos
+          </button>
+        )}
+        {!recipients.ccOpen && (
+          <button type="button" onClick={recipients.openCc} title="Agregar copia" className={fieldToggleClass}>
+            CC
+          </button>
+        )}
+        {!recipients.bccOpen && (
+          <button type="button" onClick={recipients.openBcc} title="Agregar copia oculta" className={fieldToggleClass}>
+            CCO
+          </button>
+        )}
+      </div>
+
+      <ComposerFieldMotionRow open={recipients.ccOpen} phase={recipients.ccPhase}>
+        <span className={fieldLabelClass}>CC</span>
+        <RecipientInput
+          inputRef={inputRefs.cc}
+          value={recipients.cc}
+          onChange={recipients.setCc}
+          invalid={hasInvalidRecipients(recipients.cc)}
+          placeholder={RECIPIENTS_PLACEHOLDER}
+        />
+        <button
+          type="button"
+          onClick={recipients.removeCc}
+          aria-label="Quitar la copia"
+          title="Quitar la copia"
+          className={fieldCloseClass}
+        >
+          <X className="h-3 w-3" />
+        </button>
+      </ComposerFieldMotionRow>
+
+      <ComposerFieldMotionRow open={recipients.bccOpen} phase={recipients.bccPhase}>
+        <span className={fieldLabelClass}>CCO</span>
+        <RecipientInput
+          inputRef={inputRefs.bcc}
+          value={recipients.bcc}
+          onChange={recipients.setBcc}
+          invalid={hasInvalidRecipients(recipients.bcc)}
+          placeholder="Nadie más ve a quién va esta copia"
+        />
+        <button
+          type="button"
+          onClick={recipients.removeBcc}
+          aria-label="Quitar la copia oculta"
+          title="Quitar la copia oculta"
+          className={fieldCloseClass}
+        >
+          <X className="h-3 w-3" />
+        </button>
+      </ComposerFieldMotionRow>
+    </>
+  );
+}
