@@ -20,7 +20,7 @@ import { StatTile } from "../../components/ui/StatTile";
 import { STAFF_DEPARTMENTS_SECTION_ID, STAFF_PERMISSIONS_SECTION_ID } from "./staffSections";
 import { StatusDot } from "../../components/ui/StatusDot";
 import type { DepartmentAccess, StaffDetail } from "../../types/permissions";
-import { AlignedClampBody } from "../tickets/detail/AlignedClampBody";
+import { AlignedClampBody } from "../../components/ui/AlignedClampBody";
 
 /** Tarjeta de la columna derecha que marca hasta dónde baja la lista de accesos. */
 const PERMISSIONS_CARD_ID = "staff-permissions-summary-card";

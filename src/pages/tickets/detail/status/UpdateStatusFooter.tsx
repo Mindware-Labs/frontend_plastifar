@@ -2,7 +2,7 @@ import { Check, Clock, X } from "lucide-react";
 import { SubmitValidationButton } from "../../../../components/app/SubmitValidationButton";
 import { Button } from "../../../../components/ui/Button";
 import { focusFormField } from "../../../../lib/validationItems";
-import { ShortcutHint } from "../ShortcutHint";
+import { ShortcutHint } from "../../../../components/ui/ShortcutHint";
 import { CONFIRM_FORM_ID } from "./CommentStep";
 import type { TicketStatusUpdateFlow } from "./useTicketStatusUpdate";
 import { VERDICT_STEP_FORM_ID } from "./VerdictStep";

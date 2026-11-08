@@ -12,7 +12,7 @@ import { useReceipts } from "../../../../context/useReceipts";
 import { useModalAnimation } from "../../../../hooks/useModalAnimation";
 import { useSettle } from "../../../../hooks/useSettle";
 import { autoResizeTextarea } from "../../../../lib/autoResizeTextarea";
-import { ShortcutHint } from "../ShortcutHint";
+import { ShortcutHint } from "../../../../components/ui/ShortcutHint";
 
 const MAX_NOTE_LENGTH = 4000;
 const NOTE_LENGTH_WARNING = 3800;

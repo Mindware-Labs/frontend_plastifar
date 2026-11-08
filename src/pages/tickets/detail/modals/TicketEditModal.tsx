@@ -16,7 +16,7 @@ import { resolveSlaPolicyIdForPriority, sortSlaPolicies } from "../../../../lib/
 import { useActiveSlaPolicies } from "../../../../lib/useActiveSlaPolicies";
 import { buildValidationItems, focusFormField } from "../../../../lib/validationItems";
 import type { DepartmentResponse, TicketCreateOptionsResponse, TicketDetailResponse } from "../../../../types/api";
-import { ShortcutHint } from "../ShortcutHint";
+import { ShortcutHint } from "../../../../components/ui/ShortcutHint";
 import { EditTicketFormDivider, EditTicketSectionHeading } from "./editTicketFormParts";
 
 const SUBJECT_MAX_LENGTH = 200;

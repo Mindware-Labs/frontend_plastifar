@@ -22,6 +22,7 @@ import {
   taskProgressUpdateSchema,
   type TaskProgressUpdateValues,
 } from "./taskSchema";
+import { TaskFormDivider } from "./TaskFormDivider";
 
 export type TaskUpdateMode = "progress" | "complete";
 
@@ -29,17 +30,6 @@ interface TaskUpdateModalProps {
   task: TaskDetail;
   onClose: () => void;
   onUpdated: (task: TaskDetail, mode: TaskUpdateMode) => void;
-}
-
-function FormDivider({ title }: { title: string }) {
-  return (
-    <div className="flex items-center gap-2 pt-1 pb-0.5">
-      <span className="font-heading text-[10.5px] font-bold uppercase tracking-wider text-zinc-400">
-        {title}
-      </span>
-      <span className="h-px flex-1 bg-zinc-100" />
-    </div>
-  );
 }
 
 function bindAutoResizeTextarea(
@@ -387,7 +377,7 @@ export function TaskUpdateModal({
             noValidate
             className="flex flex-col gap-3"
           >
-            <FormDivider title="Resolución" />
+            <TaskFormDivider title="Resolución" />
 
             <TextAreaField
               id="task-complete-comment"
@@ -412,7 +402,7 @@ export function TaskUpdateModal({
               })}
             />
 
-            <FormDivider title="Evidencias y respaldos" />
+            <TaskFormDivider title="Evidencias y respaldos" />
 
             <TaskEvidenceUpload
               files={completeFiles}

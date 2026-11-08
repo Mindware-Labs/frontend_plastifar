@@ -13,23 +13,13 @@ import { useModalAnimation } from "../../hooks/useModalAnimation";
 import { autoResizeTextarea } from "../../lib/autoResizeTextarea";
 import type { TaskDetail } from "../../types/tasks";
 import { taskReasonSchema } from "./taskSchema";
+import { TaskFormDivider } from "./TaskFormDivider";
 
 interface TaskReasonModalProps {
   task: TaskDetail;
   mode: "cancel" | "reopen";
   onClose: () => void;
   onSaved: (task: TaskDetail) => void;
-}
-
-function FormDivider({ title }: { title: string }) {
-  return (
-    <div className="flex items-center gap-2 pt-1 pb-0.5">
-      <span className="font-heading text-[10.5px] font-bold uppercase tracking-wider text-zinc-400">
-        {title}
-      </span>
-      <span className="h-px flex-1 bg-zinc-100" />
-    </div>
-  );
 }
 
 function bindAutoResizeTextarea(
@@ -167,7 +157,7 @@ export function TaskReasonModal({ task, mode, onClose, onSaved }: TaskReasonModa
       >
         {formError && <Alert variant="error">{formError}</Alert>}
 
-        <FormDivider title="Justificación" />
+        <TaskFormDivider title="Justificación" />
 
         <TextAreaField
           id="task-reason"

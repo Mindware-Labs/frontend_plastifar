@@ -4,7 +4,7 @@ import { formatDateTime } from "../../../../lib/format";
 import type { TicketAttachmentResponse, TicketMessageResponse } from "../../../../types/api";
 import { FormattedTicketBody } from "../../FormattedTicketBody";
 import { AttachmentChip } from "../../TicketMessageCard";
-import { AlignedClampBody } from "../AlignedClampBody";
+import { AlignedClampBody } from "../../../../components/ui/AlignedClampBody";
 
 interface TicketOriginMessageCardProps {
   message: TicketMessageResponse;
