@@ -3,11 +3,19 @@ import { useRef } from "react";
 import { AnimatedCheckIcon } from "../../../components/ui/AnimatedCheckIcon";
 import { formatBytes } from "../../../lib/format";
 
-/** Archivos ya adjuntos a la respuesta, cada uno con su acción de quitar. */
-export function ComposerFileList({ files, onRemove }: { files: File[]; onRemove: (position: number) => void }) {
+interface ComposerFileListProps {
+  files: File[];
+  onRemove: (position: number) => void;
+  /** reply: respuesta o reenvío; compose: correo nuevo, sin fondo y con el tamaño tras un punto. */
+  variant?: "reply" | "compose";
+}
+
+/** Archivos ya adjuntos al correo, cada uno con su acción de quitar. */
+export function ComposerFileList({ files, onRemove, variant = "reply" }: ComposerFileListProps) {
   if (files.length === 0) return null;
+  const isReply = variant === "reply";
   return (
-    <div className="flex shrink-0 flex-wrap gap-1.5 border-t border-zinc-100 px-4 py-2 bg-zinc-50/30">
+    <div className={`flex shrink-0 flex-wrap gap-1.5 border-t border-zinc-100 px-4 py-2${isReply ? " bg-zinc-50/30" : ""}`}>
       {files.map((file, position) => (
         <span
           key={`${file.name}-${position}`}
@@ -20,12 +28,16 @@ export function ComposerFileList({ files, onRemove }: { files: File[]; onRemove:
             <AnimatedCheckIcon size={10} strokeWidth={3} />
           </span>
           <span className="max-w-[160px] truncate">{file.name}</span>
-          <span className="text-zinc-400 text-[10.5px] tabular-nums">{formatBytes(file.size)}</span>
+          {isReply ? (
+            <span className="text-zinc-400 text-[10.5px] tabular-nums">{formatBytes(file.size)}</span>
+          ) : (
+            <span className="text-zinc-400">· {formatBytes(file.size)}</span>
+          )}
           <button
             type="button"
             onClick={() => onRemove(position)}
             aria-label={`Quitar ${file.name}`}
-            className="text-zinc-400 transition-colors hover:text-brand-red ml-0.5 cursor-pointer"
+            className={`text-zinc-400 transition-colors hover:text-brand-red${isReply ? " ml-0.5" : ""} cursor-pointer`}
           >
             <X className="h-3 w-3" />
           </button>

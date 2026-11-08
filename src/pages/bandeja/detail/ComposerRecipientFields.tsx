@@ -11,22 +11,29 @@ type Recipients = Omit<EmailReplyComposer["recipients"], "inputRefs">;
 interface ComposerRecipientFieldsProps {
   recipients: Recipients;
   inputRefs: Record<"to" | "cc" | "bcc", RefObject<HTMLInputElement | null>>;
-  isForward: boolean;
-  /** Remitente al que va la respuesta (en reenvío se escribe el destinatario). */
-  replyTo: string;
+  /** «Para» se escribe (reenvío o correo nuevo); si no, va fijo al remitente. */
+  editableTo: boolean;
+  /** Remitente al que va la respuesta. */
+  replyTo?: string;
   /** Quienes ya estaban en el hilo, para «Todos». */
-  replyAll: string[];
+  replyAll?: string[];
 }
 
 const RECIPIENTS_PLACEHOLDER = "correo@dominio.com, otro@dominio.com";
 
-/** «Para» (fijo al responder, editable al reenviar) y las copias CC y CCO, que se abren a demanda. */
-export function ComposerRecipientFields({ recipients, inputRefs, isForward, replyTo, replyAll }: ComposerRecipientFieldsProps) {
+/** «Para» (fijo al responder, editable al reenviar o en un correo nuevo) y las copias CC y CCO, que se abren a demanda. */
+export function ComposerRecipientFields({
+  recipients,
+  inputRefs,
+  editableTo,
+  replyTo,
+  replyAll = [],
+}: ComposerRecipientFieldsProps) {
   return (
     <>
       <div className="flex shrink-0 items-center gap-3 border-b border-zinc-100 px-4 py-1.5 transition-colors focus-within:bg-zinc-50/50">
         <span className={fieldLabelClass}>Para</span>
-        {isForward ? (
+        {editableTo ? (
           <RecipientInput
             inputRef={inputRefs.to}
             value={recipients.forwardTo}
@@ -38,7 +45,7 @@ export function ComposerRecipientFields({ recipients, inputRefs, isForward, repl
         ) : (
           <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium text-zinc-900">{replyTo}</span>
         )}
-        {!isForward && !recipients.ccOpen && replyAll.length > 0 && (
+        {!editableTo && !recipients.ccOpen && replyAll.length > 0 && (
           <button
             type="button"
             onClick={() => recipients.copyEveryone(replyAll)}

@@ -1,278 +1,66 @@
-import { Building2, Check, Flag, ListTodo, Plus, Slash, Timer, UserCheck } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { departmentsApi } from "../../api/departments";
-import { tasksApi, type TaskQuery } from "../../api/tasks";
+import { Plus } from "lucide-react";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { ModuleHeader } from "../../components/app/ModuleHeader";
-import { Avatar } from "../../components/ui/Avatar";
+import { StatusTagSummary } from "../../components/app/StatusTagSummary";
 import { Button } from "../../components/ui/Button";
-import { DataTable, HeadRow, Row, Td, Th, type SortDir } from "../../components/ui/DataTable";
-import { ListSortMenu, type ListSortOption } from "../../components/ui/ListSortMenu";
 import { EmptyResult } from "../../components/ui/EmptyResult";
 import { ErrorRetry } from "../../components/ui/ErrorRetry";
-import { ClearFiltersButton, FilterDropdown } from "../../components/ui/FilterDropdown";
-import { HeaderTag } from "../../components/ui/HeaderTag";
 import { ListPanel } from "../../components/ui/ListPanel";
 import { Pagination } from "../../components/ui/Pagination";
-import { SearchInput } from "../../components/ui/SearchInput";
-import { SelectBox } from "../../components/ui/SelectBox";
-import { type TableSelectionAction } from "../../components/ui/TableSelectionBar";
 import { TableSkeleton } from "../../components/ui/Skeleton";
-import { useDebouncedValue } from "../../hooks/useDebouncedValue";
-import { usePagedList } from "../../hooks/usePagedList";
-import { usePermissions } from "../../hooks/usePermissions";
-import { useSort } from "../../hooks/useSort";
-import { useTablePageSelection } from "../../hooks/useTablePageSelection";
-import { buildDepartmentFilterOptions } from "../../lib/departmentFilterOptions";
-import { priorityFilterDefaultIcon, priorityFilterOptions } from "../../lib/priorityFilterOptions";
-import { departmentPaths } from "../../lib/departments";
-import { formatDateTime } from "../../lib/format";
 import { useReceipts } from "../../context/useReceipts";
-import { PriorityCell } from "../tickets/ticketCells";
-import type { DepartmentResponse } from "../../types/api";
-import type { TaskListResponse } from "../../types/tasks";
-import { BulkTaskModal, type BulkModalMode } from "./BulkTaskModal";
+import { usePermissions } from "../../hooks/usePermissions";
+import { useTablePageSelection } from "../../hooks/useTablePageSelection";
+import { BulkTaskModal } from "./BulkTaskModal";
+import { TaskListToolbar } from "./list/TaskListToolbar";
+import { TASK_CHIPS } from "./list/taskListModel";
+import { TaskTable } from "./list/TaskTable";
+import { useTaskBulkActions } from "./list/useTaskBulkActions";
+import { useTaskDirectory } from "./list/useTaskDirectory";
 import { TaskFormModal } from "./TaskFormModal";
-import { TaskStatusCell, TASK_STATUS_FILTER_OPTIONS } from "./taskCells";
 
-type ChipKey = "todas" | "mias" | "pendientes" | "enprogreso" | "completadas" | "vencidas";
-type SortKey = "titulo" | "departamento" | "prioridad" | "estado" | "limite" | "fecha" | "actividad";
-
-const taskSortOptions: ListSortOption[] = [
-  { value: "actividad:desc", label: "Actividad reciente" },
-  { value: "actividad:asc", label: "Actividad más antigua" },
-  { value: "limite:asc", label: "Fecha límite próxima" },
-  { value: "prioridad:desc", label: "Mayor prioridad" },
-  { value: "titulo:asc", label: "Título (A–Z)" },
-  { value: "fecha:desc", label: "Creación reciente" },
-];
-
-function formatDue(value: string | null) {
-  if (!value) return "—";
-  const date = new Date(value);
-  if (isNaN(date.getTime())) return "—";
-  const hasTime = !value.includes("T00:00:00") && !value.includes("T23:59:59");
-  return hasTime
-    ? date.toLocaleString("es-DO", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: true,
-      })
-    : date.toLocaleDateString("es-DO", { day: "2-digit", month: "short", year: "numeric" });
-}
-
+/** Listado de tareas con filtros, orden, acciones en lote y alta. */
 export function TasksPage() {
   const navigate = useNavigate();
   const receipts = useReceipts();
   const { can } = usePermissions();
-  const canCreate = can("tasks.create");
-  const canEdit = can("tasks.edit");
-  const canWrite = canCreate || canEdit;
+  const canWrite = can("tasks.create") || can("tasks.edit");
   const canClose = can("tasks.close");
-
-  const [departments, setDepartments] = useState<DepartmentResponse[]>([]);
-  const [referenceError, setReferenceError] = useState<string | null>(null);
-  const [search, setSearch] = useState("");
-  const [departmentId, setDepartmentId] = useState("todos");
-  const [priority, setPriority] = useState("todos");
-  const [status, setStatus] = useState("todos");
-  const [chip, setChip] = useState<ChipKey>("todas");
-  const { sort, sortOf, setSort } = useSort<SortKey>("actividad", "desc");
-  const [pageSize, setPageSize] = useState(10);
   const [creating, setCreating] = useState(false);
 
-  // Bulk actions state
-  const [bulkModal, setBulkModal] = useState<BulkModalMode | null>(null);
+  const directory = useTaskDirectory();
+  const { rows, data, error, listLoading, counts } = directory;
+  const { selectedIds, pageState, togglePage, toggleSelect, clearSelection } = useTablePageSelection(directory.pageIds);
+  const bulk = useTaskBulkActions(canWrite, canClose);
 
-  const debouncedSearch = useDebouncedValue(search).trim();
-
-  function loadDepartments() {
-    setReferenceError(null);
-    return departmentsApi
-      .list()
-      .then((rows) => setDepartments(rows.filter((row) => row.isActive)))
-      .catch(() => setReferenceError("No se pudieron cargar los departamentos: el filtro de área queda vacío."));
-  }
-
-  useEffect(() => {
-    void loadDepartments();
-  }, []);
-
-  const departmentOptions = useMemo(
-    () => buildDepartmentFilterOptions(departments),
-    [departments],
-  );
-  const departmentPathById = useMemo(
-    () => departmentPaths(departments),
-    [departments],
-  );
-
-  const { data, isStale, error, setPage, refresh } = usePagedList<TaskQuery, TaskListResponse>({
-    fetch: tasksApi.list,
-    criteria: {
-      pageSize,
-      search: debouncedSearch || undefined,
-      chip: chip === "todas" ? undefined : chip,
-      departmentId: departmentId === "todos" ? undefined : Number(departmentId),
-      priority: priority === "todos" ? undefined : priority,
-      status: status === "todos" ? undefined : status,
-      sort: sort.key,
-      dir: sort.dir,
-    },
-    fallbackError: "No se pudieron cargar las tareas",
-  });
-
-  const listLoading = data === null || isStale;
-  const rows = useMemo(() => (isStale ? [] : (data?.items ?? [])), [data?.items, isStale]);
-  const counts = data?.counts;
-
-  // Multi-row selection
-  const pageIds = useMemo(() => rows.map((r) => r.id), [rows]);
-  const { selectedIds, pageState, togglePage, toggleSelect, clearSelection } = useTablePageSelection(pageIds);
-
-  const narrowFilters =
-    (departmentId !== "todos" ? 1 : 0) + (priority !== "todos" ? 1 : 0) + (status !== "todos" ? 1 : 0);
-  const unfiltered = chip === "todas" && narrowFilters === 0 && !debouncedSearch;
-
-  function clearNarrowFilters() {
-    setDepartmentId("todos");
-    setPriority("todos");
-    setStatus("todos");
-    setPage(1);
-  }
-
-  function clearFilters() {
-    setSearch("");
-    setChip("todas");
-    clearNarrowFilters();
-  }
-
-  const sortValue = `${sort.key}:${sort.dir}`;
-  function handleSortChange(next: string) {
-    const [nextKey, nextDir] = next.split(":") as [SortKey, SortDir];
-    if (nextKey && (nextDir === "asc" || nextDir === "desc")) {
-      setSort({ key: nextKey, dir: nextDir });
-    }
-  }
-
-  // Bulk actions definition
-  const bulkActions: TableSelectionAction[] = useMemo(() => {
-    const actions: TableSelectionAction[] = [];
-    if (canWrite) {
-      actions.push(
-        {
-          key: "asignar",
-          label: "Asignar",
-          icon: <UserCheck className="h-3.5 w-3.5 text-zinc-600" />,
-          onClick: () => setBulkModal("asignar"),
-        },
-        {
-          key: "prioridad",
-          label: "Prioridad",
-          icon: <Flag className="h-3.5 w-3.5 text-zinc-600" />,
-          onClick: () => setBulkModal("prioridad"),
-        },
-        {
-          key: "estado",
-          label: "Estado",
-          icon: <Timer className="h-3.5 w-3.5 text-zinc-600" />,
-          onClick: () => setBulkModal("estado"),
-        },
-      );
-    }
-    if (canClose) {
-      actions.push(
-        {
-          key: "completar",
-          label: "Completar",
-          icon: <Check className="h-3.5 w-3.5 text-emerald-600" />,
-          onClick: () => setBulkModal("completar"),
-        },
-        {
-          key: "cancelar",
-          label: "Cancelar",
-          icon: <Slash className="h-3.5 w-3.5 text-red-600" />,
-          onClick: () => setBulkModal("cancelar"),
-        },
-      );
-    }
-    return actions;
-  }, [canWrite, canClose]);
+  const tags = counts
+    ? TASK_CHIPS.map((c) => {
+        const count = counts[c.countKey];
+        return {
+          key: c.key,
+          label: count === 1 ? c.singular : c.plural,
+          count,
+          tone: c.tone,
+          dot: c.dot,
+          title: c.title,
+        };
+      })
+    : null;
 
   return (
     <>
       <ModuleHeader
         title="Tareas"
         summary={
-          counts ? (
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <HeaderTag
-                label={counts.all === 1 ? "tarea" : "tareas"}
-                count={counts.all}
-                active={chip === "todas"}
-                onClick={() => { setChip("todas"); setPage(1); }}
-                tone="neutral"
-                title="Mostrar todas las tareas"
-              />
-              <span aria-hidden className="text-zinc-300">·</span>
-              <HeaderTag
-                label="mías"
-                count={counts.mine}
-                active={chip === "mias"}
-                onClick={() => { setChip("mias"); setPage(1); }}
-                tone="blue"
-                title="Tareas asignadas a mí"
-              />
-              <span aria-hidden className="text-zinc-300">·</span>
-              <HeaderTag
-                label="pendientes"
-                count={counts.pending}
-                active={chip === "pendientes"}
-                onClick={() => { setChip("pendientes"); setPage(1); }}
-                tone="neutral"
-                dot
-                title="Filtrar por pendientes"
-              />
-              <span aria-hidden className="text-zinc-300">·</span>
-              <HeaderTag
-                label="en progreso"
-                count={counts.inProgress}
-                active={chip === "enprogreso"}
-                onClick={() => { setChip("enprogreso"); setPage(1); }}
-                tone="amber"
-                dot
-                title="Filtrar por en progreso"
-              />
-              <span aria-hidden className="text-zinc-300">·</span>
-              <HeaderTag
-                label="completadas"
-                count={counts.completed}
-                active={chip === "completadas"}
-                onClick={() => { setChip("completadas"); setPage(1); }}
-                tone="emerald"
-                dot
-                title="Filtrar por completadas"
-              />
-              <span aria-hidden className="text-zinc-300">·</span>
-              <HeaderTag
-                label="vencidas"
-                count={counts.overdue}
-                active={chip === "vencidas"}
-                onClick={() => { setChip("vencidas"); setPage(1); }}
-                tone="red"
-                dot
-                title="Tareas abiertas con fecha límite pasada"
-              />
-            </div>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 text-[12px] text-zinc-400">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-zinc-300" />
-              Cargando las tareas…
-            </span>
-          )
+          <StatusTagSummary
+            tags={tags}
+            active={directory.filters.chip}
+            onSelect={directory.selectChip}
+            loadingLabel="Cargando las tareas…"
+            loadingTextClass="text-zinc-400"
+            layoutClass="gap-x-2 gap-y-1"
+          />
         }
         action={
           canWrite ? (
@@ -284,10 +72,16 @@ export function TasksPage() {
         }
       />
 
-      {referenceError !== null && (
-        <ErrorRetry className="mb-3" onRetry={() => void loadDepartments()}>{referenceError}</ErrorRetry>
+      {directory.referenceError !== null && (
+        <ErrorRetry className="mb-3" onRetry={directory.retryDepartments}>
+          {directory.referenceError}
+        </ErrorRetry>
       )}
-      {error && <ErrorRetry className="mb-3" onRetry={refresh}>{error}</ErrorRetry>}
+      {error && (
+        <ErrorRetry className="mb-3" onRetry={directory.refresh}>
+          {error}
+        </ErrorRetry>
+      )}
 
       <ListPanel
         selection={
@@ -295,60 +89,14 @@ export function TasksPage() {
             ? {
                 count: selectedIds.size,
                 pageState,
-                busy: Boolean(bulkModal),
+                busy: Boolean(bulk.bulkModal),
                 onTogglePage: togglePage,
                 onClear: clearSelection,
-                actions: bulkActions,
+                actions: bulk.actions,
               }
             : undefined
         }
-        toolbar={
-          <div className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <SearchInput
-                value={search}
-                onChange={setSearch}
-                placeholder="Buscar por título, instrucciones, asignado o cliente…"
-                className="w-[280px]"
-              />
-              <FilterDropdown
-                title="Seleccionar departamento"
-                aria-label="Filtrar por departamento"
-                value={departmentId}
-                onChange={setDepartmentId}
-                searchable
-                searchPlaceholder="Buscar departamento…"
-                defaultIcon={<Building2 className="h-3.5 w-3.5 text-zinc-500" />}
-                options={departmentOptions}
-              />
-              <FilterDropdown
-                title="Seleccionar prioridad"
-                aria-label="Filtrar por prioridad"
-                value={priority}
-                onChange={setPriority}
-                defaultIcon={priorityFilterDefaultIcon}
-                options={priorityFilterOptions("h-3.5 w-3.5", "todos")}
-              />
-              <FilterDropdown
-                title="Seleccionar estado"
-                aria-label="Filtrar por estado"
-                value={status}
-                onChange={setStatus}
-                defaultIcon={<ListTodo className="h-3.5 w-3.5 text-zinc-500" />}
-                options={TASK_STATUS_FILTER_OPTIONS}
-              />
-              {(search || narrowFilters > 0) && (
-                <ClearFiltersButton onClick={() => { setSearch(""); clearNarrowFilters(); }} />
-              )}
-            </div>
-            <ListSortMenu
-              sortValue={sortValue}
-              sortOptions={taskSortOptions}
-              onSortChange={handleSortChange}
-              menuAriaLabel="Ordenar tareas"
-            />
-          </div>
-        }
+        toolbar={<TaskListToolbar directory={directory} />}
         footer={
           data !== null && (
             <Pagination
@@ -357,116 +105,45 @@ export function TasksPage() {
               pageSize={data.pageSize}
               total={data.total}
               totalPages={data.totalPages}
-              onPageChange={setPage}
-              onPageSizeChange={setPageSize}
+              onPageChange={directory.setPage}
+              onPageSizeChange={directory.setPageSize}
               noun="tareas"
             />
           )
         }
       >
         {listLoading ? (
-          error === null && <TableSkeleton rows={pageSize} columns={9} />
+          error === null && <TableSkeleton rows={directory.filters.pageSize} columns={9} />
         ) : rows.length === 0 ? (
           <EmptyResult
-            message={unfiltered ? "Todavía no hay tareas registradas." : "Ninguna tarea coincide con este filtro o búsqueda."}
-            onClear={unfiltered ? undefined : clearFilters}
+            message={
+              directory.unfiltered ? "Todavía no hay tareas registradas." : "Ninguna tarea coincide con este filtro o búsqueda."
+            }
+            onClear={directory.unfiltered ? undefined : directory.clearFilters}
           />
         ) : (
-          <div className="plf-results-in">
-            <DataTable>
-              <thead>
-                <HeadRow>
-                  <Th className="w-9 px-2 text-center">
-                    <SelectBox
-                      checked={pageState}
-                      label={pageState === true ? "Quitar selección de la página" : "Seleccionar toda la página"}
-                      onToggle={togglePage}
-                    />
-                  </Th>
-                  <Th sort={sortOf("titulo")}>Tarea</Th>
-                  <Th>Asignado</Th>
-                  <Th sort={sortOf("departamento")}>Departamento</Th>
-                  <Th sort={sortOf("prioridad")}>Prioridad</Th>
-                  <Th sort={sortOf("estado")}>Estado</Th>
-                  <Th>Cliente</Th>
-                  <Th sort={sortOf("limite")}>Fecha límite</Th>
-                  <Th>Canal</Th>
-                </HeadRow>
-              </thead>
-              <tbody>
-                {rows.map((task) => {
-                  const isChecked = selectedIds.has(task.id);
-                  return (
-                    <Row
-                      key={task.id}
-                      onClick={() => navigate(`/tareas/${task.id}`)}
-                      className={`cursor-pointer ${isChecked ? "bg-brand-red/[0.03]" : ""}`}
-                    >
-                      <Td className="w-9 px-2 text-center" onClick={(e) => e.stopPropagation()}>
-                        <SelectBox
-                          checked={isChecked}
-                          label={`Seleccionar tarea ${task.number}`}
-                          onToggle={() => toggleSelect(task.id)}
-                        />
-                      </Td>
-                      <Td>
-                        <Link
-                          to={`/tareas/${task.id}`}
-                          className="block min-w-0 rounded-edge outline-none focus-visible:ring-3 focus-visible:ring-brand-red/20"
-                        >
-                          <span className="block text-[13px] font-medium text-ink hover:underline">{task.title}</span>
-                          <span className="text-[12px] tabular-nums text-brand-gray">{task.number}</span>
-                        </Link>
-                      </Td>
-                      <Td>
-                        {task.assignedStaffName ? (
-                          <span className="inline-flex items-center gap-2">
-                            <Avatar name={task.assignedStaffName} seed={task.assignedStaffId ?? task.id} size={22} />
-                            <span className="whitespace-nowrap text-[12.5px] text-zinc-800">{task.assignedStaffName}</span>
-                          </span>
-                        ) : (
-                          <span className="text-[12.5px] text-zinc-400">Sin asignar</span>
-                        )}
-                      </Td>
-                      <Td>
-                        <span className="text-[12.5px] text-zinc-700">
-                          {departmentPathById.get(task.departmentId) ?? task.departmentName}
-                        </span>
-                      </Td>
-                      <Td><PriorityCell priority={task.priority} /></Td>
-                      <Td><TaskStatusCell status={task.status} /></Td>
-                      <Td>
-                        <span className="text-[12.5px] text-zinc-700">{task.clientName ?? "—"}</span>
-                      </Td>
-                      <Td>
-                        <span className={`text-[12.5px] tabular-nums ${task.isOverdue ? "font-medium text-red-700" : "text-zinc-600"}`}>
-                          {formatDue(task.dueDate)}
-                        </span>
-                        {task.isOverdue && <span className="ml-1.5 text-[11px] font-medium text-red-700">Vencida</span>}
-                      </Td>
-                      <Td>
-                        <span className="text-[12.5px] text-zinc-600" title={formatDateTime(task.createdAt)}>
-                          {task.origin === "Correo" ? "Correo" : "Manual"}
-                        </span>
-                      </Td>
-                    </Row>
-                  );
-                })}
-              </tbody>
-            </DataTable>
-          </div>
+          <TaskTable
+            rows={rows}
+            sortOf={directory.sortOf}
+            departmentPathById={directory.departmentPathById}
+            pageState={pageState}
+            onTogglePage={togglePage}
+            selectedIds={selectedIds}
+            onToggleSelect={toggleSelect}
+            onOpen={(id) => navigate(`/tareas/${id}`)}
+          />
         )}
       </ListPanel>
 
-      {bulkModal && (
+      {bulk.bulkModal && (
         <BulkTaskModal
-          mode={bulkModal}
+          mode={bulk.bulkModal}
           taskIds={Array.from(selectedIds)}
-          onClose={() => setBulkModal(null)}
+          onClose={bulk.closeBulkModal}
           onSuccess={() => {
-            setBulkModal(null);
+            bulk.closeBulkModal();
             clearSelection();
-            refresh();
+            directory.refresh();
           }}
         />
       )}

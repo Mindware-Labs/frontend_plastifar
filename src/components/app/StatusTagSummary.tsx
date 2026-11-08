@@ -16,13 +16,24 @@ interface StatusTagSummaryProps<K extends string> {
   active: K;
   onSelect: (key: K) => void;
   loadingLabel: string;
+  /** Color del texto de carga; Motivos y Tareas usan uno más tenue. */
+  loadingTextClass?: string;
+  /** Separación entre etiquetas; Tareas las espacia más y sin cifras tabulares. */
+  layoutClass?: string;
 }
 
 /** Totales por estado de un listado en su cabecera; cada etiqueta filtra por su estado. */
-export function StatusTagSummary<K extends string>({ tags, active, onSelect, loadingLabel }: StatusTagSummaryProps<K>) {
+export function StatusTagSummary<K extends string>({
+  tags,
+  active,
+  onSelect,
+  loadingLabel,
+  loadingTextClass = "text-faint",
+  layoutClass = "gap-1.5 tabular-nums",
+}: StatusTagSummaryProps<K>) {
   if (!tags) {
     return (
-      <span className="inline-flex items-center gap-1.5 text-[12px] text-faint">
+      <span className={`inline-flex items-center gap-1.5 text-[12px] ${loadingTextClass}`}>
         <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-zinc-300" />
         {loadingLabel}
       </span>
@@ -30,7 +41,7 @@ export function StatusTagSummary<K extends string>({ tags, active, onSelect, loa
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5 tabular-nums">
+    <div className={`flex flex-wrap items-center ${layoutClass}`}>
       {tags.map((tag, index) => (
         <Fragment key={tag.key}>
           {index > 0 && (

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useUploadFeedback } from "../../../hooks/useUploadFeedback";
 import { attachmentBatchError } from "./replyComposerRules";
 
-/** Archivos adjuntos a la respuesta, con tope de cantidad y tamaño; `onError` recibe el aviso o null. */
+/** Archivos adjuntos al correo (respuesta, reenvío o nuevo), con tope de cantidad y tamaño; `onError` recibe el aviso o null. */
 export function useReplyAttachments(onError: (message: string | null) => void) {
   const [files, setFiles] = useState<File[]>([]);
   const feedback = useUploadFeedback({ duration: 2200, exitDuration: 360 });

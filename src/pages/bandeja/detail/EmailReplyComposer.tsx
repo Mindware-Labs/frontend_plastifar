@@ -66,7 +66,7 @@ export function EmailReplyComposer({ composer, recipients, inputRefs, panelRef, 
       <ComposerRecipientFields
         recipients={recipients}
         inputRefs={inputRefs}
-        isForward={isForward}
+        editableTo={isForward}
         replyTo={email.fromEmail}
         replyAll={replyAll}
       />
