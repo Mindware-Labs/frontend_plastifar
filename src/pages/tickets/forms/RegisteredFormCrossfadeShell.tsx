@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { prefersReducedMotion } from "../../hooks/motion";
-import type { RegisteredFormItem } from "./TicketFormsTab";
+import { prefersReducedMotion } from "../../../hooks/motion";
+import type { RegisteredFormItem } from "./formTypes";
 
 interface RegisteredFormCrossfadeShellProps {
   activeKey: string;
