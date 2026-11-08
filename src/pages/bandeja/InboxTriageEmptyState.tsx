@@ -11,7 +11,7 @@ import { Logo } from "../../components/Logo";
 import { Button as PfButton } from "../../components/ui/Button";
 import { formatDisplayName } from "../../lib/format";
 import type { EmailFolderCounts } from "../../types/api";
-import type { FolderKey } from "./BandejaPage";
+import type { FolderKey } from "./inbox/inboxModel";
 
 interface InboxTriageEmptyStateProps {
   folder: FolderKey;

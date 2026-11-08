@@ -12,7 +12,7 @@ import type { ComponentType } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../../components/shadcn/tooltip";
 import { SelectBox } from "../../components/ui/SelectBox";
 import type { EmailBulkAction } from "../../types/api";
-import type { FolderKey } from "./BandejaPage";
+import type { FolderKey } from "./inbox/inboxModel";
 
 interface Tool {
   action: EmailBulkAction;
