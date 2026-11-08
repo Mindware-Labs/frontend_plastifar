@@ -12,12 +12,7 @@ interface RegisteredFormCrossfadeShellProps {
 
 const TAB_ANIMATION_MS = 220;
 
-/**
- * Contenedor de formularios registrados con animación de entrada limpia y elegante.
- * Al cambiar de pestaña, el nuevo formulario entra de inmediato con una suave animación
- * de entrada, evitando que las letras y textos se sobrepongan entre capas transparentes.
- * Además, la altura del contenedor se adapta suavemente para evitar saltos en la UI.
- */
+/** Cambio de formulario registrado sin textos superpuestos: el nuevo entra animado y la altura se ajusta suave. */
 export function RegisteredFormCrossfadeShell({
   activeKey,
   direction,

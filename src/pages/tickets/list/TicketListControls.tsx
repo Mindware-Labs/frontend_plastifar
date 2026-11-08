@@ -21,10 +21,7 @@ interface TicketListControlsProps {
   bulk: TicketBulkActions;
 }
 
-/**
- * Barra en una sola línea: selección de página, búsqueda, departamento, prioridad y orden;
- * con tickets marcados la reemplaza la barra de acciones en lote.
- */
+/** Criterios de la lista en una línea; con tickets marcados la sustituye la barra de acciones en lote. */
 export function TicketListControls({
   criteria,
   departmentOptions,

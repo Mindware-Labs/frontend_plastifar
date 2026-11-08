@@ -12,10 +12,7 @@ interface UseTicketRoutingDefaultsOptions {
   setValue: UseFormSetValue<CreateTicketValues>;
 }
 
-/**
- * Sin política elegida propone la predeterminada; al elegir motivo, aplica su departamento
- * y su política (o la predeterminada de su prioridad).
- */
+/** Política SLA predeterminada y, al elegir motivo, su departamento y su política. */
 export function useTicketRoutingDefaults({ slaPolicies, topic, getValues, setValue }: UseTicketRoutingDefaultsOptions) {
   useEffect(() => {
     if (!slaPolicies?.length) return;

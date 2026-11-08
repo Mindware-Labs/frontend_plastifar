@@ -25,10 +25,7 @@ interface UseTaskContactsOptions {
   setValue: UseFormSetValue<TaskFormValues>;
 }
 
-/**
- * Contactos del cliente elegido; si nadie eligió contacto, propone el principal (o el único).
- * En edición la elección guardada se respeta.
- */
+/** Contactos del cliente elegido; si nadie eligió contacto, propone el principal o el único. */
 export function useTaskContacts({ task, isEdit, senderEmail, clientId, getValues, setValue }: UseTaskContactsOptions) {
   const [contacts, setContacts] = useState<Contact[]>(() => {
     const placeholder = task ? placeholderContact(task) : null;

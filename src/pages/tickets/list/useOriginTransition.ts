@@ -1,10 +1,7 @@
 import { useState } from "react";
 import type { TicketOriginFilter } from "../ticketLegacy";
 
-/**
- * Cambio entre Actuales e Histórico: la lista entra desde el lado que corresponde y vuelve a la vista
- * «todos» sin selección (`onChange`).
- */
+/** Al pasar entre Actuales e Histórico la lista entra por su lado y vuelve a «todos» sin selección. */
 export function useOriginTransition(origin: TicketOriginFilter, onChange: () => void) {
   const [prevOrigin, setPrevOrigin] = useState(origin);
   const [listMotionKey, setListMotionKey] = useState(0);

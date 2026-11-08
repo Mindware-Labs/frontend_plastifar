@@ -100,10 +100,7 @@ export function suggestedContact(contacts: readonly Contact[]): Contact | undefi
   return contacts.find((contact) => contact.isPrimary) ?? (contacts.length === 1 ? contacts[0] : undefined);
 }
 
-/**
- * Política SLA a proponer sobre la lista ya ordenada: la que tenía la tarea, o la de su prioridad
- * (primero la predeterminada); null deja la predeterminada general.
- */
+/** La política de la tarea, o la de su prioridad (primero la predeterminada); null deja la general. */
 export function taskSlaPolicyChoice(
   sorted: readonly SlaPolicy[],
   task: Pick<TaskDetail, "slaPolicyId" | "priority"> | undefined,

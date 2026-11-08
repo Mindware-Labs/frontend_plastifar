@@ -13,10 +13,7 @@ interface UseClientContactOptionsOptions {
   setValue: UseFormSetValue<CreateTicketValues>;
 }
 
-/**
- * Contactos del cliente elegido: los del catálogo o, si allí no vienen, los de su ficha.
- * Si el contacto elegido no es de ese cliente, se propone el principal (o el primero).
- */
+/** Contactos del cliente (del catálogo o, si no vienen, de su ficha); si el elegido no es suyo, propone el principal. */
 export function useClientContactOptions({ catalogs, selectedClientId, getValues, setValue }: UseClientContactOptionsOptions) {
   const selectedClient = catalogs?.clients.find((c) => String(c.id) === selectedClientId);
   const catalogContacts = selectedClient?.contacts ?? NO_CONTACTS;

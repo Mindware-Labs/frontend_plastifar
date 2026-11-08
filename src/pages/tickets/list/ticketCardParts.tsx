@@ -38,11 +38,7 @@ export function FactRow({
   );
 }
 
-/**
- * La fila repite el gesto del cliente: el nombre ocupa el espacio y el código
- * se queda entero a la derecha. Si hay más de uno, el recuento acompaña al código
- * y el título de la fila enumera el resto, sin partir nombres a la mitad.
- */
+/** Primer producto con su código; si hay más, un «+N» cuyo título enumera el resto. */
 export function ProductValue({ products }: { products: TicketProductResponse[] | undefined }) {
   const list = products ?? [];
   const summary = formatTicketProductsSummary(list);

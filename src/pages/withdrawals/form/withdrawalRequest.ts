@@ -11,10 +11,7 @@ export interface WithdrawalFields {
   lines: WithdrawalLineDraft[];
 }
 
-/**
- * Cuerpo para la API ya validado: unidades y empaque en mayúsculas, y moneda solo si algún renglón
- * tiene precio; un origen distinto de Vendedor o Almacén se envía como «ninguno».
- */
+/** Cuerpo validado para la API: unidad y empaque en mayúsculas, moneda solo con algún precio. */
 export function buildWithdrawalRequest(fields: Omit<WithdrawalFields, "selectedTicketId">): SaveWithdrawalRequest {
   const hasAnyPrice = fields.lines.some((l) => parseOptionalPrice(l.unitPrice).value !== null);
   const resolvedOrigin: WithdrawalErrorOrigin | null =

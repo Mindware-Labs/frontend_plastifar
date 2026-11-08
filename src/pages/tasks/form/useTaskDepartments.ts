@@ -17,10 +17,7 @@ interface UseTaskDepartmentsOptions {
   onLoadError: (message: string) => void;
 }
 
-/**
- * Departamentos donde puede crear tareas. Al crear, si solo hay uno se elige solo, y al asignar
- * a alguien se propone su departamento principal, mientras no se haya elegido a mano.
- */
+/** Departamentos donde puede crear tareas; propone uno si es el único o el del responsable, mientras no se elija a mano. */
 export function useTaskDepartments({ task, isEdit, setValue, onLoadError }: UseTaskDepartmentsOptions) {
   const { can, isAdmin } = usePermissions();
   const [departments, setDepartments] = useState<DepartmentResponse[]>([]);

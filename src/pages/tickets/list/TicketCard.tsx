@@ -16,18 +16,7 @@ interface TicketCardProps {
   onOpen: (id: number) => void;
 }
 
-/**
- * Ficha de ticket. El alto exterior medido sigue en 278px: el borde de la tarjeta
- * suma 2px al presupuesto interior, que no cambió.
- *
- * Presupuesto interior, idéntico al anterior:
- * 16 + 24 + 10 + 40 + 12 + 126 + 8 + 24 + 16 = 276.
- * 1. Cabecera `h-6`: código a la izquierda; prioridad y estado a la derecha.
- * 2. Asunto `h-[40px]`: dos líneas de 20px, alineadas por arriba entre tarjetas.
- * 3. Panel `126px`: tres franjas de 28px (cliente, departamento, productos) sobre el mismo eje,
- *    y una banda blanca de 40px partida al 50% (motivo | SLA). El borde del panel suma 2px.
- * 4. Pie `h-6`: responsable a la izquierda, actividad a la derecha.
- */
+/** Tarjeta de 278px de alto exterior; cada franja tiene alto fijo para que todas las tarjetas alineen. */
 export function TicketCard({ ticket: t, checked, department, onToggleSelect, onOpen }: TicketCardProps) {
   const [copied, setCopied] = useState(false);
   const sla = formatSlaRemaining(t.resolutionDueAt, Boolean(t.pausedAt), t.status, t.closedAt);
