@@ -10,7 +10,8 @@ import { usePermissions } from "../../hooks/usePermissions";
 import type { EmailAttachmentResponse, EmailNoteResponse } from "../../types/api";
 import { AttachmentPreviewModal } from "./AttachmentPreviewModal";
 import { ComposerSendSuccessLayer } from "./ComposerSendSuccessLayer";
-import { AddNotePanel, type ConversationNotesHandle } from "./ConversationNotes";
+import type { ConversationNotesHandle } from "./ConversationNotes";
+import { AddNotePanel } from "./notes/AddNotePanel";
 import { EmailAttachmentList, EmailBody } from "./detail/EmailContent";
 import {
   CreateTaskFromEmail,
