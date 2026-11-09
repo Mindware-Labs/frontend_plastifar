@@ -1,8 +1,8 @@
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { useDashboard } from "../dashboardContext";
-import { C, NUM, T, hueFor, n } from "../styles";
-import { AreaChart } from "./AreaChart";
+import { C, NUM, T, n } from "../styles";
 import { Card, CardHead } from "./primitives";
+import { SeriesGlyph, TrendChart } from "./TrendChart";
 
 /**
  * Entrado contra cerrado, día a día.
@@ -17,96 +17,88 @@ import { Card, CardHead } from "./primitives";
  *
  * La pregunta que decide si la operación se está ahogando es otra: **¿entra más
  * de lo que sale?** Con las dos series juntas se responde de un vistazo, y el
- * saldo de la cabecera la responde con un número.
+ * saldo de la franja de cifras la responde con un número.
  *
- * Las seis cifras de arriba son todas medidas de atraso. Ésta es la gráfica que
- * explica POR QUÉ ese atraso sube o baja.
+ * ------------------------------------------------------------------
+ * LAS CIFRAS SON TAMBIÉN LA LEYENDA
+ * ------------------------------------------------------------------
+ * Cada total lleva al lado la muestra de su serie —el mismo trazo que en la
+ * gráfica—. Una leyenda aparte, abajo, repetía los dos nombres lejos de
+ * donde se leen los números; aquí nombre, muestra y total son una sola pieza.
+ * El saldo va separado por un filete porque no es una tercera serie: es la
+ * conclusión de las otras dos.
  *
  * ------------------------------------------------------------------
  * UN SOLO EJE
  * ------------------------------------------------------------------
  * Las dos series miden lo mismo —tickets por día— así que comparten escala. Un
- * segundo eje a la derecha dejaría que cualquiera de las dos pareciera mayor
- * con sólo elegir los topes, y el cruce entre ellas dejaría de significar algo.
+ * segundo eje dejaría que cualquiera de las dos pareciera mayor con sólo
+ * elegir los topes, y el cruce entre ellas dejaría de significar algo.
  */
 export function TicketTrend() {
   const { trend, range } = useDashboard();
 
-  const entered = useMemo(() => trend.map((d) => d.opened), [trend]);
-  const closed = useMemo(() => trend.map((d) => d.closed), [trend]);
+  const totalIn = useMemo(() => trend.reduce((a, d) => a + d.opened, 0), [trend]);
+  const totalOut = useMemo(() => trend.reduce((a, d) => a + d.closed, 0), [trend]);
+  const net = totalIn - totalOut;
 
-  const totalIn = entered.reduce((a, b) => a + b, 0);
-  const totalOut = closed.reduce((a, b) => a + b, 0);
-
-  /* EL TOPE DEL EJE SALE DEL DATO, no de una constante.
-     Antes venia fijo en la configuracion del rango porque las series eran
-     inventadas y su techo se conocia de antemano. Con dato real un tope fijo
-     tiene dos formas de mentir: si se queda corto, las barras se salen; si se
-     pasa, la serie entera queda aplastada contra el suelo y no se distingue un
-     dia de otro. Se redondea hacia arriba para que la ultima marca del eje sea
-     un numero legible y no el maximo exacto. */
-  /* El promedio diario de entrada: la linea punteada contra la que se lee cada
-     dia. Sobre la ventana completa, no sobre los dias con movimiento — un dia
-     sin tickets tambien es un dia de la ventana. */
+  /* El promedio diario de entrada, sobre la ventana completa y no sobre los
+     días con movimiento: un día sin tickets también es un día de la ventana. */
   const average = trend.length === 0 ? 0 : totalIn / trend.length;
-
-  const pico = Math.max(1, ...entered, ...closed);
-  const escala = Math.pow(10, Math.floor(Math.log10(pico)));
-  const max = Math.ceil(pico / escala) * escala;
-
-  /* Marcas del eje: cuatro a lo largo de la ventana. Con treinta columnas,
-     rotular todas es ilegible y rotular dos no ubica nada. */
-  const etiquetaDe = (i: number) => {
-    const punto = trend[i];
-    if (!punto) return "";
-    const [, mes, dia] = punto.date.split("-");
-    return `${Number(dia)}/${Number(mes)}`;
-  };
-  const ticks: [number, string][] = trend.length === 0
-    ? []
-    : [0, 0.33, 0.66, 0.99]
-        .map((f) => Math.floor(f * (trend.length - 1)))
-        .map((i) => [i, etiquetaDe(i)] as [number, string]);
-
 
   return (
     <Card className="cx-hover">
       <CardHead
         title="Entrados y cerrados"
-        hint="Entrados contra cerrados, día a día, en los últimos 30 días. Pasa el cursor por la gráfica, o enfócala y usa las flechas, para ver el detalle de cada día. Cuando la línea azul va por encima de la verde, la cola crece."
-        /* El total y el promedio viajan en la cabecera, no en una banda propia.
-           Sueltos ocupaban cuarenta pixeles de alto para decir dos numeros, y
-           ese alto se lo estaban comiendo a las barras: la serie quedaba en una
-           franja donde no se distinguia un dia de otro. Lo que hay que poder
-           comparar es la forma, no leer el total dos veces. */
-        right={
-          <span style={{ display: "flex", alignItems: "baseline", gap: 14 }}>
-            <span style={{ display: "flex", alignItems: "baseline", gap: 5 }}>
-              <span style={{ ...T.label, ...NUM, fontWeight: 600, color: C.ink }}>{n(totalIn)}</span>
-              <span style={{ ...T.caption, color: C.soft }}>entrados</span>
-            </span>
-            <span style={{ display: "flex", alignItems: "baseline", gap: 5 }}>
-              <span style={{ ...T.label, ...NUM, fontWeight: 600, color: C.body }}>{n(totalOut)}</span>
-              <span style={{ ...T.caption, color: C.soft }}>cerrados</span>
-            </span>
-            <span style={{ ...T.caption, color: C.soft }}>{range.days} días</span>
-          </span>
-        }
+        hint="Entrados contra cerrados, día a día. La línea azul continua son los entrados; la verde punteada, los cerrados. Pasa el cursor por la gráfica, o enfócala y usa las flechas, para ver el detalle de cada día. Cuando la azul va por encima de la verde, la cola crece."
+        right={<span style={{ ...T.caption, color: C.soft }}>Últimos {range.days} días</span>}
       />
 
-      <div style={{ marginTop: 6 }}>
-        <AreaChart
-          series={[
-            { label: "Entrados", values: entered, color: hueFor("abierto").color },
-            { label: "Cerrados", values: closed, color: hueFor("cumplido").color },
-          ]}
-          max={max}
-          ticks={ticks}
-          tooltipTop={etiquetaDe}
-          tooltipUnit="tickets"
-          reference={{ value: average, label: `promedio ${n(average, 1)}/día` }}
+      <dl className="cx-trend-figures">
+        <Figure label="Entrados" glyph={<SeriesGlyph serie="entered" />} value={n(totalIn)} />
+        <Figure label="Cerrados" glyph={<SeriesGlyph serie="closed" />} value={n(totalOut)} />
+        <Figure
+          className="cx-trend-net"
+          label="Saldo neto"
+          value={net > 0 ? `+${n(net)}` : net < 0 ? `−${n(-net)}` : "0"}
+          note={
+            net > 0
+              ? "entraron más de los que se cerraron"
+              : net < 0
+                ? "se cerraron más de los que entraron"
+                : "se cerraron tantos como entraron"
+          }
         />
-      </div>
+      </dl>
+
+      <TrendChart points={trend} average={average} />
     </Card>
+  );
+}
+
+function Figure({
+  label,
+  value,
+  glyph,
+  note,
+  className,
+}: {
+  label: string;
+  value: string;
+  glyph?: ReactNode;
+  note?: string;
+  className?: string;
+}) {
+  return (
+    <div className={className} style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
+      <dt style={{ display: "flex", alignItems: "center", gap: 6, height: 16, ...T.caption, color: C.body }}>
+        {glyph}
+        {label}
+      </dt>
+      <dd style={{ margin: 0, display: "flex", alignItems: "baseline", gap: 8, minWidth: 0 }}>
+        <span style={{ ...T.figure, ...NUM, color: C.ink }}>{value}</span>
+        {note && <span style={{ ...T.caption, color: C.soft }}>{note}</span>}
+      </dd>
+    </div>
   );
 }

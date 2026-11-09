@@ -7,7 +7,7 @@ import { CARD_PAD, CHART_H, S } from "../styles";
  *
  * Calca las cinco bandas del tablero cargado con sus mismas tarjetas (`cx-card`,
  * radio 16, sombra de elevacion), la misma cabecera de tarjeta con su filete y
- * la silueta de lo que va dentro: la curva de 304 px, el semicirculo del plazo,
+ * la silueta de lo que va dentro: las dos series de la tendencia, el semicirculo del plazo,
  * las barras de estados, la dona de temas, la tabla de cinco filas, los
  * canales y la lista de responsables. Al llegar los datos cada pieza se llena
  * en su sitio; la pantalla no cambia de forma.
@@ -150,80 +150,75 @@ function KpiTiles() {
 /* -------------------------------------------------------------------------- */
 
 function TrendCard() {
-  // Area de trazado del `AreaChart`: insets L 40, R 18, T 16, B 44 sobre 304.
+  // `TrendChart`: lienzo de CHART_H.trend con insets L 30, R 14, T 26, B 26.
+  const plotH = CHART_H.trend - 26 - 26;
   return (
     <SkCard>
-      <SkHead
-        title="w-40"
-        right={
-          <>
-            <Skeleton className="h-3 w-20" delay={30} />
-            <Skeleton className="h-3 w-20" delay={60} />
-            <Skeleton className="h-3 w-12" delay={90} />
-          </>
-        }
-      />
-      <div style={{ marginTop: 6, height: CHART_H.main, position: "relative" }}>
-        {/* Cuadricula: cinco lineas, con su marca de eje a la izquierda. */}
+      <SkHead title="w-40" right={<Skeleton className="h-2.5 w-24" delay={30} />} />
+      {/* Franja de cifras: dos totales con su muestra de serie y el saldo. */}
+      <div style={{ ...ROW, alignItems: "flex-start", gap: 28, marginBottom: 14, flexWrap: "wrap" }}>
+        {["w-16", "w-16", "w-20"].map((label, i) => (
+          <span key={i} style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+            <span style={{ ...ROW, height: 16 }}>
+              <Skeleton className={`h-2.5 ${label}`} delay={i * 40} />
+            </span>
+            <span style={{ ...ROW, height: 19 }}>
+              <Skeleton className="h-5 w-12" delay={i * 40 + 20} />
+            </span>
+          </span>
+        ))}
+      </div>
+      <div style={{ height: CHART_H.trend, position: "relative" }}>
+        {/* Rejilla: cinco lineas, con su marca de eje a la izquierda. */}
         {[0, 1, 2, 3, 4].map((line) => {
-          const top = 16 + (244 * line) / 4;
+          const top = 26 + (plotH * line) / 4;
           return (
             <span key={line} aria-hidden>
               <span
-                style={{ position: "absolute", left: 40, right: 18, top, borderTop: HAIR2 }}
+                style={{ position: "absolute", left: 30, right: 14, top, borderTop: HAIR2 }}
               />
-              <span style={{ position: "absolute", left: 8, top: top - 4, width: 20 }}>
+              <span style={{ position: "absolute", left: 10, top: top - 4, width: 12 }}>
                 <Skeleton className="h-2 w-full" delay={line * 30} />
               </span>
             </span>
           );
         })}
-        {/* Silueta de las dos areas. */}
+        {/* Silueta de las dos series: trazos, no areas. */}
+        <svg
+          aria-hidden
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          style={{ position: "absolute", left: 30, top: 26, height: plotH, width: "calc(100% - 44px)" }}
+        >
+          <polyline
+            points="0,78 10,55 20,70 30,35 40,62 50,48 60,72 70,30 80,58 90,50 100,66"
+            fill="none"
+            stroke={RAIL}
+            strokeWidth="2"
+            vectorEffect="non-scaling-stroke"
+          />
+          <polyline
+            points="0,88 10,72 20,60 30,66 40,52 50,70 60,58 70,62 80,46 90,64 100,56"
+            fill="none"
+            stroke={RAIL}
+            strokeWidth="2"
+            strokeDasharray="5 4"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
+        {/* Eje X: marcas a lo largo de la ventana. */}
         <span
-          className="plf-skeleton"
           style={{
             position: "absolute",
-            left: 40,
-            right: 18,
-            top: 60,
-            bottom: 44,
-            background: "var(--color-fill)",
-            clipPath:
-              "polygon(0% 92%, 6% 70%, 11% 88%, 16% 40%, 21% 86%, 28% 66%, 34% 90%, 41% 60%, 47% 84%, 53% 70%, 60% 92%, 66% 74%, 72% 30%, 77% 90%, 84% 78%, 90% 92%, 95% 84%, 100% 94%, 100% 100%, 0% 100%)",
-          }}
-        />
-        {/* Eje X: cuatro marcas. */}
-        <span
-          style={{
-            position: "absolute",
-            left: 40,
-            right: 18,
-            bottom: 20,
+            left: 30,
+            right: 14,
+            bottom: 6,
             display: "flex",
             justifyContent: "space-between",
           }}
         >
-          {[0, 1, 2, 3].map((tick) => (
+          {[0, 1, 2, 3, 4].map((tick) => (
             <Skeleton key={tick} className="h-2 w-8" delay={tick * 40} />
-          ))}
-        </span>
-        {/* Leyenda centrada: dos series. */}
-        <span
-          style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            bottom: 0,
-            display: "flex",
-            justifyContent: "center",
-            gap: 40,
-          }}
-        >
-          {[0, 1].map((item) => (
-            <span key={item} style={{ ...ROW, gap: 6 }}>
-              <span aria-hidden style={{ width: 14, height: 3, background: RAIL, borderRadius: 2 }} />
-              <Skeleton className="h-2 w-12" delay={item * 40} />
-            </span>
           ))}
         </span>
       </div>

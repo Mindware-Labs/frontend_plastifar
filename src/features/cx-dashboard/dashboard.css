@@ -313,43 +313,57 @@
 /*  Graficas                                                           */
 /* ------------------------------------------------------------------ */
 
-/* La grafica de areas es enfocable (las flechas recorren los dias). El anillo
-   se dibuja con el mismo lenguaje que el resto de los controles. */
+/* La grafica de tendencia es enfocable (las flechas recorren los dias). El
+   anillo se dibuja con el mismo lenguaje que el resto de los controles. */
 .cxhub .cx-chart:focus-visible {
   outline: 2px solid var(--cx-serie);
   outline-offset: 4px;
   border-radius: var(--cx-r-inset);
 }
 
-/* Las lineas se trazan al llegar: un solo gesto, acompaña la carga y no la
-   hace esperar. */
-.cxhub .cx-line {
-  /* Con `pathLength="1"` el trazo mide 1 sea cual sea el ancho real. */
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: cxdraw 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
+/* Las series se descubren de izquierda a derecha al llegar: un solo gesto, en
+   el sentido del tiempo. Recorte y no `stroke-dashoffset`, porque la serie de
+   cerrados ya usa el patron de trazo para ser punteada. */
+.cxhub .cx-reveal {
+  animation: cxreveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
 }
 
-.cxhub .cx-area {
-  opacity: 0;
-  animation: cxfade 0.6s ease-out 0.35s forwards;
+@keyframes cxreveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* Franja de cifras de «Entrados y cerrados»: totales con su muestra de serie
+   y, tras un filete, el saldo. En angosto el saldo baja a su propia fila y el
+   filete vertical, que ya no separa nada, se va. */
+.cxhub .cx-trend-figures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 28px;
+  margin: 0 0 14px;
+}
+
+.cxhub .cx-trend-net {
+  padding-left: 24px;
+  border-left: 1px solid var(--cx-hair);
+}
+
+@media (max-width: 640px) {
+  .cxhub .cx-trend-net {
+    flex-basis: 100%;
+    padding-left: 0;
+    border-left: 0;
+  }
 }
 
 .cxhub .cx-meter {
   transform-origin: left;
   animation: cxgrow 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
-}
-
-@keyframes cxdraw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes cxfade {
-  to {
-    opacity: 1;
-  }
 }
 
 @keyframes cxgrow {
@@ -374,5 +388,11 @@
     animation-duration: 0.01ms !important;
     transition-property: opacity, color, background-color, border-color, stroke, fill !important;
     transition-duration: 120ms !important;
+  }
+
+  /* El recorte arranca oculto y su retraso no lo acorta la regla de arriba:
+     sin esto, la serie tardaria 100 ms en aparecer. */
+  .cxhub .cx-reveal {
+    animation: none;
   }
 }

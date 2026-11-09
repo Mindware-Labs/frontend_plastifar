@@ -85,6 +85,23 @@ export const SERIES = [
   HUES.hca.color,
 ] as const;
 
+/**
+ * Las dos series de «Entrados y cerrados».
+ *
+ * Par propio y no `abierto`/`cumplido`: aqui el color no dice un ESTADO sino
+ * de que serie es una marca, y el par de estados no pasaba como par
+ * categorico (azul y verde de estado: tritan ΔE 4,8). Validado con el script
+ * de dataviz sobre la tarjeta blanca:
+ *
+ *   entered #2456D6   6,22:1 sobre blanco · 5,94:1 sobre el panel hundido
+ *   closed  #0F8A6A   4,32:1 sobre blanco · 4,12:1 sobre el panel hundido
+ *   ΔE normal 24,8 · deutan 22,5 · tritan 7,1
+ *
+ * El tritan queda en la franja 6–8, legal solo con codificacion secundaria: la
+ * tiene —continua contra punteada—.
+ */
+export const FLOW = { entered: "#2456D6", closed: "#0F8A6A" } as const;
+
 /** Tonos de avatar. Rampa propia: una persona no es un estado. */
 export const AVATAR = ["#3D4557", "#2F5FD0", "#0E7886", "#6247B5", "#6E7583"] as const;
 
@@ -256,4 +273,10 @@ export const R = { card: 16, inset: 12, control: 10 } as const;
  * y dejaba las barras en una franja donde no se distinguia una de otra. Lo que
  * hay que poder comparar es la forma de la serie, no leer el total dos veces.
  */
-export const CHART_H = { main: 304, side: 248 } as const;
+export const CHART_H = {
+  main: 304,
+  side: 248,
+  /** Lienzo de «Entrados y cerrados»: la franja de cifras va encima, fuera de él. */
+  trend: 248,
+  trendNarrow: 208,
+} as const;
