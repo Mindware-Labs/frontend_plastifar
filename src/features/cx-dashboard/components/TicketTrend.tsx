@@ -5,7 +5,7 @@ import { Card, CardHead } from "./primitives";
 import { SeriesGlyph, TrendChart } from "./TrendChart";
 
 /**
- * Entrado contra cerrado, día a día.
+ * Entrado contra resuelto, día a día.
  *
  * ------------------------------------------------------------------
  * LA PREGUNTA QUE EL TABLERO NO CONTESTABA
@@ -49,14 +49,14 @@ export function TicketTrend() {
   return (
     <Card className="cx-hover">
       <CardHead
-        title="Entrados y cerrados"
-        hint="Entrados contra cerrados, día a día. La línea azul continua son los entrados; la verde punteada, los cerrados. Pasa el cursor por la gráfica, o enfócala y usa las flechas, para ver el detalle de cada día. Cuando la azul va por encima de la verde, la cola crece."
+        title="Entrados y resueltos"
+        hint="Entrados contra resueltos, día a día. La línea azul continua son los entrados; la verde punteada, los resueltos. Pasa el cursor por la gráfica, o enfócala y usa las flechas, para ver el detalle de cada día. Cuando la azul va por encima de la verde, la cola crece."
         right={<span style={{ ...T.caption, color: C.soft }}>Últimos {range.days} días</span>}
       />
 
       <dl className="cx-trend-figures">
         <Figure label="Entrados" glyph={<SeriesGlyph serie="entered" />} value={n(totalIn)} />
-        <Figure label="Cerrados" glyph={<SeriesGlyph serie="closed" />} value={n(totalOut)} />
+        <Figure label="Resueltos" glyph={<SeriesGlyph serie="closed" />} value={n(totalOut)} />
         <Figure
           className="cx-trend-net"
           label="Saldo neto"

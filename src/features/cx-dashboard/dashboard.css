@@ -323,7 +323,7 @@
 
 /* Las series se descubren de izquierda a derecha al llegar: un solo gesto, en
    el sentido del tiempo. Recorte y no `stroke-dashoffset`, porque la serie de
-   cerrados ya usa el patron de trazo para ser punteada. */
+   resueltos ya usa el patron de trazo para ser punteada. */
 .cxhub .cx-reveal {
   animation: cxreveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
 }
@@ -337,7 +337,7 @@
   }
 }
 
-/* Franja de cifras de «Entrados y cerrados»: totales con su muestra de serie
+/* Franja de cifras de «Entrados y resueltos»: totales con su muestra de serie
    y, tras un filete, el saldo. En angosto el saldo baja a su propia fila y el
    filete vertical, que ya no separa nada, se va. */
 .cxhub .cx-trend-figures {

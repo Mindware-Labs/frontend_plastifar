@@ -86,7 +86,7 @@ export const SERIES = [
 ] as const;
 
 /**
- * Las dos series de «Entrados y cerrados».
+ * Las dos series de «Entrados y resueltos».
  *
  * Par propio y no `abierto`/`cumplido`: aqui el color no dice un ESTADO sino
  * de que serie es una marca, y el par de estados no pasaba como par
@@ -276,7 +276,7 @@ export const R = { card: 16, inset: 12, control: 10 } as const;
 export const CHART_H = {
   main: 304,
   side: 248,
-  /** Lienzo de «Entrados y cerrados»: la franja de cifras va encima, fuera de él. */
+  /** Lienzo de «Entrados y resueltos»: la franja de cifras va encima, fuera de él. */
   trend: 248,
   trendNarrow: 208,
 } as const;

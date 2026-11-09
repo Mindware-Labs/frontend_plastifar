@@ -23,7 +23,7 @@ const COLS = "minmax(0, 1fr) 58px 52px 40px";
 export function AgentPerformance() {
   const applyFilter = useApplyFilter();
   const { agents: AGENTS } = useDashboard();
-  const [sortBy, setSortBy] = useState("Cerrados");
+  const [sortBy, setSortBy] = useState("Resueltos");
   const sorted = useMemo(() => {
     const list = [...AGENTS];
     if (sortBy === "Vencidos") return list.sort((a, b) => b.overdue - a.overdue);
@@ -37,12 +37,12 @@ export function AgentPerformance() {
     <Card className="cx-hover">
       <CardHead
         title="Carga por responsable"
-        hint="Por responsable: tickets cerrados en la ventana, su cola de ahora y cuántos de esos están vencidos. Click en una persona para ver sus tickets."
+        hint="Por responsable: tickets resueltos en la ventana, su cola de ahora y cuántos de esos están vencidos. Click en una persona para ver sus tickets."
         right={
           <Select
             value={sortBy}
             onChange={setSortBy}
-            options={["Cerrados", "En cola", "Vencidos"]}
+            options={["Resueltos", "En cola", "Vencidos"]}
             label="Ordenar por"
           />
         }
@@ -67,7 +67,7 @@ export function AgentPerformance() {
         }}
       >
         <span>Responsable</span>
-        <span style={{ textAlign: "right" }}>Cerrados</span>
+        <span style={{ textAlign: "right" }}>Resueltos</span>
         <span style={{ textAlign: "right" }}>En cola</span>
         <span style={{ textAlign: "right" }}>Venc.</span>
       </div>
@@ -79,7 +79,7 @@ export function AgentPerformance() {
               type="button"
               className="cx-link"
               title={`Ver los tickets de ${a.name}`}
-              aria-label={`${a.name}: ${a.closed} cerrados, ${a.open} en cola, ${a.overdue} vencidos`}
+              aria-label={`${a.name}: ${a.closed} resueltos, ${a.open} en cola, ${a.overdue} vencidos`}
               onClick={() =>
                 applyFilter({
                   kind: "responsable",

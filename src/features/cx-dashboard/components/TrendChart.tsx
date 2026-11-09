@@ -11,7 +11,7 @@ import type { DashboardTrendPoint } from "../../../api/dashboard";
 import { C, CHART_H, FLOW, FONT, NUM, SVG_TEXT, T, n } from "../styles";
 
 /**
- * Entrados contra cerrados: dos lineas, una continua y una punteada.
+ * Entrados contra resueltos: dos lineas, una continua y una punteada.
  *
  * ------------------------------------------------------------------
  * POR QUE LINEAS Y NO BARRAS NI PANELES SEPARADOS
@@ -32,7 +32,7 @@ import { C, CHART_H, FLOW, FONT, NUM, SVG_TEXT, T, n } from "../styles";
  * existe—; lo que cambia es el trazo y el color:
  *
  *  - Entrados: azul, continuo.
- *  - Cerrados: verde, punteado, dibujado ENCIMA.
+ *  - Resueltos: verde, punteado, dibujado ENCIMA.
  *
  * El punteado sobre el continuo deja ver el azul por los huecos: un tramo en
  * que coinciden se lee como las dos series, no como una sola.
@@ -43,7 +43,7 @@ import { C, CHART_H, FLOW, FONT, NUM, SVG_TEXT, T, n } from "../styles";
  * Un marcador en cada uno de los treinta dias, por dos series, saturaba la
  * grafica. Los dias se señalan al pedirlos: con el cursor o las flechas, una
  * guia vertical marca el dia y sobre cada linea se enciende su marcador
- * —punto lleno para entrados, rombo hueco para cerrados—. El rombo es mas
+ * —punto lleno para entrados, rombo hueco para resueltos—. El rombo es mas
  * grande y hueco, asi que si coinciden se ve el punto azul dentro del rombo.
  *
  * ------------------------------------------------------------------
@@ -292,7 +292,7 @@ export function TrendChart({
       className="cx-chart"
       role="group"
       aria-roledescription="gráfica"
-      aria-label={`Entrados y cerrados por día, ${count} días: ${totalIn} entrados y ${totalOut} cerrados. Usa las flechas izquierda y derecha para recorrer los días.`}
+      aria-label={`Entrados y resueltos por día, ${count} días: ${totalIn} entrados y ${totalOut} resueltos. Usa las flechas izquierda y derecha para recorrer los días.`}
       tabIndex={0}
       onKeyDown={onKeyDown}
       onFocus={() => setActive((c) => c ?? count - 1)}
@@ -491,7 +491,7 @@ export function TrendChart({
       >
         <div style={{ ...T.caption, color: C.soft, marginBottom: 6 }}>{conDia(punto.date)}</div>
         <TipRow glyph={<SeriesGlyph serie="entered" marker />} label="Entrados" value={n(punto.opened)} />
-        <TipRow glyph={<SeriesGlyph serie="closed" marker />} label="Cerrados" value={n(punto.closed)} />
+        <TipRow glyph={<SeriesGlyph serie="closed" marker />} label="Resueltos" value={n(punto.closed)} />
         <div style={{ borderTop: `1px solid ${C.hair2}`, margin: "6px 0 5px" }} />
         <TipRow
           label="Diferencia"
@@ -504,17 +504,17 @@ export function TrendChart({
       <p className="cx-sr" aria-live="polite">
         {active === null
           ? ""
-          : `${larga(punto.date)}: ${punto.opened} entrados, ${punto.closed} cerrados, diferencia ${conSigno(diff)}.`}
+          : `${larga(punto.date)}: ${punto.opened} entrados, ${punto.closed} resueltos, diferencia ${conSigno(diff)}.`}
       </p>
 
       {/* La tabla completa, para quien no ve la grafica. */}
       <table className="cx-sr">
-        <caption>Entrados y cerrados por día</caption>
+        <caption>Entrados y resueltos por día</caption>
         <thead>
           <tr>
             <th scope="col">Día</th>
             <th scope="col">Entrados</th>
-            <th scope="col">Cerrados</th>
+            <th scope="col">Resueltos</th>
             <th scope="col">Diferencia</th>
           </tr>
         </thead>
