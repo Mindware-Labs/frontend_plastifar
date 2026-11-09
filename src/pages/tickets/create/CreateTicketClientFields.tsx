@@ -1,5 +1,6 @@
 import { Controller, type Control, type FieldErrors } from "react-hook-form";
-import { SelectField, type FieldState } from "../../../components/ui/Field";
+import { LookupField, SelectField, type FieldState } from "../../../components/ui/Field";
+import { resolveClientLabel, searchClients } from "../../../lib/lookups";
 import type { TicketContactOption, TicketCreateOptionsResponse } from "../../../types/api";
 import { CreateTicketDivider } from "./createTicketParts";
 import { contactOptionLabel, type CreateTicketValues } from "./createTicketModel";
@@ -20,8 +21,6 @@ export function CreateTicketClientFields({
   control,
   errors,
   stateOf,
-  catalogs,
-  loadingCatalogs,
   hasClient,
   contactOptions,
   onClearClient,
@@ -50,20 +49,20 @@ export function CreateTicketClientFields({
           control={control}
           name="clientId"
           render={({ field }) => (
-            <SelectField
+            <LookupField
               id="ticket-client"
               label="Cliente registrado"
               size="sm"
               value={field.value ?? ""}
-              onChange={field.onChange}
-              disabled={loadingCatalogs}
+              onChange={(value) => field.onChange(value)}
+              onBlur={field.onBlur}
+              search={searchClients}
+              resolveSelectedLabel={resolveClientLabel}
               state={stateOf("clientId")}
               error={errors.clientId?.message}
-              placeholder={loadingCatalogs ? "Cargando clientes…" : "Aún sin cliente asociado"}
-              options={[
-                { value: "", label: "Aún sin cliente asociado" },
-                ...(catalogs?.clients ?? []).map((c) => ({ value: String(c.id), label: `${c.name} (${c.code})` })),
-              ]}
+              placeholder="Aún sin cliente asociado"
+              searchPlaceholder="Buscar cliente…"
+              clearLabel="Aún sin cliente asociado"
             />
           )}
         />

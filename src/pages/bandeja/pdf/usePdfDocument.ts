@@ -12,14 +12,18 @@ export function usePdfDocument(url: string, onUnavailable: () => void): PDFDocum
 
   useEffect(() => {
     let cancelled = false;
-    const task = getDocument({ url });
+    // El bucket (S3 compatible, Railway) firma la URL para una sola descarga completa: pedir
+    // rangos o un flujo por partes contra ella falla donde un GET simple funciona.
+    const task = getDocument({ url, disableRange: true, disableStream: true });
 
     task.promise
       .then((loaded) => {
         if (!cancelled) setDoc(loaded);
       })
-      .catch(() => {
-        if (!cancelled) reportUnavailable();
+      .catch((err) => {
+        if (cancelled) return;
+        console.error("No se pudo cargar el adjunto con el visor propio; se usa el del navegador.", err);
+        reportUnavailable();
       });
 
     return () => {

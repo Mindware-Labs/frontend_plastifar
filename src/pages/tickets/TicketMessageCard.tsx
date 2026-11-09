@@ -85,6 +85,7 @@ export function TicketMessageCard({
   const deliveryTone = deliveryKey ? deliveryTones[deliveryKey] : undefined;
   const deliveryWarning = deliveryKey ? deliveryWarnings[deliveryKey] : undefined;
   const origin = originLabel(channel);
+  const isEmailChannel = channel.toLowerCase() === "correo";
 
   const author = message.authorStaffName ?? message.authorContactName ?? requesterName ?? "Remitente";
   // El HTML ajeno del cliente va a marco aislado solo si tiene etiquetas complejas; si no, usa FormattedTicketBody.
@@ -118,8 +119,8 @@ export function TicketMessageCard({
               </span>
             ) : (
               <span className="inline-flex items-center gap-1 rounded-md bg-zinc-100 px-1.5 py-0.5 font-heading text-[9.5px] font-bold uppercase leading-none tracking-[0.06em] text-zinc-600">
-                {message.isOrigin && <Mail aria-hidden className="size-2.5 text-zinc-500" />}
-                {message.isOrigin ? "Correo inicial" : isOutbound ? "Respuesta" : "Cliente"}
+                {message.isOrigin && isEmailChannel && <Mail aria-hidden className="size-2.5 text-zinc-500" />}
+                {message.isOrigin ? origin.label : isOutbound ? "Respuesta" : "Cliente"}
               </span>
             )}
 
@@ -210,16 +211,19 @@ function messageSnippet(message: TicketMessageResponse): string {
 /** Fila plegada: quién, cuándo y de qué iba, sin montar el cuerpo ni su marco. */
 function CollapsedMessageRow({
   message,
+  channel,
   requesterName,
   onExpand,
 }: {
   message: TicketMessageResponse;
+  channel: string;
   requesterName: string | null | undefined;
   onExpand: () => void;
 }) {
   const author = message.authorStaffName ?? message.authorContactName ?? requesterName ?? "Remitente";
   const isOutbound = message.direction.toLowerCase() === "saliente";
   const seed = message.authorStaffId ?? message.authorContactId ?? 1;
+  const origin = originLabel(channel);
 
   return (
     <button
@@ -230,7 +234,7 @@ function CollapsedMessageRow({
       <Avatar name={author} seed={seed} size={20} />
       <span className="shrink-0 text-[12.5px] font-semibold text-zinc-900">{author}</span>
       <span className="shrink-0 rounded-md bg-zinc-100 px-1.5 py-0.5 font-heading text-[9px] font-bold uppercase tracking-[0.06em] text-zinc-500">
-        {message.isOrigin ? "Correo inicial" : isOutbound ? "Respuesta" : "Cliente"}
+        {message.isOrigin ? origin.label : isOutbound ? "Respuesta" : "Cliente"}
       </span>
       <span className="min-w-0 flex-1 truncate text-[12px] text-zinc-500">{messageSnippet(message)}</span>
       {message.attachments.length > 0 && <Paperclip aria-label="Con adjuntos" className="size-3.5 shrink-0 text-zinc-400" />}
@@ -286,6 +290,7 @@ export function TicketThread({
           {isFolded(message, index) ? (
             <CollapsedMessageRow
               message={message}
+              channel={channel}
               requesterName={requesterName}
               onExpand={() => setOpened((current) => new Set(current).add(message.id))}
             />
