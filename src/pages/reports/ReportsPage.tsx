@@ -73,9 +73,20 @@ type Payload =
   | { kind: "verdicts"; data: VerdictsReport }
   | { kind: "audit"; data: AuditReport | AuditSliceReport };
 
-function findReport(id: string | null): ReportDefinition {
+/**
+ * La familia Auditoría pide `audit.read` además de `reports.read`: la bitácora
+ * expone IP y navegador de cada acceso. Sin ese permiso sus cuatro reportes no
+ * se ofrecen, ni por el selector ni por un enlace `?reporte=` guardado.
+ */
+function isAllowed(entry: ReportDefinition, canAudit: boolean): boolean {
+  return entry.family !== "auditoria" || canAudit;
+}
+
+function findReport(id: string | null, canAudit: boolean): ReportDefinition {
   return (
-    REPORT_CATALOG.find((entry) => entry.id === id && entry.blockedBy === null) ??
+    REPORT_CATALOG.find(
+      (entry) => entry.id === id && entry.blockedBy === null && isAllowed(entry, canAudit),
+    ) ??
     REPORT_CATALOG.find((entry) => entry.id === DEFAULT_REPORT)!
   );
 }
@@ -95,12 +106,13 @@ export function ReportsPage() {
   const { can } = usePermissions();
   const [searchParams, setSearchParams] = useSearchParams();
   const canRead = can("reports.read");
+  const canAudit = can("audit.read");
 
   // Un `?reporte=` en la direccion abre ya generado; sin el, la pantalla arranca
   // vacia. Es la diferencia entre entrar al modulo y abrir un enlace compartido.
   const linked = searchParams.get("reporte");
 
-  const [report, setReport] = useState<ReportDefinition>(() => findReport(linked));
+  const [report, setReport] = useState<ReportDefinition>(() => findReport(linked, canAudit));
   const [criteria, setCriteria] = useState<ReportCriteria>(emptyCriteria);
   const [isPanelOpen, setPanelOpen] = useState(false);
   const [page, setPage] = useState(1);
@@ -209,7 +221,7 @@ export function ReportsPage() {
   // Solo al abrir un enlace que ya trae reporte. Entrar al modulo sin `?reporte=`
   // deja la pantalla vacia, que es el primer paso del recorrido.
   useEffect(() => {
-    if (canRead && linked !== null) generate(findReport(linked), emptyCriteria(), 1, 25);
+    if (canRead && linked !== null) generate(findReport(linked, canAudit), emptyCriteria(), 1, 25);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [canRead]);
 
@@ -287,8 +299,9 @@ export function ReportsPage() {
     );
   }
 
-  const available = REPORT_CATALOG.filter((entry) => entry.blockedBy === null).length;
-  const blocked = REPORT_CATALOG.length - available;
+  const offered = REPORT_CATALOG.filter((entry) => isAllowed(entry, canAudit));
+  const available = offered.filter((entry) => entry.blockedBy === null).length;
+  const blocked = offered.length - available;
 
   return (
     <div>
@@ -423,11 +436,12 @@ export function ReportsPage() {
         >
           <ReportFilters
             report={report}
+            canAudit={canAudit}
             onSelectReport={(id) => {
               // Cambiar de reporte limpia los criterios: los del anterior podian
               // no existir siquiera en el nuevo, y arrastrar un territorio a un
               // reporte de HCA no acota nada pero deja creer que si.
-              setReport(findReport(id));
+              setReport(findReport(id, canAudit));
               setCriteria(emptyCriteria());
             }}
             criteria={criteria}

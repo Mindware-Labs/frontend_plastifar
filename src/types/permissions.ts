@@ -67,6 +67,8 @@ export type PermissionKey =
   | "tasks.close"
   | "tasks.delete"
   | "reports.read"
+  // Bitácora de auditoría: expone IP y navegador de cada acceso.
+  | "audit.read"
   | "settings.write";
 
 export interface Permission {

@@ -46,6 +46,8 @@ export interface ReferenceData {
 
 interface ReportFiltersProps {
   report: ReportDefinition;
+  /** Sin `audit.read` la familia Auditoría no se ofrece. */
+  canAudit: boolean;
   onSelectReport: (id: string) => void;
   criteria: ReportCriteria;
   onChange: (criteria: ReportCriteria) => void;
@@ -63,6 +65,7 @@ const ANY = "";
  */
 export function ReportFilters({
   report,
+  canAudit,
   onSelectReport,
   criteria,
   onChange,
@@ -72,7 +75,9 @@ export function ReportFilters({
   const has = (key: ReportFilterKey) => report.filters.includes(key);
   const set = (patch: Partial<ReportCriteria>) => onChange({ ...criteria, ...patch });
 
-  const reportOptions = REPORT_FAMILIES.flatMap((family) => {
+  const reportOptions = REPORT_FAMILIES.filter(
+    (family) => family.key !== "auditoria" || canAudit,
+  ).flatMap((family) => {
     const entries = REPORT_CATALOG.filter((entry) => entry.family === family.key);
     return [
       // El Select del panel no monta optgroup: el rotulo de familia viaja como

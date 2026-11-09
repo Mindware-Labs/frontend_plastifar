@@ -104,6 +104,7 @@ export const DEFAULT_PERMISSION_GROUPS: PermissionGroup[] = [
     module: "Reportes",
     permissions: [
       { key: "reports.read", label: "Ver los reportes", hint: "Acceder al módulo de reportes y exportar", reserved: false },
+      { key: "audit.read", label: "Ver la bitácora de auditoría", hint: "Consultar y exportar la bitácora, con IP y navegador de cada acceso", requires: "reports.read", reserved: false },
     ],
   },
   {
