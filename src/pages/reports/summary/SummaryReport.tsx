@@ -171,7 +171,7 @@ export function SummaryReportView({ data }: { data: Summary }) {
       {/* 3. Dónde se atasca y quién carga la cola. */}
       <Board
         title="Departamentos"
-        hint="Cumplimiento de los creados en el período · abiertos y vencidos, hoy"
+        hint={`${capped(data.byDepartment.length, DEPARTMENT_CAP)}Cumplimiento de los creados en el período · abiertos y vencidos, hoy`}
         className="report-table"
         bodyClassName="p-0"
       >
@@ -201,7 +201,7 @@ export function SummaryReportView({ data }: { data: Summary }) {
 
       <Board
         title="Agentes"
-        hint="Creados en el período, por responsable actual · cumplimiento comparado con el del total"
+        hint={`${capped(data.byAgent.length, AGENT_CAP)}Creados en el período, por responsable actual · cumplimiento comparado con el del total`}
         className="report-table"
         bodyClassName="p-0"
       >
@@ -311,6 +311,18 @@ export function SummaryReportView({ data }: { data: Summary }) {
  * antes de compararlas con las de otra persona. Todo el resumen sale de tickets
  * (también las reclamaciones por cliente), así que el recorte vale para la hoja entera.
  */
+/**
+ * Topes del servidor (`Take` en ReportsController.Summary.cs): Departamentos y
+ * Agentes llegan recortados a los que más tickets tienen. Si la lista llena el
+ * tope, la caja lo dice; si no, la lista está completa y no hay nada que avisar.
+ */
+const DEPARTMENT_CAP = 10;
+const AGENT_CAP = 12;
+
+function capped(count: number, cap: number): string {
+  return count >= cap ? `Los ${cap} con más tickets · ` : "";
+}
+
 const SCOPE_NOTE = "Las cifras cuentan solo los tickets de los departamentos que puedes ver.";
 
 /** Encabezado que solo existe en papel: el informe impreso tiene que decir qué es sin la pantalla alrededor. */
