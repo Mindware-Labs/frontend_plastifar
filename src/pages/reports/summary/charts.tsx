@@ -1,10 +1,11 @@
 import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
 import { fmtInt, fmtPct, signed } from "./format";
+import { MOTIVE_BAR, PREVIOUS_MARK, UNKNOWN } from "./palette";
 
 /* ========================================================================== *
  *  Piezas gráficas del resumen, en HTML y CSS: la hoja se imprime, y el texto
  *  de una barra horizontal sigue siendo texto a cualquier ancho y en papel.
- *  Una sola serie en tinta; el rojo de marca queda para la acción y el error.
+ *  Colores en palette.ts; el rojo de marca queda para la acción y el error.
  * ========================================================================== */
 
 /* -------------------------------------------------------------------------- */
@@ -62,7 +63,7 @@ function sliceLabel(row: Slice, total: number) {
 
 /**
  * Magnitud por categoría, todas, ordenadas de mayor a menor: barras horizontales
- * de una sola serie en tinta (forma «comparar magnitud» de la guía dataviz;
+ * de una sola serie en azul de gráfica (forma «comparar magnitud» de la guía dataviz;
  * secuencial de un tono, sin color de identidad que validar).
  *
  * El período anterior va como una marca vertical sobre la misma escala: se lee
@@ -95,13 +96,13 @@ export function RankedBars({ rows, total }: { rows: Slice[]; total: number }) {
               className="relative h-[10px] rounded-[3px] bg-fill max-sm:order-3 max-sm:col-span-2"
             >
               <span
-                className="absolute inset-y-0 left-0 rounded-[3px] bg-ink/75"
-                style={{ width: `${(row.count / max) * 100}%` }}
+                className="absolute inset-y-0 left-0 rounded-[3px]"
+                style={{ width: `${(row.count / max) * 100}%`, backgroundColor: MOTIVE_BAR }}
               />
               {row.previous > 0 && (
                 <span
-                  className="absolute -inset-y-[3px] w-[2px] -translate-x-1/2 rounded-pill bg-brand-gray outline outline-2 outline-white"
-                  style={{ left: `${(row.previous / max) * 100}%` }}
+                  className="absolute -inset-y-[3px] w-[2px] -translate-x-1/2 rounded-pill outline outline-2 outline-white"
+                  style={{ left: `${(row.previous / max) * 100}%`, backgroundColor: PREVIOUS_MARK }}
                 />
               )}
             </span>
@@ -121,7 +122,11 @@ export function RankedBars({ rows, total }: { rows: Slice[]; total: number }) {
         ))}
       </ul>
       <figcaption className="flex items-center gap-1.5 text-[11px] text-faint">
-        <span aria-hidden className="inline-block h-[12px] w-[2px] rounded-pill bg-brand-gray" />
+        <span
+          aria-hidden
+          className="inline-block h-[12px] w-[2px] rounded-pill"
+          style={{ backgroundColor: PREVIOUS_MARK }}
+        />
         Marca: cifra del período anterior, en la misma escala.
       </figcaption>
     </figure>
@@ -129,26 +134,25 @@ export function RankedBars({ rows, total }: { rows: Slice[]; total: number }) {
 }
 
 /**
- * Rampa secuencial de un solo tono (tinta), oscuro → claro. No es una paleta
- * categórica: el Brandbook no tiene cuatro tonos que pasen el validador de
- * dataviz (ver la memoria del proyecto «paleta de gráficas»), así que el orden
- * de la rampa sigue el ORDEN de los datos y la identidad la llevan los rótulos
- * escritos al lado de cada muestra. Luminosidad monótona (L 0,26 → 0,72); el
- * paso más claro queda bajo 3:1 contra el blanco, y por eso cada segmento tiene
- * su fila rotulada con cifra y % —el alivio que exige el validador—.
- */
-const RAMP = ["#23232b", "#4d4d57", "#7c7c87", "#a9a9b3"];
-
-/**
  * Parte de un todo con pocas categorías: una barra 100 % apilada (la forma que
  * dataviz pide para parte-de-un-todo, en vez de una dona) con 2 px de blanco
  * entre segmentos, y debajo la leyenda rotulada que es a la vez su tabla:
  * muestra, nombre, cifra, % y período anterior.
  *
- * El orden de `rows` decide qué recibe el tono más oscuro: el servidor manda el
- * canal por magnitud y la prioridad por severidad (de Emergencia a Baja).
+ * El servidor manda el canal por magnitud y la prioridad por severidad (de
+ * Emergencia a Baja); el color sale de `colors` por nombre.
  */
-export function ShareBar({ rows, total, label }: { rows: Slice[]; total: number; label: string }) {
+export function ShareBar({
+  rows,
+  total,
+  label,
+  colors,
+}: {
+  rows: Slice[];
+  total: number;
+  label: string;
+  colors: Record<string, string>;
+}) {
   if (rows.length === 0 || total === 0)
     return <p className="py-4 text-[12.5px] text-faint">Sin tickets en el período.</p>;
   const sum = rows.reduce((s, r) => s + r.count, 0) || 1;
@@ -160,28 +164,28 @@ export function ShareBar({ rows, total, label }: { rows: Slice[]; total: number;
         aria-label={`${label}: ${rows.map((r) => sliceLabel(r, total)).join(". ")}`}
         className="flex h-[14px] w-full gap-[2px] overflow-hidden rounded-[4px]"
       >
-        {rows.map((row, i) =>
+        {rows.map((row) =>
           row.count === 0 ? null : (
             <span
               key={row.name}
               className="h-full"
               style={{
                 width: `${(row.count / sum) * 100}%`,
-                backgroundColor: RAMP[Math.min(i, RAMP.length - 1)],
+                backgroundColor: colors[row.name] ?? UNKNOWN,
               }}
             />
           ),
         )}
       </div>
       <ul aria-hidden className="flex flex-col">
-        {rows.map((row, i) => (
+        {rows.map((row) => (
           <li
             key={row.name}
             className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 border-b border-line-soft py-1.5 last:border-b-0 print:py-1"
           >
             <span
               className="h-2.5 w-2.5 rounded-[2px]"
-              style={{ backgroundColor: RAMP[Math.min(i, RAMP.length - 1)] }}
+              style={{ backgroundColor: colors[row.name] ?? UNKNOWN }}
             />
             <span className="text-[12.5px] text-brand-gray print:text-[11px]">{row.name}</span>
             <span className="whitespace-nowrap text-right text-[12px] tabular-nums text-ink print:text-[11px]">

@@ -15,6 +15,7 @@ import type { SummaryReport as Summary } from "../../../api/reports";
 import { usePermissions } from "../../../hooks/usePermissions";
 import { Board } from "../../dashboard/board";
 import { Delta, RankedBars, ShareBar } from "./charts";
+import { CHANNEL_COLORS, PRIORITY_COLORS } from "./palette";
 import {
   daysBetween,
   fmtDec,
@@ -171,10 +172,20 @@ export function SummaryReportView({ data }: { data: Summary }) {
       </Board>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 print:grid-cols-2 print:gap-3">
         <Board title="Por canal de entrada" className="report-block" bodyClassName="print:py-2.5">
-          <ShareBar label="Tickets por canal de entrada" rows={data.byChannel} total={t.created} />
+          <ShareBar
+            label="Tickets por canal de entrada"
+            rows={data.byChannel}
+            total={t.created}
+            colors={CHANNEL_COLORS}
+          />
         </Board>
         <Board title="Por prioridad" className="report-block" bodyClassName="print:py-2.5">
-          <ShareBar label="Tickets por prioridad" rows={data.byPriority} total={t.created} />
+          <ShareBar
+            label="Tickets por prioridad"
+            rows={data.byPriority}
+            total={t.created}
+            colors={PRIORITY_COLORS}
+          />
         </Board>
       </div>
 
