@@ -59,11 +59,12 @@ function FieldShell({ id, label, error, hint, required, children }: ShellProps) 
       {error && (
         <p
           id={`${id}-error`}
-          title={typeof error === "string" ? error : undefined}
-          className="animate-plf-shake flex items-center gap-1.5 text-[11px] font-medium text-brand-red-dark leading-none truncate"
+          className="animate-plf-shake flex items-start gap-1.5 text-[11px] font-medium leading-snug text-brand-red-dark"
         >
-          <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-          <span className="truncate">{error}</span>
+          <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" />
+          {/* El error se lee entero: recortado con «…» escondía justo la parte
+              que dice qué corregir. */}
+          <span className="min-w-0 break-words">{error}</span>
         </p>
       )}
       {/* La pista sobrevive al error: describe la regla, y es justo cuando el

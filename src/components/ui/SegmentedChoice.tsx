@@ -131,11 +131,10 @@ export function SegmentedChoice<T extends string = string>({
       {error && (
         <p
           id={errorId}
-          title={error}
-          className="animate-plf-shake flex items-center gap-1 truncate text-[11px] font-medium leading-none text-brand-red-dark"
+          className="animate-plf-shake flex items-start gap-1 text-[11px] font-medium leading-snug text-brand-red-dark"
         >
-          <AlertCircle className="h-3 w-3 shrink-0" />
-          <span className="truncate">{error}</span>
+          <AlertCircle className="mt-0.5 h-3 w-3 shrink-0" />
+          <span className="min-w-0 break-words">{error}</span>
         </p>
       )}
     </div>

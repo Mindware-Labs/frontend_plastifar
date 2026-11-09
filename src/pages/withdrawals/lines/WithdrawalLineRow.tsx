@@ -101,7 +101,7 @@ export function WithdrawalLineRow({
             aria-describedby={errorId("productId")}
           />
           {errors.productId ? (
-            <p id={errorId("productId")} className="mt-1 truncate text-[10px] font-medium text-brand-red">
+            <p id={errorId("productId")} className="mt-1 break-words text-[10px] font-medium leading-snug text-brand-red">
               {errors.productId}
             </p>
           ) : null}
