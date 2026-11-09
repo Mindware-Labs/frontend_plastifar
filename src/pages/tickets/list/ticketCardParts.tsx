@@ -1,5 +1,5 @@
-import { Check, Copy, Lock, Slash, type LucideIcon } from "lucide-react";
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { Check, Lock, MapPin, Slash, type LucideIcon } from "lucide-react";
+import { type CSSProperties, type ReactNode } from "react";
 import { CHIP, normalize } from "./ticketCardModel";
 import { clientDotColor } from "./ticketListModel";
 
@@ -41,26 +41,6 @@ function lifecycle(status: string): Lifecycle {
     default:
       return { label: status, chip: "border-line bg-white text-zinc-700", glow: null, dot: "bg-zinc-300" };
   }
-}
-
-export function CopyCodeButton({ number }: { number: string }) {
-  const [copied, setCopied] = useState(false);
-  return (
-    <button
-      type="button"
-      title={copied ? "Código copiado" : `Copiar código ${number}`}
-      aria-label={`Copiar código ${number}`}
-      onClick={(event) => {
-        event.stopPropagation();
-        void navigator.clipboard.writeText(number);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1400);
-      }}
-      className="inline-flex size-5 shrink-0 items-center justify-center rounded text-faint opacity-0 transition-opacity hover:bg-canvas hover:text-ink focus-visible:opacity-100 group-hover:opacity-100"
-    >
-      {copied ? <Check className="size-3 text-emerald-600" /> : <Copy className="size-3" />}
-    </button>
-  );
 }
 
 /** El chip del código es el control de selección: al marcarlo se llena de rojo y antepone un check; al pasar el mouse lo insinúa. */
@@ -137,23 +117,21 @@ export function StatusBeacon({ status }: { status: string }) {
   );
 }
 
-export function Cell({ side, label, title, children }: { side: Side; label: string; title: string; children: ReactNode }) {
+/** Mosaico espejo: la medalla con el icono queda en el borde exterior y el texto se alinea hacia el eje central. */
+export function Tile({ side, label, title, medal, children }: { side: Side; label: string; title: string; medal: ReactNode; children: ReactNode }) {
   const end = side === "end";
   return (
-    <div className={`flex min-w-0 flex-col gap-1 ${end ? "items-end text-right" : "items-start"}`} title={title}>
-      <span className="h-3 font-heading text-[10px] font-bold uppercase leading-3 tracking-[0.08em] text-faint">{label}</span>
-      <div className={`flex h-5 w-full min-w-0 items-center gap-1.5 ${end ? "justify-end" : ""}`}>{children}</div>
-    </div>
-  );
-}
-
-/** Dos columnas iguales y el filete como columna propia de 1 px: el eje queda en el centro exacto. */
-export function MirrorRow({ start, end }: { start: ReactNode; end: ReactNode }) {
-  return (
-    <div className="grid h-11 grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)] items-center gap-x-3">
-      {start}
-      <span aria-hidden className="h-6 w-px bg-line" />
-      {end}
+    <div
+      title={title}
+      className={`flex h-12 min-w-0 items-center gap-2.5 rounded-edge bg-canvas/80 px-2.5 ring-1 ring-inset ring-line-soft transition-colors duration-200 group-hover:bg-canvas ${end ? "flex-row-reverse text-right" : ""}`}
+    >
+      <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-[8px] bg-white shadow-[0_1px_1px_rgba(35,35,43,0.05)] ring-1 ring-inset ring-line">
+        {medal}
+      </span>
+      <div className={`flex min-w-0 flex-1 flex-col gap-0.5 ${end ? "items-end" : "items-start"}`}>
+        <span className="h-3 font-heading text-[10px] font-bold uppercase leading-3 tracking-[0.08em] text-faint">{label}</span>
+        <div className={`flex h-5 w-full min-w-0 items-center ${end ? "justify-end" : ""}`}>{children}</div>
+      </div>
     </div>
   );
 }
@@ -161,8 +139,8 @@ export function MirrorRow({ start, end }: { start: ReactNode; end: ReactNode }) 
 /** Cliente en un bloque con fondo y tres columnas espejo: rótulo a un lado, código al otro y el nombre centrado. */
 export function ClientBlock({ client, code }: { client: string | null; code: string | null }) {
   return (
-    <div className="flex h-11 items-center py-1.5" title={client ? `Cliente: ${client}${code ? ` (#${code})` : ""}` : "Sin cliente asignado"}>
-      <div className="grid h-8 w-full grid-cols-[4.5rem_minmax(0,1fr)_4.5rem] items-center gap-2 rounded-edge bg-canvas/80 px-2.5 ring-1 ring-inset ring-line-soft">
+    <div className="flex h-9 items-center" title={client ? `Cliente: ${client}${code ? ` (#${code})` : ""}` : "Sin cliente asignado"}>
+      <div className="grid h-9 w-full grid-cols-[4.5rem_minmax(0,1fr)_4.5rem] items-center gap-2 rounded-edge bg-canvas/80 px-2.5 ring-1 ring-inset ring-line-soft">
         <span className="font-heading text-[10px] font-bold uppercase leading-3 tracking-[0.08em] text-faint">Cliente</span>
         <span className="flex min-w-0 items-center justify-center gap-1.5">
           <span aria-hidden className={`size-1.5 shrink-0 rounded-full ${client ? clientDotColor(client) : "bg-zinc-300"}`} />
@@ -185,7 +163,7 @@ interface FitPart {
 export function FitParts({ parts }: { parts: FitPart[] }) {
   const [first, ...rest] = parts;
   return (
-    <span className="flex h-5 min-w-0 flex-1 flex-wrap items-center overflow-hidden text-[12.5px] leading-5">
+    <span className="flex h-5 min-w-0 flex-1 flex-wrap items-center overflow-hidden text-[12px] leading-5">
       <span className={`max-w-full truncate ${first.className}`}>{first.text}</span>
       {rest.map((part, i) => (
         <span key={i} className={`whitespace-nowrap ${part.className}`}>
@@ -205,6 +183,16 @@ export function PriorityMeter({ level, bar }: { level: number; bar: string }) {
       {[1, 2, 3, 4].map((step) => (
         <span key={step} className={`h-2.5 w-[3px] rounded-full ${step <= level ? bar : "bg-zinc-200"}`} />
       ))}
+    </span>
+  );
+}
+
+/** Sede del departamento: rótulo discreto en el eje exacto de la cabecera: la cabecera es una rejilla 1fr·auto·1fr. */
+export function SedeTag({ sede }: { sede: string }) {
+  return (
+    <span title={`Sede: ${sede}`} className="flex min-w-0 items-center justify-center gap-1 text-[11px] font-medium leading-5 text-subtle">
+      <MapPin aria-hidden className="size-3 shrink-0 text-faint" strokeWidth={2.25} />
+      <span className="truncate">{sede}</span>
     </span>
   );
 }

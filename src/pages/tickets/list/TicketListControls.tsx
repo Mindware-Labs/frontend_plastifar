@@ -1,4 +1,4 @@
-import { Building2, X } from "lucide-react";
+import { Building2, Tag, X } from "lucide-react";
 import { ListSortMenu } from "../../../components/ui/ListSortMenu";
 import { SearchInput } from "../../../components/ui/SearchInput";
 import { SelectBox } from "../../../components/ui/SelectBox";
@@ -13,6 +13,7 @@ import type { TicketListCriteria } from "./useTicketListCriteria";
 interface TicketListControlsProps {
   criteria: TicketListCriteria;
   departmentOptions: TicketFilterOption[];
+  topicOptions: TicketFilterOption[];
   hasVisibleRows: boolean;
   pageState: boolean | "mixed";
   onTogglePage: () => void;
@@ -25,6 +26,7 @@ interface TicketListControlsProps {
 export function TicketListControls({
   criteria,
   departmentOptions,
+  topicOptions,
   hasVisibleRows,
   pageState,
   onTogglePage,
@@ -80,6 +82,16 @@ export function TicketListControls({
               options={priorityFilterOptions() as TicketFilterOption[]}
               defaultIcon={priorityFilterDefaultIcon}
               aria-label="Filtrar por prioridad"
+            />
+            <TicketFilterDropdown
+              title="Seleccionar motivo"
+              value={String(criteria.topicId)}
+              onChange={(next) => criteria.setTopicId(next === "todos" ? "todos" : Number(next))}
+              options={topicOptions}
+              defaultIcon={<Tag className="h-4 w-4 text-zinc-500" />}
+              aria-label="Filtrar por motivo"
+              searchable
+              searchPlaceholder="Buscar motivo…"
             />
             {criteria.hasActiveFilters && (
               <button

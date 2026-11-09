@@ -41,9 +41,14 @@ export function slaLabel(text: string) {
   return text;
 }
 
-/** El último tramo de la ruta es el que distingue; los superiores quedan en gris y se cortan primero. */
+/** La ruta llega como «Padre / Hijo (Sede)»: separa la sede, y de la ruta el último tramo, que es el que distingue. */
 export function splitDepartment(path: string | null) {
   if (!path) return null;
-  const parts = path.split(" / ");
-  return { leaf: parts[parts.length - 1], parent: parts.slice(0, -1).join(" / ") || null };
+  const match = /^(.*?)\s*\(([^()]+)\)$/.exec(path);
+  const route = (match ? match[1] : path).split(" / ");
+  return {
+    leaf: route[route.length - 1],
+    parent: route.slice(0, -1).join(" / ") || null,
+    sede: match ? match[2].trim() : null,
+  };
 }

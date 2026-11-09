@@ -1,9 +1,9 @@
-import { Clock, Minus } from "lucide-react";
+import { Clock, Minus, Network, Tag } from "lucide-react";
 import { Avatar } from "../../../components/ui/Avatar";
 import { formatActivityDate, formatSlaRemaining } from "../../../lib/format";
 import type { TicketListItemResponse } from "../../../types/api";
 import { PRIORITY, SLA_MARK, SLA_TEXT, normalize, slaLabel, splitDepartment } from "./ticketCardModel";
-import { Cell, ClientBlock, CopyCodeButton, FitParts, MirrorRow, PriorityMeter, SelectChip, StatusBeacon } from "./ticketCardParts";
+import { ClientBlock, FitParts, PriorityMeter, SedeTag, SelectChip, StatusBeacon, Tile } from "./ticketCardParts";
 
 interface TicketCardProps {
   ticket: TicketListItemResponse;
@@ -13,7 +13,7 @@ interface TicketCardProps {
   onOpen: (id: number) => void;
 }
 
-/** Tarjeta de 274px de alto exterior: cabecera, asunto, bloque de cliente y dos pares espejo; el pie va anclado. */
+/** Tarjeta de alto uniforme: cabecera, asunto, bloque de cliente y cuatro mosaicos espejo; el pie va anclado. */
 export function TicketCard({ ticket: t, checked, department, onToggleSelect, onOpen }: TicketCardProps) {
   const sla = formatSlaRemaining(t.resolutionDueAt, Boolean(t.pausedAt), t.status, t.closedAt);
   const noSla = sla.text === "Sin SLA" || sla.text === "Cancelado";
@@ -46,66 +46,59 @@ export function TicketCard({ ticket: t, checked, department, onToggleSelect, onO
           : "border-line shadow-card hover:border-hairline-hover/70 focus-visible:ring-2 focus-visible:ring-brand-red/25"
       }`}
     >
-      <header className="flex h-6 items-center justify-between gap-3">
-        <span className="flex min-w-0 items-center gap-1.5">
+      <header className="grid h-6 grid-cols-[minmax(auto,1fr)_minmax(0,auto)_minmax(auto,1fr)] items-center gap-3">
+        <span className="flex items-center justify-self-start gap-1.5">
           <SelectChip number={t.number} checked={checked} readOnly={readOnly} onToggle={() => onToggleSelect(t.id)} />
-          <CopyCodeButton number={t.number} />
         </span>
-        <StatusBeacon status={t.status} />
+        {dept?.sede ? <SedeTag sede={dept.sede} /> : <span aria-hidden />}
+        <span className="flex justify-end">
+          <StatusBeacon status={t.status} />
+        </span>
       </header>
 
       <h3
         title={t.subject}
-        className="mt-3 h-5 truncate text-center font-heading text-[15px] font-bold leading-5 tracking-[-0.015em] text-ink transition-colors duration-200 group-hover:text-brand-red"
+        className="mt-2.5 h-5 truncate text-center font-heading text-[15px] font-bold leading-5 tracking-[-0.015em] text-ink transition-colors duration-200 group-hover:text-brand-red"
       >
         {t.subject}
       </h3>
 
-      <div className="mt-3 divide-y divide-line-soft border-y border-line">
+      <div className="mt-3 flex flex-col gap-2">
         <ClientBlock client={client} code={clientCode} />
 
-        <MirrorRow
-          start={
-            <Cell side="start" label="Departamento" title={department ?? "Sin departamento"}>
-              {dept ? (
-                <FitParts
-                  parts={[
-                    { text: dept.leaf, className: "font-medium text-ink" },
-                    ...(dept.parent ? [{ text: dept.parent, className: "text-faint" }] : []),
-                  ]}
-                />
-              ) : (
-                <span className="text-[12.5px] leading-5 text-faint">Sin departamento</span>
-              )}
-            </Cell>
-          }
-          end={
-            <Cell side="end" label="Motivo" title={topic ?? "Sin motivo"}>
-              <span className={`min-w-0 truncate text-[12.5px] leading-5 ${topic ? "font-medium text-ink" : "text-faint"}`}>
-                {topic ?? "Sin motivo"}
-              </span>
-            </Cell>
-          }
-        />
+        <div className="grid grid-cols-2 gap-2">
+          <Tile side="start" label="Departamento" title={dept ? `${dept.parent ? `${dept.parent} / ` : ""}${dept.leaf}` : "Sin departamento"} medal={<Network className="size-3.5 text-subtle" strokeWidth={2} />}>
+            {dept ? (
+              <FitParts
+                parts={[
+                  { text: dept.leaf, className: "font-semibold text-ink" },
+                  ...(dept.parent ? [{ text: dept.parent, className: "text-faint" }] : []),
+                ]}
+              />
+            ) : (
+              <span className="text-[12.5px] leading-5 text-faint">Sin departamento</span>
+            )}
+          </Tile>
 
-        <MirrorRow
-          start={
-            <Cell side="start" label="Prioridad" title={`Prioridad ${t.priority.toLowerCase()}`}>
-              <PriorityMeter level={priority.level} bar={priority.bar} />
-              <span className={`truncate text-[12.5px] leading-5 ${priority.text}`}>{t.priority}</span>
-            </Cell>
-          }
-          end={
-            <Cell side="end" label="Compromiso" title={`Compromiso SLA: ${slaLabel(sla.text)}`}>
-              <span
-                className={`min-w-0 truncate text-[12.5px] leading-5 tabular-nums ${noSla ? "font-medium text-faint" : SLA_TEXT[sla.tone]}`}
-              >
-                {slaLabel(sla.text)}
-              </span>
-              <SlaIcon aria-hidden className={`size-3.5 shrink-0 ${noSla ? "text-faint" : SLA_MARK[sla.tone].className}`} strokeWidth={2.25} />
-            </Cell>
-          }
-        />
+          <Tile side="end" label="Motivo" title={topic ?? "Sin motivo"} medal={<Tag className="size-3.5 text-subtle" strokeWidth={2} />}>
+            <span className={`min-w-0 truncate text-[12.5px] leading-5 ${topic ? "font-semibold text-ink" : "text-faint"}`}>{topic ?? "Sin motivo"}</span>
+          </Tile>
+
+          <Tile side="start" label="Prioridad" title={`Prioridad ${t.priority.toLowerCase()}`} medal={<PriorityMeter level={priority.level} bar={priority.bar} />}>
+            <span className={`truncate text-[12.5px] leading-5 ${priority.text}`}>{t.priority}</span>
+          </Tile>
+
+          <Tile
+            side="end"
+            label="Compromiso"
+            title={`Compromiso SLA: ${slaLabel(sla.text)}`}
+            medal={<SlaIcon className={`size-3.5 ${noSla ? "text-faint" : SLA_MARK[sla.tone].className}`} strokeWidth={2.25} />}
+          >
+            <span className={`min-w-0 truncate text-[12.5px] leading-5 tabular-nums ${noSla ? "font-medium text-faint" : SLA_TEXT[sla.tone]}`}>
+              {slaLabel(sla.text)}
+            </span>
+          </Tile>
+        </div>
       </div>
 
       <footer className="mt-auto flex items-center justify-between gap-3 pt-3">

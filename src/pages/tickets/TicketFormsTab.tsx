@@ -109,7 +109,14 @@ export function TicketFormsTab({
 
   const embeddedInTask = scope.kind === "task";
 
-  if (forms.loading && !editor) return <TicketFormsSkeleton />;
+  if (forms.loading && !editor) {
+    // Misma banda que el contenido cargado: el esqueleto no debe ensancharse ni salirse de la caja.
+    return (
+      <div className={embeddedInTask ? "w-full min-w-0" : `mt-3.5 min-w-0 ${MODULE_HEADER_CONTENT_BAND_CLASS}`}>
+        <TicketFormsSkeleton />
+      </div>
+    );
+  }
 
   if (forms.error) {
     return (

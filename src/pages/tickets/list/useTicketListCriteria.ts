@@ -5,12 +5,13 @@ import type { TicketFilterOption } from "../TicketFilterDropdown";
 import type { TicketOriginFilter } from "../ticketLegacy";
 import { parseSortValue, type TicketFilterKey, type TicketSort } from "./ticketListModel";
 
-/** Búsqueda, vista de estado, departamento, prioridad, orden y tamaño de página de la lista. */
+/** Búsqueda, vista de estado, departamento, prioridad, motivo, orden y tamaño de página de la lista. */
 export function useTicketListCriteria(origin: TicketOriginFilter, departmentOptions: TicketFilterOption[]) {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<TicketFilterKey>("todos");
   const [departmentId, setDepartmentId] = useState<number | "todos">("todos");
   const [priority, setPriority] = useState<string>("todas");
+  const [topicId, setTopicId] = useState<number | "todos">("todos");
   const [sort, setSort] = useState<TicketSort>({ key: "actividad", dir: "desc" });
   const [pageSize, setPageSize] = useState(9);
   const debouncedSearch = useDebouncedValue(search).trim();
@@ -31,6 +32,7 @@ export function useTicketListCriteria(origin: TicketOriginFilter, departmentOpti
     search: debouncedSearch || undefined,
     departmentId: departmentId === "todos" ? undefined : departmentId,
     priority: priority === "todas" ? undefined : priority,
+    topicId: topicId === "todos" ? undefined : topicId,
     status: filter,
     origin,
     sort: sort.key,
@@ -41,6 +43,7 @@ export function useTicketListCriteria(origin: TicketOriginFilter, departmentOpti
     setSearch("");
     setDepartmentId("todos");
     setPriority("todas");
+    setTopicId("todos");
   };
 
   return {
@@ -52,6 +55,8 @@ export function useTicketListCriteria(origin: TicketOriginFilter, departmentOpti
     setDepartmentId,
     priority,
     setPriority,
+    topicId,
+    setTopicId,
     pageSize,
     setPageSize,
     queryCriteria,
@@ -61,8 +66,8 @@ export function useTicketListCriteria(origin: TicketOriginFilter, departmentOpti
       if (next) setSort(next);
     },
     /** Hay búsqueda o algún filtro: una lista vacía es «sin coincidencias», no «sin tickets». */
-    hasCriteria: Boolean(debouncedSearch) || filter !== "todos" || departmentId !== "todos" || priority !== "todas",
-    hasActiveFilters: Boolean(search) || departmentId !== "todos" || priority !== "todas",
+    hasCriteria: Boolean(debouncedSearch) || filter !== "todos" || departmentId !== "todos" || priority !== "todas" || topicId !== "todos",
+    hasActiveFilters: Boolean(search) || departmentId !== "todos" || priority !== "todas" || topicId !== "todos",
     clearFilters,
     clearCriteria: () => {
       clearFilters();

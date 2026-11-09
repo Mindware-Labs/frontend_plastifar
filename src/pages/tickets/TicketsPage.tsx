@@ -12,6 +12,7 @@ import { useCardGridPageTurn } from "./list/useCardGridPageTurn";
 import { useOriginTransition } from "./list/useOriginTransition";
 import { useTicketBulkActions, type TicketBulkModal } from "./list/useTicketBulkActions";
 import { useTicketDepartments } from "./list/useTicketDepartments";
+import { useTicketTopics } from "./list/useTicketTopics";
 import { useTicketList } from "./list/useTicketList";
 import { useTicketListCriteria } from "./list/useTicketListCriteria";
 import { useTicketSelection } from "./list/useTicketSelection";
@@ -30,6 +31,7 @@ export function TicketsPage({ origin = "plastifar" }: TicketsPageProps) {
   const [bulkModal, setBulkModal] = useState<TicketBulkModal>(null);
 
   const departments = useTicketDepartments();
+  const topics = useTicketTopics();
   const criteria = useTicketListCriteria(origin, departments.options);
   const list = useTicketList(criteria.queryCriteria);
   const visibleIds = list.rows.map((row) => row.id);
@@ -69,6 +71,7 @@ export function TicketsPage({ origin = "plastifar" }: TicketsPageProps) {
         <TicketListControls
           criteria={criteria}
           departmentOptions={departments.options}
+          topicOptions={topics.options}
           hasVisibleRows={visibleIds.length > 0}
           pageState={selection.pageState}
           onTogglePage={selection.togglePage}
