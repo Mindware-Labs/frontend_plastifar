@@ -79,7 +79,7 @@ const TICKETS = "la Bandeja de tickets";
  */
 export const REPORT_CATALOG: ReportDefinition[] = [
   // Resumen (1) — /api/reports/summary: la hoja que se lee entera y se imprime.
-  { id: "resumen-periodo", family: "resumen", name: "Resumen del período", description: "Volumen, cumplimiento, dónde se atasca la cola, quién la carga, qué clientes pesan y cómo va Calidad, contra el período anterior.", blockedBy: null, filters: ["range"] },
+  { id: "resumen-periodo", family: "resumen", name: "Resumen del período", description: "Volumen, cumplimiento, dónde se atasca la cola, quién la carga y qué clientes pesan, contra el período anterior.", blockedBy: null, filters: ["range"] },
   // Operación en vivo (5) — toda la familia cuenta tickets.
   { id: "bandeja-por-estado", family: "operacion", name: "Bandeja por estado", description: "Cuántos tickets hay en cada estado ahora mismo.", blockedBy: TICKETS, filters: [] },
   { id: "tickets-sin-asignar", family: "operacion", name: "Tickets sin asignar", description: "Los que todavía no tienen responsable.", blockedBy: TICKETS, filters: [] },

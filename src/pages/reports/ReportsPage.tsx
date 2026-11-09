@@ -50,7 +50,7 @@ import { SummaryPrintStyles } from "./summary/SummaryPrintStyles";
  * abria con los 30 dias por defecto y mostraba otra cifra que la compartida.
  */
 
-const DEFAULT_REPORT = "hca-por-periodo";
+const DEFAULT_REPORT = "resumen-periodo";
 const SUMMARY_REPORT = "resumen-periodo";
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
