@@ -7,6 +7,7 @@ import { usePermissions } from "../../hooks/usePermissions";
 import type { DepartmentResponse } from "../../types/api";
 import { DepartmentModal } from "./DepartmentModal";
 import { BulkSedeModal } from "./list/BulkSedeModal";
+import { BulkSkippedModal } from "./list/BulkSkippedModal";
 import { DepartmentsHeader } from "./list/DepartmentsHeader";
 import { DepartmentsListBody } from "./list/DepartmentsListBody";
 import { DepartmentsToolbar } from "./list/DepartmentsToolbar";
@@ -137,6 +138,14 @@ export function DepartmentsPage() {
       )}
 
       {actions.confirmation && <ConfirmDialog {...actions.confirmation} onClose={actions.closeConfirmation} />}
+
+      {actions.skippedReport && (
+        <BulkSkippedModal
+          deleted={actions.skippedReport.deleted}
+          skipped={actions.skippedReport.skipped}
+          onClose={actions.closeSkippedReport}
+        />
+      )}
     </div>
   );
 }

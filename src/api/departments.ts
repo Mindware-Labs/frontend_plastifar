@@ -9,6 +9,20 @@ import type {
   SaveDepartmentRequest,
 } from "../types/api";
 
+/** Un departamento que el borrado en lote no eliminó, con el motivo del servidor. */
+export interface BulkDepartmentSkipped {
+  id: number;
+  name: string;
+  reason: string;
+}
+
+export interface BulkDepartmentResult {
+  /** Los que sí se tocaron; en un borrado, sin contar los omitidos. */
+  affected: number;
+  /** Solo en `delete`: los que tenían algo colgando y se dejaron en su sitio. */
+  skipped?: BulkDepartmentSkipped[] | null;
+}
+
 export const departmentsApi = {
   /**
    * Trae los departamentos y, de paso, registra la forma del arbol.
@@ -67,7 +81,7 @@ export const departmentsApi = {
     ),
 
   bulk: (data: BulkDepartmentRequest) =>
-    apiRequest<{ affected: number }>("/api/departments/bulk", {
+    apiRequest<BulkDepartmentResult>("/api/departments/bulk", {
       method: "POST",
       body: JSON.stringify(data),
     }),
