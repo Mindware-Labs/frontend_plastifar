@@ -102,11 +102,15 @@ export function SummaryReportView({ data }: { data: Summary }) {
             label="Tiempo medio de resolución"
             value={fmtHours(sla.resolution.averageHours)}
             delta={
+              // Sin resoluciones en uno de los dos períodos no hay media que comparar:
+              // contra 0 salía «−100 %» en verde.
               <Delta
-                value={pctChange(
-                  sla.resolution.averageHours ?? 0,
-                  sla.previous.resolution.averageHours ?? 0,
-                )}
+                value={
+                  sla.resolution.averageHours === null ||
+                  sla.previous.resolution.averageHours === null
+                    ? null
+                    : pctChange(sla.resolution.averageHours, sla.previous.resolution.averageHours)
+                }
                 unit="%"
                 invert
               />
