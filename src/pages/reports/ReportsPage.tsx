@@ -35,9 +35,10 @@ import { SummaryPrintStyles } from "./summary/SummaryPrintStyles";
  *
  * El recorrido es: pantalla vacia -> Generar reporte -> panel con el reporte y
  * sus criterios -> tarjetas de cifras y tabla de detalle. Nada se consulta al
- * entrar. La pantalla no adivina que reporte queria nadie, y no gasta dos
- * consultas agregadas en SQL para pintar algo que probablemente no era lo que
- * se venia a buscar.
+ * entrar: el panel llega con el resumen del periodo ya elegido
+ * (`DEFAULT_REPORT`), pero no se calcula hasta que alguien lo pide, y no se
+ * gastan consultas agregadas en SQL para pintar algo que quiza no era lo que se
+ * venia a buscar.
  *
  * Reemplaza las siete secciones que colgaban del menu. Cuatro de aquellas
  * —Operacion, SLA, Productividad y Volumen— no tenian un solo dato: eran el
@@ -80,7 +81,13 @@ function presetRange(days: number) {
   return { from: localIso(from), to: localIso(to) };
 }
 
-function emptyCriteria(range: { from: string; to: string } = defaultRange()): ReportCriteria {
+/**
+ * Criterios en reposo. El resumen arranca en el atajo «30 días» (30 dias
+ * contando hoy) para que el atajo salga marcado; el resto de reportes conserva
+ * `defaultRange()`, que es su rango de siempre.
+ */
+function emptyCriteria(report: ReportDefinition, urlRange?: { from: string; to: string }): ReportCriteria {
+  const range = urlRange ?? (report.id === SUMMARY_REPORT ? presetRange(30) : defaultRange());
   return {
     from: range.from,
     to: range.to,
@@ -146,7 +153,7 @@ export function ReportsPage() {
   const linked = searchParams.get("reporte");
 
   const [report, setReport] = useState<ReportDefinition>(() => findReport(linked, canAudit));
-  const [criteria, setCriteria] = useState<ReportCriteria>(() => emptyCriteria(rangeFromUrl(searchParams)));
+  const [criteria, setCriteria] = useState<ReportCriteria>(() => emptyCriteria(report, rangeFromUrl(searchParams)));
   const [isPanelOpen, setPanelOpen] = useState(false);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
@@ -259,8 +266,10 @@ export function ReportsPage() {
   // Solo al abrir un enlace que ya trae reporte. Entrar al modulo sin `?reporte=`
   // deja la pantalla vacia, que es el primer paso del recorrido.
   useEffect(() => {
-    if (canRead && linked !== null)
-      generate(findReport(linked, canAudit), emptyCriteria(rangeFromUrl(searchParams)), 1, 25);
+    if (canRead && linked !== null) {
+      const target = findReport(linked, canAudit);
+      generate(target, emptyCriteria(target, rangeFromUrl(searchParams)), 1, 25);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [canRead]);
 
@@ -288,7 +297,7 @@ export function ReportsPage() {
   /** Abre el resumen con un rango dado, sin pasar por el panel. */
   function openSummary(range: { from: string; to: string }) {
     const target = findReport(SUMMARY_REPORT, canAudit);
-    const values = emptyCriteria(range);
+    const values = emptyCriteria(target, range);
     setReport(target);
     setCriteria(values);
     setPage(1);
@@ -562,7 +571,7 @@ export function ReportsPage() {
           animated
           footer={
             <>
-              <Button variant="secondary" onClick={() => setCriteria(emptyCriteria())}>
+              <Button variant="secondary" onClick={() => setCriteria(emptyCriteria(report))}>
                 Limpiar
               </Button>
               <Button onClick={applyFromPanel} isLoading={isGenerating}>
@@ -578,8 +587,9 @@ export function ReportsPage() {
               // Cambiar de reporte limpia los criterios: los del anterior podian
               // no existir siquiera en el nuevo, y arrastrar un territorio a un
               // reporte de HCA no acota nada pero deja creer que si.
-              setReport(findReport(id, canAudit));
-              setCriteria(emptyCriteria());
+              const next = findReport(id, canAudit);
+              setReport(next);
+              setCriteria(emptyCriteria(next));
             }}
             criteria={criteria}
             onChange={setCriteria}

@@ -53,7 +53,6 @@ export function SummaryPrintStyles({ from, to }: { from: string; to: string }) {
         [data-report-root] .report-table thead tr { break-before: avoid; page-break-before: avoid; }
         [data-report-root] section:not(.report-table), [data-report-root] table tr { break-inside: avoid; }
         [data-report-root] a { color: inherit !important; text-decoration: none !important; }
-        [data-report-root] details { display: none !important; }
       }
     `}</style>
   );
