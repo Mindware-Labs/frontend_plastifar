@@ -173,13 +173,14 @@ export function Tile({
 export function ClientBlock({ client, code }: { client: string | null; code: string | null }) {
   return (
     <div className="flex h-9 items-center" title={client ? `Cliente: ${client}${code ? ` (#${code})` : ""}` : "Sin cliente asignado"}>
-      <div className="grid h-9 w-full grid-cols-[4.5rem_minmax(0,1fr)_4.5rem] items-center gap-2 rounded-edge bg-canvas/80 px-2.5 ring-1 ring-inset ring-line-soft">
+      <div className="grid h-9 w-full grid-cols-[6.5rem_minmax(0,1fr)_6.5rem] items-center gap-2 rounded-edge bg-canvas/80 px-2.5 ring-1 ring-inset ring-line-soft">
         <span className="font-heading text-[10px] font-bold uppercase leading-3 tracking-[0.08em] text-faint">Cliente</span>
         <span className="flex min-w-0 items-center justify-center gap-1.5">
           <span aria-hidden className={`size-1.5 shrink-0 rounded-full ${client ? clientDotColor(client) : "bg-zinc-300"}`} />
           <span className={`truncate text-[12.5px] leading-5 ${client ? "font-medium text-ink" : "text-faint"}`}>
             {client ?? "Sin cliente asignado"}
           </span>
+          <span aria-hidden className="size-1.5 shrink-0" />
         </span>
         <span className="flex justify-end">{code && <span className={`${CHIP} border-line bg-white text-subtle`}>{code}</span>}</span>
       </div>

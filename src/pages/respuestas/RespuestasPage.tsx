@@ -1,44 +1,35 @@
-import {
-  MessageSquareText,
-  Pencil,
-  Plus,
-  Tag,
-  Trash2,
-} from "lucide-react";
+import { MessageSquareText, Plus, Tag, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { cannedApi, cannedCategoriesApi } from "../../api/canned";
 import { ModuleHeader } from "../../components/app/ModuleHeader";
 import { SEGMENTED_TAB_COUNT_BADGE_CLASS } from "../../components/ui/SegmentedTabs";
-import { useReceipts } from "../../context/useReceipts";
 import { useLoadErrorReceipt } from "../../hooks/useNoticeReceipts";
 import { Button } from "../../components/ui/Button";
-import { ConfirmDialog, type ConfirmDialogProps } from "../../components/ui/ConfirmDialog";
-import { DataTable, HeadRow, Row, Td, Th } from "../../components/ui/DataTable";
-import { ClearFiltersButton, FilterDropdown, type FilterOption } from "../../components/ui/FilterDropdown";
+import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
+import { ClearFiltersButton, FilterDropdown } from "../../components/ui/FilterDropdown";
 import { ListEmptyState } from "../../components/ui/ListEmptyState";
 import { ListPanel } from "../../components/ui/ListPanel";
 import { Pagination } from "../../components/ui/Pagination";
-import { RowAction } from "../../components/ui/RowAction";
 import { SearchInput } from "../../components/ui/SearchInput";
-import { SelectBox } from "../../components/ui/SelectBox";
 import { TableSkeleton } from "../../components/ui/Skeleton";
 import { useAuth } from "../../context/useAuth";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { usePagedList } from "../../hooks/usePagedList";
 import { usePermissions } from "../../hooks/usePermissions";
-import { formatDateTime } from "../../lib/format";
-import { templateToReadablePlain } from "../../lib/cannedVariables";
 import type { CannedResponseResponse, CategoriaResponseItem } from "../../types/api";
-import { getCategoryBadgeClasses, parseCanned } from "./cannedHelpers";
+import { parseCanned } from "./cannedHelpers";
 import { CannedPreviewDrawer } from "./CannedPreviewDrawer";
 import { CannedResponseStudio } from "./CannedResponseStudio";
 import { CategoriasTab } from "./CategoriasTab";
+import { TemplateTable } from "./list/TemplateTable";
+import { buildCategoryOptions, parseTemplateRows } from "./list/templateListModel";
+import { useTemplateDeletion } from "./list/useTemplateDeletion";
+import { useTemplateSelection } from "./list/useTemplateSelection";
 
 /** Plantillas de correo y categorías con selección múltiple y gestión en lote. */
 export function RespuestasPage() {
   const { user } = useAuth();
   const { can } = usePermissions();
-  const receipts = useReceipts();
   const canMailSend = can("mail.send");
 
   const [activeTab, setActiveTab] = useState<"plantillas" | "categorias">("plantillas");
@@ -47,9 +38,6 @@ export function RespuestasPage() {
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [pageSize, setPageSize] = useState(10);
-  const [busyId, setBusyId] = useState<number | null>(null);
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
-  const [confirmation, setConfirmation] = useState<Omit<ConfirmDialogProps, "onClose"> | null>(null);
 
   // Estados de modal / drawers
   const [studioState, setStudioState] = useState<
@@ -93,46 +81,25 @@ export function RespuestasPage() {
   const listLoading = data === null || isStale;
   const items = isStale ? [] : (data?.items ?? null);
 
-  const parsedItems = useMemo(() => {
-    return (items ?? []).map((item) => {
-      const parsed = parseCanned(item.title, item.body, item.categoryName);
-      return { ...item, parsed };
-    });
-  }, [items]);
+  const parsedItems = useMemo(() => parseTemplateRows(items ?? []), [items]);
 
   const rows = parsedItems;
 
-  const categoryOptions: FilterOption[] = useMemo(() => {
-    const options: FilterOption[] = [
-      { value: "all", label: "Todas las categorías", hint: data ? `${data.total}` : undefined },
-    ];
-    for (const cat of categories ?? []) {
-      options.push({
-        value: String(cat.id),
-        label: cat.name,
-        hint: cat.responseCount > 0 ? `${cat.responseCount}` : undefined,
-      });
-    }
-    return options;
-  }, [categories, data?.total]);
+  const categoryOptions = useMemo(
+    () => buildCategoryOptions(categories, data?.total),
+    [categories, data?.total],
+  );
 
   // Selección múltiple para respuestas
-  const allPageSelected = rows.length > 0 && rows.every((item) => selectedIds.includes(item.id));
-  const somePageSelected = rows.some((item) => selectedIds.includes(item.id));
-  const pageState: boolean | "mixed" = allPageSelected ? true : somePageSelected ? "mixed" : false;
+  const { selectedIds, setSelectedIds, pageState, toggleSelection, toggleAllOnPage } = useTemplateSelection(rows);
 
-  function toggleSelection(id: number) {
-    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]));
-  }
-
-  function toggleAllOnPage() {
-    setSelectedIds((prev) => {
-      if (allPageSelected) return prev.filter((id) => !rows.some((item) => item.id === id));
-      const ids = new Set(prev);
-      for (const item of rows) ids.add(item.id);
-      return [...ids];
-    });
-  }
+  const { busyId, confirmation, setConfirmation, askDelete, askBulkDelete } = useTemplateDeletion({
+    selectedIds,
+    setSelectedIds,
+    previewItem,
+    setPreviewItem,
+    reloadAll,
+  });
 
   function canManage(item: CannedResponseResponse) {
     if (!canMailSend) return false;
@@ -147,90 +114,6 @@ export function RespuestasPage() {
         title: `${cleanTitle} (Copia)`,
         body: item.body,
         categoryId: item.categoryId,
-      },
-    });
-  }
-
-  function askDelete(item: CannedResponseResponse) {
-    const { cleanTitle } = parseCanned(item.title, item.body, item.categoryName);
-    setConfirmation({
-      tone: "danger",
-      icon: Trash2,
-      title: "Eliminar plantilla",
-      description: (
-        <>
-          Se eliminará <strong className="font-semibold text-ink">{cleanTitle}</strong>. Los correos ya
-          enviados con ella no cambian.
-        </>
-      ),
-      confirmLabel: "Eliminar",
-      onConfirm: async () => {
-        setBusyId(item.id);
-        try {
-          await cannedApi.remove(item.id);
-          receipts.done({ action: "eliminar-plantilla", title: "Plantilla eliminada", detail: cleanTitle });
-          if (previewItem?.id === item.id) {
-            setPreviewItem(null);
-          }
-          setSelectedIds((prev) => prev.filter((id) => id !== item.id));
-          reloadAll();
-        } catch (err) {
-          receipts.failed({
-            action: "eliminar-plantilla",
-            title: "No se pudo eliminar la plantilla",
-            detail: err instanceof Error ? err.message : undefined,
-          });
-        } finally {
-          setBusyId(null);
-        }
-      },
-    });
-  }
-
-  function askBulkDelete() {
-    const count = selectedIds.length;
-    if (count === 0) return;
-
-    setConfirmation({
-      tone: "danger",
-      icon: Trash2,
-      title: `Eliminar ${count} ${count === 1 ? "plantilla" : "plantillas"}`,
-      description: (
-        <>
-          Se eliminarán <strong className="font-semibold text-ink">{count} plantillas</strong> seleccionadas.
-          Esta acción no se puede deshacer.
-        </>
-      ),
-      confirmLabel: "Eliminar seleccionadas",
-      onConfirm: async () => {
-        try {
-          await cannedApi.bulkDelete(selectedIds);
-          receipts.done({
-            action: "eliminar-plantillas-lote",
-            title: "Plantillas eliminadas",
-            detail: `${count} ${count === 1 ? "plantilla" : "plantillas"}`,
-          });
-        } catch {
-          // Fallback individual si falla en lote
-          let deleted = 0;
-          for (const id of selectedIds) {
-            try {
-              await cannedApi.remove(id);
-              deleted++;
-            } catch {}
-          }
-          if (deleted === count) {
-            receipts.done({ action: "eliminar-plantillas-lote", title: "Plantillas eliminadas", detail: `${count} plantillas` });
-          } else {
-            receipts.failed({
-              action: "eliminar-plantillas-lote",
-              title: "No se pudieron eliminar todas las plantillas",
-              detail: `Se eliminaron ${deleted} de ${count}`,
-            });
-          }
-        }
-        setSelectedIds([]);
-        reloadAll();
       },
     });
   }
@@ -387,151 +270,20 @@ export function RespuestasPage() {
                 emptyDescription="Crea la primera con «Nueva plantilla» y úsala al redactar desde la bandeja con «Insertar plantilla»."
               />
             ) : (
-              <div className="plf-results-in">
-                <DataTable fixed>
-                  <thead>
-                    <HeadRow>
-                      {canMailSend && (
-                        <Th className="w-10 px-2 text-center">
-                          <div className="flex items-center justify-center">
-                            <SelectBox
-                              checked={pageState}
-                              label={
-                                pageState === true
-                                  ? "Quitar la selección de esta página"
-                                  : "Seleccionar todas las plantillas de esta página"
-                              }
-                              onToggle={toggleAllOnPage}
-                            />
-                          </div>
-                        </Th>
-                      )}
-                      <Th className="w-[11%]">Categoría</Th>
-                      <Th className="w-[14%]">Título</Th>
-                      <Th className="w-[13%]">Asunto sugerido</Th>
-                      <Th>Vista previa</Th>
-                      <Th className="w-16 text-center">Usos</Th>
-                      <Th className="w-[10%]">Último uso</Th>
-                      <Th className="w-[10%]">Creada por</Th>
-                      <Th className="w-[11%]">Creado</Th>
-                      {canMailSend && <Th className="w-[4.5rem] text-right">Acciones</Th>}
-                    </HeadRow>
-                  </thead>
-                  <tbody>
-                    {rows.map((item) => {
-                      const { category, cleanTitle, cleanBody, suggestedSubject } = item.parsed;
-                      const matchedCat = categories?.find((c) => c.name.toLowerCase() === category.toLowerCase());
-                      const badge = getCategoryBadgeClasses(category, matchedCat?.color);
-                      const checked = selectedIds.includes(item.id);
-                      const manageable = canManage(item);
-
-                      return (
-                        <Row
-                          key={item.id}
-                          busy={busyId === item.id}
-                          className="cursor-pointer group hover:bg-zinc-50/70 transition-colors"
-                          onClick={() => setPreviewItem(item)}
-                        >
-                          {/* Checkbox */}
-                          {canMailSend && (
-                            <Td className="w-10 px-2 text-center" onClick={(e) => e.stopPropagation()}>
-                              <div className="flex items-center justify-center">
-                                <SelectBox
-                                  checked={checked}
-                                  label={`Seleccionar ${cleanTitle}`}
-                                  onToggle={() => toggleSelection(item.id)}
-                                />
-                              </div>
-                            </Td>
-                          )}
-
-                          <Td className="overflow-hidden">
-                            <span
-                              className={`inline-flex max-w-full items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-semibold ${badge.badge}`}
-                            >
-                              <span className={`size-1.5 shrink-0 rounded-full ${badge.dot}`} />
-                              <span className="truncate">{category}</span>
-                            </span>
-                          </Td>
-
-                          <Td className="overflow-hidden text-[13px] font-semibold text-ink">
-                            <span className="block truncate" title={cleanTitle}>
-                              {cleanTitle}
-                            </span>
-                          </Td>
-
-                          <Td className="overflow-hidden text-[12px] text-subtle">
-                            {suggestedSubject ? (
-                              <span className="block truncate font-medium text-zinc-700" title={suggestedSubject}>
-                                {suggestedSubject}
-                              </span>
-                            ) : (
-                              <span className="text-zinc-400">—</span>
-                            )}
-                          </Td>
-
-                          <Td
-                            className="overflow-hidden truncate text-[12.5px] text-subtle"
-                            title={templateToReadablePlain(cleanBody)}
-                          >
-                            {templateToReadablePlain(cleanBody)}
-                          </Td>
-
-                          <Td className="text-center whitespace-nowrap">
-                            <span className="font-heading text-[11.5px] font-bold tabular-nums text-zinc-700">
-                              {item.usageCount}
-                            </span>
-                          </Td>
-
-                          <Td className="overflow-hidden whitespace-nowrap text-[12px] text-subtle">
-                            {item.lastUsedAt ? (
-                              <span className="block truncate" title={formatDateTime(item.lastUsedAt)}>
-                                {formatDateTime(item.lastUsedAt)}
-                              </span>
-                            ) : (
-                              "—"
-                            )}
-                          </Td>
-
-                          <Td className="overflow-hidden text-[12px] text-subtle">
-                            <span className="block truncate" title={item.createdByName}>
-                              {item.createdByName}
-                            </span>
-                          </Td>
-
-                          <Td className="overflow-hidden whitespace-nowrap text-[12px] text-subtle">
-                            <span className="block truncate" title={formatDateTime(item.createdAt)}>
-                              {formatDateTime(item.createdAt)}
-                            </span>
-                          </Td>
-
-                          {canMailSend && (
-                            <Td onClick={(e) => e.stopPropagation()}>
-                              {manageable ? (
-                                <div className="flex items-center justify-end gap-1">
-                                  <RowAction
-                                    label={`Editar ${cleanTitle}`}
-                                    icon={Pencil}
-                                    onClick={() => setStudioState({ mode: "editar", item })}
-                                    disabled={busyId === item.id}
-                                  />
-                                  <RowAction
-                                    label={`Eliminar ${cleanTitle}`}
-                                    icon={Trash2}
-                                    onClick={() => askDelete(item)}
-                                    disabled={busyId === item.id}
-                                    danger
-                                  />
-                                </div>
-                              ) : null}
-                            </Td>
-                          )}
-                        </Row>
-                      );
-                    })}
-                  </tbody>
-                </DataTable>
-              </div>
+              <TemplateTable
+                rows={rows}
+                categories={categories}
+                canMailSend={canMailSend}
+                pageState={pageState}
+                selectedIds={selectedIds}
+                busyId={busyId}
+                canManage={canManage}
+                onToggleAll={toggleAllOnPage}
+                onToggle={toggleSelection}
+                onPreview={setPreviewItem}
+                onEdit={(item) => setStudioState({ mode: "editar", item })}
+                onDelete={askDelete}
+              />
             )}
             </ListPanel>
           )}
