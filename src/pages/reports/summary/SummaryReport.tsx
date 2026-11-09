@@ -7,10 +7,9 @@ import {
   Inbox,
   RotateCcw,
   Timer,
-  TriangleAlert,
   type LucideIcon,
 } from "lucide-react";
-import { useMemo, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { SummaryReport as Summary } from "../../../api/reports";
 import { Board } from "../../dashboard/board";
@@ -25,16 +24,15 @@ import {
   fmtStamp,
   pctChange,
   ppChange,
+  title,
 } from "./format";
-import { buildTakeaways, title, type TakeawayTone } from "./takeaways";
 
 /* ========================================================================== *
  *  El resumen del período para supervisión.
  *
- *  Una hoja que se lee de arriba abajo en el orden en que una jefa la cuenta
- *  en una reunión: qué pasó (la lectura), cuánto (las cifras contra el período
- *  anterior), cómo se movió (la tendencia), dónde y quién (repartos, colas,
- *  agentes, clientes), qué está ardiendo hoy (excepciones) y cómo va Calidad.
+ *  Una hoja que se lee de arriba abajo: cuánto (las cifras contra el período
+ *  anterior), dónde y quién (repartos, colas, agentes, clientes) y qué está
+ *  ardiendo hoy (excepciones).
  *
  *  Es el mismo tablero de filetes del Dashboard —caja con filete, sin sombra,
  *  cabecera en versalitas— a densidad de documento, porque además se imprime:
@@ -43,7 +41,6 @@ import { buildTakeaways, title, type TakeawayTone } from "./takeaways";
  * ========================================================================== */
 
 export function SummaryReportView({ data }: { data: Summary }) {
-  const takeaways = useMemo(() => buildTakeaways(data), [data]);
   const t = data.tickets;
   const sla = data.sla;
   const days = daysBetween(data.range.from, data.range.to);
@@ -52,25 +49,7 @@ export function SummaryReportView({ data }: { data: Summary }) {
     <article className="flex flex-col gap-4 print:gap-3" aria-label="Resumen del período">
       <PrintHeading data={data} />
 
-      {/* 1. La lectura: lo que el informe dice en palabras. */}
-      <Board
-        title="Lectura del período"
-        hint={`Sale de las cifras de abajo · ${fmtRange(data.range.from, data.range.to)} contra ${fmtRange(data.previousRange.from, data.previousRange.to)}`}
-        className="report-block"
-      >
-        <ul className="grid grid-cols-1 gap-x-8 gap-y-3 lg:grid-cols-2 print:grid-cols-2">
-          {takeaways.map((item) => (
-            <li key={item.key} className="flex gap-2.5">
-              <ToneMark tone={item.tone} />
-              <p className="text-[13px] leading-snug text-brand-gray">
-                <b className="font-semibold text-ink">{item.lead}</b> {item.detail}
-              </p>
-            </li>
-          ))}
-        </ul>
-      </Board>
-
-      {/* 2. Las cifras, contra el período anterior. */}
+      {/* 1. Las cifras, contra el período anterior. */}
       <section aria-label="Indicadores del período" className="report-block">
         <dl className="grid grid-cols-2 overflow-hidden rounded-edge border border-line bg-white md:grid-cols-4 print:grid-cols-4">
           <Kpi
@@ -163,7 +142,7 @@ export function SummaryReportView({ data }: { data: Summary }) {
         </dl>
       </section>
 
-      {/* 3. De qué trata lo que entra. */}
+      {/* 2. De qué trata lo que entra. */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 print:grid-cols-3 print:gap-3">
         <Board
           title="Por motivo"
@@ -180,7 +159,7 @@ export function SummaryReportView({ data }: { data: Summary }) {
         </Board>
       </div>
 
-      {/* 4. Dónde se atasca y quién carga la cola. */}
+      {/* 3. Dónde se atasca y quién carga la cola. */}
       <Board
         title="Departamentos"
         hint="Cumplimiento de los creados en el período · abiertos y vencidos, hoy"
@@ -275,7 +254,7 @@ export function SummaryReportView({ data }: { data: Summary }) {
           />
         </Board>
 
-        {/* 5. Excepciones: lo que hay que perseguir hoy. */}
+        {/* 4. Excepciones: lo que hay que perseguir hoy. */}
         <Board
           title="Vencidos más antiguos"
           hint="Abiertos hoy, ordenados por cuánto llevan fuera de plazo"
@@ -338,25 +317,6 @@ function PrintHeading({ data }: { data: Summary }) {
         Panel de operaciones · uso interno
       </p>
     </header>
-  );
-}
-
-function ToneMark({ tone }: { tone: TakeawayTone }) {
-  const map: Record<TakeawayTone, { icon: LucideIcon; className: string; label: string }> = {
-    good: { icon: CheckCircle2, className: "text-brand-green", label: "Bien:" },
-    bad: {
-      icon: TriangleAlert,
-      className: "text-brand-red-dark",
-      label: "Atención:",
-    },
-    neutral: { icon: CircleDot, className: "text-faint", label: "Dato:" },
-  };
-  const { icon: Icon, className, label } = map[tone];
-  return (
-    <>
-      <Icon aria-hidden className={`mt-[2px] h-4 w-4 shrink-0 ${className}`} />
-      <span className="sr-only">{label}</span>
-    </>
   );
 }
 
@@ -499,7 +459,6 @@ export function SummarySkeleton() {
   const box = "plf-skeleton rounded-edge border border-line bg-fill";
   return (
     <div aria-hidden className="flex flex-col gap-4">
-      <div className={`h-[132px] ${box}`} />
       <div className={`h-[196px] ${box}`} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className={`h-[220px] ${box}`} />

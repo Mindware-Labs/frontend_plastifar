@@ -88,3 +88,14 @@ export function fmtRange(from: string, to: string): string {
 }
 
 export const fmtStamp = (iso: string) => stamp.format(new Date(iso));
+
+/** «ALMACEN» → «Almacen»: los nombres de departamento llegan en mayúsculas de la fuente. */
+export function title(name: string): string {
+  if (name !== name.toUpperCase()) return name;
+  const minor = new Set(["de", "del", "la", "las", "los", "el", "al", "y", "e", "a"]);
+  return name
+    .toLowerCase()
+    .split(" ")
+    .map((w, i) => (i > 0 && minor.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)))
+    .join(" ");
+}
