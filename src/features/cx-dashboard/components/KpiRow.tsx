@@ -161,7 +161,7 @@ function KpiCard({ kpi, index }: { kpi: Kpi; index: number }) {
           solo lado contra un radio se corta en las esquinas y deja dos
           muescas. Como hermano del contenido, el radio de la tarjeta lo
           recorta limpio. */}
-      <span aria-hidden style={{ width: 3, flexShrink: 0, background: hue.color }} />
+      <span aria-hidden style={{ width: 3, flexShrink: 0, background: hue.mark }} />
 
       <button
         type="button"
@@ -227,7 +227,7 @@ function KpiCard({ kpi, index }: { kpi: Kpi; index: number }) {
           <Acompanante kpi={kpi} />
         </span>
 
-        <Meter value={kpi.meter} color={hueFor(kpi.meterRole ?? kpi.role).color} />
+        <Meter value={kpi.meter} color={hueFor(kpi.meterRole ?? kpi.role).mark} />
 
         <span
           style={{

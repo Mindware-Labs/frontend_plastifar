@@ -9,27 +9,27 @@
  * blanca encima, panel hundido dentro, radio generoso y filete muy tenue.
  */
 
-@import "@fontsource-variable/geist";
-@import "@fontsource-variable/onest";
+/* Geist y Onest las carga `src/index.css`; aqui solo se referencian por token. */
 
 .cxhub {
   /* Lienzo y superficies */
-  --cx-page: #f8f9fa;
+  --cx-page: var(--color-canvas);
   --cx-card: #ffffff;
-  --cx-inset: #f8fafb;
+  --cx-inset: var(--color-canvas);
 
   /* Filetes */
-  --cx-hair: #e9ecf1;
-  --cx-hair-2: #f1f4f8;
-  --cx-hair-hover: #d6dce5;
+  --cx-hair: var(--color-line);
+  --cx-hair-2: var(--color-line-soft);
+  --cx-hair-hover: #d6dce5; /* sin token equivalente */
 
   /* Texto */
-  --cx-ink: #23232b;
-  --cx-body: #4e5563;
-  --cx-soft: #6a7080;
+  --cx-ink: var(--color-ink);
+  --cx-body: var(--color-subtle);
+  --cx-soft: var(--color-faint);
 
-  --cx-chip: #f0f2f5;
-  --cx-hover: #f7f9fb;
+  --cx-chip: var(--color-fill);
+  --cx-hover: var(--color-canvas);
+  /* Serie y selección: color de dato, sin token en el panel. */
   --cx-serie: #2f5fd0;
   --cx-select: #dbe4f8;
 
@@ -99,7 +99,7 @@
      recorta sin crear un contenedor de scroll —cosa que `hidden` si hace— asi
      que no rompe ni el scroll interno ni ningun `position: sticky`. */
   overflow-x: clip;
-  font-family: "Geist Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--font-body);
   color: var(--cx-ink);
   background: var(--cx-page);
   /* Todas las cifras del tablero se comparan entre sí. */

@@ -22,7 +22,7 @@ import { CARD_PAD, CHART_H, S } from "../styles";
 /** Riel de las graficas: el mismo `rail` que pintan los anillos y medidores. */
 const RAIL = "#E7EAF0";
 /** Filete interno de tarjeta (`hair2`). */
-const HAIR2 = "1px solid #F1F4F8";
+const HAIR2 = "1px solid var(--color-line-soft)";
 
 const WIDE: CSSProperties = {
   display: "grid",
@@ -80,7 +80,7 @@ function ControlPill({ width, delay = 0 }: { width: number; delay?: number }) {
         height: 32,
         gap: 8,
         padding: "0 12px",
-        border: "1px solid #E9ECF1",
+        border: "1px solid var(--color-line)",
         borderRadius: 999,
       }}
     >
@@ -302,7 +302,7 @@ function StatesCard() {
             </span>
             <span
               aria-hidden
-              style={{ flex: 1, height: 10, borderRadius: 99, background: "#F1F4F8", overflow: "hidden" }}
+              style={{ flex: 1, height: 10, borderRadius: 99, background: "var(--color-line-soft)", overflow: "hidden" }}
             >
               <span
                 className="plf-skeleton"
@@ -373,7 +373,7 @@ function TopicsCard() {
             </span>
             <span
               aria-hidden
-              style={{ display: "block", height: 8, borderRadius: 99, background: "#F1F4F8", overflow: "hidden" }}
+              style={{ display: "block", height: 8, borderRadius: 99, background: "var(--color-line-soft)", overflow: "hidden" }}
             >
               <span
                 className="plf-skeleton"
@@ -404,7 +404,7 @@ function ChannelsCard() {
             </span>
             <span
               aria-hidden
-              style={{ flex: 1, height: 10, borderRadius: 99, background: "#F1F4F8", overflow: "hidden" }}
+              style={{ flex: 1, height: 10, borderRadius: 99, background: "var(--color-line-soft)", overflow: "hidden" }}
             >
               <span
                 className="plf-skeleton"

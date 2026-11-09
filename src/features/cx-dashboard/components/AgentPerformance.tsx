@@ -138,7 +138,7 @@ export function AgentPerformance() {
                         height: "100%",
                         width: `${(a.closed / maxClosed) * 100}%`,
                         borderRadius: 99,
-                        background: hueFor("cumplido").color,
+                        background: hueFor("cumplido").mark,
                       }}
                     />
                   </span>
