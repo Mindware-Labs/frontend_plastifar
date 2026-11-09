@@ -961,7 +961,7 @@ export interface SaveTicketVerdictRequest {
 
 export interface StaffActivityItem {
   id: string;
-  category: "tickets" | "tasks" | "forms" | "system";
+  category: "tickets" | "tasks" | "forms" | "system" | "access";
   action: string;
   title: string;
   description: string;
@@ -978,6 +978,8 @@ export interface StaffActivityCounts {
   tasks: number;
   forms: number;
   system: number;
+  /** Inicios de sesión e intentos fallidos. */
+  access: number;
 }
 
 export interface StaffActivityResponse {

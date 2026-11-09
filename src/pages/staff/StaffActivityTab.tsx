@@ -3,6 +3,7 @@ import {
   CheckCircle2,
   FileText,
   History,
+  LogIn,
   MessageSquare,
   ShieldCheck,
   Ticket as TicketIcon,
@@ -26,7 +27,7 @@ interface StaffActivityTabProps {
   staffName: string;
 }
 
-type ActivityCategory = "all" | "tickets" | "tasks" | "forms" | "system";
+type ActivityCategory = "all" | "tickets" | "tasks" | "forms" | "system" | "access";
 
 function getActivityIcon(item: StaffActivityItem) {
   if (item.category === "tickets") {
@@ -44,8 +45,20 @@ function getActivityIcon(item: StaffActivityItem) {
   if (item.category === "forms") {
     return { icon: FileText, color: "text-amber-600 bg-amber-50 border-amber-200" };
   }
+  if (item.category === "access") {
+    return { icon: LogIn, color: "text-subtle bg-zinc-100 border-line" };
+  }
   return { icon: ShieldCheck, color: "text-subtle bg-zinc-100 border-line" };
 }
+
+/** La misma etiqueta que la pestaña: el distintivo no puede salir con la clave en inglés. */
+const CATEGORY_LABELS: Record<StaffActivityItem["category"], string> = {
+  tickets: "Tickets",
+  tasks: "Tareas",
+  forms: "Formularios",
+  system: "Sistema",
+  access: "Accesos",
+};
 
 function getActivityBadgeTone(category: string): "neutral" | "slate" | "green" | "warn" | "amber" {
   switch (category) {
@@ -56,6 +69,7 @@ function getActivityBadgeTone(category: string): "neutral" | "slate" | "green" |
     case "forms":
       return "warn";
     case "system":
+    case "access":
       return "slate";
     default:
       return "neutral";
@@ -107,7 +121,7 @@ export function StaffActivityTab({ staffId, staffName }: StaffActivityTabProps) 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search]);
 
-  const counts = data?.counts ?? { all: 0, tickets: 0, tasks: 0, forms: 0, system: 0 };
+  const counts = data?.counts ?? { all: 0, tickets: 0, tasks: 0, forms: 0, system: 0, access: 0 };
 
   const filterItems = [
     { key: "all" as ActivityCategory, label: "Todo", count: counts.all },
@@ -115,6 +129,8 @@ export function StaffActivityTab({ staffId, staffName }: StaffActivityTabProps) 
     { key: "tasks" as ActivityCategory, label: "Tareas", count: counts.tasks },
     { key: "forms" as ActivityCategory, label: "Formularios", count: counts.forms },
     { key: "system" as ActivityCategory, label: "Sistema", count: counts.system },
+    // Inicios de sesión y sus intentos fallidos: aparte para que no tapen los cambios en «Sistema».
+    { key: "access" as ActivityCategory, label: "Accesos", count: counts.access },
   ];
 
   return (
@@ -200,8 +216,8 @@ export function StaffActivityTab({ staffId, staffName }: StaffActivityTabProps) 
                           <span className="font-heading text-[13px] font-bold text-ink">
                             {item.action}
                           </span>
-                          <Badge tone={badgeTone} className="capitalize">
-                            {item.category}
+                          <Badge tone={badgeTone}>
+                            {CATEGORY_LABELS[item.category] ?? item.category}
                           </Badge>
                           {item.title && (
                             <span className="font-medium text-[12px] text-faint">
