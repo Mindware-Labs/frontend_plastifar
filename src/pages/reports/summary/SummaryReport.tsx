@@ -68,7 +68,7 @@ export function SummaryReportView({ data }: { data: Summary }) {
             label="Tickets resueltos"
             value={fmtInt(t.resolved)}
             delta={<Delta value={pctChange(t.resolved, t.previousResolved)} unit="%" />}
-            hint={`Antes ${fmtInt(t.previousResolved)} · ${fmtInt(t.cancelled)} cancelados`}
+            hint={`Antes ${fmtInt(t.previousResolved)} · de los recibidos, ${fmtInt(t.cancelled)} cancelados`}
           />
           <Kpi
             icon={Timer}
@@ -201,15 +201,15 @@ export function SummaryReportView({ data }: { data: Summary }) {
 
       <Board
         title="Agentes"
-        hint="Asignados en el período · cumplimiento comparado con el del total"
+        hint="Creados en el período, por responsable actual · cumplimiento comparado con el del total"
         className="report-table"
         bodyClassName="p-0"
       >
         <Ledger
           head={[
             "Agente",
-            "Asignados",
-            "Resueltos",
+            "Tickets",
+            "De esos, resueltos",
             "Resol. en plazo",
             "Fuera de plazo",
             "T. medio",
@@ -227,7 +227,7 @@ export function SummaryReportView({ data }: { data: Summary }) {
             fmtInt(a.openNow),
             <Count key="o" value={a.overdueNow} />,
           ])}
-          empty="Nadie tuvo tickets asignados en el período."
+          empty="Ningún ticket creado en el período tiene responsable."
           foot={
             t.unassignedInPeriod > 0
               ? `${fmtInt(t.unassignedInPeriod)} tickets del período siguen sin responsable.`
