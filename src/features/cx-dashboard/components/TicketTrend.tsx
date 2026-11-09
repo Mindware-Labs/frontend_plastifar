@@ -12,8 +12,8 @@ import { SeriesGlyph, TrendChart } from "./TrendChart";
  * ------------------------------------------------------------------
  * Antes era una sola serie —cuántos tickets entraron— con su promedio dibujado
  * al lado. Eso dice cuánto trabajo llega, que es la mitad de lo que hace falta
- * saber: un pico de entradas no es un problema si ese día también se cerró
- * mucho, y una entrada tranquila SÍ lo es si no se cerró nada.
+ * saber: un pico de entradas no es un problema si ese día también se resolvió
+ * mucho, y una entrada tranquila SÍ lo es si no se resolvió nada.
  *
  * La pregunta que decide si la operación se está ahogando es otra: **¿entra más
  * de lo que sale?** Con las dos series juntas se responde de un vistazo, y el
@@ -63,10 +63,10 @@ export function TicketTrend() {
           value={net > 0 ? `+${n(net)}` : net < 0 ? `−${n(-net)}` : "0"}
           note={
             net > 0
-              ? "entraron más de los que se cerraron"
+              ? "entraron más de los que se resolvieron"
               : net < 0
-                ? "se cerraron más de los que entraron"
-                : "se cerraron tantos como entraron"
+                ? "se resolvieron más de los que entraron"
+                : "se resolvieron tantos como entraron"
           }
         />
       </dl>

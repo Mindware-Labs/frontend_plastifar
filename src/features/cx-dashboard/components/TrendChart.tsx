@@ -496,7 +496,7 @@ export function TrendChart({
         <TipRow
           label="Diferencia"
           value={conSigno(diff)}
-          note={diff > 0 ? "entró más" : diff < 0 ? "cerró más" : "a la par"}
+          note={diff > 0 ? "entró más" : diff < 0 ? "resolvió más" : "a la par"}
         />
       </div>
 
