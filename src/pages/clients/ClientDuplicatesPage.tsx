@@ -85,14 +85,14 @@ function GroupCard({
 
   return (
     <section className="overflow-hidden rounded-card border border-line bg-white shadow-card">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 px-4 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-soft px-4 py-2.5">
         <div className="flex flex-wrap items-center gap-1.5">
           {group.signals.map((signal) => (
             <Badge key={signal} tone={SIGNALS[signal].tone}>
               {SIGNALS[signal].label}
             </Badge>
           ))}
-          <span className="text-[11.5px] text-zinc-500">{group.clients.length} fichas</span>
+          <span className="text-[11.5px] text-faint">{group.clients.length} fichas</span>
         </div>
         {canWrite && (
           <Button size="sm" variant="secondary" onClick={() => onMerge(keep, others)}>
@@ -136,16 +136,16 @@ function GroupCard({
                   {client.code}
                 </Link>
               </Td>
-              <Td className="text-[12.5px] font-medium text-zinc-900">
+              <Td className="text-[12.5px] font-medium text-ink">
                 {client.name}
-                {!client.isActive && <span className="ml-1.5 text-[11px] font-normal text-zinc-400">Inactivo</span>}
+                {!client.isActive && <span className="ml-1.5 text-[11px] font-normal text-faint">Inactivo</span>}
               </Td>
-              <Td className="text-[12px] tabular-nums text-zinc-600">{client.taxId ?? "—"}</Td>
-              <Td className="text-[12px] tabular-nums text-zinc-600">{client.phone ?? "—"}</Td>
-              <Td className="max-w-[220px] truncate text-[12px] text-zinc-600">{client.email ?? "—"}</Td>
+              <Td className="text-[12px] tabular-nums text-subtle">{client.taxId ?? "—"}</Td>
+              <Td className="text-[12px] tabular-nums text-subtle">{client.phone ?? "—"}</Td>
+              <Td className="max-w-[220px] truncate text-[12px] text-subtle">{client.email ?? "—"}</Td>
               <Td className="text-right text-[12.5px] tabular-nums text-zinc-700">{client.ticketCount}</Td>
               <Td className="text-right text-[12.5px] tabular-nums text-zinc-700">{client.contactCount}</Td>
-              <Td className="whitespace-nowrap text-right text-[12px] tabular-nums text-zinc-500">
+              <Td className="whitespace-nowrap text-right text-[12px] tabular-nums text-faint">
                 {dateFormat.format(new Date(client.createdAt))}
               </Td>
             </Row>
@@ -234,7 +234,7 @@ export function ClientDuplicatesPage() {
       />
 
       <div className="flex-1 min-h-0 space-y-3.5 overflow-y-auto pb-8">
-        <p className="max-w-[90ch] text-[12.5px] leading-relaxed text-zinc-500">
+        <p className="max-w-[90ch] text-[12.5px] leading-relaxed text-faint">
           Fichas que comparten RNC, correo, nombre o teléfono, en la ficha o en sus contactos. El RNC y el correo casi
           siempre señalan el mismo cliente; el nombre y el teléfono pueden ser sucursales distintas, revísalos antes
           de fusionar.
@@ -247,7 +247,7 @@ export function ClientDuplicatesPage() {
         {data !== null && groups.length === 0 && (
           <div className="flex flex-col items-center gap-2 rounded-card border border-line bg-white px-6 py-14 text-center shadow-card">
             <CopyCheck className="h-5 w-5 text-emerald-600" />
-            <p className="text-[13.5px] font-medium text-zinc-800">No se encontraron clientes repetidos.</p>
+            <p className="text-[13.5px] font-medium text-ink">No se encontraron clientes repetidos.</p>
           </div>
         )}
 

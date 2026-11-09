@@ -78,7 +78,7 @@ export function WithdrawalLineRow({
         <RowMotionCell
           phase={phase}
           innerClassName="py-2"
-          className="border-r border-line-soft bg-zinc-50/40 text-center font-heading text-[11px] font-bold tabular-nums text-zinc-500"
+          className="border-r border-line-soft bg-zinc-50/40 text-center font-heading text-[11px] font-bold tabular-nums text-faint"
         >
           <span className={bumped ? "inline-block animate-plf-header-fade" : "inline-block"}>{row}</span>
         </RowMotionCell>
@@ -169,7 +169,7 @@ export function WithdrawalLineRow({
           />
         </RowMotionCell>
         <RowMotionCell phase={phase} innerClassName="py-1.5" className="border-r border-line-soft text-center">
-          <span className="block px-1 font-medium tabular-nums text-[12px] text-zinc-800">
+          <span className="block px-1 font-medium tabular-nums text-[12px] text-ink">
             {lineValue === null ? "—" : formatAmountOrPlain(lineValue, currency || null)}
           </span>
         </RowMotionCell>

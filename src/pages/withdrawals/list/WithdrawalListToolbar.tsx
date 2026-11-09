@@ -30,7 +30,7 @@ export function WithdrawalListToolbar({ directory }: { directory: WithdrawalDire
         aria-label="Filtrar por cliente"
         placeholder="Todos los clientes"
         searchPlaceholder="Buscar cliente…"
-        defaultIcon={<Building2 className="h-3.5 w-3.5 text-zinc-500" />}
+        defaultIcon={<Building2 className="h-3.5 w-3.5 text-faint" />}
         value={clientId}
         onChange={directory.setClientId}
         search={searchClients}
@@ -42,7 +42,7 @@ export function WithdrawalListToolbar({ directory }: { directory: WithdrawalDire
         aria-label="Filtrar por autor que registró"
         placeholder="Registrado por (todos)"
         searchPlaceholder="Buscar colaborador…"
-        defaultIcon={<UserCheck className="h-3.5 w-3.5 text-zinc-500" />}
+        defaultIcon={<UserCheck className="h-3.5 w-3.5 text-faint" />}
         value={sellerId}
         onChange={directory.setSellerId}
         search={searchSellers}
@@ -54,7 +54,7 @@ export function WithdrawalListToolbar({ directory }: { directory: WithdrawalDire
         aria-label="Filtrar por motivo"
         value={reason}
         onChange={directory.setReason}
-        defaultIcon={<Tag className="h-3.5 w-3.5 text-zinc-500" />}
+        defaultIcon={<Tag className="h-3.5 w-3.5 text-faint" />}
         options={REASON_OPTIONS}
       />
 

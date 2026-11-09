@@ -78,8 +78,8 @@ export function DepartmentsTable({
 
                 <Td>
                   {d.sedeName ? (
-                    <span className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-zinc-800">
-                      <Building className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
+                    <span className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-ink">
+                      <Building className="h-3.5 w-3.5 shrink-0 text-faint" />
                       <span className="truncate">{d.sedeName}</span>
                     </span>
                   ) : (
@@ -109,7 +109,7 @@ export function DepartmentsTable({
 
                 <Td>
                   {d.managerName ? (
-                    <span className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-zinc-800">
+                    <span className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-ink">
                       <UserCheck className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
                       <span className="truncate">{d.managerName}</span>
                     </span>
@@ -121,7 +121,7 @@ export function DepartmentsTable({
                 <Td>
                   {d.defaultRoleName ? (
                     <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[12px] text-zinc-700">
-                      <Shield className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
+                      <Shield className="h-3.5 w-3.5 shrink-0 text-faint" />
                       <span>{d.defaultRoleName}</span>
                     </span>
                   ) : (

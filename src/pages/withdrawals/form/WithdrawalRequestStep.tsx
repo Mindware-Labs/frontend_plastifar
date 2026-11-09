@@ -60,7 +60,7 @@ export function WithdrawalRequestStep({
               <button
                 type="button"
                 onClick={onChangeTicket}
-                className="cursor-pointer text-[11px] font-medium text-zinc-500 underline-offset-2 transition-colors hover:text-brand-red hover:underline"
+                className="cursor-pointer text-[11px] font-medium text-faint underline-offset-2 transition-colors hover:text-brand-red hover:underline"
               >
                 Elegir otro ticket
               </button>

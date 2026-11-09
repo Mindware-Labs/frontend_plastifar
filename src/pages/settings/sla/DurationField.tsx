@@ -50,7 +50,7 @@ export function DurationField({
             className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${
               simulationControl.active
                 ? "border-brand-red/35 bg-brand-red/10 text-brand-red shadow-2xs"
-                : "border-zinc-200 bg-white text-zinc-500 hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-800"
+                : "border-line bg-white text-faint hover:border-zinc-300 hover:bg-zinc-50 hover:text-ink"
             }`}
           >
             <Activity className="h-3.5 w-3.5" aria-hidden />
@@ -63,7 +63,7 @@ export function DurationField({
         className={`flex h-9 rounded-lg border bg-white transition-colors overflow-hidden ${
           error
             ? "border-brand-red ring-1 ring-brand-red/20"
-            : "border-zinc-200 hover:border-zinc-300 focus-within:border-zinc-400"
+            : "border-line hover:border-zinc-300 focus-within:border-zinc-400"
         }`}
       >
         <input
@@ -75,7 +75,7 @@ export function DurationField({
           placeholder="Ej. 8"
           className="w-full min-w-0 border-0 bg-transparent px-3 py-1.5 text-[13px] text-ink focus:outline-none placeholder:text-faint tabular-nums"
         />
-        <div className="w-[120px] shrink-0 border-l border-zinc-200 flex items-center h-full">
+        <div className="w-[120px] shrink-0 border-l border-line flex items-center h-full">
           <Select
             size="sm"
             centered
@@ -89,8 +89,8 @@ export function DurationField({
       </div>
 
       {equivalenceText && (
-        <span className="flex items-center gap-1 text-[11px] text-zinc-500 font-mono mt-0.5">
-          <Clock className="h-3 w-3 text-zinc-400 shrink-0" />
+        <span className="flex items-center gap-1 text-[11px] text-faint font-mono mt-0.5">
+          <Clock className="h-3 w-3 text-faint shrink-0" />
           <span className="truncate">{equivalenceText}</span>
         </span>
       )}

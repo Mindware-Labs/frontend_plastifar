@@ -9,7 +9,7 @@ function SimulationRow({ label, value }: { label: string; value: React.ReactNode
       <span className="font-heading text-[10.5px] font-semibold uppercase tracking-[0.06em] text-faint">
         {label}
       </span>
-      <span className="text-[13px] font-semibold tabular-nums leading-snug text-zinc-900">{value}</span>
+      <span className="text-[13px] font-semibold tabular-nums leading-snug text-ink">{value}</span>
     </div>
   );
 }
@@ -35,15 +35,15 @@ export function SlaLiveSimulationPanel({
 
   return (
     <div aria-labelledby="sla-sim-title" className="flex w-full flex-col">
-      <div className="flex items-start justify-between gap-2 border-b border-zinc-200/90 pb-3">
+      <div className="flex items-start justify-between gap-2 border-b border-line pb-3">
         <div className="min-w-0">
           <p
             id="sla-sim-title"
-            className="font-heading text-[11px] font-bold uppercase tracking-[0.08em] text-zinc-500"
+            className="font-heading text-[11px] font-bold uppercase tracking-[0.08em] text-faint"
           >
             Simulación en vivo
           </p>
-          <p className="mt-0.5 text-[11px] leading-relaxed text-zinc-500">
+          <p className="mt-0.5 text-[11px] leading-relaxed text-faint">
             Supone un {policyType === "Tarea" ? "registro de tarea" : "ticket"} creado ahora mismo.
           </p>
         </div>
@@ -63,7 +63,7 @@ export function SlaLiveSimulationPanel({
           horario y días marcados.
         </p>
       ) : (
-        <dl className="divide-y divide-zinc-200/90" aria-live="polite">
+        <dl className="divide-y divide-line" aria-live="polite">
           <SimulationRow label="Fecha de creación" value={slaTimeFormat.format(now)} />
           <SimulationRow label={resolutionLabel} value={slaTimeFormat.format(resolution.at)} />
           <SimulationRow label="Plazo configurado" value={plazoLabel} />
@@ -71,7 +71,7 @@ export function SlaLiveSimulationPanel({
       )}
 
       {!resolution.impossible && skipped && (
-        <p className="mt-3 border-t border-zinc-200/90 pt-3 text-[11px] leading-relaxed text-zinc-500">
+        <p className="mt-3 border-t border-line pt-3 text-[11px] leading-relaxed text-faint">
           Hasta el cumplimiento se omiten {skipped}.
         </p>
       )}

@@ -43,12 +43,12 @@ export function StaffEffectivePermissionsCard({
       icon={ShieldCheck}
       title={`Permisos efectivos y restricciones (${allowedCount} permitidos · ${deniedCount} no permitidos)`}
       aside={
-        <span className="text-[11.5px] text-zinc-500 font-medium">
+        <span className="text-[11.5px] text-faint font-medium">
           {staff.isAdmin ? "Acceso total de administrador" : `${allowedCount} de ${totalCount} permisos habilitados`}
         </span>
       }
     >
-      <div className="border-b border-zinc-100 bg-zinc-50/70 px-4 py-2.5 text-[12px] text-zinc-500">
+      <div className="border-b border-line-soft bg-zinc-50/70 px-4 py-2.5 text-[12px] text-faint">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
           <span>
             Auditoría y control de permisos de este colaborador. Puedes personalizar excepciones individuales (conceder o

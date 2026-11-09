@@ -10,20 +10,20 @@ interface WithdrawalExecutiveSummaryProps {
 }
 
 export function WithdrawalExecutiveSummary({ withdrawal }: WithdrawalExecutiveSummaryProps) {
-  const kpiLabelClass = "font-heading text-[10px] font-semibold text-zinc-500";
+  const kpiLabelClass = "font-heading text-[10px] font-semibold text-faint";
   const sectionTitleClass = "font-heading text-[11px] font-semibold text-zinc-700";
-  const fieldLabelClass = "text-[10.5px] font-medium text-zinc-500";
+  const fieldLabelClass = "text-[10.5px] font-medium text-faint";
 
   return (
     <div className="space-y-4 text-xs">
-      <div className="rounded-xl border border-zinc-200/90 bg-white p-4.5 shadow-2xs">
+      <div className="rounded-xl border border-line bg-white p-4.5 shadow-2xs">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 flex-1 text-left">
             <div className="flex flex-wrap items-center justify-start gap-2">
-              <h3 className="text-base font-bold text-zinc-900">Solicitud de retiro de mercancía</h3>
+              <h3 className="text-base font-bold text-ink">Solicitud de retiro de mercancía</h3>
               <WithdrawalStatusBadge status={withdrawal.status} />
             </div>
-            <p className="mt-1 text-[11.5px] text-zinc-500">
+            <p className="mt-1 text-[11.5px] text-faint">
               Vinculada al ticket{" "}
               <Link
                 to={`/tickets/${withdrawal.ticketId}`}
@@ -44,19 +44,19 @@ export function WithdrawalExecutiveSummary({ withdrawal }: WithdrawalExecutiveSu
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/60 p-3.5 shadow-3xs">
+        <div className="rounded-xl border border-line bg-zinc-50/60 p-3.5 shadow-3xs">
           <span className={kpiLabelClass}>Número de solicitud</span>
-          <p className="mt-1 font-mono text-sm font-bold text-zinc-900">{withdrawal.number}</p>
+          <p className="mt-1 font-mono text-sm font-bold text-ink">{withdrawal.number}</p>
         </div>
-        <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/60 p-3.5 shadow-3xs">
+        <div className="rounded-xl border border-line bg-zinc-50/60 p-3.5 shadow-3xs">
           <span className={kpiLabelClass}>Fecha solicitada</span>
-          <p className="mt-1 text-sm font-semibold text-zinc-900">{formatDay(withdrawal.requestDate)}</p>
+          <p className="mt-1 text-sm font-semibold text-ink">{formatDay(withdrawal.requestDate)}</p>
         </div>
-        <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/60 p-3.5 shadow-3xs">
+        <div className="rounded-xl border border-line bg-zinc-50/60 p-3.5 shadow-3xs">
           <span className={kpiLabelClass}>Motivo</span>
-          <p className="mt-1 text-sm font-semibold text-zinc-900">{withdrawal.reason}</p>
+          <p className="mt-1 text-sm font-semibold text-ink">{withdrawal.reason}</p>
         </div>
-        <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/60 p-3.5 shadow-3xs">
+        <div className="rounded-xl border border-line bg-zinc-50/60 p-3.5 shadow-3xs">
           <span className={kpiLabelClass}>Valor total</span>
           <p className="mt-1 text-sm font-bold tabular-nums text-ink">
             {withdrawal.currency ? formatAmount(withdrawal.totalValue, withdrawal.currency) : formatQuantity(withdrawal.totalValue)}
@@ -64,28 +64,28 @@ export function WithdrawalExecutiveSummary({ withdrawal }: WithdrawalExecutiveSu
         </div>
       </div>
 
-      <div className="rounded-xl border border-zinc-200/90 bg-white p-4 shadow-2xs">
-        <div className="flex items-center gap-2 border-b border-zinc-100 pb-2.5">
-          <Building2 className="h-4 w-4 text-zinc-500" />
+      <div className="rounded-xl border border-line bg-white p-4 shadow-2xs">
+        <div className="flex items-center gap-2 border-b border-line-soft pb-2.5">
+          <Building2 className="h-4 w-4 text-faint" />
           <h4 className={sectionTitleClass}>Datos generales</h4>
         </div>
         <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
           <div>
             <span className={fieldLabelClass}>Cliente</span>
-            <p className="mt-0.5 font-semibold text-zinc-900">{withdrawal.clientName}</p>
+            <p className="mt-0.5 font-semibold text-ink">{withdrawal.clientName}</p>
           </div>
           <div>
             <span className={fieldLabelClass}>Registrado por</span>
-            <p className="mt-0.5 text-zinc-800">{withdrawal.requestedByName}</p>
+            <p className="mt-0.5 text-ink">{withdrawal.requestedByName}</p>
           </div>
           <div>
             <span className={fieldLabelClass}>Origen del error</span>
-            <p className="mt-0.5 text-zinc-800">{withdrawal.errorOrigin ?? "—"}</p>
+            <p className="mt-0.5 text-ink">{withdrawal.errorOrigin ?? "—"}</p>
           </div>
           {withdrawal.decidedByName && (
             <div>
               <span className={fieldLabelClass}>Decisión</span>
-              <p className="mt-0.5 text-zinc-800">
+              <p className="mt-0.5 text-ink">
                 {withdrawal.decidedByName}
                 {withdrawal.decidedAt ? ` · ${formatInstant(withdrawal.decidedAt)}` : ""}
               </p>
@@ -95,14 +95,14 @@ export function WithdrawalExecutiveSummary({ withdrawal }: WithdrawalExecutiveSu
       </div>
 
       {withdrawal.lines.length > 0 && (
-        <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xs">
-          <div className="flex items-center gap-2 border-b border-zinc-200/80 bg-zinc-50/70 px-4 py-2.5">
-            <Package className="h-4 w-4 text-zinc-500" />
+        <div className="overflow-hidden rounded-xl border border-line bg-white shadow-2xs">
+          <div className="flex items-center gap-2 border-b border-line bg-zinc-50/70 px-4 py-2.5">
+            <Package className="h-4 w-4 text-faint" />
             <h4 className={sectionTitleClass}>Productos ({withdrawal.lines.length})</h4>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-zinc-200/80 bg-zinc-50/80 text-[10.5px] font-semibold text-zinc-600">
+              <thead className="border-b border-line bg-zinc-50/80 text-[10.5px] font-semibold text-subtle">
                 <tr>
                   <th className="p-3">Producto</th>
                   <th className="p-3 text-right">Cantidad</th>
@@ -111,11 +111,11 @@ export function WithdrawalExecutiveSummary({ withdrawal }: WithdrawalExecutiveSu
                   <th className="p-3 text-right">Valor</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-100 text-zinc-700">
+              <tbody className="divide-y divide-line-soft text-zinc-700">
                 {withdrawal.lines.map((line) => (
                   <tr key={line.id}>
                     <td className="p-3">
-                      <p className="font-semibold text-zinc-900">{line.productName}</p>
+                      <p className="font-semibold text-ink">{line.productName}</p>
                       {line.productCode && (
                         <span className="font-mono text-[10.5px] text-faint">{line.productCode}</span>
                       )}
@@ -139,12 +139,12 @@ export function WithdrawalExecutiveSummary({ withdrawal }: WithdrawalExecutiveSu
       )}
 
       {withdrawal.decisionNote?.trim() && (
-        <div className="rounded-xl border border-zinc-200/90 bg-white p-4 shadow-2xs">
-          <div className="flex items-center gap-2 border-b border-zinc-100 pb-2.5">
-            <UserCheck className="h-4 w-4 text-zinc-500" />
+        <div className="rounded-xl border border-line bg-white p-4 shadow-2xs">
+          <div className="flex items-center gap-2 border-b border-line-soft pb-2.5">
+            <UserCheck className="h-4 w-4 text-faint" />
             <h4 className={sectionTitleClass}>Nota de decisión</h4>
           </div>
-          <p className="mt-2 whitespace-pre-wrap text-zinc-800">{withdrawal.decisionNote.trim()}</p>
+          <p className="mt-2 whitespace-pre-wrap text-ink">{withdrawal.decisionNote.trim()}</p>
         </div>
       )}
     </div>

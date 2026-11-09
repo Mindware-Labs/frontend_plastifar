@@ -22,7 +22,7 @@ export function StaffToolbar({ directory, departmentOptions }: { directory: Staf
         value={String(departmentId)}
         onChange={directory.setDepartmentParam}
         options={departmentOptions}
-        defaultIcon={<Building2 className="h-4 w-4 text-zinc-500" />}
+        defaultIcon={<Building2 className="h-4 w-4 text-faint" />}
         searchable
         searchPlaceholder="Buscar departamento…"
       />

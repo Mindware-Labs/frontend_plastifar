@@ -41,7 +41,7 @@ export function FactsStep({ control, register, errors, causes, contextCodeLabel,
   return (
     <div className="flex flex-col gap-4 animate-plf-fade max-w-4xl mx-auto w-full">
       {fixedTicketLabel && (
-        <p className="text-[11px] text-zinc-500 leading-snug">
+        <p className="text-[11px] text-faint leading-snug">
           {contextCodeLabel} vinculada: <span className="font-medium text-zinc-700">{fixedTicketLabel}</span>
           {ticketClientName ? ` · ${ticketClientName}` : ""}
         </p>

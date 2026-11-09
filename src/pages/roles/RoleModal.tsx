@@ -174,12 +174,12 @@ export function RoleModal({ role, onClose, onSaved }: RoleModalProps) {
 
         <FormDivider title="Permisos y accesos" />
 
-        <div className="rounded-lg border border-dashed border-zinc-200 bg-zinc-50/60 p-3 text-left">
+        <div className="rounded-lg border border-dashed border-line bg-zinc-50/60 p-3 text-left">
           <div className="flex items-start gap-2.5">
             <ShieldCheck className="h-4 w-4 shrink-0 text-brand-red mt-0.5" />
             <div className="space-y-0.5">
-              <p className="text-[12px] font-medium text-zinc-800">Gestión de permisos</p>
-              <p className="text-[11.5px] leading-relaxed text-zinc-500">
+              <p className="text-[12px] font-medium text-ink">Gestión de permisos</p>
+              <p className="text-[11.5px] leading-relaxed text-faint">
                 {isEdit
                   ? "Ajusta módulos y acciones desde el panel lateral al hacer clic sobre la fila en la tabla de roles."
                   : "Tras crear el rol, configura permisos haciendo clic sobre su fila o desde la pestaña Matriz de permisos."}

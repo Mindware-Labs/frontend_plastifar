@@ -21,7 +21,7 @@ export function RolesTabSwitcher({ currentTab, onChange }: RolesTabSwitcherProps
           label: (
             <>
               <ShieldCheck
-                className={`h-3.5 w-3.5 ${currentTab === "roles" ? "text-brand-red" : "text-zinc-400"}`}
+                className={`h-3.5 w-3.5 ${currentTab === "roles" ? "text-brand-red" : "text-faint"}`}
               />
               <span>Roles</span>
             </>
@@ -33,7 +33,7 @@ export function RolesTabSwitcher({ currentTab, onChange }: RolesTabSwitcherProps
           label: (
             <>
               <KeyRound
-                className={`h-3.5 w-3.5 ${currentTab === "permisos" ? "text-brand-red" : "text-zinc-400"}`}
+                className={`h-3.5 w-3.5 ${currentTab === "permisos" ? "text-brand-red" : "text-faint"}`}
               />
               <span>Matriz de permisos</span>
             </>

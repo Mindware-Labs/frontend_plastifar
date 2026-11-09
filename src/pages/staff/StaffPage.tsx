@@ -76,7 +76,7 @@ export function StaffPage() {
                     {
                       key: "revoke",
                       label: "Cerrar sesiones",
-                      icon: <LogOut aria-hidden className="h-3.5 w-3.5 text-zinc-500" />,
+                      icon: <LogOut aria-hidden className="h-3.5 w-3.5 text-faint" />,
                       onClick: () => actions.askBulkRevokeSessions(selected),
                     },
                     ...(selected.some((member) => member.isActive)
@@ -84,7 +84,7 @@ export function StaffPage() {
                           {
                             key: "deactivate",
                             label: "Desactivar",
-                            icon: <UserX aria-hidden className="h-3.5 w-3.5 text-zinc-500" />,
+                            icon: <UserX aria-hidden className="h-3.5 w-3.5 text-faint" />,
                             onClick: () => actions.askBulkDeactivate(selected),
                           },
                         ]

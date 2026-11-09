@@ -72,7 +72,7 @@ export function DepartmentsToolbar({
               {
                 key: "sede",
                 label: "Cambiar sede",
-                icon: <Building aria-hidden className="h-3.5 w-3.5 text-zinc-500" />,
+                icon: <Building aria-hidden className="h-3.5 w-3.5 text-faint" />,
                 onClick: onBulkSede,
               },
               {
@@ -97,9 +97,9 @@ export function DepartmentsToolbar({
             aria-label="Filtrar por tipo de departamento"
             value={typeChip}
             onChange={(next) => onTypeChange(next as TypeKey)}
-            defaultIcon={<Users className="h-3.5 w-3.5 text-zinc-500" />}
+            defaultIcon={<Users className="h-3.5 w-3.5 text-faint" />}
             options={[
-              { value: "todos", label: "Todos los tipos", icon: <Users className="h-4 w-4 text-zinc-500" /> },
+              { value: "todos", label: "Todos los tipos", icon: <Users className="h-4 w-4 text-faint" /> },
               { value: "Publico", label: "Públicos", icon: <Users className="h-4 w-4 text-blue-600" /> },
               { value: "Privado", label: "Privados", icon: <Lock className="h-4 w-4 text-amber-600" /> },
             ]}
@@ -109,7 +109,7 @@ export function DepartmentsToolbar({
             aria-label="Filtrar por sede"
             value={selectedSedeId}
             onChange={(next) => onSedeChange(next)}
-            defaultIcon={<Building className="h-3.5 w-3.5 text-zinc-500" />}
+            defaultIcon={<Building className="h-3.5 w-3.5 text-faint" />}
             options={sedeOptions}
             searchable
             searchPlaceholder="Buscar sede…"

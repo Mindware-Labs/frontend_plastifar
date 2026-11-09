@@ -22,7 +22,7 @@ export function DiscrepancyListToolbar({ directory }: { directory: DiscrepancyDi
         aria-label="Filtrar por cliente"
         placeholder="Todos los clientes"
         searchPlaceholder="Buscar cliente…"
-        defaultIcon={<Building2 className="h-3.5 w-3.5 text-zinc-500" />}
+        defaultIcon={<Building2 className="h-3.5 w-3.5 text-faint" />}
         value={clientId === "todos" ? "" : clientId}
         onChange={(value) => directory.setClientId(value === "" ? "todos" : value)}
         search={searchClients}

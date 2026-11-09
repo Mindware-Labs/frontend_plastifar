@@ -104,11 +104,11 @@ export function WithdrawalLinesSpreadsheet({
             <tr className="border-t border-line bg-zinc-50/80">
               <Td
                 colSpan={5}
-                className="border-r border-line-soft py-2.5 text-right font-heading text-[10px] font-bold uppercase tracking-[0.08em] text-zinc-500"
+                className="border-r border-line-soft py-2.5 text-right font-heading text-[10px] font-bold uppercase tracking-[0.08em] text-faint"
               >
                 Total ({currency})
               </Td>
-              <Td className="border-r border-line-soft py-2.5 text-center font-semibold tabular-nums text-[13px] text-zinc-900">
+              <Td className="border-r border-line-soft py-2.5 text-center font-semibold tabular-nums text-[13px] text-ink">
                 {showLinesTotal(totalValue, lines) ? formatAmountOrPlain(totalValue, currency || null) : "—"}
               </Td>
               <Td />
@@ -120,7 +120,7 @@ export function WithdrawalLinesSpreadsheet({
       {linesError ? <p className="text-[12px] font-medium text-brand-red">{linesError}</p> : null}
 
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[11.5px] leading-relaxed text-zinc-500">
+        <p className="text-[11.5px] leading-relaxed text-faint">
           Renglones del PF-FOR-068 · «Cant.» incluye unidad (p. ej. 3 + CAJ); «Empaque» es el detalle del bulto (p. ej. 14PAQ).
         </p>
         <Button type="button" size="sm" variant="secondary" onClick={onAddLine}>

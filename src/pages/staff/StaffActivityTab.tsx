@@ -44,7 +44,7 @@ function getActivityIcon(item: StaffActivityItem) {
   if (item.category === "forms") {
     return { icon: FileText, color: "text-amber-600 bg-amber-50 border-amber-200" };
   }
-  return { icon: ShieldCheck, color: "text-zinc-600 bg-zinc-100 border-zinc-200" };
+  return { icon: ShieldCheck, color: "text-subtle bg-zinc-100 border-line" };
 }
 
 function getActivityBadgeTone(category: string): "neutral" | "slate" | "green" | "warn" | "amber" {
@@ -157,7 +157,7 @@ export function StaffActivityTab({ staffId, staffName }: StaffActivityTabProps) 
         }
       >
         {loading ? (
-          <div className="divide-y divide-zinc-100 p-4 space-y-4">
+          <div className="divide-y divide-line-soft p-4 space-y-4">
             {Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className="flex gap-3 pt-3 first:pt-0">
                 <Skeleton className="size-8 shrink-0 rounded-lg" delay={i * 40} />
@@ -197,14 +197,14 @@ export function StaffActivityTab({ staffId, staffName }: StaffActivityTabProps) 
                     <div className="flex-1 min-w-0 pt-0.5">
                       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="font-heading text-[13px] font-bold text-zinc-900">
+                          <span className="font-heading text-[13px] font-bold text-ink">
                             {item.action}
                           </span>
                           <Badge tone={badgeTone} className="capitalize">
                             {item.category}
                           </Badge>
                           {item.title && (
-                            <span className="font-medium text-[12px] text-zinc-500">
+                            <span className="font-medium text-[12px] text-faint">
                               · {item.title}
                             </span>
                           )}
@@ -225,7 +225,7 @@ export function StaffActivityTab({ staffId, staffName }: StaffActivityTabProps) 
 
                       {/* Detalles adicionales si existen */}
                       {item.details && item.details !== item.description && (
-                        <div className="mt-1.5 rounded-md border border-zinc-200/70 bg-zinc-50/60 px-2.5 py-1.5 text-[11.5px] text-zinc-600 line-clamp-3">
+                        <div className="mt-1.5 rounded-md border border-line bg-zinc-50/60 px-2.5 py-1.5 text-[11.5px] text-subtle line-clamp-3">
                           {item.details}
                         </div>
                       )}
@@ -266,7 +266,7 @@ export function StaffActivityTab({ staffId, staffName }: StaffActivityTabProps) 
 
         {/* Paginación en el pie de la tarjeta */}
         {data && data.totalPages > 1 && (
-          <div className="border-t border-zinc-100 px-4 py-2 bg-zinc-50/30">
+          <div className="border-t border-line-soft px-4 py-2 bg-zinc-50/30">
             <ServerPagination
               data={data}
               onPageChange={setPage}

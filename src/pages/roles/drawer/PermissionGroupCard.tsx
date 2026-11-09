@@ -50,7 +50,7 @@ function PermissionRow({ p, isSystem, isGranted, requiredLabel, onToggle }: Perm
       {/* Control interactivo (Checkbox / Check indicator) */}
       <div className="pt-0.5" aria-hidden>
         {isSystem ? (
-          <div className="flex h-5 w-5 items-center justify-center rounded-md border border-zinc-200 bg-zinc-100 text-zinc-500">
+          <div className="flex h-5 w-5 items-center justify-center rounded-md border border-line bg-zinc-100 text-faint">
             <Lock className="h-3 w-3" />
           </div>
         ) : (
@@ -72,7 +72,7 @@ function PermissionRow({ p, isSystem, isGranted, requiredLabel, onToggle }: Perm
           <span
             id={labelId}
             className={`font-heading text-[13px] font-semibold tracking-tight ${
-              isGranted ? "text-zinc-900" : "text-zinc-600"
+              isGranted ? "text-ink" : "text-subtle"
             }`}
           >
             {p.label}
@@ -85,14 +85,14 @@ function PermissionRow({ p, isSystem, isGranted, requiredLabel, onToggle }: Perm
           )}
         </div>
 
-        <p id={hintId} className="mt-1 text-[12px] leading-relaxed text-zinc-500">
+        <p id={hintId} className="mt-1 text-[12px] leading-relaxed text-faint">
           {p.hint}
         </p>
 
         {requiredLabel && (
           <p className="mt-1 flex items-center gap-1 text-[11px] text-faint">
             <span>Requiere:</span>
-            <span className="font-medium text-zinc-600 underline decoration-zinc-300">
+            <span className="font-medium text-subtle underline decoration-zinc-300">
               {requiredLabel}
             </span>
           </p>
@@ -118,14 +118,14 @@ export function PermissionGroupCard({
     group.permissions.length > 0 && groupGrantedCount === group.permissions.length;
 
   return (
-    <div className="overflow-hidden rounded-xl border border-zinc-200/80 bg-white shadow-2xs">
+    <div className="overflow-hidden rounded-xl border border-line bg-white shadow-2xs">
       {/* Cabecera del Módulo */}
       <div className="flex items-center justify-between border-b border-line bg-fill px-4 py-2.5">
         <div className="flex items-center gap-2">
-          <div className="flex h-6 w-6 items-center justify-center rounded-md bg-white border border-zinc-200/80 shadow-2xs">
+          <div className="flex h-6 w-6 items-center justify-center rounded-md bg-white border border-line shadow-2xs">
             <ModuleHeaderIcon module={group.module} />
           </div>
-          <h3 className="font-heading text-[13px] font-bold text-zinc-900 tracking-tight">
+          <h3 className="font-heading text-[13px] font-bold text-ink tracking-tight">
             {group.module}
           </h3>
           <span
@@ -159,7 +159,7 @@ export function PermissionGroupCard({
       </div>
 
       {/* Lista de Permisos del Módulo */}
-      <div className="divide-y divide-zinc-100">
+      <div className="divide-y divide-line-soft">
         {group.permissions.map((p) => (
           <PermissionRow
             key={p.key}

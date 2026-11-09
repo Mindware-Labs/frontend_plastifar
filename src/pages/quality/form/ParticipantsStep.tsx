@@ -62,8 +62,8 @@ export function ParticipantsStep(props: ParticipantsStepProps) {
 
   return (
     <div className="animate-plf-fade mx-auto w-full max-w-3xl">
-      <div className="overflow-hidden rounded-xl border border-zinc-200/90 bg-white shadow-2xs">
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-stretch lg:divide-x lg:divide-zinc-100">
+      <div className="overflow-hidden rounded-xl border border-line bg-white shadow-2xs">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-stretch lg:divide-x lg:divide-line-soft">
           <div className="min-w-0 p-3 sm:p-4">
             <div className="grid gap-x-1 gap-y-2" style={ROW_GRID}>
               {elaboroField ? (
@@ -77,7 +77,7 @@ export function ParticipantsStep(props: ParticipantsStepProps) {
                       <button
                         type="button"
                         onClick={participants.add}
-                        className="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-800"
+                        className="inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-faint transition-colors hover:bg-zinc-100 hover:text-ink"
                       >
                         <Plus className="h-3.5 w-3.5" aria-hidden />
                         Otro
@@ -120,7 +120,7 @@ export function ParticipantsStep(props: ParticipantsStepProps) {
             </div>
           </div>
 
-          <div className="flex min-h-0 min-w-0 flex-col border-t border-zinc-100 p-3 sm:p-4 lg:border-t-0">
+          <div className="flex min-h-0 min-w-0 flex-col border-t border-line-soft p-3 sm:p-4 lg:border-t-0">
             <label htmlFor="hca-comments" className={FIELD_LABEL_CLASS}>
               Comentarios
             </label>

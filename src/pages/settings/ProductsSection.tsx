@@ -286,7 +286,7 @@ export function ProductsSection() {
               aria-label="Filtrar por planta"
               value={plantId}
               onChange={setPlantId}
-              defaultIcon={<Factory className="h-3.5 w-3.5 text-zinc-500" />}
+              defaultIcon={<Factory className="h-3.5 w-3.5 text-faint" />}
               options={[
                 { value: TODOS, label: "Todas las plantas" },
                 ...plantsRef.data.map((plant) => ({
@@ -301,7 +301,7 @@ export function ProductsSection() {
               aria-label="Filtrar por línea de producto"
               value={productLineId}
               onChange={setProductLineId}
-              defaultIcon={<Layers className="h-3.5 w-3.5 text-zinc-500" />}
+              defaultIcon={<Layers className="h-3.5 w-3.5 text-faint" />}
               options={[
                 { value: TODOS, label: "Todas las líneas" },
                 ...linesRef.data.map((line) => ({ value: String(line.id), label: line.name })),

@@ -108,7 +108,7 @@ export function RolePermissionsDrawer({
               <p className="mt-3 text-[12.5px]">Cargando catálogo de permisos…</p>
             </div>
           ) : filteredGroups.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-200 py-14 text-center">
+            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line py-14 text-center">
               <Search className="h-6 w-6 text-zinc-300" />
               <p className="mt-2 text-[13px] font-medium text-zinc-700">
                 No se encontraron permisos

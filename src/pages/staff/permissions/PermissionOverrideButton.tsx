@@ -11,8 +11,8 @@ const OVERRIDE_BUTTONS: Record<
     label: "Restablecer",
     title: "Restablecer al permiso definido por sus roles asignados",
     icon: RotateCcw,
-    className: "text-[11.5px] h-7 px-2 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900",
-    spinnerClass: "size-3 text-zinc-500",
+    className: "text-[11.5px] h-7 px-2 text-subtle hover:bg-zinc-100 hover:text-ink",
+    spinnerClass: "size-3 text-faint",
   },
   revoke: {
     label: "Quitar permiso",

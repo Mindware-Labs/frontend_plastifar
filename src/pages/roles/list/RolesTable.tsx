@@ -91,7 +91,7 @@ export function RolesTable({
                     <div className="flex items-center justify-center">
                       {role.isSystem ? (
                         <span
-                          className="inline-block size-4.5 rounded-[5px] border border-dashed border-zinc-200 bg-zinc-50"
+                          className="inline-block size-4.5 rounded-[5px] border border-dashed border-line bg-zinc-50"
                           title="Los roles del sistema no se incluyen en acciones en lote"
                         />
                       ) : (
@@ -121,10 +121,10 @@ export function RolesTable({
                         e.stopPropagation();
                         onOpenPermissions(role);
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200/90 bg-zinc-100/80 px-2.5 py-0.5 text-[11px] font-semibold text-zinc-600 select-none cursor-pointer hover:bg-zinc-200/70 hover:border-zinc-300 transition-colors"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-line bg-zinc-100/80 px-2.5 py-0.5 text-[11px] font-semibold text-subtle select-none cursor-pointer hover:bg-zinc-200/70 hover:border-zinc-300 transition-colors"
                       title="Ver permisos protegidos del sistema"
                     >
-                      <Lock className="h-3 w-3 text-zinc-400" />
+                      <Lock className="h-3 w-3 text-faint" />
                       <span>Catálogo completo</span>
                     </span>
                   ) : (
@@ -133,7 +133,7 @@ export function RolesTable({
                         e.stopPropagation();
                         onOpenPermissions(role);
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-[11px] font-semibold text-zinc-700 hover:border-zinc-300 hover:bg-zinc-100 hover:text-zinc-900 transition-colors select-none cursor-pointer shadow-2xs"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-line bg-zinc-50 px-2.5 py-0.5 text-[11px] font-semibold text-zinc-700 hover:border-zinc-300 hover:bg-zinc-100 hover:text-ink transition-colors select-none cursor-pointer shadow-2xs"
                       title="Ver y configurar permisos del rol"
                     >
                       <KeyRound className="h-3 w-3 text-brand-red" />

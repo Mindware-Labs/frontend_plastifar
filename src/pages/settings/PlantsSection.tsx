@@ -247,7 +247,7 @@ export function PlantsSection() {
               aria-label="Filtrar por país"
               value={country}
               onChange={(value) => setCountry(value as PlantCountry | "todos")}
-              defaultIcon={<Globe className="h-3.5 w-3.5 text-zinc-500" />}
+              defaultIcon={<Globe className="h-3.5 w-3.5 text-faint" />}
               options={[{ value: "todos", label: "Todos los países" }, ...PLANT_COUNTRIES]}
             />
 

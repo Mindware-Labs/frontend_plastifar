@@ -7,7 +7,7 @@ const rolePermissionTabClass = (selected: boolean) =>
   `inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-1 text-[11.5px] font-medium outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-brand-red/25 cursor-pointer ${
     selected
       ? "border-ink/25 bg-fill text-ink shadow-2xs font-semibold"
-      : "border-zinc-200/90 bg-white text-zinc-600 hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900"
+      : "border-line bg-white text-subtle hover:border-zinc-300 hover:bg-zinc-50 hover:text-ink"
   }`;
 
 const rolePermissionTabBadgeClass = (selected: boolean, complete: boolean) => {
@@ -18,7 +18,7 @@ const rolePermissionTabBadgeClass = (selected: boolean, complete: boolean) => {
   }
   return selected
     ? "bg-white font-medium text-ink ring-1 ring-inset ring-line"
-    : "bg-zinc-100 font-medium text-zinc-600 ring-1 ring-inset ring-zinc-200/70";
+    : "bg-zinc-100 font-medium text-subtle ring-1 ring-inset ring-zinc-200/70";
 };
 
 interface PermissionModuleTabsProps {

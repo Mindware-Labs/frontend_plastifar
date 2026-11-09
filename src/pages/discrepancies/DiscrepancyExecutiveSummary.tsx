@@ -13,9 +13,9 @@ interface DiscrepancyExecutiveSummaryProps {
 export function DiscrepancyExecutiveSummary({
   discrepancy,
 }: DiscrepancyExecutiveSummaryProps) {
-  const kpiLabelClass = "font-heading text-[10px] font-semibold text-zinc-500";
+  const kpiLabelClass = "font-heading text-[10px] font-semibold text-faint";
   const sectionTitleClass = "font-heading text-[11px] font-semibold text-zinc-700";
-  const fieldLabelClass = "text-[10.5px] font-medium text-zinc-500";
+  const fieldLabelClass = "text-[10.5px] font-medium text-faint";
 
   const securityAnswered = discrepancy.checks.filter(
     (c) => c.itemNumber !== NOTIFICATION_ITEM && c.result !== null,
@@ -23,15 +23,15 @@ export function DiscrepancyExecutiveSummary({
 
   return (
     <div className="space-y-4 text-xs">
-      <div className="rounded-xl border border-zinc-200/90 bg-white p-4.5 shadow-2xs">
+      <div className="rounded-xl border border-line bg-white p-4.5 shadow-2xs">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 flex-1 text-left">
             <div className="flex flex-wrap items-center justify-start gap-2">
-              <h3 className="text-base font-bold text-zinc-900">Investigación de discrepancia de carga</h3>
+              <h3 className="text-base font-bold text-ink">Investigación de discrepancia de carga</h3>
               <DiscrepancyStatusBadge status={discrepancy.status} />
               {discrepancy.hasSecurityFinding && <SecurityFindingBadge />}
             </div>
-            <p className="mt-1 text-[11.5px] text-zinc-500">
+            <p className="mt-1 text-[11.5px] text-faint">
               Vinculada al ticket{" "}
               <Link
                 to={`/tickets/${discrepancy.ticketId}`}
@@ -55,41 +55,41 @@ export function DiscrepancyExecutiveSummary({
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/60 p-3.5 shadow-3xs">
+        <div className="rounded-xl border border-line bg-zinc-50/60 p-3.5 shadow-3xs">
           <span className={kpiLabelClass}>Número de investigación</span>
-          <p className="mt-1 font-mono text-sm font-bold text-zinc-900">{discrepancy.number}</p>
+          <p className="mt-1 font-mono text-sm font-bold text-ink">{discrepancy.number}</p>
         </div>
-        <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/60 p-3.5 shadow-3xs">
+        <div className="rounded-xl border border-line bg-zinc-50/60 p-3.5 shadow-3xs">
           <span className={kpiLabelClass}>Fecha de registro</span>
-          <p className="mt-1 text-sm font-semibold text-zinc-900">{formatDay(discrepancy.createdAt.slice(0, 10))}</p>
+          <p className="mt-1 text-sm font-semibold text-ink">{formatDay(discrepancy.createdAt.slice(0, 10))}</p>
         </div>
-        <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/60 p-3.5 shadow-3xs">
+        <div className="rounded-xl border border-line bg-zinc-50/60 p-3.5 shadow-3xs">
           <span className={kpiLabelClass}>Líneas registradas</span>
-          <p className="mt-1 text-sm font-bold text-zinc-900">{discrepancy.lines.length}</p>
+          <p className="mt-1 text-sm font-bold text-ink">{discrepancy.lines.length}</p>
         </div>
-        <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/60 p-3.5 shadow-3xs">
+        <div className="rounded-xl border border-line bg-zinc-50/60 p-3.5 shadow-3xs">
           <span className={kpiLabelClass}>Puntos de seguridad</span>
-          <p className="mt-1 text-sm font-semibold text-zinc-900">{securityAnswered} / 8</p>
+          <p className="mt-1 text-sm font-semibold text-ink">{securityAnswered} / 8</p>
         </div>
       </div>
 
-      <div className="rounded-xl border border-zinc-200/90 bg-white p-4 shadow-2xs">
-        <div className="flex items-center gap-2 border-b border-zinc-100 pb-2.5">
-          <Building2 className="h-4 w-4 text-zinc-500" />
+      <div className="rounded-xl border border-line bg-white p-4 shadow-2xs">
+        <div className="flex items-center gap-2 border-b border-line-soft pb-2.5">
+          <Building2 className="h-4 w-4 text-faint" />
           <h4 className={sectionTitleClass}>Datos generales</h4>
         </div>
         <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
           <div>
             <span className={fieldLabelClass}>Cliente</span>
-            <p className="mt-0.5 font-semibold text-zinc-900">{discrepancy.clientName ?? "—"}</p>
+            <p className="mt-0.5 font-semibold text-ink">{discrepancy.clientName ?? "—"}</p>
           </div>
           <div>
             <span className={fieldLabelClass}>Realizada por</span>
-            <p className="mt-0.5 text-zinc-800">{discrepancy.performedByName ?? "—"}</p>
+            <p className="mt-0.5 text-ink">{discrepancy.performedByName ?? "—"}</p>
           </div>
           <div>
             <span className={fieldLabelClass}>Fecha de realización</span>
-            <p className="mt-0.5 text-zinc-800">
+            <p className="mt-0.5 text-ink">
               {discrepancy.performedAt ? formatInstant(discrepancy.performedAt) : "—"}
             </p>
           </div>
@@ -97,7 +97,7 @@ export function DiscrepancyExecutiveSummary({
         {discrepancy.note?.trim() && (
           <div className="mt-3">
             <span className={fieldLabelClass}>Nota de la investigación</span>
-            <p className="mt-1 whitespace-pre-wrap rounded-lg border border-zinc-100 bg-zinc-50/70 p-3 text-zinc-800">
+            <p className="mt-1 whitespace-pre-wrap rounded-lg border border-line-soft bg-zinc-50/70 p-3 text-ink">
               {discrepancy.note.trim()}
             </p>
           </div>
@@ -105,14 +105,14 @@ export function DiscrepancyExecutiveSummary({
       </div>
 
       {discrepancy.lines.length > 0 && (
-        <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xs">
-          <div className="flex items-center gap-2 border-b border-zinc-200/80 bg-zinc-50/70 px-4 py-2.5">
-            <Package className="h-4 w-4 text-zinc-500" />
+        <div className="overflow-hidden rounded-xl border border-line bg-white shadow-2xs">
+          <div className="flex items-center gap-2 border-b border-line bg-zinc-50/70 px-4 py-2.5">
+            <Package className="h-4 w-4 text-faint" />
             <h4 className={sectionTitleClass}>Líneas de discrepancia ({discrepancy.lines.length})</h4>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-zinc-200/80 bg-zinc-50/80 text-[10.5px] font-semibold text-zinc-600">
+              <thead className="border-b border-line bg-zinc-50/80 text-[10.5px] font-semibold text-subtle">
                 <tr>
                   <th className="p-3">Producto</th>
                   <th className="p-3">Factura</th>
@@ -121,11 +121,11 @@ export function DiscrepancyExecutiveSummary({
                   <th className="p-3">Despachador</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-100 text-zinc-700">
+              <tbody className="divide-y divide-line-soft text-zinc-700">
                 {discrepancy.lines.map((line) => (
                   <tr key={line.id}>
                     <td className="p-3">
-                      <p className="font-semibold text-zinc-900">{line.productName}</p>
+                      <p className="font-semibold text-ink">{line.productName}</p>
                       {line.productCode && (
                         <span className="font-mono text-[10.5px] text-faint">{line.productCode}</span>
                       )}

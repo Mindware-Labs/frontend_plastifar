@@ -36,7 +36,7 @@ interface StaffOverviewProps {
 }
 
 const rowClass = "flex items-center justify-between gap-3 py-2 text-[12.5px]";
-const rowLabelClass = "shrink-0 font-medium text-zinc-500";
+const rowLabelClass = "shrink-0 font-medium text-faint";
 
 /**
  * Métricas compactas de la ficha. Viven por encima de las pestañas: al pasar de
@@ -62,16 +62,16 @@ export function StaffKpiTiles({
           }
         >
           <div className="mt-1 flex items-baseline gap-2">
-            <span className="truncate font-heading text-[15px] font-bold text-zinc-900">
+            <span className="truncate font-heading text-[15px] font-bold text-ink">
               {staff.isActive ? "Activo" : "Inactivo"}
             </span>
             {!staff.isActive && (
-              <span className="truncate text-[11px] font-medium text-zinc-500">Sin acceso al panel</span>
+              <span className="truncate text-[11px] font-medium text-faint">Sin acceso al panel</span>
             )}
           </div>
         </StatTile>
 
-        <StatTile label="Perfil" indicator={<ShieldCheck className="h-3.5 w-3.5 text-zinc-400" />}>
+        <StatTile label="Perfil" indicator={<ShieldCheck className="h-3.5 w-3.5 text-faint" />}>
           <div className="mt-1 flex flex-wrap items-center gap-1.5">
             {staff.isAdmin ? <Badge tone="red">Administrador</Badge> : <Badge>Staff</Badge>}
             {staff.isSalesRep && <Badge tone="green">Vendedor</Badge>}
@@ -81,13 +81,13 @@ export function StaffKpiTiles({
           </div>
         </StatTile>
 
-        <StatTile label="Departamentos" indicator={<Building2 className="h-3.5 w-3.5 text-zinc-400" />}>
+        <StatTile label="Departamentos" indicator={<Building2 className="h-3.5 w-3.5 text-faint" />}>
           <div className="mt-1 flex items-baseline gap-2">
-            <span className="font-heading text-[15px] font-bold tabular-nums text-zinc-900">
+            <span className="font-heading text-[15px] font-bold tabular-nums text-ink">
               {staff.accesses.length}
             </span>
             <span
-              className="truncate text-[11px] font-medium text-zinc-500"
+              className="truncate text-[11px] font-medium text-faint"
               title={primary ? departmentLabel(primary) : undefined}
             >
               {primary ? primary.departmentName : "Sin principal"}
@@ -95,10 +95,10 @@ export function StaffKpiTiles({
           </div>
         </StatTile>
 
-        <StatTile label="Último acceso" indicator={<Clock className="h-3.5 w-3.5 text-zinc-400" />}>
+        <StatTile label="Último acceso" indicator={<Clock className="h-3.5 w-3.5 text-faint" />}>
           <div className="mt-1 flex items-baseline gap-2">
             {staff.lastLoginAt ? (
-              <span className="truncate font-heading text-[15px] font-bold tabular-nums text-zinc-900">
+              <span className="truncate font-heading text-[15px] font-bold tabular-nums text-ink">
                 {formatDate(staff.lastLoginAt)}
               </span>
             ) : (
@@ -131,29 +131,29 @@ export function StaffOverview({ staff, fullName, departmentLabel, formatDate, ac
         {/* Columna izquierda */}
         <div className="space-y-3.5 lg:col-span-2">
           <DetailCard icon={UserRound} title="Datos personales">
-            <div className="flex items-center gap-3 border-b border-zinc-100 px-4 py-3">
+            <div className="flex items-center gap-3 border-b border-line-soft px-4 py-3">
               <Avatar name={fullName} seed={staff.id} size={36} />
               <div className="min-w-0">
-                <span className="block truncate text-[14px] font-bold leading-tight text-zinc-900" title={fullName}>
+                <span className="block truncate text-[14px] font-bold leading-tight text-ink" title={fullName}>
                   {fullName}
                 </span>
-                <span className="mt-0.5 block truncate text-[12px] text-zinc-500">
+                <span className="mt-0.5 block truncate text-[12px] text-faint">
                   {primary ? `${primary.roleName} · ${primary.departmentName}` : "Sin departamento principal"}
                 </span>
               </div>
             </div>
 
-            <div className="divide-y divide-zinc-100 px-4 py-1">
+            <div className="divide-y divide-line-soft px-4 py-1">
               <div className={rowClass}>
                 <span className={`${rowLabelClass} flex items-center gap-1.5`}>
-                  <Mail className="size-3 text-zinc-400" />
+                  <Mail className="size-3 text-faint" />
                   Correo
                 </span>
                 <div className="flex min-w-0 max-w-[70%] items-center gap-1.5">
                   <a
                     href={`mailto:${staff.email}`}
                     title={staff.email}
-                    className="truncate font-medium text-zinc-900 hover:text-brand-red"
+                    className="truncate font-medium text-ink hover:text-brand-red"
                   >
                     {staff.email}
                   </a>
@@ -163,12 +163,12 @@ export function StaffOverview({ staff, fullName, departmentLabel, formatDate, ac
 
               <div className={rowClass}>
                 <span className={`${rowLabelClass} flex items-center gap-1.5`}>
-                  <Phone className="size-3 text-zinc-400" />
+                  <Phone className="size-3 text-faint" />
                   Extensión
                 </span>
                 {staff.phoneExt ? (
                   <div className="flex items-center gap-1.5">
-                    <span className="font-mono font-semibold tabular-nums text-zinc-800">{staff.phoneExt}</span>
+                    <span className="font-mono font-semibold tabular-nums text-ink">{staff.phoneExt}</span>
                     <CopyButton text={staff.phoneExt} label="Copiar extensión" className="cursor-pointer" />
                   </div>
                 ) : (
@@ -181,7 +181,7 @@ export function StaffOverview({ staff, fullName, departmentLabel, formatDate, ac
               {staff.legacyUsername && (
                 <div className={rowClass}>
                   <span className={rowLabelClass}>Usuario anterior</span>
-                  <span className="font-mono text-[12px] text-zinc-800">{staff.legacyUsername}</span>
+                  <span className="font-mono text-[12px] text-ink">{staff.legacyUsername}</span>
                 </div>
               )}
             </div>
@@ -214,13 +214,13 @@ export function StaffOverview({ staff, fullName, departmentLabel, formatDate, ac
                 label={`Haz clic para ver los ${accesses.length} accesos`}
                 innerClassName="px-4 py-1"
               >
-                <div className="divide-y divide-zinc-100">
+                <div className="divide-y divide-line-soft">
                 {accesses.map((access) => (
                   <div key={access.departmentId} className="flex items-center justify-between gap-3 py-2">
                     <div className="flex min-w-0 items-center gap-2.5">
                       <span
                         aria-hidden
-                        className="flex size-6 shrink-0 items-center justify-center rounded-md bg-zinc-100 text-zinc-500"
+                        className="flex size-6 shrink-0 items-center justify-center rounded-md bg-zinc-100 text-faint"
                       >
                         {access.isPrimary ? (
                           <Star className="size-3.5 fill-brand-gray text-brand-gray" />
@@ -230,7 +230,7 @@ export function StaffOverview({ staff, fullName, departmentLabel, formatDate, ac
                       </span>
                       <div className="min-w-0">
                         <span
-                          className="block truncate text-[12.5px] font-medium text-zinc-800"
+                          className="block truncate text-[12.5px] font-medium text-ink"
                           title={departmentLabel(access)}
                         >
                           {departmentLabel(access)}
@@ -252,11 +252,11 @@ export function StaffOverview({ staff, fullName, departmentLabel, formatDate, ac
         {/* Columna derecha */}
         <div className="space-y-3.5">
           <DetailCard icon={Briefcase} title="Puesto">
-            <div className="divide-y divide-zinc-100 px-4 py-1">
+            <div className="divide-y divide-line-soft px-4 py-1">
               <div className={rowClass}>
                 <span className={rowLabelClass}>Departamento</span>
                 <span
-                  className="max-w-[65%] truncate text-right font-medium text-zinc-800"
+                  className="max-w-[65%] truncate text-right font-medium text-ink"
                   title={primary ? departmentLabel(primary) : undefined}
                 >
                   {primary ? departmentLabel(primary) : <span className="text-faint">—</span>}
@@ -264,7 +264,7 @@ export function StaffOverview({ staff, fullName, departmentLabel, formatDate, ac
               </div>
               <div className={rowClass}>
                 <span className={rowLabelClass}>Rol</span>
-                <span className="max-w-[65%] truncate text-right font-medium text-zinc-800">
+                <span className="max-w-[65%] truncate text-right font-medium text-ink">
                   {primary?.roleName ?? <span className="text-faint">—</span>}
                 </span>
               </div>
@@ -276,16 +276,16 @@ export function StaffOverview({ staff, fullName, departmentLabel, formatDate, ac
           </DetailCard>
 
           <DetailCard icon={KeyRound} title="Cuenta" aside={<StatusDot active={staff.isActive} />}>
-            <div className="divide-y divide-zinc-100 px-4 py-1">
+            <div className="divide-y divide-line-soft px-4 py-1">
               <div className={rowClass}>
                 <span className={rowLabelClass}>Estado</span>
-                <span className={`font-medium ${staff.isActive ? "text-emerald-700" : "text-zinc-500"}`}>
+                <span className={`font-medium ${staff.isActive ? "text-emerald-700" : "text-faint"}`}>
                   {staff.isActive ? "Puede entrar al panel" : "Desactivado"}
                 </span>
               </div>
               <div className={rowClass}>
                 <span className={rowLabelClass}>Último acceso</span>
-                <span className="font-medium tabular-nums text-zinc-800">
+                <span className="font-medium tabular-nums text-ink">
                   {staff.lastLoginAt ? formatDate(staff.lastLoginAt) : <span className="text-faint">Nunca</span>}
                 </span>
               </div>
@@ -313,7 +313,7 @@ export function StaffOverview({ staff, fullName, departmentLabel, formatDate, ac
                   </Link>
                 ))}
               </div>
-              <p className="text-[11.5px] leading-relaxed text-zinc-500">
+              <p className="text-[11.5px] leading-relaxed text-faint">
                 {staff.isAdmin
                   ? "Es administrador: tiene todos los permisos en todos los departamentos."
                   : effective.length === 0
@@ -323,13 +323,13 @@ export function StaffOverview({ staff, fullName, departmentLabel, formatDate, ac
 
               <Link
                 to={`/staff/${staff.id}/actividad`}
-                className="flex w-full items-center justify-between rounded-lg border border-zinc-200/80 bg-zinc-50/60 px-3 py-2 text-[12px] font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-100/70"
+                className="flex w-full items-center justify-between rounded-lg border border-line bg-zinc-50/60 px-3 py-2 text-[12px] font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-100/70"
               >
                 <span className="flex items-center gap-1.5">
-                  <History className="size-3.5 text-zinc-500" />
+                  <History className="size-3.5 text-faint" />
                   <span>Ver historial de actividad</span>
                 </span>
-                <ArrowRight className="size-3 text-zinc-400" />
+                <ArrowRight className="size-3 text-faint" />
               </Link>
             </div>
           </DetailCard>

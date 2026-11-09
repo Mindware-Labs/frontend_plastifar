@@ -38,7 +38,7 @@ export function SlaWorkdaySection({
         }`}
       >
         <div className="overflow-hidden">
-          <div className="flex flex-col gap-3 rounded-lg border border-zinc-200/80 bg-zinc-50/50 p-3 pt-3">
+          <div className="flex flex-col gap-3 rounded-lg border border-line bg-zinc-50/50 p-3 pt-3">
             <div className="grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-1 text-left">
                 <label className="font-heading text-[11.5px] font-semibold text-faint">
@@ -119,7 +119,7 @@ export function SlaWorkdaySection({
                               has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-red/30 ${
                                 checked
                                   ? "border-ink bg-ink text-white shadow-xs"
-                                  : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:text-zinc-900 shadow-2xs"
+                                  : "border-line bg-white text-subtle hover:border-zinc-300 hover:text-ink shadow-2xs"
                               }`}
                         >
                           <input

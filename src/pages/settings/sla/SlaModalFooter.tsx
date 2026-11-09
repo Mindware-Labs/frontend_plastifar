@@ -13,11 +13,11 @@ export function SlaModalFooter({ isEdit, missingItems, isSubmitting, onCancel }:
   return (
     <div className="flex w-full items-center justify-between gap-3">
       <span className="hidden sm:inline-flex items-center gap-1 text-[11px] text-faint select-none">
-        <kbd className="rounded border border-zinc-200 bg-zinc-100 px-1 py-0.5 text-[10px] font-mono text-zinc-500">
+        <kbd className="rounded border border-line bg-zinc-100 px-1 py-0.5 text-[10px] font-mono text-faint">
           Ctrl
         </kbd>
         <span>+</span>
-        <kbd className="rounded border border-zinc-200 bg-zinc-100 px-1 py-0.5 text-[10px] font-mono text-zinc-500">
+        <kbd className="rounded border border-line bg-zinc-100 px-1 py-0.5 text-[10px] font-mono text-faint">
           Enter
         </kbd>
         <span className="ml-0.5">para guardar</span>

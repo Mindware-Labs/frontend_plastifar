@@ -48,13 +48,13 @@ export function DiscrepancyLineCard(props: DiscrepancyLineCardProps) {
   const qtyNum = Number(quantityValue) || 0;
 
   return (
-    <div className="rounded-xl border border-zinc-200/90 bg-white shadow-2xs overflow-hidden transition-all hover:border-zinc-300">
-      <div className="border-b border-zinc-100 bg-zinc-50/70 px-4 py-2 flex items-center justify-between">
+    <div className="rounded-xl border border-line bg-white shadow-2xs overflow-hidden transition-all hover:border-zinc-300">
+      <div className="border-b border-line-soft bg-zinc-50/70 px-4 py-2 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <span className="flex size-5.5 items-center justify-center rounded-md bg-zinc-200/80 text-zinc-700 font-heading text-xs font-bold">
             {index + 1}
           </span>
-          <span className="font-heading text-xs font-bold text-zinc-800">Línea #{index + 1}</span>
+          <span className="font-heading text-xs font-bold text-ink">Línea #{index + 1}</span>
           {qtyNum > 0 ? (
             discrepancyType === "sobrante" ? (
               <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
@@ -168,7 +168,7 @@ export function DiscrepancyLineCard(props: DiscrepancyLineCardProps) {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-12 gap-3 items-start pt-2 border-t border-zinc-100/90">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-12 gap-3 items-start pt-2 border-t border-line-soft">
           <div className="lg:col-span-2">
             <Controller
               name={`lines.${index}.discrepancyType`}

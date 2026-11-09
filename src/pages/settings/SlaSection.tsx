@@ -344,7 +344,7 @@ export function SlaSection() {
                 setTypeFilter(value as SlaPolicyType | "todas");
                 setPage(1);
               }}
-              defaultIcon={<Layers className="h-3.5 w-3.5 text-zinc-500" />}
+              defaultIcon={<Layers className="h-3.5 w-3.5 text-faint" />}
               options={[
                 { value: "todas", label: "Todos los tipos" },
                 { value: "Ticket", label: "Tickets" },

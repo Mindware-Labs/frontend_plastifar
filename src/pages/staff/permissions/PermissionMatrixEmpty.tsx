@@ -18,8 +18,8 @@ export function PermissionMatrixEmpty({ adminWithoutRestrictions, nothingAllowed
       {adminWithoutRestrictions ? (
         <div className="space-y-1">
           <ShieldCheck className="mx-auto size-9 text-emerald-500" />
-          <p className="mt-2 text-[13px] font-semibold text-zinc-800">Sin permisos restringidos</p>
-          <p className="mx-auto max-w-sm text-[12px] text-zinc-500">
+          <p className="mt-2 text-[13px] font-semibold text-ink">Sin permisos restringidos</p>
+          <p className="mx-auto max-w-sm text-[12px] text-faint">
             Al ser administrador activo del sistema, este colaborador posee autorización completa en todos los módulos y
             departamentos.
           </p>
@@ -27,8 +27,8 @@ export function PermissionMatrixEmpty({ adminWithoutRestrictions, nothingAllowed
       ) : nothingAllowed ? (
         <div className="space-y-1">
           <ShieldAlert className="mx-auto size-9 text-amber-500" />
-          <p className="mt-2 text-[13px] font-semibold text-zinc-800">Sin permisos concedidos</p>
-          <p className="mx-auto max-w-sm text-[12px] text-zinc-500">
+          <p className="mt-2 text-[13px] font-semibold text-ink">Sin permisos concedidos</p>
+          <p className="mx-auto max-w-sm text-[12px] text-faint">
             Este colaborador no tiene departamentos con roles activos asignados, por lo que no puede realizar acciones
             dentro del panel.
           </p>

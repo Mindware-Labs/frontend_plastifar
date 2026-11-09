@@ -3,7 +3,7 @@ import { SearchInput } from "../../../components/ui/SearchInput";
 
 /** Acciones masivas junto al buscador (altura alineada con SearchInput). */
 const bulkGrantRevokeBtnClass =
-  "inline-flex h-7 items-center gap-0.5 rounded-md px-1.5 text-[10.5px] font-medium leading-none text-zinc-600 outline-none transition-colors hover:bg-white hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-brand-red/25 disabled:pointer-events-none disabled:opacity-35 cursor-pointer";
+  "inline-flex h-7 items-center gap-0.5 rounded-md px-1.5 text-[10.5px] font-medium leading-none text-subtle outline-none transition-colors hover:bg-white hover:text-ink focus-visible:ring-2 focus-visible:ring-brand-red/25 disabled:pointer-events-none disabled:opacity-35 cursor-pointer";
 
 interface PermissionSearchBarProps {
   search: string;
@@ -34,7 +34,7 @@ export function PermissionSearchBar({
       />
       {!isSystem && (
         <div
-          className="flex h-8 shrink-0 items-center gap-px rounded-lg border border-zinc-200/90 bg-zinc-50/90 p-0.5 shadow-2xs"
+          className="flex h-8 shrink-0 items-center gap-px rounded-lg border border-line bg-zinc-50/90 p-0.5 shadow-2xs"
           role="group"
           aria-label="Acciones masivas sobre permisos"
         >
@@ -56,7 +56,7 @@ export function PermissionSearchBar({
             className={bulkGrantRevokeBtnClass}
             title="Quitar todos los permisos"
           >
-            <RotateCcw className="h-3 w-3 shrink-0 text-zinc-400" aria-hidden />
+            <RotateCcw className="h-3 w-3 shrink-0 text-faint" aria-hidden />
             Quitar todos
           </button>
         </div>

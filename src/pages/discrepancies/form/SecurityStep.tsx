@@ -26,10 +26,10 @@ export function SecurityStep({ checks, anyPositive, onToggle, onMarkAllNegative 
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xs">
+      <div className="overflow-hidden rounded-xl border border-line bg-white shadow-2xs">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-zinc-200 bg-zinc-50/90 text-[11px] font-heading font-bold uppercase tracking-wider text-zinc-500 select-none">
+            <tr className="border-b border-line bg-zinc-50/90 text-[11px] font-heading font-bold uppercase tracking-wider text-faint select-none">
               <th className="py-2.5 pl-3 pr-2 w-10 text-center whitespace-nowrap">#</th>
               <th className="py-2.5 px-3 whitespace-nowrap">Puntos de seguridad a evaluar</th>
               <th className="py-2.5 px-2 w-28 text-center whitespace-nowrap">
@@ -42,7 +42,7 @@ export function SecurityStep({ checks, anyPositive, onToggle, onMarkAllNegative 
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-zinc-100 text-[12.5px]">
+          <tbody className="divide-y divide-line-soft text-[12.5px]">
             {SECURITY_ITEMS.map((item) => (
               <SecurityCheckRow
                 key={item.itemNumber}
@@ -85,7 +85,7 @@ function SecurityCheckRow({ itemNumber, text, value, anyPositive, onToggle }: Se
       >
         {itemNumber}
       </td>
-      <td className="py-2.5 px-3 leading-relaxed text-zinc-800">
+      <td className="py-2.5 px-3 leading-relaxed text-ink">
         <p id={`security-item-${itemNumber}`}>{text}</p>
         {disabled && (
           <span className="mt-0.5 inline-block text-[11px] text-faint italic">
@@ -141,7 +141,7 @@ function CheckChoiceButton({ choice, value, disabled, onToggle }: CheckChoiceBut
       : "border-zinc-900 bg-zinc-900 text-white"
     : choice === "Positivo"
       ? "border-zinc-300 bg-white text-transparent group-hover/radio:border-brand-red/60 group-hover/radio:text-brand-red/40"
-      : "border-zinc-300 bg-white text-transparent group-hover/radio:border-zinc-500 group-hover/radio:text-zinc-400";
+      : "border-zinc-300 bg-white text-transparent group-hover/radio:border-zinc-500 group-hover/radio:text-faint";
 
   return (
     <button

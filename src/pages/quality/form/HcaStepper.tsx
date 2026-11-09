@@ -24,7 +24,7 @@ export function HcaStepper({ step, onSelect }: { step: HcaStep; onSelect: (step:
                   ? "bg-brand-red text-white shadow-2xs ring-2 ring-brand-red/20"
                   : step > n
                     ? "bg-emerald-600 text-white"
-                    : "bg-zinc-200 text-zinc-600 group-hover:bg-zinc-300"
+                    : "bg-zinc-200 text-subtle group-hover:bg-zinc-300"
               }`}
             >
               {step > n ? <Check className="h-3.5 w-3.5" /> : n}
@@ -32,7 +32,7 @@ export function HcaStepper({ step, onSelect }: { step: HcaStep; onSelect: (step:
             <div className="flex flex-col text-left min-w-0 hidden md:flex">
               <span
                 className={`text-[12px] font-heading font-semibold truncate transition-colors ${
-                  step === n ? "text-zinc-900" : step > n ? "text-zinc-700" : "text-faint"
+                  step === n ? "text-ink" : step > n ? "text-zinc-700" : "text-faint"
                 }`}
               >
                 {HCA_STEP_LABELS[n].title}

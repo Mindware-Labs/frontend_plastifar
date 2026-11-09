@@ -18,7 +18,7 @@ export function WithdrawalStepper({ step }: { step: number }) {
                     ? "bg-brand-red text-white shadow-2xs ring-2 ring-brand-red/20"
                     : isCompleted
                       ? "bg-emerald-600 text-white"
-                      : "bg-zinc-200 text-zinc-500"
+                      : "bg-zinc-200 text-faint"
                 }`}
               >
                 {isCompleted ? <Check className="size-3.5 stroke-[2.5]" /> : item.id}
@@ -26,7 +26,7 @@ export function WithdrawalStepper({ step }: { step: number }) {
               <div className="hidden min-w-0 flex-col text-left md:flex">
                 <span
                   className={`truncate font-heading text-[12px] font-semibold ${
-                    isCurrent ? "text-zinc-900" : isCompleted ? "text-zinc-700" : "text-faint"
+                    isCurrent ? "text-ink" : isCompleted ? "text-zinc-700" : "text-faint"
                   }`}
                 >
                   {item.label}
