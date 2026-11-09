@@ -2,7 +2,6 @@ import { formatSlaRemaining } from "../../../../lib/format";
 import type { TicketAttachmentResponse, TicketDetailResponse } from "../../../../types/api";
 import type { TicketMessageGroups } from "../ticketDetailModel";
 import { TicketActivityCard } from "./TicketActivityCard";
-import { TicketAttachmentsCard } from "./TicketAttachmentsCard";
 import { TicketClassificationCard } from "./TicketClassificationCard";
 import { TicketClientCard } from "./TicketClientCard";
 import { TicketOriginMessageCard } from "./TicketOriginMessageCard";
@@ -51,9 +50,6 @@ export function TicketDataTab(props: TicketDataTabProps) {
               onExpand={props.onShowConversation}
               onOpenAttachment={props.onOpenAttachment}
             />
-          )}
-          {ticket.attachments.length > 0 && (
-            <TicketAttachmentsCard attachments={ticket.attachments} onOpenAttachment={props.onOpenAttachment} />
           )}
           {ticket.watchers.length > 0 && <TicketWatchersCard watchers={ticket.watchers} />}
         </div>

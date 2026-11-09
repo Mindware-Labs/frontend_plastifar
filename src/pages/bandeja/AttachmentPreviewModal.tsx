@@ -152,8 +152,9 @@ export function AttachmentPreviewModal({
     <Modal
       title={`Adjunto ${attachment.fileName}`}
       onClose={onClose}
+      maxWidth="max-w-[94vw]"
       scrimClassName="bg-ink/55 p-4"
-      panelClassName="h-full w-full max-w-6xl overflow-hidden rounded-edge border border-line bg-white shadow-[0_4px_10px_rgba(27,27,29,0.06),0_32px_64px_-28px_rgba(27,27,29,0.45)]"
+      panelClassName="h-full w-full overflow-hidden rounded-edge border border-line bg-white shadow-[0_4px_10px_rgba(27,27,29,0.06),0_32px_64px_-28px_rgba(27,27,29,0.45)]"
       bodyClassName="min-h-0 flex-1 bg-canvas"
       header={({ requestClose }) => (
         <>
