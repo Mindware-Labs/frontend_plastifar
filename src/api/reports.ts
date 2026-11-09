@@ -82,24 +82,16 @@ export interface SummaryDeadline {
   averageHours: number | null;
 }
 
-export interface SummaryCurrencyTotal {
-  currency: string;
-  count: number;
-  total: number;
-}
-
 /**
  * `GET /api/reports/summary`: el resumen del período para supervisión, contra el
- * período inmediatamente anterior de la misma duración. Lo que cuelga de tickets
- * aplica el alcance de la bandeja (`scoped`); HCA, notas de crédito y tareas
- * independientes cuentan todo, como `/quality`.
+ * período inmediatamente anterior de la misma duración. Todo sale de tickets y
+ * aplica el alcance de la bandeja (`scoped`).
  */
 export interface SummaryReport {
   range: { from: string; to: string };
   previousRange: { from: string; to: string };
   generatedAt: string;
   scoped: boolean;
-  granularity: "day" | "week" | "month";
   tickets: {
     created: number;
     previousCreated: number;
@@ -121,13 +113,6 @@ export interface SummaryReport {
     previous: { firstResponse: SummaryDeadline; resolution: SummaryDeadline };
     waitingHours: number;
   };
-  trend: {
-    bucket: string;
-    created: number;
-    resolved: number;
-    resolutionMet: number;
-    resolutionBreached: number;
-  }[];
   byChannel: { name: string; count: number }[];
   byPriority: { name: string; count: number }[];
   byTopic: { id: number | null; name: string; count: number; previous: number }[];
@@ -162,47 +147,6 @@ export interface SummaryReport {
     agent: string | null;
     overdueHours: number;
   }[];
-  quality: {
-    hca: {
-      opened: number;
-      previousOpened: number;
-      closed: number;
-      previousClosed: number;
-      openNow: number;
-      overdueNow: number;
-      averageClosureDays: number | null;
-    };
-    claims: {
-      registered: number;
-      previousRegistered: number;
-      closed: number;
-      openNow: number;
-      satisfied: number;
-      satisfactionAnswered: number;
-      amountByCurrency: SummaryCurrencyTotal[];
-    };
-    discrepancies: {
-      created: number;
-      previousCreated: number;
-      withSecurityFinding: number;
-      byStatus: { status: string; count: number }[];
-    };
-    withdrawals: {
-      created: number;
-      previousCreated: number;
-      byStatus: { status: string; count: number }[];
-      valueByCurrency: SummaryCurrencyTotal[];
-    };
-    credits: { count: number; previousCount: number; byCurrency: SummaryCurrencyTotal[] };
-  };
-  tasks: {
-    created: number;
-    previousCreated: number;
-    completed: number;
-    completedLate: number;
-    openNow: number;
-    overdueNow: number;
-  };
 }
 
 /** Lo que acota un reporte de Calidad ademas del rango de fechas. */
