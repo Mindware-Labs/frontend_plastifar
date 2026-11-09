@@ -1,9 +1,9 @@
 import {
   AlertTriangle,
   CheckCircle2,
-  CircleDot,
   ClipboardCheck,
   Clock,
+  Hourglass,
   Inbox,
   RotateCcw,
   Timer,
@@ -14,7 +14,7 @@ import { Link } from "react-router-dom";
 import type { SummaryReport as Summary } from "../../../api/reports";
 import { usePermissions } from "../../../hooks/usePermissions";
 import { Board } from "../../dashboard/board";
-import { BarList, Delta } from "./charts";
+import { Delta, RankedBars, ShareBar } from "./charts";
 import {
   daysBetween,
   fmtDec,
@@ -133,42 +133,48 @@ export function SummaryReportView({ data }: { data: Summary }) {
             }
           />
           <Kpi
-            icon={CircleDot}
-            label="Abiertos hoy"
-            value={fmtInt(t.openNow)}
-            hint={`${fmtInt(t.unassignedNow)} sin responsable · ${fmtInt(t.waitingNow)} esperando al cliente`}
-            snapshot
+            icon={AlertTriangle}
+            label="Incumplieron el SLA"
+            value={fmtInt(t.slaMissed)}
+            delta={<Delta value={pctChange(t.slaMissed, t.previousSlaMissed)} unit="%" invert />}
+            hint={
+              t.created > 0
+                ? `${fmtPct((100 * t.slaMissed) / t.created)} de lo recibido · 1.ª respuesta o resolución`
+                : "1.ª respuesta o resolución"
+            }
           />
           <Kpi
-            icon={AlertTriangle}
-            label="Vencidos hoy"
-            value={fmtInt(t.overdueNow)}
-            tone={t.overdueNow > 0 ? "bad" : "good"}
-            hint={
-              t.openNow > 0
-                ? `${fmtPct((100 * t.overdueNow) / t.openNow)} de la cola abierta`
-                : "Cola vacía"
+            icon={Hourglass}
+            label="Pendientes al cierre"
+            value={fmtInt(t.pendingAtEnd)}
+            delta={
+              <Delta value={pctChange(t.pendingAtEnd, t.previousPendingAtEnd)} unit="%" invert />
             }
-            snapshot
+            hint={
+              t.created > 0
+                ? `${fmtPct((100 * t.pendingAtEnd) / t.created)} de lo recibido seguía sin resolver al terminar el período`
+                : "Sin resolver al terminar el período"
+            }
           />
         </dl>
       </section>
 
-      {/* 2. De qué trata lo que entra. */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 print:grid-cols-3 print:gap-3">
-        <Board title="Por motivo" className="report-block" bodyClassName="print:py-2.5">
-          {/* La aclaración va en el cuerpo y no en el subtítulo de la caja: allí se
-              cortaba con «…», y en papel no hay puntero que la despliegue. */}
-          <p className="mb-2.5 text-[11.5px] leading-snug text-subtle">
-            Los ocho que más pesan · «antes» = período anterior
-          </p>
-          <BarList rows={data.byTopic} total={t.created} />
-        </Board>
+      {/* 2. De qué trata lo que entra: todos los motivos a lo ancho, y debajo
+          canal y prioridad como parte de un todo. */}
+      <Board
+        title="Por motivo"
+        hint={`${fmtInt(data.byTopic.length)} motivos · de mayor a menor`}
+        className="report-block"
+        bodyClassName="print:py-2.5"
+      >
+        <RankedBars rows={data.byTopic} total={t.created} />
+      </Board>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 print:grid-cols-2 print:gap-3">
         <Board title="Por canal de entrada" className="report-block" bodyClassName="print:py-2.5">
-          <BarList rows={data.byChannel} total={t.created} />
+          <ShareBar label="Tickets por canal de entrada" rows={data.byChannel} total={t.created} />
         </Board>
         <Board title="Por prioridad" className="report-block" bodyClassName="print:py-2.5">
-          <BarList rows={data.byPriority} total={t.created} />
+          <ShareBar label="Tickets por prioridad" rows={data.byPriority} total={t.created} />
         </Board>
       </div>
 
@@ -288,7 +294,9 @@ export function SummaryReportView({ data }: { data: Summary }) {
                     {o.number}
                   </Link>
                 ) : (
-                  <span className="font-heading text-[12px] font-semibold text-ink">{o.number}</span>
+                  <span className="font-heading text-[12px] font-semibold text-ink">
+                    {o.number}
+                  </span>
                 )}
                 <span className="truncate text-[11px] text-faint" title={o.subject}>
                   {o.subject}
@@ -364,7 +372,6 @@ function Kpi({
   delta,
   hint,
   tone,
-  snapshot = false,
 }: {
   icon: LucideIcon;
   label: string;
@@ -372,8 +379,6 @@ function Kpi({
   delta?: ReactNode;
   hint: string;
   tone?: "good" | "bad";
-  /** Cifra del momento, no del período: se marca para que nadie la compare. */
-  snapshot?: boolean;
 }) {
   return (
     <div className="flex min-w-0 flex-col gap-2 border-b border-r border-line-soft px-4 py-3.5 print:px-3 print:py-2.5">
@@ -382,11 +387,6 @@ function Kpi({
         <span className="font-heading text-[10px] font-semibold uppercase leading-tight tracking-[0.08em] text-faint">
           {label}
         </span>
-        {snapshot && (
-          <span className="ml-auto shrink-0 rounded-pill bg-fill px-1.5 text-[9.5px] font-medium text-subtle">
-            hoy
-          </span>
-        )}
       </dt>
       <dd className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
         <span
@@ -497,10 +497,10 @@ export function SummarySkeleton() {
   return (
     <div aria-hidden className="flex flex-col gap-4">
       <div className={`h-[196px] ${box}`} />
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className={`h-[220px] ${box}`} />
-        <div className={`h-[220px] ${box}`} />
-        <div className={`h-[220px] ${box}`} />
+      <div className={`h-[300px] ${box}`} />
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className={`h-[200px] ${box}`} />
+        <div className={`h-[200px] ${box}`} />
       </div>
     </div>
   );

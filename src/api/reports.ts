@@ -102,10 +102,12 @@ export interface SummaryReport {
     previousReopened: number;
     activeClients: number;
     unassignedInPeriod: number;
-    openNow: number;
-    overdueNow: number;
-    unassignedNow: number;
-    waitingNow: number;
+    /** Creados en el período que incumplieron 1.ª respuesta o resolución (reglas de /sla). */
+    slaMissed: number;
+    previousSlaMissed: number;
+    /** Creados en el período que seguían sin resolver al cerrarse el período. */
+    pendingAtEnd: number;
+    previousPendingAtEnd: number;
   };
   sla: {
     firstResponse: SummaryDeadline;
@@ -113,8 +115,9 @@ export interface SummaryReport {
     previous: { firstResponse: SummaryDeadline; resolution: SummaryDeadline };
     waitingHours: number;
   };
-  byChannel: { name: string; count: number }[];
-  byPriority: { name: string; count: number }[];
+  byChannel: { name: string; count: number; previous: number }[];
+  byPriority: { name: string; count: number; previous: number }[];
+  /** Todos los motivos de la cohorte, de mayor a menor. */
   byTopic: { id: number | null; name: string; count: number; previous: number }[];
   byDepartment: {
     id: number | null;

@@ -52,51 +52,148 @@ export function Delta({
 
 /* -------------------------------------------------------------------------- */
 
+type Slice = { name: string; count: number; previous: number };
+
+/** Etiqueta accesible de una fila: lo mismo que se lee impreso, en una frase. */
+function sliceLabel(row: Slice, total: number) {
+  const share = total > 0 ? `, ${fmtPct((100 * row.count) / total)} de lo recibido` : "";
+  return `${row.name}: ${fmtInt(row.count)} tickets${share}; período anterior ${fmtInt(row.previous)}`;
+}
+
 /**
- * Barras horizontales de una sola serie: el reparto por motivo, canal o
- * prioridad. Ordenadas por magnitud, con el valor escrito —nunca solo el largo—
- * y, si se da, lo que había en el período anterior.
+ * Magnitud por categoría, todas, ordenadas de mayor a menor: barras horizontales
+ * de una sola serie en tinta (forma «comparar magnitud» de la guía dataviz;
+ * secuencial de un tono, sin color de identidad que validar).
+ *
+ * El período anterior va como una marca vertical sobre la misma escala: se lee
+ * «creció o bajó» sin una segunda serie de color ni un segundo eje. Cifra, % y
+ * «antes» van escritos en cada fila, así que nada depende del puntero —en papel
+ * no lo hay— y la lista es su propia tabla de datos.
  */
-export function BarList({
-  rows,
-  total,
-}: {
-  rows: { name: string; count: number; previous?: number }[];
-  total: number;
-}) {
-  const max = Math.max(1, ...rows.map((r) => r.count));
+export function RankedBars({ rows, total }: { rows: Slice[]; total: number }) {
   if (rows.length === 0)
     return <p className="py-4 text-[12.5px] text-faint">Sin tickets en el período.</p>;
+  const max = Math.max(1, ...rows.flatMap((r) => [r.count, r.previous]));
 
   return (
-    <ul className="flex flex-col gap-2">
-      {rows.map((row) => (
-        /* Nombre en su propia línea, completo: en papel no hay puntero para un
-           «…», y al lado de las cifras la columna de un tercio de hoja lo cortaba. */
-        <li key={row.name} className="flex flex-col gap-1">
-          <span className="text-[12.5px] leading-snug text-brand-gray">{row.name}</span>
-          <span className="flex items-center gap-2.5">
+    <figure className="flex flex-col gap-2">
+      <ul className="flex flex-col">
+        {rows.map((row) => (
+          <li
+            key={row.name}
+            className="grid grid-cols-[minmax(0,13rem)_minmax(0,1fr)_10.5rem] items-center gap-x-3 border-b border-line-soft py-1.5 last:border-b-0 hover:bg-canvas max-sm:grid-cols-[minmax(0,1fr)_auto] print:py-1"
+          >
+            <span className="sr-only">{sliceLabel(row, total)}</span>
             <span
               aria-hidden
-              className="h-[6px] min-w-0 flex-1 overflow-hidden rounded-pill bg-fill"
+              className="text-[12.5px] leading-snug text-brand-gray print:text-[11px]"
+            >
+              {row.name}
+            </span>
+            <span
+              aria-hidden
+              className="relative h-[10px] rounded-[3px] bg-fill max-sm:order-3 max-sm:col-span-2"
             >
               <span
-                className="block h-full rounded-pill bg-ink/70"
+                className="absolute inset-y-0 left-0 rounded-[3px] bg-ink/75"
                 style={{ width: `${(row.count / max) * 100}%` }}
               />
+              {row.previous > 0 && (
+                <span
+                  className="absolute -inset-y-[3px] w-[2px] -translate-x-1/2 rounded-pill bg-brand-gray outline outline-2 outline-white"
+                  style={{ left: `${(row.previous / max) * 100}%` }}
+                />
+              )}
             </span>
-            <span className="shrink-0 whitespace-nowrap text-right text-[12px] tabular-nums text-ink">
+            <span
+              aria-hidden
+              className="whitespace-nowrap text-right text-[12px] tabular-nums text-ink max-sm:row-start-1 max-sm:col-start-2 print:text-[11px]"
+            >
               <b className="font-heading font-semibold">{fmtInt(row.count)}</b>
               <span className="ml-1.5 text-faint">
                 {total > 0 ? fmtPct((100 * row.count) / total) : ""}
               </span>
-              {row.previous !== undefined && (
-                <span className="ml-1.5 text-[11px] text-faint">antes {fmtInt(row.previous)}</span>
-              )}
+              <span className="ml-1.5 inline-block w-[4.5rem] text-[11px] text-faint">
+                antes {fmtInt(row.previous)}
+              </span>
             </span>
-          </span>
-        </li>
-      ))}
-    </ul>
+          </li>
+        ))}
+      </ul>
+      <figcaption className="flex items-center gap-1.5 text-[11px] text-faint">
+        <span aria-hidden className="inline-block h-[12px] w-[2px] rounded-pill bg-brand-gray" />
+        Marca: cifra del período anterior, en la misma escala.
+      </figcaption>
+    </figure>
+  );
+}
+
+/**
+ * Rampa secuencial de un solo tono (tinta), oscuro → claro. No es una paleta
+ * categórica: el Brandbook no tiene cuatro tonos que pasen el validador de
+ * dataviz (ver la memoria del proyecto «paleta de gráficas»), así que el orden
+ * de la rampa sigue el ORDEN de los datos y la identidad la llevan los rótulos
+ * escritos al lado de cada muestra. Luminosidad monótona (L 0,26 → 0,72); el
+ * paso más claro queda bajo 3:1 contra el blanco, y por eso cada segmento tiene
+ * su fila rotulada con cifra y % —el alivio que exige el validador—.
+ */
+const RAMP = ["#23232b", "#4d4d57", "#7c7c87", "#a9a9b3"];
+
+/**
+ * Parte de un todo con pocas categorías: una barra 100 % apilada (la forma que
+ * dataviz pide para parte-de-un-todo, en vez de una dona) con 2 px de blanco
+ * entre segmentos, y debajo la leyenda rotulada que es a la vez su tabla:
+ * muestra, nombre, cifra, % y período anterior.
+ *
+ * El orden de `rows` decide qué recibe el tono más oscuro: el servidor manda el
+ * canal por magnitud y la prioridad por severidad (de Emergencia a Baja).
+ */
+export function ShareBar({ rows, total, label }: { rows: Slice[]; total: number; label: string }) {
+  if (rows.length === 0 || total === 0)
+    return <p className="py-4 text-[12.5px] text-faint">Sin tickets en el período.</p>;
+  const sum = rows.reduce((s, r) => s + r.count, 0) || 1;
+
+  return (
+    <figure className="flex flex-col gap-3">
+      <div
+        role="img"
+        aria-label={`${label}: ${rows.map((r) => sliceLabel(r, total)).join(". ")}`}
+        className="flex h-[14px] w-full gap-[2px] overflow-hidden rounded-[4px]"
+      >
+        {rows.map((row, i) =>
+          row.count === 0 ? null : (
+            <span
+              key={row.name}
+              className="h-full"
+              style={{
+                width: `${(row.count / sum) * 100}%`,
+                backgroundColor: RAMP[Math.min(i, RAMP.length - 1)],
+              }}
+            />
+          ),
+        )}
+      </div>
+      <ul aria-hidden className="flex flex-col">
+        {rows.map((row, i) => (
+          <li
+            key={row.name}
+            className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 border-b border-line-soft py-1.5 last:border-b-0 print:py-1"
+          >
+            <span
+              className="h-2.5 w-2.5 rounded-[2px]"
+              style={{ backgroundColor: RAMP[Math.min(i, RAMP.length - 1)] }}
+            />
+            <span className="text-[12.5px] text-brand-gray print:text-[11px]">{row.name}</span>
+            <span className="whitespace-nowrap text-right text-[12px] tabular-nums text-ink print:text-[11px]">
+              <b className="font-heading font-semibold">{fmtInt(row.count)}</b>
+              <span className="ml-1.5 text-faint">{fmtPct((100 * row.count) / total)}</span>
+              <span className="ml-1.5 inline-block w-[4.5rem] text-[11px] text-faint">
+                antes {fmtInt(row.previous)}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </figure>
   );
 }
