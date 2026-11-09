@@ -392,13 +392,16 @@ export function ReportsPage() {
   const available = offered.filter((entry) => entry.blockedBy === null).length;
   const blocked = offered.length - available;
 
-  const presetFilter = (
+  /* En la cabecera va a su ancho natural: estirado dentro de un hueco
+     estrecho partia «30 días» en dos lineas. */
+  const presetFilter = (fullWidth: boolean) => (
     <SegmentedFilter
       aria-label="Período del resumen"
       items={PRESETS.map((p) => ({ key: p.key, label: p.label }))}
       value={activePreset}
       onChange={(key) => openSummary(presetRange(PRESETS.find((p) => p.key === key)!.days))}
-      fullWidth
+      fullWidth={fullWidth}
+      className="whitespace-nowrap"
     />
   );
 
@@ -448,7 +451,7 @@ export function ReportsPage() {
               /* La cabecera mide 56 px y no envuelve: bajo `md` los controles
                  viven en la barra de herramientas del contenido. */
               <div className="hidden items-center justify-end gap-2 md:flex">
-                {isSummary && <div className="hidden lg:block">{presetFilter}</div>}
+                {isSummary && <div className="hidden lg:block">{presetFilter(false)}</div>}
                 {reportActions}
               </div>
             ) : (
@@ -471,7 +474,7 @@ export function ReportsPage() {
             <p className="text-[12px] text-subtle sm:hidden">
               {report.filters.includes("range") ? rangeLabel(criteria.from, criteria.to) : report.family}
             </p>
-            {isSummary && presetFilter}
+            {isSummary && presetFilter(true)}
             <div className="flex flex-wrap gap-2 md:hidden">{reportActions}</div>
           </div>
         )}
