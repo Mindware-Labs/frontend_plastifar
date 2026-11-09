@@ -236,6 +236,9 @@ export function DashboardPage() {
    */
   const kpis: KpiItem[] = useMemo(() => {
     if (!quality || !clients) return [];
+    // El enlace lleva el MISMO rango que la cifra: sin el, el reporte abria con
+    // sus 30 dias por defecto y mostraba otro numero que el que se pulso.
+    const hcaReportLink = `/reportes?reporte=hca-por-periodo&desde=${range.from}&hasta=${range.to}`;
     const activeShare = clients.total === 0 ? 0 : clients.active / clients.total;
 
     return [
@@ -244,7 +247,7 @@ export function DashboardPage() {
         // Las REGISTRADAS en la ventana, no las abiertas hoy: esa otra cifra
         // vive en el tablero de operación como «HCA abiertas ahora».
         label: "HCA registradas en el período",
-        to: "/reportes?reporte=hca-por-periodo",
+        to: hcaReportLink,
         value: formatInteger(quality.openedInRange),
         hint: "Contra el período anterior",
         delta: openedDelta,
@@ -256,7 +259,7 @@ export function DashboardPage() {
       {
         icon: CheckCircle2,
         label: "HCA cerradas en el período",
-        to: "/reportes?reporte=hca-por-periodo",
+        to: hcaReportLink,
         value: formatInteger(quality.closedInRange),
         hint: "Contra el período anterior",
         delta: closedDelta,
@@ -279,7 +282,7 @@ export function DashboardPage() {
       {
         icon: Clock,
         label: "Cierre promedio",
-        to: "/reportes?reporte=hca-por-periodo",
+        to: hcaReportLink,
         value:
           quality.averageClosureDays === null
             ? "Sin datos"
@@ -293,7 +296,7 @@ export function DashboardPage() {
         tone: quality.averageClosureDays === null ? "warn" : "neutral",
       },
     ];
-  }, [quality, clients, openedDelta, closedDelta, closureDelta]);
+  }, [quality, clients, openedDelta, closedDelta, closureDelta, range.from, range.to]);
 
   /**
    * Salud del periodo: cuanto de lo que se abrio quedo cerrado.
