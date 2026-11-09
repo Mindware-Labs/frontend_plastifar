@@ -23,7 +23,13 @@ export function ClientDetailHeader({ client, sections, canWrite, onEditClient, o
   return (
     <ModuleHeader
       {...BACK}
-      title={client.name}
+      title={
+        /* Los nombres largos de empresa empujaban las acciones fuera de la
+           cabecera; el nombre completo queda en el tooltip. */
+        <span className="block max-w-[18rem] truncate xl:max-w-[24rem]" title={client.name}>
+          {client.name}
+        </span>
+      }
       badge={
         <div className="flex items-center gap-1.5">
           <span className="font-mono text-[11px] font-medium text-subtle bg-fill border border-line px-2 py-0.5 rounded-edge tabular-nums">
@@ -33,7 +39,7 @@ export function ClientDetailHeader({ client, sections, canWrite, onEditClient, o
         </div>
       }
       summary={
-        <div className="flex items-center gap-1.5 text-[12px] text-subtle">
+        <div className="hidden items-center gap-1.5 whitespace-nowrap text-[12px] text-subtle 2xl:flex">
           <span className="font-medium text-ink">{client.type}</span>
 
           {client.taxId && (
@@ -50,13 +56,14 @@ export function ClientDetailHeader({ client, sections, canWrite, onEditClient, o
       action={
         canWrite && (
           <div className="flex items-center gap-2">
-            <Button size="sm" variant="secondary" onClick={onEditClient}>
+            {/* Bajo 2xl las pestañas ocupan el ancho: los botones quedan en icono. */}
+            <Button size="sm" variant="secondary" onClick={onEditClient} aria-label="Editar cliente" title="Editar cliente">
               <Pencil className="h-[15px] w-[15px]" />
-              Editar cliente
+              <span className="hidden 2xl:inline">Editar cliente</span>
             </Button>
-            <Button size="sm" onClick={onNewContact}>
+            <Button size="sm" onClick={onNewContact} aria-label="Nuevo contacto" title="Nuevo contacto">
               <Plus className="h-[15px] w-[15px]" />
-              Nuevo contacto
+              <span className="hidden 2xl:inline">Nuevo contacto</span>
             </Button>
           </div>
         )
