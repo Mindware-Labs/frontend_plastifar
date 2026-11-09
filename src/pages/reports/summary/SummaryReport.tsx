@@ -12,6 +12,7 @@ import {
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { SummaryReport as Summary } from "../../../api/reports";
+import { usePermissions } from "../../../hooks/usePermissions";
 import { Board } from "../../dashboard/board";
 import { BarList, Delta } from "./charts";
 import {
@@ -44,6 +45,9 @@ export function SummaryReportView({ data }: { data: Summary }) {
   const t = data.tickets;
   const sla = data.sla;
   const days = daysBetween(data.range.from, data.range.to);
+  // El detalle del ticket pide tickets.read: sin él, el número va como texto y no
+  // como un enlace que termina en un 403.
+  const canOpenTicket = usePermissions().can("tickets.read");
 
   return (
     <article className="flex flex-col gap-4 print:gap-3" aria-label="Resumen del período">
@@ -276,12 +280,16 @@ export function SummaryReportView({ data }: { data: Summary }) {
             numeric={[3]}
             rows={data.oldestOverdue.map((o) => [
               <span key="n" className="flex min-w-0 flex-col">
-                <Link
-                  to={`/tickets/${o.id}`}
-                  className="font-heading text-[12px] font-semibold text-ink underline-offset-2 hover:underline focus-visible:underline"
-                >
-                  {o.number}
-                </Link>
+                {canOpenTicket ? (
+                  <Link
+                    to={`/tickets/${o.id}`}
+                    className="font-heading text-[12px] font-semibold text-ink underline-offset-2 hover:underline focus-visible:underline"
+                  >
+                    {o.number}
+                  </Link>
+                ) : (
+                  <span className="font-heading text-[12px] font-semibold text-ink">{o.number}</span>
+                )}
                 <span className="truncate text-[11px] text-faint" title={o.subject}>
                   {o.subject}
                 </span>
