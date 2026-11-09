@@ -41,7 +41,17 @@ export function SummaryPrintStyles({ from, to }: { from: string; to: string }) {
         [data-report-root] .overflow-x-auto { overflow: visible !important; }
         [data-report-root] table { min-width: 0 !important; width: 100% !important; }
         [data-report-root] .report-block { break-inside: avoid; page-break-inside: avoid; }
-        [data-report-root] section, [data-report-root] table tr { break-inside: avoid; }
+        /* Las tablas largas se parten entre hojas: repiten su cabecera y no
+           cortan una fila, y el título de la caja no queda huérfano al pie. */
+        /* En bloque, no en flex: Chromium fragmenta mal una caja flex (perdía la
+           última fila y dejaba la cabecera sola al pie). */
+        [data-report-root] .report-table,
+        [data-report-root] .report-table > div { display: block !important; height: auto !important; overflow: visible !important; }
+        [data-report-root] .report-table > header { break-after: avoid; page-break-after: avoid; break-inside: avoid; }
+        [data-report-root] .report-table thead { display: table-header-group; }
+        [data-report-root] .report-table tbody tr:first-child,
+        [data-report-root] .report-table thead tr { break-before: avoid; page-break-before: avoid; }
+        [data-report-root] section:not(.report-table), [data-report-root] table tr { break-inside: avoid; }
         [data-report-root] a { color: inherit !important; text-decoration: none !important; }
         [data-report-root] details { display: none !important; }
       }

@@ -144,17 +144,18 @@ export function SummaryReportView({ data }: { data: Summary }) {
 
       {/* 2. De qué trata lo que entra. */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 print:grid-cols-3 print:gap-3">
-        <Board
-          title="Por motivo"
-          hint="Los ocho que más pesan · antes = período anterior"
-          className="report-block"
-        >
+        <Board title="Por motivo" className="report-block" bodyClassName="print:py-2.5">
+          {/* La aclaración va en el cuerpo y no en el subtítulo de la caja: allí se
+              cortaba con «…», y en papel no hay puntero que la despliegue. */}
+          <p className="mb-2.5 text-[11.5px] leading-snug text-subtle">
+            Los ocho que más pesan · «antes» = período anterior
+          </p>
           <BarList rows={data.byTopic} total={t.created} />
         </Board>
-        <Board title="Por canal de entrada" className="report-block">
+        <Board title="Por canal de entrada" className="report-block" bodyClassName="print:py-2.5">
           <BarList rows={data.byChannel} total={t.created} />
         </Board>
-        <Board title="Por prioridad" className="report-block">
+        <Board title="Por prioridad" className="report-block" bodyClassName="print:py-2.5">
           <BarList rows={data.byPriority} total={t.created} />
         </Board>
       </div>
@@ -163,7 +164,7 @@ export function SummaryReportView({ data }: { data: Summary }) {
       <Board
         title="Departamentos"
         hint="Cumplimiento de los creados en el período · abiertos y vencidos, hoy"
-        className="report-block"
+        className="report-table"
         bodyClassName="p-0"
       >
         <Ledger
@@ -193,7 +194,7 @@ export function SummaryReportView({ data }: { data: Summary }) {
       <Board
         title="Agentes"
         hint="Asignados en el período · cumplimiento comparado con el del total"
-        className="report-block"
+        className="report-table"
         bodyClassName="p-0"
       >
         <Ledger
@@ -258,7 +259,7 @@ export function SummaryReportView({ data }: { data: Summary }) {
         <Board
           title="Vencidos más antiguos"
           hint="Abiertos hoy, ordenados por cuánto llevan fuera de plazo"
-          className="report-block"
+          className="report-table"
           bodyClassName="p-0"
         >
           <Ledger
@@ -438,7 +439,7 @@ function Ledger({
                   key={i}
                   className={`px-4 py-2 align-middle text-[12.5px] text-brand-gray print:px-2.5 print:py-1.5 print:text-[11px] ${
                     numeric.includes(i) ? "text-right tabular-nums" : "max-w-[260px]"
-                  } ${i === 0 ? "text-ink" : ""}`}
+                  } ${i === 0 ? "whitespace-nowrap text-ink" : ""}`}
                 >
                   {cell}
                 </td>

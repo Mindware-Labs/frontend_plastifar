@@ -71,27 +71,29 @@ export function BarList({
   return (
     <ul className="flex flex-col gap-2">
       {rows.map((row) => (
-        <li
-          key={row.name}
-          className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1"
-        >
-          <span className="truncate text-[12.5px] text-brand-gray" title={row.name}>
-            {row.name}
-          </span>
-          <span className="text-right text-[12px] tabular-nums text-ink">
-            <b className="font-heading font-semibold">{fmtInt(row.count)}</b>
-            <span className="ml-1.5 text-faint">
-              {total > 0 ? fmtPct((100 * row.count) / total) : ""}
-            </span>
-            {row.previous !== undefined && (
-              <span className="ml-1.5 text-[11px] text-faint">antes {fmtInt(row.previous)}</span>
-            )}
-          </span>
-          <span aria-hidden className="col-span-2 h-[6px] overflow-hidden rounded-pill bg-fill">
+        /* Nombre en su propia línea, completo: en papel no hay puntero para un
+           «…», y al lado de las cifras la columna de un tercio de hoja lo cortaba. */
+        <li key={row.name} className="flex flex-col gap-1">
+          <span className="text-[12.5px] leading-snug text-brand-gray">{row.name}</span>
+          <span className="flex items-center gap-2.5">
             <span
-              className="block h-full rounded-pill bg-ink/70"
-              style={{ width: `${(row.count / max) * 100}%` }}
-            />
+              aria-hidden
+              className="h-[6px] min-w-0 flex-1 overflow-hidden rounded-pill bg-fill"
+            >
+              <span
+                className="block h-full rounded-pill bg-ink/70"
+                style={{ width: `${(row.count / max) * 100}%` }}
+              />
+            </span>
+            <span className="shrink-0 whitespace-nowrap text-right text-[12px] tabular-nums text-ink">
+              <b className="font-heading font-semibold">{fmtInt(row.count)}</b>
+              <span className="ml-1.5 text-faint">
+                {total > 0 ? fmtPct((100 * row.count) / total) : ""}
+              </span>
+              {row.previous !== undefined && (
+                <span className="ml-1.5 text-[11px] text-faint">antes {fmtInt(row.previous)}</span>
+              )}
+            </span>
           </span>
         </li>
       ))}
