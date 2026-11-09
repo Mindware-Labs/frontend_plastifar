@@ -1,6 +1,7 @@
-import { CheckCircle2, ShieldCheck } from "lucide-react";
+import { CheckCircle2, LogOut, ShieldCheck } from "lucide-react";
 import { useMemo, useState } from "react";
 import { DetailCard } from "../../components/ui/DetailCard";
+import { useAuth } from "../../context/useAuth";
 import { DEFAULT_PERMISSION_GROUPS } from "../../lib/permissionCatalog";
 import type { PermissionGroup, StaffDetail } from "../../types/permissions";
 import { buildPermissionMatrix, filterPermissions, type PermissionStatusFilter } from "./permissions/effectivePermissionsModel";
@@ -26,6 +27,8 @@ export function StaffEffectivePermissionsCard({
   const [search, setSearch] = useState("");
   const [selectedModule, setSelectedModule] = useState<string>("todos");
   const { busyKey, actionError, override } = usePermissionOverrides(staff.id, onReload);
+  const { user } = useAuth();
+  const isSelf = user?.staffId === staff.id;
 
   const matrix = useMemo(() => buildPermissionMatrix(staff, catalogGroups), [staff, catalogGroups]);
   const { allowedCount, deniedCount, totalCount } = matrix;
@@ -58,7 +61,22 @@ export function StaffEffectivePermissionsCard({
             </span>
           )}
         </div>
-        {actionError && <p className="mt-1.5 text-[11.5px] font-medium text-rose-600">{actionError}</p>}
+        {/* El servidor cierra las sesiones de la persona en cuanto cambia una
+            excepción, para que aplique ya y no al vencer el token. Avisarlo
+            antes evita que alguien lo lea como un fallo. */}
+        <p className="mt-1.5 flex items-start gap-1.5 text-[11.5px] leading-snug text-warn">
+          <LogOut aria-hidden className="mt-px size-3.5 shrink-0" />
+          <span>
+            {isSelf
+              ? "Estás editando tu propia cuenta: cada cambio cierra tus sesiones abiertas, esta incluida, y tendrás que volver a entrar."
+              : `Cada cambio cierra las sesiones abiertas de ${staff.firstName} para que aplique de inmediato.`}
+          </span>
+        </p>
+        {actionError && (
+          <p role="alert" className="mt-1.5 text-[11.5px] font-medium text-brand-red">
+            {actionError}
+          </p>
+        )}
       </div>
 
       <PermissionMatrixToolbar
