@@ -1,5 +1,5 @@
 import { Check, Lock, MapPin, Slash, type LucideIcon } from "lucide-react";
-import { type CSSProperties, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { CHIP, normalize } from "./ticketCardModel";
 import { clientDotColor } from "./ticketListModel";
 
@@ -55,16 +55,24 @@ export function SelectChip({
   readOnly: boolean;
   onToggle: () => void;
 }) {
+  const [copied, setCopied] = useState(false);
   return (
     <button
       type="button"
       role="checkbox"
       aria-checked={checked}
       aria-label={`Seleccionar ${number}`}
-      title={checked ? `${number} · seleccionado. Clic para quitar` : `${number}${readOnly ? " · solo lectura" : ""}. Clic para seleccionar`}
+      title={`${number}${readOnly ? " · solo lectura" : ""} · ${checked ? "clic para quitar" : "clic para seleccionar"}, doble clic para copiar`}
       onClick={(event) => {
         event.stopPropagation();
         onToggle();
+      }}
+      onDoubleClick={(event) => {
+        // Los dos clics ya alternaron la selección dos veces: queda como estaba.
+        event.stopPropagation();
+        void navigator.clipboard.writeText(number);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1400);
       }}
       className={`group/chip inline-flex h-5 min-w-0 shrink-0 items-center whitespace-nowrap rounded-[6px] border px-1.5 font-heading text-[11px] font-semibold leading-none tabular-nums outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-brand-red/25 active:scale-[0.97] ${
         checked ? "border-brand-red bg-brand-red text-white" : "border-line bg-canvas text-subtle hover:border-zinc-300 hover:bg-white hover:text-ink"
@@ -76,10 +84,10 @@ export function SelectChip({
           checked ? "mr-1 w-3 opacity-100" : "mr-0 w-0 opacity-0 group-hover/chip:mr-1 group-hover/chip:w-3 group-hover/chip:opacity-100"
         }`}
       >
-        <Check className="size-3" strokeWidth={3} />
+        <Check className={`size-3 ${checked ? "animate-plf-apple-pop" : ""}`} strokeWidth={3} />
       </span>
       {readOnly && <Lock aria-label="Solo lectura" className={`mr-1 size-2.5 ${checked ? "text-white/80" : "text-faint"}`} strokeWidth={2.5} />}
-      {number}
+      {copied ? "Copiado" : number}
     </button>
   );
 }
@@ -117,15 +125,40 @@ export function StatusBeacon({ status }: { status: string }) {
   );
 }
 
-/** Mosaico espejo: la medalla con el icono queda en el borde exterior y el texto se alinea hacia el eje central. */
-export function Tile({ side, label, title, medal, children }: { side: Side; label: string; title: string; medal: ReactNode; children: ReactNode }) {
+/** Mosaico espejo (el tono solo se enciende cuando algo pide atención): la medalla con el icono queda en el borde exterior y el texto se alinea hacia el eje central. */
+const TILE_TONE = {
+  none: "bg-canvas/60 ring-line-soft",
+  warn: "bg-amber-50/70 ring-amber-200/70",
+  danger: "bg-red-50/70 ring-red-200/70",
+};
+
+export function Tile({
+  side,
+  label,
+  title,
+  medal,
+  tone = "none",
+  empty = false,
+  children,
+}: {
+  side: Side;
+  label: string;
+  title: string;
+  medal: ReactNode;
+  tone?: keyof typeof TILE_TONE;
+  /** Sin dato: la medalla pasa a filete punteado, como el avatar de «Sin asignar». */
+  empty?: boolean;
+  children: ReactNode;
+}) {
   const end = side === "end";
   return (
     <div
       title={title}
-      className={`flex h-12 min-w-0 items-center gap-2.5 rounded-edge bg-canvas/80 px-2.5 ring-1 ring-inset ring-line-soft transition-colors duration-200 group-hover:bg-canvas ${end ? "flex-row-reverse text-right" : ""}`}
+      className={`flex h-12 min-w-0 items-center gap-2.5 rounded-edge px-2.5 ring-1 ring-inset transition-colors duration-200 ${TILE_TONE[tone]} ${end ? "flex-row-reverse text-right" : ""}`}
     >
-      <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-[8px] bg-white shadow-[0_1px_1px_rgba(35,35,43,0.05)] ring-1 ring-inset ring-line">
+      <span aria-hidden className={`flex size-7 shrink-0 items-center justify-center rounded-[8px] ${
+          empty ? "border border-dashed border-zinc-300" : "bg-white shadow-[0_1px_1px_rgba(35,35,43,0.05)] ring-1 ring-inset ring-line"
+        }`}>
         {medal}
       </span>
       <div className={`flex min-w-0 flex-1 flex-col gap-0.5 ${end ? "items-end" : "items-start"}`}>
@@ -144,7 +177,7 @@ export function ClientBlock({ client, code }: { client: string | null; code: str
         <span className="font-heading text-[10px] font-bold uppercase leading-3 tracking-[0.08em] text-faint">Cliente</span>
         <span className="flex min-w-0 items-center justify-center gap-1.5">
           <span aria-hidden className={`size-1.5 shrink-0 rounded-full ${client ? clientDotColor(client) : "bg-zinc-300"}`} />
-          <span className={`truncate text-[12.5px] leading-5 ${client ? "font-semibold text-ink" : "text-faint"}`}>
+          <span className={`truncate text-[12.5px] leading-5 ${client ? "font-medium text-ink" : "text-faint"}`}>
             {client ?? "Sin cliente asignado"}
           </span>
         </span>

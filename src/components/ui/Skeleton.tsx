@@ -109,51 +109,47 @@ export function TicketCardsSkeleton({ count = 9 }: { count?: number }) {
             key={i}
             className="flex flex-col justify-between rounded-card border border-line bg-white p-4 shadow-card"
           >
-            {/* Cabecera: chip del código a un extremo y chip de estado al otro */}
-            <div className="flex h-6 items-center justify-between gap-3">
+            {/* Cabecera: código, sede en el eje y estado, como la tarjeta real */}
+            <div className="grid h-6 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
               <Skeleton className="h-5 w-24 rounded-[6px]" delay={baseDelay} />
-              <Skeleton className="h-5 w-20 rounded-[6px]" delay={baseDelay + 40} />
+              <Skeleton className="h-3 w-28 rounded" delay={baseDelay + 20} />
+              <div className="flex justify-end">
+                <Skeleton className="h-5 w-20 rounded-[6px]" delay={baseDelay + 40} />
+              </div>
             </div>
 
             {/* Asunto: una sola línea centrada */}
-            <div className="mt-3 flex h-5 items-center justify-center">
+            <div className="mt-2.5 flex h-5 items-center justify-center">
               <Skeleton className="h-3.5 w-[72%] rounded" delay={baseDelay + 60} />
             </div>
 
-            {/* Bloque de cliente y dos pares espejo, con sus filetes */}
-            <div className="mt-3 divide-y divide-line-soft border-y border-line">
-              <div className="flex h-11 items-center py-1.5">
-                <div className="grid h-8 w-full grid-cols-[4.5rem_minmax(0,1fr)_4.5rem] items-center gap-2 rounded-edge bg-canvas/80 px-2.5 ring-1 ring-inset ring-line-soft">
-                  <Skeleton className="h-2.5 w-11 rounded" delay={baseDelay + 80} />
-                  <div className="flex justify-center">
-                    <Skeleton className="h-3 w-40 max-w-full rounded" delay={baseDelay + 95} />
-                  </div>
-                  <div className="flex justify-end">
-                    <Skeleton className="h-5 w-14 rounded-[6px]" delay={baseDelay + 110} />
-                  </div>
+            {/* Bloque de cliente y cuatro mosaicos espejo */}
+            <div className="mt-3 flex flex-col gap-2">
+              <div className="grid h-9 w-full grid-cols-[4.5rem_minmax(0,1fr)_4.5rem] items-center gap-2 rounded-edge bg-canvas/80 px-2.5 ring-1 ring-inset ring-line-soft">
+                <Skeleton className="h-2.5 w-11 rounded" delay={baseDelay + 80} />
+                <div className="flex justify-center">
+                  <Skeleton className="h-3 w-40 max-w-full rounded" delay={baseDelay + 95} />
+                </div>
+                <div className="flex justify-end">
+                  <Skeleton className="h-5 w-14 rounded-[6px]" delay={baseDelay + 110} />
                 </div>
               </div>
-              <div className="grid h-11 grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)] items-center gap-x-3">
-                <div className="flex flex-col gap-1">
-                  <Skeleton className="h-3 w-20 rounded" delay={baseDelay + 120} />
-                  <Skeleton className="h-3.5 w-32 rounded" delay={baseDelay + 130} />
-                </div>
-                <span aria-hidden className="h-6 w-px bg-line" />
-                <div className="flex flex-col items-end gap-1">
-                  <Skeleton className="h-3 w-12 rounded" delay={baseDelay + 125} />
-                  <Skeleton className="h-3.5 w-28 rounded" delay={baseDelay + 135} />
-                </div>
-              </div>
-              <div className="grid h-11 grid-cols-[minmax(0,1fr)_1px_minmax(0,1fr)] items-center gap-x-3">
-                <div className="flex flex-col gap-1">
-                  <Skeleton className="h-3 w-16 rounded" delay={baseDelay + 150} />
-                  <Skeleton className="h-3.5 w-20 rounded" delay={baseDelay + 160} />
-                </div>
-                <span aria-hidden className="h-6 w-px bg-line" />
-                <div className="flex flex-col items-end gap-1">
-                  <Skeleton className="h-3 w-20 rounded" delay={baseDelay + 155} />
-                  <Skeleton className="h-3.5 w-24 rounded" delay={baseDelay + 165} />
-                </div>
+              <div className="grid grid-cols-2 gap-2">
+                {[0, 1, 2, 3].map((tile) => {
+                  const end = tile % 2 === 1;
+                  return (
+                    <div
+                      key={tile}
+                      className={`flex h-12 items-center gap-2.5 rounded-edge bg-canvas/60 px-2.5 ring-1 ring-inset ring-line-soft ${end ? "flex-row-reverse" : ""}`}
+                    >
+                      <Skeleton className="size-7 shrink-0 rounded-[8px]" delay={baseDelay + 120 + tile * 12} />
+                      <div className={`flex flex-1 flex-col gap-1 ${end ? "items-end" : "items-start"}`}>
+                        <Skeleton className="h-2.5 w-16 rounded" delay={baseDelay + 130 + tile * 12} />
+                        <Skeleton className="h-3.5 w-24 rounded" delay={baseDelay + 140 + tile * 12} />
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
 

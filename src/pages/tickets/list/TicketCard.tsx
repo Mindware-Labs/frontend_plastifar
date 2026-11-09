@@ -25,6 +25,7 @@ export function TicketCard({ ticket: t, checked, department, onToggleSelect, onO
   const dept = splitDepartment(department);
   const priority = PRIORITY[normalize(t.priority)] ?? PRIORITY.normal;
   const readOnly = t.accessLevel === "readOnly";
+  const priorityTone = normalize(t.priority) === "emergencia" ? "danger" : normalize(t.priority) === "alta" ? "warn" : "none";
 
   return (
     <article
@@ -40,7 +41,7 @@ export function TicketCard({ ticket: t, checked, department, onToggleSelect, onO
           onOpen(t.id);
         }
       }}
-      className={`group relative flex h-full min-w-0 flex-col rounded-card border bg-white p-4 outline-none transition-[border-color,box-shadow] duration-200 hover:shadow-[0_1px_2px_rgba(35,35,43,0.04),0_16px_36px_-18px_rgba(35,35,43,0.2)] ${
+      className={`group relative flex h-full min-w-0 flex-col rounded-card border bg-white p-4 outline-none transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-[0_1px_2px_rgba(35,35,43,0.04),0_16px_36px_-18px_rgba(35,35,43,0.2)] motion-reduce:hover:translate-y-0 ${
         checked
           ? "border-brand-red/45 ring-2 ring-brand-red/12 shadow-card"
           : "border-line shadow-card hover:border-hairline-hover/70 focus-visible:ring-2 focus-visible:ring-brand-red/25"
@@ -67,7 +68,7 @@ export function TicketCard({ ticket: t, checked, department, onToggleSelect, onO
         <ClientBlock client={client} code={clientCode} />
 
         <div className="grid grid-cols-2 gap-2">
-          <Tile side="start" label="Departamento" title={dept ? `${dept.parent ? `${dept.parent} / ` : ""}${dept.leaf}` : "Sin departamento"} medal={<Network className="size-3.5 text-subtle" strokeWidth={2} />}>
+          <Tile side="start" label="Departamento" title={dept ? `${dept.parent ? `${dept.parent} / ` : ""}${dept.leaf}` : "Sin departamento"} medal={<Network className="size-3.5 text-subtle" strokeWidth={2} />} empty={!dept}>
             {dept ? (
               <FitParts
                 parts={[
@@ -80,11 +81,11 @@ export function TicketCard({ ticket: t, checked, department, onToggleSelect, onO
             )}
           </Tile>
 
-          <Tile side="end" label="Motivo" title={topic ?? "Sin motivo"} medal={<Tag className="size-3.5 text-subtle" strokeWidth={2} />}>
+          <Tile side="end" label="Motivo" title={topic ?? "Sin motivo"} medal={<Tag className="size-3.5 text-subtle" strokeWidth={2} />} empty={!topic}>
             <span className={`min-w-0 truncate text-[12.5px] leading-5 ${topic ? "font-semibold text-ink" : "text-faint"}`}>{topic ?? "Sin motivo"}</span>
           </Tile>
 
-          <Tile side="start" label="Prioridad" title={`Prioridad ${t.priority.toLowerCase()}`} medal={<PriorityMeter level={priority.level} bar={priority.bar} />}>
+          <Tile side="start" label="Prioridad" title={`Prioridad ${t.priority.toLowerCase()}`} medal={<PriorityMeter level={priority.level} bar={priority.bar} />} tone={priorityTone}>
             <span className={`truncate text-[12.5px] leading-5 ${priority.text}`}>{t.priority}</span>
           </Tile>
 
