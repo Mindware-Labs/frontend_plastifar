@@ -1,4 +1,5 @@
 import {
+  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -197,6 +198,8 @@ export function TrendChart({
   }, []);
 
   const [active, setActive] = useState<number | null>(null);
+  // useId trae «:»; dentro de url(#…) algunos navegadores no lo resuelven.
+  const gradId = `cx-trend${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
 
   const count = points.length;
   const W = width;
@@ -227,6 +230,10 @@ export function TrendChart({
 
   const linea = (key: "opened" | "closed") =>
     points.map((p, i) => `${i === 0 ? "M" : "L"} ${xFor(i)} ${yFor(p[key])}`).join(" ");
+
+  /* Sombra bajo cada serie: la misma linea cerrada contra la base. */
+  const area = (key: "opened" | "closed") =>
+    count > 1 ? `${linea(key)} L ${xFor(count - 1)} ${baseline} L ${xFor(0)} ${baseline} Z` : "";
 
   const xMarcas = marcasX(count, dx);
 
@@ -346,6 +353,18 @@ export function TrendChart({
         )}
 
         <g className="cx-reveal">
+          {/* Sombra suave: degradado que se apaga hacia la base. Opacidad baja a
+              proposito; donde las dos se cruzan no debe formarse una mancha. */}
+          <defs>
+            {(["entered", "closed"] as const).map((serie) => (
+              <linearGradient key={serie} id={`${gradId}-${serie}`} x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stopColor={FLOW[serie]} stopOpacity={serie === "entered" ? 0.14 : 0.1} />
+                <stop offset="100%" stopColor={FLOW[serie]} stopOpacity="0" />
+              </linearGradient>
+            ))}
+          </defs>
+          <path d={area("opened")} fill={`url(#${gradId}-entered)`} stroke="none" />
+          <path d={area("closed")} fill={`url(#${gradId}-closed)`} stroke="none" />
           {/* Continua primero; la punteada encima deja ver el azul por los huecos. */}
           <path
             d={linea("opened")}
