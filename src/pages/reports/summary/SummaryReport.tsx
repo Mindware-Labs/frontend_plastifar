@@ -49,6 +49,10 @@ export function SummaryReportView({ data }: { data: Summary }) {
     <article className="flex flex-col gap-4 print:gap-3" aria-label="Resumen del período">
       <PrintHeading data={data} />
 
+      {data.scoped && (
+        <p className="text-[12px] leading-snug text-subtle print:hidden">{SCOPE_NOTE}</p>
+      )}
+
       {/* 1. Las cifras, contra el período anterior. */}
       <section aria-label="Indicadores del período" className="report-block">
         <dl className="grid grid-cols-2 overflow-hidden rounded-edge border border-line bg-white md:grid-cols-4 print:grid-cols-4">
@@ -298,6 +302,13 @@ export function SummaryReportView({ data }: { data: Summary }) {
 
 /* -------------------------------------------------------------------------- */
 
+/**
+ * Quien no ve todos los departamentos lee cifras parciales: tiene que saberlo
+ * antes de compararlas con las de otra persona. Todo el resumen sale de tickets
+ * (también las reclamaciones por cliente), así que el recorte vale para la hoja entera.
+ */
+const SCOPE_NOTE = "Las cifras cuentan solo los tickets de los departamentos que puedes ver.";
+
 /** Encabezado que solo existe en papel: el informe impreso tiene que decir qué es sin la pantalla alrededor. */
 function PrintHeading({ data }: { data: Summary }) {
   return (
@@ -311,6 +322,7 @@ function PrintHeading({ data }: { data: Summary }) {
           {fmtRange(data.range.from, data.range.to)} · comparado con{" "}
           {fmtRange(data.previousRange.from, data.previousRange.to)}
         </p>
+        {data.scoped && <p className="text-[11px] text-subtle">{SCOPE_NOTE}</p>}
       </div>
       <p className="text-right text-[10.5px] leading-snug text-faint">
         Generado el {fmtStamp(data.generatedAt)}
