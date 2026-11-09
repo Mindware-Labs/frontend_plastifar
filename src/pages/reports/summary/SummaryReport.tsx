@@ -12,13 +12,11 @@ import {
 } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import type { SummaryCurrencyTotal, SummaryReport as Summary } from "../../../api/reports";
+import type { SummaryReport as Summary } from "../../../api/reports";
 import { Board } from "../../dashboard/board";
-import { BarList, ComplianceColumns, Delta, Legend, VolumeColumns } from "./charts";
+import { BarList, Delta } from "./charts";
 import {
-  bucketLabel,
   daysBetween,
-  fmtAmount,
   fmtDec,
   fmtHours,
   fmtInt,
@@ -27,9 +25,7 @@ import {
   fmtStamp,
   pctChange,
   ppChange,
-  statusText,
 } from "./format";
-import { SERIES } from "./palette";
 import { buildTakeaways, title, type TakeawayTone } from "./takeaways";
 
 /* ========================================================================== *
@@ -167,57 +163,7 @@ export function SummaryReportView({ data }: { data: Summary }) {
         </dl>
       </section>
 
-      {/* 3. La tendencia. */}
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12 print:grid-cols-12 print:gap-3">
-        <Board
-          title="Entrada y salida"
-          hint={`Por ${data.granularity === "day" ? "día" : data.granularity === "week" ? "semana" : "mes"}`}
-          actions={
-            <Legend
-              items={[
-                { label: "Recibidos", color: SERIES.RECEIVED },
-                { label: "Resueltos", color: SERIES.RESOLVED },
-              ]}
-            />
-          }
-          className="report-block xl:col-span-7 print:col-span-7"
-          bodyClassName="overflow-visible"
-        >
-          <VolumeColumns data={data} />
-        </Board>
-        <Board
-          title="Resolución en plazo"
-          hint="De los creados en cada corte"
-          className="report-block xl:col-span-5 print:col-span-5"
-          bodyClassName="overflow-visible"
-        >
-          <ComplianceColumns data={data} />
-        </Board>
-      </div>
-
-      <details className="no-print group rounded-edge border border-line bg-white print:hidden">
-        <summary className="cursor-pointer select-none px-4 py-2.5 text-[12.5px] font-medium text-subtle outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-brand-red/25">
-          Ver la tendencia como tabla
-        </summary>
-        <div className="overflow-x-auto border-t border-line">
-          <Ledger
-            head={["Corte", "Recibidos", "Resueltos", "A tiempo", "Fuera de plazo", "En plazo"]}
-            numeric={[1, 2, 3, 4, 5]}
-            rows={data.trend.map((r) => [
-              bucketLabel(r.bucket, data.granularity),
-              fmtInt(r.created),
-              fmtInt(r.resolved),
-              fmtInt(r.resolutionMet),
-              fmtInt(r.resolutionBreached),
-              r.resolutionMet + r.resolutionBreached === 0
-                ? "—"
-                : fmtPct((100 * r.resolutionMet) / (r.resolutionMet + r.resolutionBreached)),
-            ])}
-          />
-        </div>
-      </details>
-
-      {/* 4. De qué trata lo que entra. */}
+      {/* 3. De qué trata lo que entra. */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 print:grid-cols-3 print:gap-3">
         <Board
           title="Por motivo"
@@ -234,7 +180,7 @@ export function SummaryReportView({ data }: { data: Summary }) {
         </Board>
       </div>
 
-      {/* 5. Dónde se atasca y quién carga la cola. */}
+      {/* 4. Dónde se atasca y quién carga la cola. */}
       <Board
         title="Departamentos"
         hint="Cumplimiento de los creados en el período · abiertos y vencidos, hoy"
@@ -329,7 +275,7 @@ export function SummaryReportView({ data }: { data: Summary }) {
           />
         </Board>
 
-        {/* 6. Excepciones: lo que hay que perseguir hoy. */}
+        {/* 5. Excepciones: lo que hay que perseguir hoy. */}
         <Board
           title="Vencidos más antiguos"
           hint="Abiertos hoy, ordenados por cuánto llevan fuera de plazo"
@@ -366,119 +312,6 @@ export function SummaryReportView({ data }: { data: Summary }) {
           />
         </Board>
       </div>
-
-      {/* 7. Calidad y formularios. */}
-      <section aria-label="Calidad y formularios" className="report-block">
-        <h2 className="mb-2 font-heading text-[10px] font-semibold uppercase tracking-[0.08em] text-faint">
-          Calidad y formularios del período
-        </h2>
-        <div className="grid grid-cols-1 overflow-hidden rounded-edge border border-line bg-white sm:grid-cols-2 xl:grid-cols-3 print:grid-cols-3">
-          <QualityCell
-            name="HCA"
-            value={data.quality.hca.opened}
-            unit="registradas"
-            delta={pctChange(data.quality.hca.opened, data.quality.hca.previousOpened)}
-            invert
-            lines={[
-              `${fmtInt(data.quality.hca.closed)} cerradas (antes ${fmtInt(data.quality.hca.previousClosed)})`,
-              data.quality.hca.averageClosureDays === null
-                ? "Ninguna cerrada en el período"
-                : `Cierre medio ${fmtDec(data.quality.hca.averageClosureDays)} días`,
-            ]}
-            alert={
-              data.quality.hca.overdueNow > 0
-                ? `${fmtInt(data.quality.hca.overdueNow)} vencidas de ${fmtInt(data.quality.hca.openNow)} abiertas hoy`
-                : undefined
-            }
-          />
-          <QualityCell
-            name="Reclamaciones"
-            value={data.quality.claims.registered}
-            unit="registradas"
-            delta={pctChange(
-              data.quality.claims.registered,
-              data.quality.claims.previousRegistered,
-            )}
-            invert
-            lines={[
-              `${fmtInt(data.quality.claims.closed)} cerradas · ${fmtInt(data.quality.claims.openNow)} abiertas hoy`,
-              data.quality.claims.satisfactionAnswered > 0
-                ? `Cliente satisfecho en ${fmtInt(data.quality.claims.satisfied)} de ${fmtInt(data.quality.claims.satisfactionAnswered)} cierres`
-                : "Sin cierres con respuesta de satisfacción",
-              amounts(data.quality.claims.amountByCurrency, "reclamado"),
-            ]}
-          />
-          <QualityCell
-            name="Discrepancias de carga"
-            value={data.quality.discrepancies.created}
-            unit="investigaciones"
-            delta={pctChange(
-              data.quality.discrepancies.created,
-              data.quality.discrepancies.previousCreated,
-            )}
-            invert
-            lines={[statuses(data.quality.discrepancies.byStatus)]}
-            alert={
-              data.quality.discrepancies.withSecurityFinding > 0
-                ? `${fmtInt(data.quality.discrepancies.withSecurityFinding)} con hallazgo de seguridad`
-                : undefined
-            }
-          />
-          <QualityCell
-            name="Retiros de mercancía"
-            value={data.quality.withdrawals.created}
-            unit="solicitudes"
-            delta={pctChange(
-              data.quality.withdrawals.created,
-              data.quality.withdrawals.previousCreated,
-            )}
-            invert
-            lines={[
-              statuses(data.quality.withdrawals.byStatus),
-              amounts(data.quality.withdrawals.valueByCurrency, "en mercancía"),
-            ]}
-          />
-          <QualityCell
-            name="Notas de crédito"
-            value={data.quality.credits.count}
-            unit="aprobadas"
-            delta={pctChange(data.quality.credits.count, data.quality.credits.previousCount)}
-            invert
-            lines={[amounts(data.quality.credits.byCurrency, "acreditado")]}
-          />
-          <QualityCell
-            name="Tareas independientes"
-            value={data.tasks.created}
-            unit="creadas"
-            neutral
-            delta={pctChange(data.tasks.created, data.tasks.previousCreated)}
-            lines={[
-              `${fmtInt(data.tasks.completed)} completadas en el período`,
-              `${fmtInt(data.tasks.completedLate)} de ellas después de su fecha`,
-            ]}
-            alert={
-              data.tasks.overdueNow > 0
-                ? `${fmtInt(data.tasks.overdueNow)} vencidas de ${fmtInt(data.tasks.openNow)} abiertas hoy`
-                : undefined
-            }
-          />
-        </div>
-      </section>
-
-      <footer className="report-block flex flex-col gap-1 border-t border-line pt-3 text-[11.5px] leading-relaxed text-faint">
-        <p>
-          Comparación contra {fmtRange(data.previousRange.from, data.previousRange.to)}, el período
-          anterior de la misma duración ({fmtInt(days)} días). Las variaciones en porcentaje se
-          omiten cuando la base anterior es menor de 5.
-        </p>
-        <p>
-          Tiempos en horas de reloj desde la creación; la resolución descuenta la espera del
-          cliente. «Hoy» es el estado al generar el informe ({fmtStamp(data.generatedAt)}).
-          {data.scoped
-            ? " Tickets y formularios cuentan solo los departamentos que puedes ver; HCA, notas de crédito y tareas cuentan todo."
-            : ""}
-        </p>
-      </footer>
     </article>
   );
 }
@@ -661,62 +494,6 @@ function Ledger({
   );
 }
 
-function QualityCell({
-  name,
-  value,
-  unit,
-  delta,
-  invert = false,
-  neutral = false,
-  lines,
-  alert,
-}: {
-  neutral?: boolean;
-  name: string;
-  value: number;
-  unit: string;
-  delta: number | null;
-  invert?: boolean;
-  lines: string[];
-  alert?: string;
-}) {
-  return (
-    <div className="flex min-w-0 flex-col gap-1.5 border-b border-r border-line-soft px-4 py-3.5 print:px-3 print:py-2.5">
-      <h3 className="font-heading text-[10px] font-semibold uppercase tracking-[0.08em] text-faint">
-        {name}
-      </h3>
-      <p className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1">
-        <span className="font-heading text-[22px] font-bold leading-none tracking-[-0.02em] tabular-nums text-ink print:text-[18px]">
-          {fmtInt(value)}
-        </span>
-        <span className="text-[12px] text-subtle">{unit}</span>
-        <Delta value={delta} unit="%" invert={invert} neutral={neutral} />
-      </p>
-      {lines.filter(Boolean).map((line) => (
-        <p key={line} className="text-[12px] leading-snug text-brand-gray">
-          {line}
-        </p>
-      ))}
-      {alert && (
-        <p className="flex items-center gap-1.5 text-[12px] font-medium text-brand-red-dark">
-          <AlertTriangle aria-hidden className="h-3.5 w-3.5 shrink-0" />
-          {alert}
-        </p>
-      )}
-    </div>
-  );
-}
-
-function amounts(rows: SummaryCurrencyTotal[], verb: string): string {
-  if (rows.length === 0) return "";
-  return rows.map((r) => fmtAmount(r.total, r.currency)).join(" + ") + ` ${verb}`;
-}
-
-function statuses(rows: { status: string; count: number }[]): string {
-  if (rows.length === 0) return "Sin registros en el período";
-  return rows.map((r) => `${fmtInt(r.count)} ${statusText(r.status).toLowerCase()}`).join(" · ");
-}
-
 /** Esqueleto con la misma repartición que el informe: al llegar, las cajas se llenan sin saltar. */
 export function SummarySkeleton() {
   const box = "plf-skeleton rounded-edge border border-line bg-fill";
@@ -724,10 +501,6 @@ export function SummarySkeleton() {
     <div aria-hidden className="flex flex-col gap-4">
       <div className={`h-[132px] ${box}`} />
       <div className={`h-[196px] ${box}`} />
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-        <div className={`h-[262px] xl:col-span-7 ${box}`} />
-        <div className={`h-[262px] xl:col-span-5 ${box}`} />
-      </div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className={`h-[220px] ${box}`} />
         <div className={`h-[220px] ${box}`} />

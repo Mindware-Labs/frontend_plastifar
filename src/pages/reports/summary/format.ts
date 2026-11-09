@@ -62,15 +62,6 @@ const dayMonthYear = new Intl.DateTimeFormat("es-DO", {
   month: "short",
   year: "numeric",
 });
-const monthYear = new Intl.DateTimeFormat("es-DO", {
-  month: "short",
-  year: "2-digit",
-});
-const longDate = new Intl.DateTimeFormat("es-DO", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-});
 const stamp = new Intl.DateTimeFormat("es-DO", {
   day: "numeric",
   month: "long",
@@ -96,34 +87,4 @@ export function fmtRange(from: string, to: string): string {
   return `${left} — ${dayMonthYear.format(b)}`;
 }
 
-export const fmtLongDate = (iso: string) => longDate.format(isoDay(iso));
 export const fmtStamp = (iso: string) => stamp.format(new Date(iso));
-
-/** Etiqueta de un corte de la tendencia según su granularidad. */
-export function bucketLabel(bucket: string, granularity: "day" | "week" | "month"): string {
-  const d = isoDay(bucket);
-  if (granularity === "month") return monthYear.format(d).replace(".", "");
-  return dayMonth.format(d).replace(".", "");
-}
-
-export function fmtAmount(total: number, currency: string): string {
-  return new Intl.NumberFormat("es-DO", {
-    style: "currency",
-    currency: currency === "USD" ? "USD" : "DOP",
-    maximumFractionDigits: 0,
-  }).format(total);
-}
-
-const STATUS_TEXT: Record<string, string> = {
-  EnInvestigacion: "En investigación",
-  Completada: "Completada",
-  Aprobada: "Aprobada",
-  Devuelta: "Devuelta",
-  Solicitado: "Solicitado",
-  Aprobado: "Aprobado",
-  Rechazado: "Rechazado",
-  Retirado: "Retirado",
-  Cancelado: "Cancelado",
-};
-
-export const statusText = (status: string) => STATUS_TEXT[status] ?? status;
