@@ -439,7 +439,7 @@ export function SedesPage() {
                     {/* 1. NOMBRE */}
                     <Td>
                       <div className="flex items-center gap-2.5">
-                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-zinc-200 bg-zinc-50 text-zinc-600">
+                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-line bg-zinc-50 text-subtle">
                           <Building className="h-3.5 w-3.5" />
                         </div>
                         <span className="font-medium text-[13px] text-ink">{sede.name}</span>

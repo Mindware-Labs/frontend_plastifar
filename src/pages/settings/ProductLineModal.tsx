@@ -169,7 +169,7 @@ export function ProductLineModal({ line, onClose, onSaved }: ProductLineModalPro
           <>
             <FormDivider title="Estado" tight />
 
-            <div className="rounded-lg border border-zinc-200/80 bg-zinc-50/50 p-2.5">
+            <div className="rounded-lg border border-line bg-zinc-50/50 p-2.5">
               <CheckboxField
                 label="Línea activa"
                 description="Si se desmarca, deja de ofrecerse en productos, tickets y hojas de corrección."

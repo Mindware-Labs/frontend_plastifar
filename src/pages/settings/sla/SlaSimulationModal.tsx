@@ -83,7 +83,7 @@ export function SlaSimulationModal({
         ref={panelRef}
         role="dialog"
         aria-modal="true"
-        className="pointer-events-auto fixed w-[min(100vw-2rem,320px)] overflow-hidden rounded-xl border border-zinc-200/90 bg-white shadow-[0_12px_36px_rgba(27,27,29,0.18)] transition-opacity duration-150"
+        className="pointer-events-auto fixed w-[min(100vw-2rem,320px)] overflow-hidden rounded-xl border border-line bg-white shadow-[0_12px_36px_rgba(27,27,29,0.18)] transition-opacity duration-150"
         style={{
           left: coords?.left ?? -9999,
           top: coords?.top ?? -9999,

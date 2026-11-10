@@ -215,7 +215,11 @@ export default function App() {
           />
           <Route
             path="/reportes/auditoria"
-            element={<Navigate to="/reportes?reporte=bitacora-completa" replace />}
+            element={
+              <PermissionRoute permission="audit.read">
+                <Navigate to="/reportes?reporte=bitacora-completa" replace />
+              </PermissionRoute>
+            }
           />
           <Route path="/reportes/:familia" element={<Navigate to="/reportes" replace />} />
         </Route>

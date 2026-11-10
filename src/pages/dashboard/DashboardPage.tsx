@@ -236,13 +236,18 @@ export function DashboardPage() {
    */
   const kpis: KpiItem[] = useMemo(() => {
     if (!quality || !clients) return [];
+    // El enlace lleva el MISMO rango que la cifra: sin el, el reporte abria con
+    // sus 30 dias por defecto y mostraba otro numero que el que se pulso.
+    const hcaReportLink = `/reportes?reporte=hca-por-periodo&desde=${range.from}&hasta=${range.to}`;
     const activeShare = clients.total === 0 ? 0 : clients.active / clients.total;
 
     return [
       {
         icon: ClipboardList,
-        label: "HCA abiertas",
-        to: "/reportes?reporte=hca-por-periodo",
+        // Las REGISTRADAS en la ventana, no las abiertas hoy: esa otra cifra
+        // vive en el tablero de operación como «HCA abiertas ahora».
+        label: "HCA registradas en el período",
+        to: hcaReportLink,
         value: formatInteger(quality.openedInRange),
         hint: "Contra el período anterior",
         delta: openedDelta,
@@ -253,8 +258,8 @@ export function DashboardPage() {
       },
       {
         icon: CheckCircle2,
-        label: "HCA cerradas",
-        to: "/reportes?reporte=hca-por-periodo",
+        label: "HCA cerradas en el período",
+        to: hcaReportLink,
         value: formatInteger(quality.closedInRange),
         hint: "Contra el período anterior",
         delta: closedDelta,
@@ -277,7 +282,7 @@ export function DashboardPage() {
       {
         icon: Clock,
         label: "Cierre promedio",
-        to: "/reportes?reporte=hca-por-periodo",
+        to: hcaReportLink,
         value:
           quality.averageClosureDays === null
             ? "Sin datos"
@@ -291,7 +296,7 @@ export function DashboardPage() {
         tone: quality.averageClosureDays === null ? "warn" : "neutral",
       },
     ];
-  }, [quality, clients, openedDelta, closedDelta, closureDelta]);
+  }, [quality, clients, openedDelta, closedDelta, closureDelta, range.from, range.to]);
 
   /**
    * Salud del periodo: cuanto de lo que se abrio quedo cerrado.
@@ -312,7 +317,7 @@ export function DashboardPage() {
         title="Dashboard de calidad"
         summary={
           quality && clients
-            ? `${formatInteger(quality.openedInRange)} HCA abiertas · ${formatInteger(quality.closedInRange)} cerradas · ${formatInteger(clients.active)} clientes activos`
+            ? `${formatInteger(quality.openedInRange)} HCA registradas · ${formatInteger(quality.closedInRange)} cerradas · ${formatInteger(clients.active)} clientes activos`
             : "Cargando métricas de calidad…"
         }
         action={
@@ -346,12 +351,12 @@ export function DashboardPage() {
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
               <Board
                 title="Tendencia del período"
-                hint="HCA abiertas y cerradas, mes a mes."
+                hint="HCA registradas y cerradas, mes a mes."
                 className="min-h-[320px] xl:col-span-8"
                 actions={
                   <SeriesLegend
                     items={[
-                      { label: "Abiertas", color: "var(--color-subtle)" },
+                      { label: "Registradas", color: "var(--color-subtle)" },
                       { label: "Cerradas", color: "var(--color-brand-green)" },
                     ]}
                   />
@@ -387,8 +392,8 @@ export function DashboardPage() {
                   <HealthGauge
                     fraction={closureRate}
                     goal={CLOSURE_GOAL}
-                    caption={`${formatInteger(quality.closedInRange)} cerradas de ${formatInteger(quality.openedInRange)} abiertas en la ventana.`}
-                    footnote={`La marca del arco es la meta: cerrar al menos ${formatPercent(CLOSURE_GOAL)} de lo que se abre.`}
+                    caption={`${formatInteger(quality.closedInRange)} cerradas de ${formatInteger(quality.openedInRange)} registradas en la ventana.`}
+                    footnote={`La marca del arco es la meta: cerrar al menos ${formatPercent(CLOSURE_GOAL)} de lo que se registra.`}
                   />
                 )}
               </Board>

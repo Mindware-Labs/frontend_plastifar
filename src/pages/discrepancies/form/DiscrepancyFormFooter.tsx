@@ -5,7 +5,7 @@ import { Button } from "../../../components/ui/Button";
 import type { ValidationItem } from "../../../lib/validationItems";
 import type { DiscrepancyStep } from "./useDiscrepancyDraft";
 
-const KBD_CLASS = "rounded border border-zinc-200 bg-zinc-100 px-1 py-0.5 text-[10px] font-mono text-zinc-500";
+const KBD_CLASS = "rounded border border-line bg-zinc-100 px-1 py-0.5 text-[10px] font-mono text-faint";
 
 interface DiscrepancyFormFooterProps {
   step: DiscrepancyStep;

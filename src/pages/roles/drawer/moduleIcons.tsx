@@ -17,7 +17,7 @@ import {
 
 /** Iconos alineados con PermissionCatalog.cs y la barra lateral. */
 const MODULE_ICON_META: Record<string, { Icon: LucideIcon; tone: string }> = {
-  todos: { Icon: LayoutGrid, tone: "text-zinc-500" },
+  todos: { Icon: LayoutGrid, tone: "text-faint" },
   Personal: { Icon: Users, tone: "text-blue-600" },
   "Departamentos y Sedes": { Icon: Building2, tone: "text-sky-600" },
   Clientes: { Icon: Building2, tone: "text-emerald-600" },
@@ -30,11 +30,11 @@ const MODULE_ICON_META: Record<string, { Icon: LucideIcon; tone: string }> = {
   Retiros: { Icon: PackageMinus, tone: "text-orange-600" },
   Tareas: { Icon: ListTodo, tone: "text-teal-600" },
   Reportes: { Icon: BarChart3, tone: "text-cyan-600" },
-  Configuración: { Icon: Settings, tone: "text-zinc-600" },
+  Configuración: { Icon: Settings, tone: "text-subtle" },
 };
 
 function moduleIconMeta(module: string) {
-  return MODULE_ICON_META[module] ?? { Icon: Layers, tone: "text-zinc-500" };
+  return MODULE_ICON_META[module] ?? { Icon: Layers, tone: "text-faint" };
 }
 
 export function ModuleTabIcon({ module, selected }: { module: string; selected: boolean }) {

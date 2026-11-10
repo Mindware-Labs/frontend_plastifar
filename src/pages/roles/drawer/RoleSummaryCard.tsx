@@ -21,12 +21,12 @@ export function RoleSummaryCard({
   onEditRole,
 }: RoleSummaryCardProps) {
   return (
-    <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-4">
+    <div className="rounded-xl border border-line bg-zinc-50/70 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           {isSystem ? (
             <Badge tone="neutral" className="gap-1 font-medium">
-              <Lock className="h-3 w-3 text-zinc-500" />
+              <Lock className="h-3 w-3 text-faint" />
               Rol del sistema
             </Badge>
           ) : (
@@ -43,7 +43,7 @@ export function RoleSummaryCard({
             <button
               type="button"
               onClick={() => onEditRole(role)}
-              className="ml-1 inline-flex items-center gap-1 rounded-edge text-[11.5px] font-medium text-zinc-500 outline-none transition-colors hover:text-zinc-900 focus-visible:ring-2 focus-visible:ring-brand-red/25 cursor-pointer"
+              className="ml-1 inline-flex items-center gap-1 rounded-edge text-[11.5px] font-medium text-faint outline-none transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-brand-red/25 cursor-pointer"
             >
               <Pencil className="h-3 w-3" />
               <span>Renombrar</span>
@@ -51,10 +51,10 @@ export function RoleSummaryCard({
           )}
         </div>
 
-        <div className="text-[12px] tabular-nums font-medium text-zinc-600">
-          <span className="font-semibold text-zinc-900">{grantedCount}</span> de{" "}
-          <span className="text-zinc-500">{totalCatalogCount}</span> permisos (
-          <span className="font-semibold text-zinc-800">{coveragePercent}%</span>)
+        <div className="text-[12px] tabular-nums font-medium text-subtle">
+          <span className="font-semibold text-ink">{grantedCount}</span> de{" "}
+          <span className="text-faint">{totalCatalogCount}</span> permisos (
+          <span className="font-semibold text-ink">{coveragePercent}%</span>)
         </div>
       </div>
 
@@ -67,7 +67,7 @@ export function RoleSummaryCard({
       </div>
 
       {isSystem && (
-        <p className="mt-2.5 text-[11.5px] leading-relaxed text-zinc-500">
+        <p className="mt-2.5 text-[11.5px] leading-relaxed text-faint">
           Los roles del sistema son esenciales para la operación y seguridad de Plastifar.
           Sus permisos están protegidos contra edición directa.
         </p>

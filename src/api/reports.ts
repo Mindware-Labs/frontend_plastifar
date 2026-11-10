@@ -72,6 +72,86 @@ export interface VerdictsReport {
   byTopic: { id: number | null; name: string; resolved: number; verdicts: VerdictCount[] }[];
 }
 
+/** Un plazo del resumen: cumplidos, vencidos y pendientes de la cohorte creada en el período. */
+export interface SummaryDeadline {
+  met: number;
+  breached: number;
+  pending: number;
+  /** Null cuando ningún ticket lo cumplió ni lo venció todavía. */
+  compliance: number | null;
+  averageHours: number | null;
+}
+
+/**
+ * `GET /api/reports/summary`: el resumen del período para supervisión, contra el
+ * período inmediatamente anterior de la misma duración. Todo sale de tickets y
+ * aplica el alcance de la bandeja (`scoped`).
+ */
+export interface SummaryReport {
+  range: { from: string; to: string };
+  previousRange: { from: string; to: string };
+  generatedAt: string;
+  scoped: boolean;
+  tickets: {
+    created: number;
+    previousCreated: number;
+    resolved: number;
+    previousResolved: number;
+    cancelled: number;
+    reopened: number;
+    previousReopened: number;
+    activeClients: number;
+    unassignedInPeriod: number;
+    /** Creados en el período que incumplieron 1.ª respuesta o resolución (reglas de /sla). */
+    slaMissed: number;
+    previousSlaMissed: number;
+    /** Creados en el período que seguían sin resolver al cerrarse el período. */
+    pendingAtEnd: number;
+    previousPendingAtEnd: number;
+  };
+  sla: {
+    firstResponse: SummaryDeadline;
+    resolution: SummaryDeadline;
+    previous: { firstResponse: SummaryDeadline; resolution: SummaryDeadline };
+    waitingHours: number;
+  };
+  byChannel: { name: string; count: number; previous: number }[];
+  byPriority: { name: string; count: number; previous: number }[];
+  /** Todos los motivos de la cohorte, de mayor a menor. */
+  byTopic: { id: number | null; name: string; count: number; previous: number }[];
+  byDepartment: {
+    id: number | null;
+    name: string;
+    tickets: number;
+    resolutionCompliance: number | null;
+    firstResponseCompliance: number | null;
+    averageResolutionHours: number | null;
+    openNow: number;
+    overdueNow: number;
+  }[];
+  byAgent: {
+    id: number;
+    name: string;
+    tickets: number;
+    resolved: number;
+    resolutionCompliance: number | null;
+    resolutionBreached: number;
+    averageResolutionHours: number | null;
+    openNow: number;
+    overdueNow: number;
+  }[];
+  topClients: { id: number; name: string; tickets: number; claims: number; share: number }[];
+  oldestOverdue: {
+    id: number;
+    number: string;
+    subject: string;
+    priority: string;
+    client: string | null;
+    agent: string | null;
+    overdueHours: number;
+  }[];
+}
+
 /** Lo que acota un reporte de Calidad ademas del rango de fechas. */
 export interface QualityFilters {
   clientId?: number;
@@ -175,6 +255,10 @@ export interface ExportFilters extends QualityFilters, ClientsFilters {
 }
 
 export const reportsApi = {
+  /** Resumen del período para supervisión (`/api/reports/summary`). */
+  summary: (from: string, to: string) =>
+    apiRequest<SummaryReport>(`/api/reports/summary${toQuery({ from, to })}`),
+
   quality: (from: string, to: string, filters: QualityFilters = {}) =>
     apiRequest<QualityReport>(`/api/reports/quality${toQuery({ from, to, ...filters })}`),
 

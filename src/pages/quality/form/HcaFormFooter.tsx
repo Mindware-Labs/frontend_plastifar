@@ -30,7 +30,7 @@ export function HcaFormFooter(props: HcaFormFooterProps) {
         Paso {step} de 4
         {step === 4 && (
           <span className="hidden sm:inline ml-2">
-            · <kbd className="rounded border border-zinc-200 bg-zinc-100 px-1 py-0.5 text-[10px] font-mono">Ctrl+Enter</kbd>{" "}
+            · <kbd className="rounded border border-line bg-zinc-100 px-1 py-0.5 text-[10px] font-mono">Ctrl+Enter</kbd>{" "}
             guardar
           </span>
         )}

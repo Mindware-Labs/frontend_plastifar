@@ -1,4 +1,4 @@
-import { BarChart3, Download, Lock, ShieldAlert, SlidersHorizontal } from "lucide-react";
+import { BarChart3, Download, FileDown, Lock, ShieldAlert, SlidersHorizontal } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { ApiError } from "../../api/client";
@@ -11,6 +11,7 @@ import {
   type ClientsReport,
   type QualityReport,
   type SlaReport,
+  type SummaryReport,
   type VerdictsReport,
 } from "../../api/reports";
 import { ModuleHeader } from "../../components/app/ModuleHeader";
@@ -19,21 +20,25 @@ import { Button } from "../../components/ui/Button";
 import { Drawer } from "../../components/ui/Drawer";
 import { ErrorRetry } from "../../components/ui/ErrorRetry";
 import { Pagination } from "../../components/ui/Pagination";
+import { SegmentedFilter } from "../../components/ui/SegmentedFilter";
 import { usePermissions } from "../../hooks/usePermissions";
 import { REPORT_CATALOG, type ReportDefinition } from "../../types/reports";
 import type { ProductLine } from "../../types/settings";
 import { ReportFilters, type ReferenceData, type ReportCriteria } from "./ReportFilters";
 import { AuditSliceResult, ClientsResult, QualityResult, SlaResult, VerdictsResult } from "./results";
-import { defaultRange } from "./useDateRange";
+import { defaultRange, localIso, maxToFor } from "./useDateRange";
+import { SummaryReportView, SummarySkeleton } from "./summary/SummaryReport";
+import { SummaryPrintStyles } from "./summary/SummaryPrintStyles";
 
 /**
  * Generador de reportes.
  *
  * El recorrido es: pantalla vacia -> Generar reporte -> panel con el reporte y
  * sus criterios -> tarjetas de cifras y tabla de detalle. Nada se consulta al
- * entrar. La pantalla no adivina que reporte queria nadie, y no gasta dos
- * consultas agregadas en SQL para pintar algo que probablemente no era lo que
- * se venia a buscar.
+ * entrar: el panel llega con el resumen del periodo ya elegido
+ * (`DEFAULT_REPORT`), pero no se calcula hasta que alguien lo pide, y no se
+ * gastan consultas agregadas en SQL para pintar algo que quiza no era lo que se
+ * venia a buscar.
  *
  * Reemplaza las siete secciones que colgaban del menu. Cuatro de aquellas
  * —Operacion, SLA, Productividad y Volumen— no tenian un solo dato: eran el
@@ -41,14 +46,48 @@ import { defaultRange } from "./useDateRange";
  * terminando en una pared. Aqui lo bloqueado sigue visible en el selector, con
  * su motivo, pero deja de ocupar navegacion.
  *
- * El reporte generado viaja en `?reporte=`: es algo que la gente se pasa por
- * chat, y sin eso el enlace abria siempre la pantalla vacia.
+ * El reporte generado viaja en `?reporte=` y su periodo en `?desde=` y
+ * `?hasta=`: es algo que la gente se pasa por chat, y sin el rango el enlace
+ * abria con los 30 dias por defecto y mostraba otra cifra que la compartida.
  */
 
-const DEFAULT_REPORT = "hca-por-periodo";
+const DEFAULT_REPORT = "resumen-periodo";
+const SUMMARY_REPORT = "resumen-periodo";
 
-function emptyCriteria(): ReportCriteria {
-  const range = defaultRange();
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** El rango de la direccion, si es un rango que el servidor aceptaria. */
+function rangeFromUrl(params: URLSearchParams): { from: string; to: string } | undefined {
+  const from = params.get("desde");
+  const to = params.get("hasta");
+  if (!from || !to || !ISO_DAY.test(from) || !ISO_DAY.test(to)) return undefined;
+  if (to < from || to > maxToFor(from)) return undefined;
+  return { from, to };
+}
+
+/** Atajos del resumen: los cortes que una supervisora pide de verdad. */
+const PRESETS = [
+  { key: "7", label: "7 días", days: 7 },
+  { key: "30", label: "30 días", days: 30 },
+  { key: "90", label: "Trimestre", days: 90 },
+  { key: "182", label: "Semestre", days: 182 },
+] as const;
+
+function presetRange(days: number) {
+  const to = new Date();
+  to.setHours(12, 0, 0, 0);
+  const from = new Date(to);
+  from.setDate(from.getDate() - (days - 1));
+  return { from: localIso(from), to: localIso(to) };
+}
+
+/**
+ * Criterios en reposo. El resumen arranca en el atajo «30 días» (30 dias
+ * contando hoy) para que el atajo salga marcado; el resto de reportes conserva
+ * `defaultRange()`, que es su rango de siempre.
+ */
+function emptyCriteria(report: ReportDefinition, urlRange?: { from: string; to: string }): ReportCriteria {
+  const range = urlRange ?? (report.id === SUMMARY_REPORT ? presetRange(30) : defaultRange());
   return {
     from: range.from,
     to: range.to,
@@ -71,11 +110,23 @@ type Payload =
   | { kind: "clients"; data: ClientsReport }
   | { kind: "sla"; data: SlaReport }
   | { kind: "verdicts"; data: VerdictsReport }
-  | { kind: "audit"; data: AuditReport | AuditSliceReport };
+  | { kind: "audit"; data: AuditReport | AuditSliceReport }
+  | { kind: "summary"; data: SummaryReport };
 
-function findReport(id: string | null): ReportDefinition {
+/**
+ * La familia Auditoría pide `audit.read` además de `reports.read`: la bitácora
+ * expone IP y navegador de cada acceso. Sin ese permiso sus cuatro reportes no
+ * se ofrecen, ni por el selector ni por un enlace `?reporte=` guardado.
+ */
+function isAllowed(entry: ReportDefinition, canAudit: boolean): boolean {
+  return entry.family !== "auditoria" || canAudit;
+}
+
+function findReport(id: string | null, canAudit: boolean): ReportDefinition {
   return (
-    REPORT_CATALOG.find((entry) => entry.id === id && entry.blockedBy === null) ??
+    REPORT_CATALOG.find(
+      (entry) => entry.id === id && entry.blockedBy === null && isAllowed(entry, canAudit),
+    ) ??
     REPORT_CATALOG.find((entry) => entry.id === DEFAULT_REPORT)!
   );
 }
@@ -95,13 +146,14 @@ export function ReportsPage() {
   const { can } = usePermissions();
   const [searchParams, setSearchParams] = useSearchParams();
   const canRead = can("reports.read");
+  const canAudit = can("audit.read");
 
   // Un `?reporte=` en la direccion abre ya generado; sin el, la pantalla arranca
   // vacia. Es la diferencia entre entrar al modulo y abrir un enlace compartido.
   const linked = searchParams.get("reporte");
 
-  const [report, setReport] = useState<ReportDefinition>(() => findReport(linked));
-  const [criteria, setCriteria] = useState<ReportCriteria>(emptyCriteria);
+  const [report, setReport] = useState<ReportDefinition>(() => findReport(linked, canAudit));
+  const [criteria, setCriteria] = useState<ReportCriteria>(() => emptyCriteria(report, rangeFromUrl(searchParams)));
   const [isPanelOpen, setPanelOpen] = useState(false);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
@@ -142,6 +194,11 @@ export function ReportsPage() {
       setHasRun(true);
 
       const run = (): Promise<Payload> => {
+        if (target.family === "resumen") {
+          return reportsApi
+            .summary(values.from, values.to)
+            .then((data) => ({ kind: "summary", data }) as Payload);
+        }
         // Vive en la familia Calidad pero agrega tickets, no HCA.
         if (target.id === "veredictos-por-motivo") {
           return reportsApi
@@ -209,18 +266,62 @@ export function ReportsPage() {
   // Solo al abrir un enlace que ya trae reporte. Entrar al modulo sin `?reporte=`
   // deja la pantalla vacia, que es el primer paso del recorrido.
   useEffect(() => {
-    if (canRead && linked !== null) generate(findReport(linked), emptyCriteria(), 1, 25);
+    if (canRead && linked !== null) {
+      const target = findReport(linked, canAudit);
+      generate(target, emptyCriteria(target, rangeFromUrl(searchParams)), 1, 25);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [canRead]);
+
+  /** Escribe en la direccion lo que se esta viendo: reporte y, si lo usa, su rango. */
+  function syncUrl(target: ReportDefinition, values: ReportCriteria) {
+    const next = new URLSearchParams(searchParams);
+    next.set("reporte", target.id);
+    if (target.filters.includes("range")) {
+      next.set("desde", values.from);
+      next.set("hasta", values.to);
+    } else {
+      next.delete("desde");
+      next.delete("hasta");
+    }
+    setSearchParams(next, { replace: true });
+  }
 
   function applyFromPanel() {
     setPanelOpen(false);
     setPage(1);
-    const next = new URLSearchParams(searchParams);
-    next.set("reporte", report.id);
-    setSearchParams(next, { replace: true });
+    syncUrl(report, criteria);
     generate(report, criteria, 1, pageSize);
   }
+
+  /** Abre el resumen con un rango dado, sin pasar por el panel. */
+  function openSummary(range: { from: string; to: string }) {
+    const target = findReport(SUMMARY_REPORT, canAudit);
+    const values = emptyCriteria(target, range);
+    setReport(target);
+    setCriteria(values);
+    setPage(1);
+    syncUrl(target, values);
+    generate(target, values, 1, pageSize);
+  }
+
+  const isSummary = report.family === "resumen";
+  const summaryData = payload?.kind === "summary" ? payload.data : null;
+  const activePreset =
+    PRESETS.find((p) => {
+      const r = presetRange(p.days);
+      return r.from === criteria.from && r.to === criteria.to;
+    })?.key ?? "";
+
+  // El nombre de la pestaña es el que el navegador propone al guardar el PDF.
+  useEffect(() => {
+    if (!summaryData) return;
+    const previous = document.title;
+    document.title = `Resumen del período ${summaryData.range.from} a ${summaryData.range.to} · Plastifar`;
+    return () => {
+      document.title = previous;
+    };
+  }, [summaryData]);
 
   function changePage(next: number) {
     setPage(next);
@@ -287,122 +388,183 @@ export function ReportsPage() {
     );
   }
 
-  const available = REPORT_CATALOG.filter((entry) => entry.blockedBy === null).length;
-  const blocked = REPORT_CATALOG.length - available;
+  const offered = REPORT_CATALOG.filter((entry) => isAllowed(entry, canAudit));
+  const available = offered.filter((entry) => entry.blockedBy === null).length;
+  const blocked = offered.length - available;
+
+  /* En la cabecera va a su ancho natural: estirado dentro de un hueco
+     estrecho partia «30 días» en dos lineas. */
+  const presetFilter = (fullWidth: boolean) => (
+    <SegmentedFilter
+      aria-label="Período del resumen"
+      items={PRESETS.map((p) => ({ key: p.key, label: p.label }))}
+      value={activePreset}
+      onChange={(key) => openSummary(presetRange(PRESETS.find((p) => p.key === key)!.days))}
+      fullWidth={fullWidth}
+      className="whitespace-nowrap"
+    />
+  );
+
+  const reportActions = (
+    <>
+      <Button size="sm" variant="secondary" onClick={() => setPanelOpen(true)}>
+        <SlidersHorizontal className="h-[15px] w-[15px]" />
+        Cambiar criterios
+      </Button>
+      {summaryData && (
+        <Button
+          size="sm"
+          onClick={() => window.print()}
+          title="Abre la hoja de impresión en A4: elige «Guardar como PDF»"
+        >
+          <FileDown className="h-[15px] w-[15px]" />
+          Descargar PDF
+        </Button>
+      )}
+      {payload !== null && !isSummary && (
+        <Button size="sm" variant="ghost" onClick={() => void exportCsv()} isLoading={isExporting}>
+          <Download className="h-[15px] w-[15px]" />
+          {isExporting ? "Exportando…" : "Exportar CSV"}
+        </Button>
+      )}
+    </>
+  );
 
   return (
-    <div>
-      <ModuleHeader
-        title={hasRun ? report.name : "Reportes"}
-        summary={
-          hasRun
-            ? report.filters.includes("range")
-              ? rangeLabel(criteria.from, criteria.to)
-              : report.family
-            : `${available} reportes disponibles · ${blocked} esperando la Bandeja de tickets`
-        }
-        action={
-          hasRun ? (
-            <div className="flex items-center gap-2">
-              <Button size="sm" variant="secondary" onClick={() => setPanelOpen(true)}>
+    <div data-report-root className="flex min-h-0 flex-1 flex-col">
+      {/* En papel el informe trae su propio encabezado: el de la pantalla, con
+          sus botones, no se imprime. */}
+      <div className="no-print print:hidden">
+        <ModuleHeader
+          title={hasRun ? report.name : "Reportes"}
+          summary={
+            <span className="hidden sm:inline">
+              {hasRun
+                ? report.filters.includes("range")
+                  ? rangeLabel(criteria.from, criteria.to)
+                  : report.family
+                : `${available} reportes disponibles · ${blocked} esperando la Bandeja de tickets`}
+            </span>
+          }
+          action={
+            hasRun ? (
+              /* La cabecera mide 56 px y no envuelve: bajo `md` los controles
+                 viven en la barra de herramientas del contenido. */
+              <div className="hidden items-center justify-end gap-2 md:flex">
+                {isSummary && <div className="hidden lg:block">{presetFilter(false)}</div>}
+                {reportActions}
+              </div>
+            ) : (
+              <Button size="sm" onClick={() => setPanelOpen(true)}>
                 <SlidersHorizontal className="h-[15px] w-[15px]" />
-                Cambiar criterios
+                Generar reporte
               </Button>
-              {payload !== null && (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => void exportCsv()}
-                  isLoading={isExporting}
-                >
-                  <Download className="h-[15px] w-[15px]" />
-                  {isExporting ? "Exportando…" : "Exportar CSV"}
-                </Button>
-              )}
-            </div>
-          ) : (
-            <Button size="sm" onClick={() => setPanelOpen(true)}>
-              <SlidersHorizontal className="h-[15px] w-[15px]" />
-              Generar reporte
-            </Button>
-          )
-        }
-      />
+            )
+          }
+        />
+      </div>
 
       {/* Paso 1: la pantalla vacia. No es un hueco por falta de datos, es el
           punto de partida, y por eso dice que hacer en vez de disculparse. */}
-      {!hasRun && (
-        /* El punto de partida tambien es una superficie. Era lo unico del panel
-           que quedaba como texto suelto sobre el lienzo gris, y sobre un fondo
-           tintado un bloque sin superficie no se lee como «vacio a proposito»
-           sino como «algo no cargo». */
-        <div className="flex flex-col items-center justify-center gap-4 rounded-card border border-line bg-white px-6 py-20 text-center shadow-card">
-          <span
-            aria-hidden
-            className="flex h-12 w-12 items-center justify-center rounded-inset bg-fill text-faint"
-          >
-            <BarChart3 className="h-5 w-5" />
-          </span>
-          <div>
-            <h2 className="font-heading text-[18px] font-semibold tracking-[-0.015em] text-ink">
-              Todavía no has generado ningún reporte
-            </h2>
-            <p className="mx-auto mt-1.5 max-w-[54ch] text-[13.5px] leading-relaxed text-subtle">
-              Elige cuál quieres y con qué criterios —período, cliente, territorio, vendedor— y el
-              panel lo calcula sobre los datos de hoy.
+      {/* El scroll vive aca: AppLayout pone `overflow-hidden` en `main` y cada
+          pantalla declara su propia zona. El resumen es mas alto que la ventana. */}
+      <div className="-mx-1 flex min-h-0 flex-1 flex-col overflow-y-auto px-1 pb-8 print:block print:overflow-visible print:p-0">
+        {hasRun && (
+          <div className="no-print mb-3 flex flex-col gap-2 lg:hidden print:hidden">
+            <p className="text-[12px] text-subtle sm:hidden">
+              {report.filters.includes("range") ? rangeLabel(criteria.from, criteria.to) : report.family}
+            </p>
+            {isSummary && presetFilter(true)}
+            <div className="flex flex-wrap gap-2 md:hidden">{reportActions}</div>
+          </div>
+        )}
+        {!hasRun && (
+          /* El punto de partida tambien es una superficie. Era lo unico del panel
+             que quedaba como texto suelto sobre el lienzo gris, y sobre un fondo
+             tintado un bloque sin superficie no se lee como «vacio a proposito»
+             sino como «algo no cargo». */
+          <div className="flex flex-col items-center justify-center gap-4 rounded-card border border-line bg-white px-6 py-20 text-center shadow-card">
+            <span
+              aria-hidden
+              className="flex h-12 w-12 items-center justify-center rounded-inset bg-fill text-faint"
+            >
+              <BarChart3 className="h-5 w-5" />
+            </span>
+            <div>
+              <h2 className="font-heading text-[18px] font-semibold tracking-[-0.015em] text-ink">
+                Todavía no has generado ningún reporte
+              </h2>
+              <p className="mx-auto mt-1.5 max-w-[54ch] text-[13.5px] leading-relaxed text-subtle">
+                Elige cuál quieres y con qué criterios —período, cliente, territorio, vendedor— y el
+                panel lo calcula sobre los datos de hoy.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <Button onClick={() => openSummary(presetRange(30))}>Ver el resumen de los últimos 30 días</Button>
+              <Button variant="secondary" onClick={() => setPanelOpen(true)}>
+                Elegir otro reporte
+              </Button>
+            </div>
+            <p className="flex items-center gap-1.5 text-[12px] text-faint">
+              <Lock aria-hidden className="h-3.5 w-3.5" />
+              {available} disponibles · {blocked} esperando la Bandeja de tickets
             </p>
           </div>
-          <Button onClick={() => setPanelOpen(true)}>Generar reporte</Button>
-          <p className="flex items-center gap-1.5 text-[12px] text-faint">
-            <Lock aria-hidden className="h-3.5 w-3.5" />
-            {available} disponibles · {blocked} esperando la Bandeja de tickets
-          </p>
-        </div>
-      )}
+        )}
 
-      {hasRun && (
-        <>
-          {payload === null && error === null && (
-            <div aria-hidden className="h-[220px] animate-pulse rounded-edge bg-fill" />
-          )}
-          {payload === null && error !== null && (
-            <ErrorRetry onRetry={() => generate(report, criteria, page, pageSize)}>{error}</ErrorRetry>
-          )}
+        {hasRun && (
+          <>
+            {payload === null && error === null &&
+              (isSummary ? (
+                <SummarySkeleton />
+              ) : (
+                <div aria-hidden className="h-[220px] animate-pulse rounded-edge bg-fill" />
+              ))}
+            {payload === null && error !== null && (
+              <ErrorRetry onRetry={() => generate(report, criteria, page, pageSize)}>{error}</ErrorRetry>
+            )}
 
-          <div className={isGenerating ? "opacity-60" : ""}>
-            {payload?.kind === "quality" && (
-              <QualityResult report={report} data={payload.data} criteria={criteria} />
-            )}
-            {payload?.kind === "clients" && <ClientsResult report={report} data={payload.data} />}
-            {payload?.kind === "sla" && (
-              <SlaResult report={report} data={payload.data} criteria={criteria} />
-            )}
-            {payload?.kind === "verdicts" && (
-              <VerdictsResult report={report} data={payload.data} criteria={criteria} />
-            )}
-            {payload?.kind === "audit" && (
-              <>
-                <AuditSliceResult report={report} data={payload.data} criteria={criteria} />
-                {payload.data.total > 0 && (
-                  <div className="mt-3">
-                    <Pagination
-                      loading={isGenerating}
-                      page={payload.data.page}
-                      pageSize={payload.data.pageSize}
-                      total={payload.data.total}
-                      totalPages={payload.data.totalPages}
-                      onPageChange={changePage}
-                      onPageSizeChange={changePageSize}
-                      noun="entradas"
-                      nounSingular="entrada"
-                    />
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-        </>
-      )}
+            <div className={isGenerating ? "opacity-60" : ""}>
+              {payload?.kind === "summary" && (
+                <>
+                  <SummaryPrintStyles from={payload.data.range.from} to={payload.data.range.to} />
+                  <SummaryReportView data={payload.data} />
+                </>
+              )}
+              {payload?.kind === "quality" && (
+                <QualityResult report={report} data={payload.data} criteria={criteria} />
+              )}
+              {payload?.kind === "clients" && <ClientsResult report={report} data={payload.data} />}
+              {payload?.kind === "sla" && (
+                <SlaResult report={report} data={payload.data} criteria={criteria} />
+              )}
+              {payload?.kind === "verdicts" && (
+                <VerdictsResult report={report} data={payload.data} criteria={criteria} />
+              )}
+              {payload?.kind === "audit" && (
+                <>
+                  <AuditSliceResult report={report} data={payload.data} criteria={criteria} />
+                  {payload.data.total > 0 && (
+                    <div className="mt-3">
+                      <Pagination
+                        loading={isGenerating}
+                        page={payload.data.page}
+                        pageSize={payload.data.pageSize}
+                        total={payload.data.total}
+                        totalPages={payload.data.totalPages}
+                        onPageChange={changePage}
+                        onPageSizeChange={changePageSize}
+                        noun="entradas"
+                        nounSingular="entrada"
+                      />
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          </>
+        )}
+      </div>
 
       {isPanelOpen && (
         <Drawer
@@ -412,7 +574,7 @@ export function ReportsPage() {
           animated
           footer={
             <>
-              <Button variant="secondary" onClick={() => setCriteria(emptyCriteria())}>
+              <Button variant="secondary" onClick={() => setCriteria(emptyCriteria(report))}>
                 Limpiar
               </Button>
               <Button onClick={applyFromPanel} isLoading={isGenerating}>
@@ -423,12 +585,14 @@ export function ReportsPage() {
         >
           <ReportFilters
             report={report}
+            canAudit={canAudit}
             onSelectReport={(id) => {
               // Cambiar de reporte limpia los criterios: los del anterior podian
               // no existir siquiera en el nuevo, y arrastrar un territorio a un
               // reporte de HCA no acota nada pero deja creer que si.
-              setReport(findReport(id));
-              setCriteria(emptyCriteria());
+              const next = findReport(id, canAudit);
+              setReport(next);
+              setCriteria(emptyCriteria(next));
             }}
             criteria={criteria}
             onChange={setCriteria}

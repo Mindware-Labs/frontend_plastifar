@@ -36,7 +36,7 @@ export const PRIORITY_OPTIONS = [
   {
     value: "Baja",
     label: "Baja",
-    icon: <Flag className="h-3.5 w-3.5 text-zinc-400 shrink-0" />,
+    icon: <Flag className="h-3.5 w-3.5 text-faint shrink-0" />,
   },
 ];
 
@@ -59,7 +59,7 @@ export const TIME_UNIT_OPTIONS: { value: SlaTimeUnit; label: string; icon: React
   {
     value: "minutos",
     label: "Minutos",
-    icon: <Timer className="h-3.5 w-3.5 text-zinc-500 shrink-0" />,
+    icon: <Timer className="h-3.5 w-3.5 text-faint shrink-0" />,
   },
   {
     value: "horas",

@@ -41,14 +41,14 @@ export function IdentificationStep(props: IdentificationStepProps) {
 
   return (
     <div className="flex flex-col gap-5 animate-plf-fade max-w-4xl mx-auto w-full">
-      <div className="overflow-hidden rounded-xl border border-zinc-200/90 bg-white shadow-2xs">
-        <div className="grid grid-cols-1 lg:grid-cols-[auto_1fr_1fr] border-b border-zinc-100">
-          <div className="flex flex-col items-center justify-center gap-1 border-b lg:border-b-0 lg:border-r border-zinc-100 px-5 py-4 bg-zinc-50/50">
+      <div className="overflow-hidden rounded-xl border border-line bg-white shadow-2xs">
+        <div className="grid grid-cols-1 lg:grid-cols-[auto_1fr_1fr] border-b border-line-soft">
+          <div className="flex flex-col items-center justify-center gap-1 border-b lg:border-b-0 lg:border-r border-line-soft px-5 py-4 bg-zinc-50/50">
             <Logo height={26} />
-            <span className="font-heading text-lg font-bold tracking-wide text-zinc-900">HCA</span>
-            <span className="text-[10px] uppercase text-zinc-500 text-center">Hecho, Causa y Acción</span>
+            <span className="font-heading text-lg font-bold tracking-wide text-ink">HCA</span>
+            <span className="text-[10px] uppercase text-faint text-center">Hecho, Causa y Acción</span>
           </div>
-          <div className="grid grid-rows-3 divide-y divide-zinc-100 border-b lg:border-b-0 lg:border-r border-zinc-100">
+          <div className="grid grid-rows-3 divide-y divide-line-soft border-b lg:border-b-0 lg:border-r border-line-soft">
             <HeaderField label="Código" value={sheet ? sheet.number : "Se asigna al guardar"} mono />
             <Controller
               name="detectedAt"
@@ -70,12 +70,12 @@ export function IdentificationStep(props: IdentificationStepProps) {
             />
             <div className="px-3 py-2.5 flex flex-col justify-center">
               <span className="text-[10px] font-heading font-bold uppercase tracking-wider text-faint">Elaborado por</span>
-              <span className="text-sm font-medium text-zinc-800 mt-0.5 truncate" title={props.elaboradoLabel}>
+              <span className="text-sm font-medium text-ink mt-0.5 truncate" title={props.elaboradoLabel}>
                 {props.elaboradoLabel}
               </span>
             </div>
           </div>
-          <div className="grid grid-rows-3 divide-y divide-zinc-100">
+          <div className="grid grid-rows-3 divide-y divide-line-soft">
             <div className="px-3 py-2">
               <Controller
                 name="productId"
@@ -221,7 +221,7 @@ function HeaderField({ label, value, mono }: { label: string; value: string; mon
   return (
     <div className="px-3 py-2.5 flex flex-col justify-center min-h-[52px]">
       <span className="text-[10px] font-heading font-bold uppercase tracking-wider text-faint">{label}</span>
-      <span className={`text-sm font-medium text-zinc-800 mt-0.5 truncate ${mono ? "font-mono" : ""}`} title={value}>
+      <span className={`text-sm font-medium text-ink mt-0.5 truncate ${mono ? "font-mono" : ""}`} title={value}>
         {value}
       </span>
     </div>

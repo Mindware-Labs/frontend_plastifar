@@ -322,7 +322,7 @@ export function DiscrepancyFormModal({
 
   if (inline) {
     return (
-      <div ref={panelRef} className="rounded-xl border border-zinc-200 bg-white shadow-2xs overflow-hidden">
+      <div ref={panelRef} className="rounded-xl border border-line bg-white shadow-2xs overflow-hidden">
         <DiscrepancyInlineHeader
           step={step}
           title={title ?? "Investigación de Discrepancia de Cargas"}
@@ -331,7 +331,7 @@ export function DiscrepancyFormModal({
           clientName={ticket.clientName}
           onBack={requestClose}
         />
-        <div className="border-b border-zinc-100 bg-white py-3 px-4 sm:px-6">{stepper}</div>
+        <div className="border-b border-line-soft bg-white py-3 px-4 sm:px-6">{stepper}</div>
         <div className="p-4 sm:p-6">
           {formElement((content) =>
             step === 1 ? (
@@ -343,7 +343,7 @@ export function DiscrepancyFormModal({
             ),
           )}
         </div>
-        <div className="border-t border-zinc-200/80 bg-zinc-50/70 px-5 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="border-t border-line bg-zinc-50/70 px-5 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
           {footer}
         </div>
         {dialogs}
@@ -366,7 +366,7 @@ export function DiscrepancyFormModal({
         onRequestClose={requestClose}
         footer={<div className="flex w-full items-center justify-between gap-3">{footer}</div>}
       >
-        <div className="mb-4 -mt-2 border-b border-zinc-100 pb-3">{stepper}</div>
+        <div className="mb-4 -mt-2 border-b border-line-soft pb-3">{stepper}</div>
         {formElement((content) => (step === 2 ? <div className="-mt-2">{content}</div> : content))}
       </Modal>
       {dialogs}

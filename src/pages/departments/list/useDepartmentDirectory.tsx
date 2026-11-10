@@ -62,7 +62,7 @@ export function useDepartmentDirectory() {
       {
         value: "todas",
         label: "Todas las sedes",
-        icon: <Building className="h-4 w-4 text-zinc-500" />,
+        icon: <Building className="h-4 w-4 text-faint" />,
       },
     ];
 
@@ -70,14 +70,14 @@ export function useDepartmentDirectory() {
       options.push({
         value: String(s.id),
         label: s.name,
-        icon: <Building className="h-4 w-4 text-zinc-500" />,
+        icon: <Building className="h-4 w-4 text-faint" />,
       });
     }
 
     options.push({
       value: "sin-sede",
       label: "Sin sede asignada",
-      icon: <Building className="h-4 w-4 text-zinc-400" />,
+      icon: <Building className="h-4 w-4 text-faint" />,
     });
 
     return options;

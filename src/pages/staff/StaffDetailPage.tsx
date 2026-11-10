@@ -258,7 +258,7 @@ export function StaffDetailPage({ section }: StaffDetailPageProps) {
                   title={`Departamentos y roles asignados (${staff.accesses.length})`}
                   aside={
                     primary ? (
-                      <span className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-zinc-500">
+                      <span className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-faint">
                         <Star className="size-3.5 fill-brand-gray text-brand-gray" />
                         <span>Principal: {departmentLabel(primary)}</span>
                       </span>
@@ -292,7 +292,7 @@ export function StaffDetailPage({ section }: StaffDetailPageProps) {
                               <span className="flex items-center gap-2">
                                 <span
                                   aria-hidden
-                                  className="flex size-6 shrink-0 items-center justify-center rounded-md bg-zinc-100 text-zinc-500"
+                                  className="flex size-6 shrink-0 items-center justify-center rounded-md bg-zinc-100 text-faint"
                                 >
                                   {access.isPrimary ? (
                                     <Star className="size-3.5 fill-brand-gray text-brand-gray" />

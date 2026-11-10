@@ -1,6 +1,6 @@
 import { Ban, CheckCircle2, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { departmentsApi } from "../../../api/departments";
+import { departmentsApi, type BulkDepartmentSkipped } from "../../../api/departments";
 import type { ConfirmDialogProps } from "../../../components/ui/ConfirmDialog";
 import { useReceipts } from "../../../context/useReceipts";
 import type { DepartmentResponse } from "../../../types/api";
@@ -20,22 +20,30 @@ export function useDepartmentActions({ selectedIds, clearSelection, refresh }: U
   const receipts = useReceipts();
   const [bulkSedeModalOpen, setBulkSedeModalOpen] = useState(false);
   const [selectedBulkSedeId, setSelectedBulkSedeId] = useState<string>("");
+  /** Lo que un borrado en lote dejó en su sitio y por qué; se muestra al terminar. */
+  const [skippedReport, setSkippedReport] = useState<{ deleted: number; skipped: BulkDepartmentSkipped[] } | null>(null);
 
   async function runBulk(action: BulkAction, sedeId?: number | null) {
     if (selectedIds.size === 0) return;
     setBulkBusy(true);
     try {
-      await departmentsApi.bulk({
+      const result = await departmentsApi.bulk({
         ids: Array.from(selectedIds),
         action,
         sedeId,
       });
-      const count = selectedIds.size;
-      receipts.done({
-        action: `${action}-departamentos-lote`,
-        title: BULK_TITLES[action],
-        detail: `${count} ${count === 1 ? "departamento" : "departamentos"}`,
-      });
+      const skipped = result.skipped ?? [];
+      const count = action === "delete" ? result.affected : selectedIds.size;
+      if (count > 0) {
+        receipts.done({
+          action: `${action}-departamentos-lote`,
+          title: BULK_TITLES[action],
+          detail: `${count} ${count === 1 ? "departamento" : "departamentos"}`,
+        });
+      }
+      // El recibo no cabe para una lista de motivos: lo omitido se explica aparte,
+      // nombre por nombre, para que se sepa qué resolver antes de reintentar.
+      if (skipped.length > 0) setSkippedReport({ deleted: result.affected, skipped });
       clearSelection();
       refresh();
     } catch (err) {
@@ -88,8 +96,8 @@ export function useDepartmentActions({ selectedIds, clearSelection, refresh }: U
       title: `Eliminar ${selectedIds.size} departamentos`,
       description: (
         <>
-          Solo se eliminan los que no tengan colaboradores asociados. El resto se omitirá; desactívalos
-          si ya no los necesitas.
+          Se omiten los que tengan subdepartamentos, colaboradores, accesos concedidos o temas,
+          buzones y tareas que dependan de ellos. Al terminar verás cuáles y por qué.
         </>
       ),
       confirmLabel: "Eliminar seleccionados",
@@ -208,6 +216,8 @@ export function useDepartmentActions({ selectedIds, clearSelection, refresh }: U
     confirmation,
     closeConfirmation: () => setConfirmation(null),
     bulkSedeModalOpen,
+    skippedReport,
+    closeSkippedReport: () => setSkippedReport(null),
     closeBulkSede: () => setBulkSedeModalOpen(false),
     selectedBulkSedeId,
     setSelectedBulkSedeId,

@@ -34,7 +34,7 @@ export function HcaListToolbar({ directory, plantOptions, productLineOptions }: 
         aria-label="Filtrar por cliente"
         placeholder="Todos los clientes"
         searchPlaceholder="Buscar cliente…"
-        defaultIcon={<Building2 className="h-3.5 w-3.5 text-zinc-500" />}
+        defaultIcon={<Building2 className="h-3.5 w-3.5 text-faint" />}
         value={clientId === "todos" ? "" : clientId}
         onChange={(value) => directory.setClientId(value === "" ? "todos" : value)}
         search={searchClients}
@@ -47,7 +47,7 @@ export function HcaListToolbar({ directory, plantOptions, productLineOptions }: 
         options={plantOptions}
         value={plantId}
         onChange={directory.setPlantId}
-        defaultIcon={<Factory className="h-3.5 w-3.5 text-zinc-500" />}
+        defaultIcon={<Factory className="h-3.5 w-3.5 text-faint" />}
         searchable
         searchPlaceholder="Buscar planta…"
       />
@@ -58,7 +58,7 @@ export function HcaListToolbar({ directory, plantOptions, productLineOptions }: 
         options={productLineOptions}
         value={productLineId}
         onChange={directory.setProductLineId}
-        defaultIcon={<Layers className="h-3.5 w-3.5 text-zinc-500" />}
+        defaultIcon={<Layers className="h-3.5 w-3.5 text-faint" />}
         searchable
         searchPlaceholder="Buscar línea de producto…"
       />

@@ -364,7 +364,7 @@ export function WithdrawalFormModal({
           maxWidth={isWideStep ? "max-w-[96vw] 2xl:max-w-[1720px] w-full" : "max-w-4xl"}
           footer={footer}
         >
-          <div className="mb-4 -mt-2 border-b border-zinc-100 pb-3">
+          <div className="mb-4 -mt-2 border-b border-line-soft pb-3">
             <WithdrawalStepper step={step} />
           </div>
           {body}

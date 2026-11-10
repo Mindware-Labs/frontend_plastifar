@@ -34,7 +34,7 @@ export function WithdrawalExitConfirm({ onDiscard, onKeepEditing, onSaveDraft }:
         </div>
       }
     >
-      <p className="text-[13px] text-zinc-600">
+      <p className="text-[13px] text-subtle">
         Tienes datos en progreso en esta solicitud PF-FOR-068. Puedes guardar un borrador para continuar más tarde o
         descartar los cambios.
       </p>

@@ -48,19 +48,47 @@
 export type Role = "vencido" | "porVencer" | "abierto" | "espera" | "hca" | "cumplido";
 
 export interface Hue {
-  /** Un solo valor: sirve para relleno y para texto. */
+  /** Texto e iconos del rol. Pasa 4,5:1 sobre blanco y sobre su `tint`. */
   color: string;
+  /**
+   * Marca de dato: barras, arcos, medidores, puntos de leyenda.
+   *
+   * Separada de `color` por el par vencido/por vencer. Con un solo valor ambos
+   * tenían la misma luminosidad y bajo deuteranopía se confundían (ΔE 1,7);
+   * como marcas se pintan uno al lado del otro en el arco de etapas. La marca
+   * de por vencer sube de luminosidad —ya no tiene que valer como texto, solo
+   * llegar a 3:1— y la de vencido baja al rojo oscuro de marca.
+   */
+  mark: string;
   /** Lavado del tono. Fondo del círculo de icono y de la ficha de alarma. */
   tint: string;
 }
 
+/**
+ * Los tres roles de estado salen de los tokens del panel (`src/index.css`);
+ * abierto, espera y HCA no tienen equivalente y se quedan como constantes.
+ *
+ * Validado con `validate_palette.js` de dataviz sobre blanco, en el orden en
+ * que el arco de etapas los pone lado a lado (en curso · por vencer · vencido):
+ *
+ *   marca cumplido  #0F7A56            5,33:1
+ *   marca porVencer #C07D14            3,40:1 sobre blanco · 3,22:1 sobre el lienzo
+ *   marca vencido   brand-red-dark     6,87:1
+ *   vencido ↔ por vencer  ΔE deutan 14,9 · protan 14,9 · normal 20,9
+ *   por vencer ↔ cumplido ΔE protan 10,2
+ *   (antes: #D4002A ↔ #996111, ΔE deutan 1,7 — FAIL)
+ *
+ * El texto de vencido usa también el rojo oscuro: `brand-red` sobre su tinte
+ * daba 4,31:1 en la ficha de 10,5 px; el oscuro da 6,4:1. Además de la
+ * luminosidad, cada estado lleva siempre su etiqueta y, en las fichas, su icono.
+ */
 const HUES: Record<Role, Hue> = {
-  vencido: { color: "#D4002A", tint: "#FDEEF1" },
-  porVencer: { color: "#996111", tint: "#FAF2E5" },
-  abierto: { color: "#2F5FD0", tint: "#ECF1FC" },
-  espera: { color: "#0E7886", tint: "#E9F4F6" },
-  hca: { color: "#6247B5", tint: "#F0EDF9" },
-  cumplido: { color: "#0F7A56", tint: "#EAF4F0" },
+  vencido: { color: "var(--color-brand-red-dark)", mark: "var(--color-brand-red-dark)", tint: "#FDEEF1" },
+  porVencer: { color: "var(--color-warn)", mark: "#C07D14", tint: "#FAF2E5" },
+  abierto: { color: "#2F5FD0", mark: "#2F5FD0", tint: "#ECF1FC" },
+  espera: { color: "#0E7886", mark: "#0E7886", tint: "#E9F4F6" },
+  hca: { color: "#6247B5", mark: "#6247B5", tint: "#F0EDF9" },
+  cumplido: { color: "var(--color-brand-green)", mark: "#0F7A56", tint: "#EAF4F0" },
 };
 
 /**
@@ -77,13 +105,24 @@ export function hueFor(role: Role): Hue {
  * Canal y tema son CATEGORÍAS, no estados: sólo hace falta distinguir. Deja el
  * rojo afuera, que sigue siendo exclusivo de vencido e incumplimiento.
  */
-export const SERIES = [
-  HUES.abierto.color,
-  HUES.cumplido.color,
-  HUES.porVencer.color,
-  HUES.espera.color,
-  HUES.hca.color,
-] as const;
+export const SERIES = ["#2F5FD0", "#0F7A56", "#996111", "#0E7886", "#6247B5"] as const;
+
+/**
+ * Las dos series de «Entrados y resueltos».
+ *
+ * Par propio y no `abierto`/`cumplido`: aqui el color no dice un ESTADO sino
+ * de que serie es una marca, y el par de estados no pasaba como par
+ * categorico (azul y verde de estado: tritan ΔE 4,8). Validado con el script
+ * de dataviz sobre la tarjeta blanca:
+ *
+ *   entered #2456D6   6,22:1 sobre blanco · 5,94:1 sobre el panel hundido
+ *   closed  #0F8A6A   4,32:1 sobre blanco · 4,12:1 sobre el panel hundido
+ *   ΔE normal 24,8 · deutan 22,5 · tritan 7,1
+ *
+ * El tritan queda en la franja 6–8, legal solo con codificacion secundaria: la
+ * tiene —continua contra punteada—.
+ */
+export const FLOW = { entered: "#2456D6", closed: "#0F8A6A" } as const;
 
 /** Tonos de avatar. Rampa propia: una persona no es un estado. */
 export const AVATAR = ["#3D4557", "#2F5FD0", "#0E7886", "#6247B5", "#6E7583"] as const;
@@ -94,40 +133,41 @@ export const AVATAR = ["#3D4557", "#2F5FD0", "#0E7886", "#6247B5", "#6E7583"] as
 
 export const C = {
   /** El lienzo. Sobre esto flotan las tarjetas. */
-  page: "#F8F9FA",
+  page: "var(--color-canvas)",
   /** La superficie de trabajo. */
   card: "#FFFFFF",
   /**
    * El panel hundido: la segunda superficie dentro de una tarjeta. Más callada
    * que la tarjeta, nunca más brillante — es un hueco, no una caja encima.
    */
-  inset: "#F8FAFB",
+  inset: "var(--color-canvas)",
 
-  /** Títulos y cifras. Grafito, no negro puro. 15,8:1 sobre blanco. */
-  ink: "#23232B",
-  /** Etiquetas y texto de tabla. 7,49:1 */
-  body: "#4E5563",
-  /**
-   * Subtítulos, pies y metadatos.
-   *
-   * 4,95:1 sobre blanco y **4,73:1 sobre el panel hundido**, que es el número
-   * que manda. El valor anterior (#6E7583) se había medido solo contra blanco
-   * —4,63— y ahí pasaba; pero este gris vive también dentro de `inset`, que es
-   * un paso más oscuro, y ahí caía a 4,42. Un token se valida contra la
-   * superficie MÁS oscura sobre la que se lo usa, no contra la más clara.
+  /*
+   * Neutros mapeados a los tokens del panel donde hay equivalente; los que no
+   * lo tienen (hairHover, rail, faintMark, neutralMark, barRest) siguen como
+   * constantes. Contraste de texto sobre el lienzo (#F8F9FA), la superficie
+   * más oscura donde se usan: subtle 5,63:1 · faint 4,86:1.
    */
-  soft: "#6A7080",
+  /** Títulos y cifras. Grafito, no negro puro. 15,8:1 sobre blanco. */
+  ink: "var(--color-ink)",
+  /** Etiquetas y texto de tabla. 7,49:1 */
+  body: "var(--color-subtle)",
+  /**
+   * Subtítulos, pies y metadatos: el `faint` del panel. Se valida contra el
+   * lienzo, la superficie más oscura donde aparece (4,86:1), no contra blanco.
+   */
+  soft: "var(--color-faint)",
 
   /** Borde de tarjeta contra el lienzo. */
-  hair: "#E9ECF1",
+  hair: "var(--color-line)",
   /** Filete interno: entre filas, borde del panel hundido, rejilla de gráficas. */
-  hair2: "#F1F4F8",
+  hair2: "var(--color-line-soft)",
   /** Borde de tarjeta al pasar el mouse. */
   hairHover: "#D6DCE5",
 
   rail: "#E7EAF0",
-  chip: "#F0F2F5",
-  hover: "#F7F9FB",
+  chip: "var(--color-fill)",
+  hover: "var(--color-canvas)",
 
   /** NO ES TEXTO. Marcas de eje sin peso. */
   faintMark: "#B6BDC9",
@@ -151,8 +191,7 @@ export const C = {
 /*  diminuta y muy trackeada sobre una cifra grande.                            */
 /* -------------------------------------------------------------------------- */
 
-export const FONT =
-  "'Geist Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+export const FONT = "var(--font-body)";
 
 /**
  * La cara de los titulos.
@@ -162,8 +201,7 @@ export const FONT =
  * rareza, que es la diferencia entre suave y rustico. Va en lo que se lee UNA
  * vez por pantalla, nunca en la celda que se lee mil veces.
  */
-export const FONT_HEADING =
-  "'Onest Variable', 'Geist Variable', ui-sans-serif, system-ui, sans-serif";
+export const FONT_HEADING = "var(--font-heading)";
 
 export const T = {
   pageTitle: {
@@ -256,4 +294,10 @@ export const R = { card: 16, inset: 12, control: 10 } as const;
  * y dejaba las barras en una franja donde no se distinguia una de otra. Lo que
  * hay que poder comparar es la forma de la serie, no leer el total dos veces.
  */
-export const CHART_H = { main: 304, side: 248 } as const;
+export const CHART_H = {
+  main: 304,
+  side: 248,
+  /** Lienzo de «Entrados y resueltos»: la franja de cifras va encima, fuera de él. */
+  trend: 248,
+  trendNarrow: 208,
+} as const;

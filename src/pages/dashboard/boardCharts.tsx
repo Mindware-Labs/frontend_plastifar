@@ -188,7 +188,7 @@ export function TrendArea({ data }: { data: TrendPoint[] }) {
             <Area
               type="monotone"
               dataKey="opened"
-              name="Abiertas"
+              name="Registradas"
               // `subtle` y no `line-strong`: a 1,5 px de trazo el filete
               // estructural se perdia contra la rejilla y la serie de contexto
               // dejaba de ser comparable con la principal.
@@ -331,7 +331,12 @@ export function HealthGauge({
   footnote?: string;
 }) {
   const isMobile = useIsMobile();
-  const safe = Math.max(0, Math.min(1, fraction));
+  // El ARCO se topa en el 100 %: no hay escala mas alla del techo. La CIFRA no:
+  // cerrar mas de lo que se abrio (se vacio cola vieja) da 112 %, y mostrar
+  // «100 %» seria inventar un empate.
+  const real = Math.max(0, fraction);
+  const safe = Math.min(1, real);
+  const isOver = real > 1;
   const band = healthBand(safe);
   const slices = [
     { name: "Cumplido", value: safe },
@@ -353,7 +358,11 @@ export function HealthGauge({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="relative min-h-[140px] w-full flex-1">
+      <div
+        role="img"
+        aria-label={`${formatPercent(real)}: ${isOver ? "supera el 100 %" : band.verdict.toLowerCase()}.`}
+        className="relative min-h-[140px] w-full flex-1"
+      >
         <div className="absolute inset-0">
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
@@ -394,7 +403,7 @@ export function HealthGauge({
                         className="font-heading fill-ink text-[30px] font-bold"
                         style={{ letterSpacing: "-0.03em" }}
                       >
-                        {formatPercent(safe)}
+                        {formatPercent(real)}
                       </text>
                       <text
                         x="50%"
@@ -404,7 +413,7 @@ export function HealthGauge({
                         className="font-heading fill-faint text-[10px] font-semibold"
                         style={{ letterSpacing: "0.08em" }}
                       >
-                        {band.verdict.toUpperCase()}
+                        {(isOver ? "Supera el 100 %" : band.verdict).toUpperCase()}
                       </text>
                     </>
                   )}

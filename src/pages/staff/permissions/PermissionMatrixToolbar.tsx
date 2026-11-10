@@ -26,7 +26,7 @@ export function PermissionMatrixToolbar({
   onSearchChange,
 }: PermissionMatrixToolbarProps) {
   return (
-    <div className="flex flex-col gap-2.5 border-b border-zinc-100 bg-white p-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-2.5 border-b border-line-soft bg-white p-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-wrap items-center gap-2">
         <SegmentedFilter<PermissionStatusFilter>
           items={[

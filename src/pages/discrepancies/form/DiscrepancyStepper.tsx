@@ -77,7 +77,7 @@ function StepperButton({ n, current, title, caption, disabled, onSelect }: Stepp
             ? "bg-brand-red text-white shadow-2xs ring-2 ring-brand-red/20"
             : isDone
               ? "bg-emerald-600 text-white"
-              : "bg-zinc-200 text-zinc-600 group-hover:bg-zinc-300"
+              : "bg-zinc-200 text-subtle group-hover:bg-zinc-300"
         }`}
       >
         {isDone ? <Check className="h-3.5 w-3.5" aria-hidden /> : n}
@@ -85,7 +85,7 @@ function StepperButton({ n, current, title, caption, disabled, onSelect }: Stepp
       <span className="flex flex-col text-left">
         <span
           className={`text-[12px] font-heading font-semibold transition-colors ${
-            isCurrent ? "text-zinc-900" : isDone ? "text-zinc-700" : "text-faint"
+            isCurrent ? "text-ink" : isDone ? "text-zinc-700" : "text-faint"
           }`}
         >
           {title}

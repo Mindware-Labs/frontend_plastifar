@@ -161,7 +161,7 @@ function KpiCard({ kpi, index }: { kpi: Kpi; index: number }) {
           solo lado contra un radio se corta en las esquinas y deja dos
           muescas. Como hermano del contenido, el radio de la tarjeta lo
           recorta limpio. */}
-      <span aria-hidden style={{ width: 3, flexShrink: 0, background: hue.color }} />
+      <span aria-hidden style={{ width: 3, flexShrink: 0, background: hue.mark }} />
 
       <button
         type="button"
@@ -227,7 +227,7 @@ function KpiCard({ kpi, index }: { kpi: Kpi; index: number }) {
           <Acompanante kpi={kpi} />
         </span>
 
-        <Meter value={kpi.meter} color={hueFor(kpi.meterRole ?? kpi.role).color} />
+        <Meter value={kpi.meter} color={hueFor(kpi.meterRole ?? kpi.role).mark} />
 
         <span
           style={{
@@ -359,7 +359,9 @@ export function KpiRow() {
       meter: live === 0 ? null : counts.waitingOnClient / live,
     },
     {
-      label: "HCA abiertas",
+      // Las abiertas AHORA, sin ventana. No confundir con las «registradas en
+      // el período» del tablero de calidad.
+      label: "HCA abiertas ahora",
       role: "hca",
       icon: ClipboardCheck,
       count: quality.openNow,
@@ -373,7 +375,7 @@ export function KpiRow() {
         quality.overdueNow === 0
           ? null
           : { icon: AlertTriangle, text: `${n(quality.overdueNow)} vencidas`, urgent: true },
-      filter: { kind: "hca", value: "abiertas", label: "las HCA abiertas" },
+      filter: { kind: "hca", value: "abiertas", label: "las HCA abiertas ahora" },
       // En HCA el medidor dice cuantas de las abiertas ya estan vencidas.
       meter: quality.openNow === 0 ? null : quality.overdueNow / quality.openNow,
       meterRole: "vencido",

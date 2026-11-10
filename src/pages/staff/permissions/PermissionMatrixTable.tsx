@@ -65,7 +65,7 @@ export function PermissionMatrixTable({ items, busyKey, onOverride }: Permission
                       </Badge>
                     )}
                   </div>
-                  <span className="mt-0.5 text-[11.5px] leading-normal text-zinc-500">{item.hint}</span>
+                  <span className="mt-0.5 text-[11.5px] leading-normal text-faint">{item.hint}</span>
                 </div>
               </Td>
 

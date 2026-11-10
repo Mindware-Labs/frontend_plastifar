@@ -140,11 +140,10 @@ export function LineStaffField({ role, index, control, register, setValue, error
       {error && (
         <p
           id={`${paths.name}-error`}
-          title={error}
-          className="animate-plf-shake flex items-center gap-1.5 text-[11px] font-medium text-brand-red-dark leading-none truncate"
+          className="animate-plf-shake flex items-start gap-1.5 text-[11px] font-medium leading-snug text-brand-red-dark"
         >
-          <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-          <span className="truncate">{error}</span>
+          <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" />
+          <span className="min-w-0 break-words">{error}</span>
         </p>
       )}
     </div>

@@ -192,12 +192,12 @@ type ModuleState =
 
 function CardHeader({ icon: Icon, title, summary }: { icon: LucideIcon; title: string; summary?: ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-2 border-b border-zinc-100 px-4 py-2.5">
+    <div className="flex items-center justify-between gap-2 border-b border-line-soft px-4 py-2.5">
       <div className="flex items-center gap-2">
-        <Icon className="h-4 w-4 text-zinc-500" />
-        <h4 className="font-heading text-[11.5px] font-bold uppercase tracking-wider text-zinc-800">{title}</h4>
+        <Icon className="h-4 w-4 text-faint" />
+        <h4 className="font-heading text-[11.5px] font-bold uppercase tracking-wider text-ink">{title}</h4>
       </div>
-      {summary && <span className="text-[11.5px] text-zinc-500 tabular-nums">{summary}</span>}
+      {summary && <span className="text-[11.5px] text-faint tabular-nums">{summary}</span>}
     </div>
   );
 }
@@ -232,7 +232,7 @@ function ModuleCard({
       )}
 
       {state.status === "error" && (
-        <div className="flex items-center justify-between gap-3 px-4 py-3 text-[12.5px] text-zinc-600">
+        <div className="flex items-center justify-between gap-3 px-4 py-3 text-[12.5px] text-subtle">
           <span>{state.message}</span>
           <Button size="sm" variant="secondary" onClick={onRetry}>
             Reintentar
@@ -241,12 +241,12 @@ function ModuleCard({
       )}
 
       {state.status === "ready" && state.data.rows.length === 0 && (
-        <p className="px-4 py-6 text-center text-[12.5px] text-zinc-400">{module.empty}</p>
+        <p className="px-4 py-6 text-center text-[12.5px] text-faint">{module.empty}</p>
       )}
 
       {state.status === "ready" && state.data.rows.length > 0 && (
         <>
-          <ul className="divide-y divide-zinc-100">
+          <ul className="divide-y divide-line-soft">
             {state.data.rows.map((row) => (
               <li key={row.id}>
                 <Link
@@ -257,8 +257,8 @@ function ModuleCard({
                     {row.reference}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[12.5px] font-medium text-zinc-900">{row.title}</span>
-                    <span className="text-[11px] text-zinc-400">
+                    <span className="block truncate text-[12.5px] font-medium text-ink">{row.title}</span>
+                    <span className="text-[11px] text-faint">
                       {shortDate(row.date)}
                       {row.flag && <span className="font-medium text-brand-red"> · {row.flag}</span>}
                     </span>
@@ -269,7 +269,7 @@ function ModuleCard({
             ))}
           </ul>
           {(state.data.note || state.data.total > state.data.rows.length) && (
-            <p className="border-t border-zinc-100 px-4 py-2 text-[11.5px] text-zinc-500">
+            <p className="border-t border-line-soft px-4 py-2 text-[11.5px] text-faint">
               {state.data.note && <span className="font-medium text-brand-red">{state.data.note}</span>}
               {state.data.note && state.data.total > state.data.rows.length && " · "}
               {state.data.total > state.data.rows.length &&
@@ -341,12 +341,12 @@ export function ClientActivityPanel({
     <div className="space-y-3.5">
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
         <Link to={`/clientes/${clientId}/historial`} className="block">
-          <StatTile label="Tickets" indicator={<Ticket className="h-3.5 w-3.5 text-zinc-400" />}>
+          <StatTile label="Tickets" indicator={<Ticket className="h-3.5 w-3.5 text-faint" />}>
             <div className="mt-1 flex items-baseline gap-1.5">
-              <span className="font-heading text-[18px] font-bold text-zinc-900 tabular-nums">
+              <span className="font-heading text-[18px] font-bold text-ink tabular-nums">
                 {ticketsOpen ?? "…"}
               </span>
-              <span className="text-[11px] text-zinc-400">
+              <span className="text-[11px] text-faint">
                 abiertos{ticketsTotal !== null ? ` de ${ticketsTotal}` : ""}
               </span>
             </div>
@@ -357,12 +357,12 @@ export function ClientActivityPanel({
           const Icon = module.icon;
           return (
             <button key={module.key} type="button" onClick={() => scrollTo(module.key)} className="block text-left">
-              <StatTile label={module.title} indicator={<Icon className="h-3.5 w-3.5 text-zinc-400" />}>
+              <StatTile label={module.title} indicator={<Icon className="h-3.5 w-3.5 text-faint" />}>
                 <div className="mt-1 flex items-baseline gap-1.5">
-                  <span className="font-heading text-[18px] font-bold text-zinc-900 tabular-nums">
+                  <span className="font-heading text-[18px] font-bold text-ink tabular-nums">
                     {tileValue(state)}
                   </span>
-                  <span className="truncate text-[11px] text-zinc-400">
+                  <span className="truncate text-[11px] text-faint">
                     {state?.status === "ready" ? `${state.data.openLabel} de ${state.data.total}` : ""}
                   </span>
                 </div>
@@ -373,7 +373,7 @@ export function ClientActivityPanel({
       </div>
 
       {visible.length === 0 ? (
-        <p className="py-8 text-center text-[13px] text-zinc-500">
+        <p className="py-8 text-center text-[13px] text-faint">
           No tienes permiso para ver tareas, reclamaciones, discrepancias, retiros ni HCA.
         </p>
       ) : (

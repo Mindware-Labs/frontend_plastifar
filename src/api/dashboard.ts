@@ -10,12 +10,10 @@ import { apiRequest, toQuery } from "./client";
  */
 
 export interface DashboardCounts {
-  all: number;
   open: number;
   upcoming: number;
   overdue: number;
   waitingOnClient: number;
-  closed: number;
   /**
    * Los que no están cerrados.
    *
@@ -65,6 +63,12 @@ export interface DashboardTrendPoint {
   /** `yyyy-MM-dd`. */
   date: string;
   opened: number;
+  /**
+   * Resueltos ese día, por fecha de resolución y sin los cancelados.
+   *
+   * El campo conserva el nombre `closed` del contrato, pero ya no es la fecha
+   * de cierre: esa la estampa el cierre automático una semana después.
+   */
   closed: number;
 }
 
@@ -88,7 +92,7 @@ export interface DashboardAgent {
   name: string;
   /** El departamento de la persona; es la función, no el rol de seguridad. */
   role: string;
-  /** Cerrados en la ventana. */
+  /** Resueltos en la ventana (por fecha de resolución, sin cancelados). */
   closed: number;
   /** Abiertos en su cola ahora mismo. */
   open: number;
@@ -107,31 +111,8 @@ export interface DashboardStateAging {
   stale: number;
 }
 
-/** Una fila de la cola reciente, recortada a lo que la tarjeta muestra. */
-export interface DashboardRecentTicket {
-  /** Numero visible, p. ej. «PLT-000246». */
-  id: string;
-  ticketId: number;
-  customer: string;
-  subject: string;
-  channel: string;
-  priority: string;
-  /** Nombre del enum; usar `nombreDeEstado` para mostrarlo. */
-  status: string;
-  agentId: number | null;
-  agentName: string | null;
-  overdue: boolean;
-  /**
-   * Minutos desde la última intervención, calculados por el SERVIDOR.
-   *
-   * Restando en el navegador, un reloj mal puesto —o simplemente otra zona
-   * horaria— convierte «hace 5 minutos» en «hace 4 horas» sin que nada avise.
-   */
-  minutesSinceActivity: number;
-}
-
 export interface DashboardResponse {
-  range: { from: string; to: string; days: number };
+  range: { days: number };
   counts: DashboardCounts;
   stage: DashboardStage;
   attention: DashboardAttention;
@@ -141,8 +122,6 @@ export interface DashboardResponse {
   channels: DashboardChannel[];
   agents: DashboardAgent[];
   stateAging: DashboardStateAging[];
-  /** Veinte filas: la tarjeta muestra cinco y busca sobre las veinte. */
-  recent: DashboardRecentTicket[];
 }
 
 export const dashboardApi = {
