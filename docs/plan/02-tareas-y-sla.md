@@ -1,4 +1,4 @@
-# 02 · Módulo: Tareas y SLA por tarea
+# 02 · Módulo: Tareas y SLA por tarea.
 
 Panel interno Plastifar · Plan de construcción · Ampliación v0.1 · 11 de octubre de 2026
 
