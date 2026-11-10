@@ -1,8 +1,8 @@
-import { UserCheck } from "lucide-react";
-import { Controller, type Control, type FieldErrors } from "react-hook-form";
+import { AlertCircle, UserCheck } from "lucide-react";
+import { Controller, useWatch, type Control, type FieldErrors } from "react-hook-form";
 import { SelectField, type FieldState } from "../../../components/ui/Field";
 import { Select } from "../../../components/ui/Select";
-import { departmentPathOptions } from "../../../lib/departments";
+import { departmentPathOptions, staffBelongsToDepartment } from "../../../lib/departments";
 import type { DepartmentResponse, TicketCreateOptionsResponse } from "../../../types/api";
 import { CreateTicketDivider } from "./createTicketParts";
 import type { CreateTicketValues } from "./createTicketModel";
@@ -16,6 +16,8 @@ interface CreateTicketClassificationProps {
   departmentTree: DepartmentResponse[] | undefined;
   /** 0 sin sesión de colaborador. */
   currentStaffId: number;
+  /** Aviso cuando el colaborador elegido no pertenece al departamento elegido. */
+  assignmentProblem: string | null;
   /** Cualquier cambio descarta el aviso de error visible. */
   onEdit: () => void;
 }
@@ -29,8 +31,12 @@ export function CreateTicketClassification({
   loadingCatalogs,
   departmentTree,
   currentStaffId,
+  assignmentProblem,
   onEdit,
 }: CreateTicketClassificationProps) {
+  const departmentId = useWatch({ control, name: "departmentId" });
+  const departmentName = catalogs?.departments.find((d) => String(d.id) === departmentId)?.name;
+
   return (
     <>
       <CreateTicketDivider title="Clasificación" aside="Opcional" />
@@ -106,15 +112,32 @@ export function CreateTicketClassification({
                     onEdit();
                   }}
                   disabled={loadingCatalogs}
+                  state={assignmentProblem ? "error" : "idle"}
+                  aria-describedby={assignmentProblem ? "ticket-assigned-staff-error" : undefined}
                   placeholder={loadingCatalogs ? "Cargando colaboradores…" : "Sin asignar, en cola general"}
                   options={[
                     { value: "", label: "Sin asignar, en cola general" },
-                    ...(catalogs?.assignableStaff ?? []).map((s) => ({
-                      value: String(s.id),
-                      label: s.id === currentStaffId ? `${s.fullName} (Tú)` : s.fullName,
-                    })),
+                    ...(catalogs?.assignableStaff ?? []).map((s) => {
+                      const outside = departmentId ? !staffBelongsToDepartment(s, Number(departmentId)) : false;
+                      return {
+                        value: String(s.id),
+                        label: s.id === currentStaffId ? `${s.fullName} (Tú)` : s.fullName,
+                        hint: outside ? `Fuera de ${departmentName ?? "este departamento"}` : (s.roleName ?? undefined),
+                        disabled: outside && String(s.id) !== assignedValue,
+                      };
+                    }),
                   ]}
                 />
+                {assignmentProblem && (
+                  <p
+                    id="ticket-assigned-staff-error"
+                    role="alert"
+                    className="animate-plf-shake flex items-start gap-1.5 text-[11px] font-medium leading-snug text-brand-red-dark"
+                  >
+                    <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" />
+                    <span>{assignmentProblem}</span>
+                  </p>
+                )}
               </div>
             );
           }}

@@ -7,7 +7,7 @@ import { SubmitValidationButton } from "../../components/app/SubmitValidationBut
 import { departmentsApi } from "../../api/departments";
 import { sedesApi } from "../../api/sedes";
 import { catalogs, fetchCatalog } from "../../lib/catalogQueries";
-import { Alert } from "../../components/ui/Alert";
+import { FormErrorNotice } from "../../components/ui/FormErrorNotice";
 import {
   CheckboxField,
   LookupField,
@@ -244,7 +244,7 @@ export function DepartmentModal({ department, onClose, onSaved }: DepartmentModa
         noValidate
         className="flex flex-col gap-3 text-left"
       >
-        {formError && <Alert variant="error">{formError}</Alert>}
+        {formError && <FormErrorNotice message={formError} />}
 
         <FormDivider title="Identificación" />
 

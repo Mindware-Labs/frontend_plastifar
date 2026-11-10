@@ -1,6 +1,6 @@
 import { useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "../../lib/portal";
-import { Alert } from "../../components/ui/Alert";
+import { FormErrorNotice } from "../../components/ui/FormErrorNotice";
 import { useAuth } from "../../context/useAuth";
 import { useDialogMotion } from "../../hooks/useDialogMotion";
 import { buildCannedVariableContext } from "../../lib/cannedVariables";
@@ -126,7 +126,7 @@ export function CannedResponseStudio({ item, initialData, onClose, onSaved }: Ca
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
           {formError && (
             <div className="px-6 pt-3.5">
-              <Alert variant="error">{formError}</Alert>
+              <FormErrorNotice message={formError} />
             </div>
           )}
 

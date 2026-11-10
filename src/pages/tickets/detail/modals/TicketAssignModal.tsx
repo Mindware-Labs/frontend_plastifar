@@ -111,7 +111,7 @@ export function TicketAssignModal({
               }}
               options={[
                 { value: "", label: "Sin asignar" },
-                ...assignableStaff.map((s) => ({ value: String(s.id), label: s.fullName })),
+                ...assignableStaff.map((s) => ({ value: String(s.id), label: s.fullName, hint: s.roleName ?? undefined })),
               ]}
             />
             <TextField

@@ -2,7 +2,7 @@ import { StickyNote, UserRound } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ApiError } from "../../api/client";
 import { emailsApi } from "../../api/emails";
-import { Alert } from "../../components/ui/Alert";
+import { FormErrorNotice } from "../../components/ui/FormErrorNotice";
 import { Button } from "../../components/ui/Button";
 import { Modal } from "../../components/ui/Modal";
 import { Select, type SelectOption } from "../../components/ui/Select";
@@ -96,7 +96,7 @@ function AssignWithNoteModal({
           </div>
         </div>
 
-        {error && <Alert variant="error">{error}</Alert>}
+        {error && <FormErrorNotice message={error} />}
       </div>
 
       <div className="mt-6 flex justify-end gap-2 border-t border-zinc-100 pt-4">

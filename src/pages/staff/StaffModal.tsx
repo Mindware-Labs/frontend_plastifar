@@ -1,6 +1,7 @@
 import type React from "react";
 import { SubmitValidationButton } from "../../components/app/SubmitValidationButton";
 import { Alert } from "../../components/ui/Alert";
+import { FormErrorNotice } from "../../components/ui/FormErrorNotice";
 import { CheckboxField } from "../../components/ui/Field";
 import { FormDivider } from "../../components/ui/FormDivider";
 import { FormModalFooter } from "../../components/ui/FormModalFooter";
@@ -90,7 +91,7 @@ export function StaffModal({ departments, staff, onClose, onSaved }: StaffModalP
           noValidate
           className="flex flex-col gap-3 text-left"
         >
-          {formError && <Alert variant="error">{formError}</Alert>}
+          {formError && <FormErrorNotice message={formError} />}
 
           <StaffIdentitySection register={register} errors={errors} stateOf={stateOf} isEdit={isEdit} />
 

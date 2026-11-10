@@ -3,7 +3,7 @@ import { ApiError } from "../../api/client";
 import { withdrawalsApi } from "../../api/withdrawals";
 import { EnterpriseFormSaveDraftConfirmModal } from "../../components/app/EnterpriseFormSaveDraftConfirmModal";
 import { useEnterpriseFormExit } from "../../components/app/useEnterpriseFormExit";
-import { Alert } from "../../components/ui/Alert";
+import { FormErrorNotice } from "../../components/ui/FormErrorNotice";
 import { Modal } from "../../components/ui/Modal";
 import { useReceipts } from "../../context/useReceipts";
 import { shouldPromptEnterpriseFormHostClose } from "../../lib/enterpriseFormHostClose";
@@ -295,7 +295,7 @@ export function WithdrawalFormModal({
       noValidate
       className={`flex w-full flex-col gap-4 text-left ${isWideStep ? "max-w-none" : "mx-auto max-w-4xl"}`}
     >
-      {banner && <Alert variant="error">{banner}</Alert>}
+      {banner && <FormErrorNotice message={banner} />}
 
       {step === 1 && (
         <WithdrawalRequestStep

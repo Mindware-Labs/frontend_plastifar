@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { ApiError } from "../../api/client";
-import { Alert } from "../../components/ui/Alert";
+import { FormErrorNotice } from "../../components/ui/FormErrorNotice";
 import { Button } from "../../components/ui/Button";
 import { Modal } from "../../components/ui/Modal";
 import { Spinner } from "../../components/ui/Spinner";
@@ -242,7 +242,7 @@ export function AttachmentPreviewModal({
 
           {error && (
             <div className="shrink-0 border-b border-line px-3 py-2">
-              <Alert variant="error">{error}</Alert>
+              <FormErrorNotice message={error} />
             </div>
           )}
         </>

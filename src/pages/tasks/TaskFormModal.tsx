@@ -4,7 +4,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { ApiError } from "../../api/client";
 import { tasksApi } from "../../api/tasks";
 import { SubmitValidationButton } from "../../components/app/SubmitValidationButton";
-import { Alert } from "../../components/ui/Alert";
+import { FormErrorNotice } from "../../components/ui/FormErrorNotice";
 import { Button } from "../../components/ui/Button";
 import type { FieldState } from "../../components/ui/Field";
 import { Modal } from "../../components/ui/Modal";
@@ -194,7 +194,7 @@ export function TaskFormModal({ task, prefill, onClose, onSaved }: TaskFormModal
         noValidate
         className="flex flex-col gap-3 text-left"
       >
-        {formError && <Alert variant="error">{formError}</Alert>}
+        {formError && <FormErrorNotice message={formError} />}
 
         <TaskGeneralSection
           {...sectionProps}

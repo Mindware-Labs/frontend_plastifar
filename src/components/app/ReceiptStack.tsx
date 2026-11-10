@@ -1,7 +1,9 @@
 import { Check, CircleAlert, RotateCcw, Undo2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { useReceipts } from "../../context/useReceipts";
 import type { Receipt } from "../../context/useReceipts";
+import { DialogAnchoredNotice, findTopDialog } from "./DialogAnchoredNotice";
 
 /** Con algo que revertir hace falta leer, decidir y llegar al botón; sin eso, basta con enterarse. */
 const WITH_ACTION = 7000;
@@ -246,21 +248,70 @@ export function ReceiptCard({
   );
 }
 
+/** Módulos cuyos fallos, si ocurren con un diálogo abierto, se muestran sobre él. */
+const DIALOG_NOTICE_ROUTES = [
+  "/tickets",
+  "/tareas",
+  "/reclamaciones",
+  "/discrepancias",
+  "/retiros",
+  "/calidad",
+  "/bandeja",
+  "/clientes",
+  "/staff",
+  "/roles",
+  "/sedes",
+  "/departamentos",
+];
+
+function usesDialogNotices(pathname: string) {
+  return DIALOG_NOTICE_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`));
+}
+
 /** Región accesible permanente para notificaciones y recibos de acción. */
 export function ReceiptStack() {
   const { receipts, dismiss, inset } = useReceipts();
+  const { pathname } = useLocation();
+  const inScope = usesDialogNotices(pathname);
+  // El sitio se decide una vez por aviso: no salta si luego se abre o cierra un diálogo.
+  const anchors = useRef(new Map<number, HTMLElement | null>());
+  const [orphaned, setOrphaned] = useState<ReadonlySet<number>>(new Set());
+
+  const anchored: { receipt: Receipt; anchor: HTMLElement }[] = [];
+  const corner: Receipt[] = [];
+
+  for (const receipt of receipts) {
+    if (!anchors.current.has(receipt.id)) {
+      anchors.current.set(receipt.id, inScope && receipt.kind === "failed" ? findTopDialog() : null);
+    }
+    const anchor = anchors.current.get(receipt.id);
+    if (anchor && !orphaned.has(receipt.id)) anchored.push({ receipt, anchor });
+    else corner.push(receipt);
+  }
 
   return (
-    <div
-      aria-live="polite"
-      aria-atomic="false"
-      style={{ bottom: `${16 + inset}px` }}
-      className="pointer-events-none absolute right-4 z-30 flex max-w-[calc(100vw-2rem)]
-        flex-col-reverse items-end gap-2"
-    >
-      {receipts.map((receipt) => (
-        <ReceiptCard key={receipt.id} receipt={receipt} onDismiss={() => dismiss(receipt.id)} />
+    <>
+      <div
+        aria-live="polite"
+        aria-atomic="false"
+        style={{ bottom: `${16 + inset}px` }}
+        className="pointer-events-none absolute right-4 z-30 flex max-w-[calc(100vw-2rem)]
+          flex-col-reverse items-end gap-2"
+      >
+        {corner.map((receipt) => (
+          <ReceiptCard key={receipt.id} receipt={receipt} onDismiss={() => dismiss(receipt.id)} />
+        ))}
+      </div>
+
+      {anchored.map(({ receipt, anchor }) => (
+        <DialogAnchoredNotice
+          key={receipt.id}
+          anchor={anchor}
+          onOrphan={() => setOrphaned((previous) => new Set(previous).add(receipt.id))}
+        >
+          <ReceiptCard receipt={receipt} onDismiss={() => dismiss(receipt.id)} />
+        </DialogAnchoredNotice>
       ))}
-    </div>
+    </>
   );
 }

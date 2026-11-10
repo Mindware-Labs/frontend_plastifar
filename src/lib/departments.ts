@@ -286,3 +286,12 @@ export function descendantsOf(departmentId: number): number[] {
 
   return salida;
 }
+
+/** El colaborador puede recibir tickets del departamento: administra, lo tiene como principal o tiene acceso. Sin datos, se asume que sí. */
+export function staffBelongsToDepartment(
+  staff: { isAdmin?: boolean; departmentIds?: number[] },
+  departmentId: number,
+): boolean {
+  if (staff.isAdmin || !staff.departmentIds) return true;
+  return staff.departmentIds.includes(departmentId);
+}

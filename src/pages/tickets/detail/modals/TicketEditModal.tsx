@@ -4,7 +4,7 @@ import { ticketsApi } from "../../../../api/tickets";
 import { SlaPolicyField } from "../../../../components/app/SlaPolicyField";
 import { SubmitValidationButton } from "../../../../components/app/SubmitValidationButton";
 import { TicketProductsField } from "../../../../components/app/TicketProductsField";
-import { Alert } from "../../../../components/ui/Alert";
+import { FormErrorNotice } from "../../../../components/ui/FormErrorNotice";
 import { Button } from "../../../../components/ui/Button";
 import { SelectField, TextField } from "../../../../components/ui/Field";
 import { Modal } from "../../../../components/ui/Modal";
@@ -169,11 +169,7 @@ export function TicketEditModal({
           </div>
         ) : (
           <>
-            {error && (
-              <Alert variant="error" className="text-[12px]">
-                {error}
-              </Alert>
-            )}
+            {error && <FormErrorNotice message={error} />}
 
             <EditTicketFormDivider title="Asunto" />
 

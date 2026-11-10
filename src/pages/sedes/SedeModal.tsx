@@ -5,7 +5,7 @@ import { z } from "zod";
 import { SubmitValidationButton } from "../../components/app/SubmitValidationButton";
 import { ApiError } from "../../api/client";
 import { sedesApi } from "../../api/sedes";
-import { Alert } from "../../components/ui/Alert";
+import { FormErrorNotice } from "../../components/ui/FormErrorNotice";
 import { CheckboxField, TextField, type FieldState } from "../../components/ui/Field";
 import { FormDivider } from "../../components/ui/FormDivider";
 import { FormModalFooter } from "../../components/ui/FormModalFooter";
@@ -160,7 +160,7 @@ export function SedeModal({ sede, onClose, onSaved }: SedeModalProps) {
         noValidate
         className="flex flex-col gap-3 text-left"
       >
-        {formError && <Alert variant="error">{formError}</Alert>}
+        {formError && <FormErrorNotice message={formError} />}
 
         <FormDivider title="Identificación" />
 

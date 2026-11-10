@@ -5,7 +5,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { SubmitValidationButton } from "../../components/app/SubmitValidationButton";
 import { rolesApi } from "../../api/roles";
-import { Alert } from "../../components/ui/Alert";
+import { FormErrorNotice } from "../../components/ui/FormErrorNotice";
 import { CheckboxField, TextField, type FieldState } from "../../components/ui/Field";
 import { FormDivider } from "../../components/ui/FormDivider";
 import { FormModalFooter } from "../../components/ui/FormModalFooter";
@@ -156,7 +156,7 @@ export function RoleModal({ role, onClose, onSaved }: RoleModalProps) {
         noValidate
         className="flex flex-col gap-3 text-left"
       >
-        {formError && <Alert variant="error">{formError}</Alert>}
+        {formError && <FormErrorNotice message={formError} />}
 
         <FormDivider title="Identificación" />
 

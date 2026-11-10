@@ -1,7 +1,7 @@
 import type React from "react";
 import { useEffect, useRef } from "react";
 import { SubmitValidationButton } from "../../components/app/SubmitValidationButton";
-import { Alert } from "../../components/ui/Alert";
+import { FormErrorNotice } from "../../components/ui/FormErrorNotice";
 import { Button } from "../../components/ui/Button";
 import { Modal } from "../../components/ui/Modal";
 import { ShortcutHint } from "../../components/ui/ShortcutHint";
@@ -83,7 +83,7 @@ export function BulkTaskModal({ mode, taskIds, onClose, onSuccess }: BulkTaskMod
         noValidate
         className="flex flex-col gap-3 text-left"
       >
-        {form.formError && <Alert variant="error">{form.formError}</Alert>}
+        {form.formError && <FormErrorNotice message={form.formError} />}
 
         <div className="flex items-center gap-2.5 rounded-lg border border-zinc-200/80 bg-zinc-50/80 px-3 py-2 text-[12px] text-zinc-600">
           <span className="inline-flex h-4.5 min-w-4.5 shrink-0 items-center justify-center rounded-[5px] bg-brand-red px-1 font-heading text-[10.5px] font-bold leading-none tabular-nums text-white">

@@ -10,7 +10,7 @@ import { Button } from "../../components/ui/Button";
 import { TextField, type FieldState } from "../../components/ui/Field";
 import { Modal } from "../../components/ui/Modal";
 import { ShortcutHint } from "../../components/ui/ShortcutHint";
-import { Toast } from "../../components/ui/Toast";
+import { FormErrorNotice } from "../../components/ui/FormErrorNotice";
 import { useAuth } from "../../context/useAuth";
 import { useModalAnimation } from "../../hooks/useModalAnimation";
 import { useActiveSlaPolicies } from "../../lib/useActiveSlaPolicies";
@@ -23,6 +23,7 @@ import {
   buildCreateTicketRequest,
   CREATE_TICKET_SLA_ID,
   createTicketDefaults,
+  assignmentConflict,
   createTicketMissing,
   createTicketSchema,
   reflowPlainText,
@@ -88,6 +89,8 @@ export function CreateTicketModal({
 
   const selectedClientId = useWatch({ control, name: "clientId" });
   const selectedTopicId = useWatch({ control, name: "topicId" });
+  const selectedDepartmentId = useWatch({ control, name: "departmentId" });
+  const selectedStaffId = useWatch({ control, name: "assignedStaffId" });
   const currentSubject = useWatch({ control, name: "subject" }) || "";
   const currentSlaPolicyId = useWatch({ control, name: "slaPolicyId" }) || "";
   const currentMessage = useWatch({ control, name: "initialMessage" }) || "";
@@ -100,7 +103,14 @@ export function CreateTicketModal({
     setValue,
   });
 
-  const missing = useMemo(() => createTicketMissing(currentSubject, currentSlaPolicyId), [currentSubject, currentSlaPolicyId]);
+  const assignmentProblem = useMemo(
+    () => assignmentConflict(catalogs?.assignableStaff ?? [], catalogs?.departments ?? [], selectedDepartmentId, selectedStaffId),
+    [catalogs, selectedDepartmentId, selectedStaffId],
+  );
+  const missing = useMemo(
+    () => createTicketMissing(currentSubject, currentSlaPolicyId, assignmentProblem),
+    [currentSubject, currentSlaPolicyId, assignmentProblem],
+  );
   const ready = missing.length === 0 && !loadingCatalogs;
 
   function stateOf(field: keyof CreateTicketValues): FieldState {
@@ -148,7 +158,6 @@ export function CreateTicketModal({
 
   return (
     <>
-      <Toast message={toastError} variant="error" onDismiss={() => setToastError(null)} />
       <Modal
         maxWidth="max-w-2xl"
         eyebrow={emailId ? "Bandeja · Nuevo ticket" : "Tickets · Alta manual"}
@@ -192,6 +201,7 @@ export function CreateTicketModal({
           noValidate
           className="flex flex-col gap-3 text-left"
         >
+          {toastError && <FormErrorNotice message={toastError} onDismiss={() => setToastError(null)} />}
           {emailId && <EmailReferenceBanner direction={emailDirection} senderName={senderName} senderEmail={senderEmail} />}
 
           <CreateTicketDivider title="Información general" />
@@ -212,6 +222,7 @@ export function CreateTicketModal({
             {...sectionProps}
             departmentTree={departmentTree}
             currentStaffId={currentStaffId}
+            assignmentProblem={assignmentProblem}
             onEdit={dismissError}
           />
 

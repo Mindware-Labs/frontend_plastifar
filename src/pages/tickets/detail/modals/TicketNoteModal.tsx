@@ -2,7 +2,7 @@ import { Lock } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { ticketsApi } from "../../../../api/tickets";
 import { TaskEvidenceUpload } from "../../../../components/app/TaskEvidenceUpload";
-import { Alert } from "../../../../components/ui/Alert";
+import { FormErrorNotice } from "../../../../components/ui/FormErrorNotice";
 import { Badge } from "../../../../components/ui/Badge";
 import { Button } from "../../../../components/ui/Button";
 import { TextAreaField } from "../../../../components/ui/Field";
@@ -117,7 +117,7 @@ export function TicketNoteModal({ open, ticketId, ticketNumber, onClose, refresh
       }
     >
       <div className="flex flex-col gap-3 text-left">
-        {error && <Alert variant="error">{error}</Alert>}
+        {error && <FormErrorNotice message={error} />}
 
         <FormDivider title="Nota de seguimiento" />
 

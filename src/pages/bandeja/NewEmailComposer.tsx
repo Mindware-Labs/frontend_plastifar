@@ -1,5 +1,5 @@
 import { PenLine, X } from "lucide-react";
-import { Alert } from "../../components/ui/Alert";
+import { FormErrorNotice } from "../../components/ui/FormErrorNotice";
 import { Button as PfButton } from "../../components/ui/Button";
 import { LazyBlockEditor } from "../../components/ui/LazyBlockEditor";
 import { useNoticeInset } from "../../context/useReceipts";
@@ -94,7 +94,7 @@ export function NewEmailComposer({ onSent, onCancel, panelExiting = false }: New
 
           {composer.error && (
             <div className="shrink-0 px-4 py-2">
-              <Alert variant="error">{composer.error}</Alert>
+              <FormErrorNotice message={composer.error} />
             </div>
           )}
 

@@ -7,7 +7,7 @@ import { buildValidationItems, focusFormField } from "../../lib/validationItems"
 import { z } from "zod";
 import { ApiError } from "../../api/client";
 import { ticketTopicsApi } from "../../api/ticketTopics";
-import { Alert } from "../../components/ui/Alert";
+import { FormErrorNotice } from "../../components/ui/FormErrorNotice";
 import { Button } from "../../components/ui/Button";
 import { SelectField, TextField, type FieldState } from "../../components/ui/Field";
 import { Modal } from "../../components/ui/Modal";
@@ -200,7 +200,7 @@ export function MotivoModal({ topic, departments, onClose, onSaved }: MotivoModa
         noValidate
         className="flex flex-col gap-3 text-left"
       >
-        {formError && <Alert variant="error">{formError}</Alert>}
+        {formError && <FormErrorNotice message={formError} />}
 
         {/* 1. IDENTIFICACIÓN Y ASIGNACIÓN */}
         <FormDivider title="Identificación" />

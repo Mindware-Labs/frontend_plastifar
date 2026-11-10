@@ -5,7 +5,7 @@ import { z } from "zod";
 import { SubmitValidationButton } from "../../components/app/SubmitValidationButton";
 import { ApiError } from "../../api/client";
 import { clientsApi } from "../../api/clients";
-import { Alert } from "../../components/ui/Alert";
+import { FormErrorNotice } from "../../components/ui/FormErrorNotice";
 import { CheckboxField, TextField, type FieldState } from "../../components/ui/Field";
 import { Modal } from "../../components/ui/Modal";
 import { FormModalFooter } from "../../components/ui/FormModalFooter";
@@ -205,7 +205,7 @@ export function ContactModal({ clientId, contact, isFirst, onClose, onSaved }: C
         noValidate
         className="flex flex-col gap-3 text-left"
       >
-        {formError && <Alert variant="error">{formError}</Alert>}
+        {formError && <FormErrorNotice message={formError} />}
 
         <FormDivider title="Identificación" />
 

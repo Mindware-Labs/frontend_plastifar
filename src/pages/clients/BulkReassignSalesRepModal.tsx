@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { ApiError } from "../../api/client";
 import { clientsApi } from "../../api/clients";
-import { Alert } from "../../components/ui/Alert";
+import { FormErrorNotice } from "../../components/ui/FormErrorNotice";
 import { LookupField } from "../../components/ui/Field";
 import { Modal } from "../../components/ui/Modal";
 import { FormModalFooter } from "../../components/ui/FormModalFooter";
@@ -84,7 +84,7 @@ export function BulkReassignSalesRepModal({ clients, onClose, onSaved }: BulkRea
         noValidate
         className="flex flex-col gap-3 text-left"
       >
-        {formError && <Alert variant="error">{formError}</Alert>}
+        {formError && <FormErrorNotice message={formError} />}
 
         {/* 1. CLIENTES AFECTADOS */}
         <FormDivider title="Clientes seleccionados" />

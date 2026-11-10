@@ -5,7 +5,7 @@ import { ApiError } from "../../api/client";
 import { EnterpriseFormSaveDraftConfirmModal } from "../../components/app/EnterpriseFormSaveDraftConfirmModal";
 import { useEnterpriseFormDraft } from "../../components/app/useEnterpriseFormDraft";
 import { useEnterpriseFormExit } from "../../components/app/useEnterpriseFormExit";
-import { Alert } from "../../components/ui/Alert";
+import { FormErrorNotice } from "../../components/ui/FormErrorNotice";
 import type { FieldState } from "../../components/ui/Field";
 import { Modal } from "../../components/ui/Modal";
 import { useReceipts } from "../../context/useReceipts";
@@ -259,7 +259,7 @@ export function ClaimFormModal({
       noValidate
       className="flex min-w-0 flex-col gap-3 text-left"
     >
-      {formError && <Alert variant="error">{formError}</Alert>}
+      {formError && <FormErrorNotice message={formError} />}
       {stepContent}
     </form>
   );

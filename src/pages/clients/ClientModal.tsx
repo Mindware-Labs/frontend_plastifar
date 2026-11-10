@@ -1,6 +1,6 @@
 import type React from "react";
 import { SubmitValidationButton } from "../../components/app/SubmitValidationButton";
-import { Alert } from "../../components/ui/Alert";
+import { FormErrorNotice } from "../../components/ui/FormErrorNotice";
 import { FormModalFooter } from "../../components/ui/FormModalFooter";
 import { Modal } from "../../components/ui/Modal";
 import { useModalAnimation } from "../../hooks/useModalAnimation";
@@ -78,7 +78,7 @@ export function ClientModal({ client, onClose, onSaved }: ClientModalProps) {
         noValidate
         className="flex flex-col gap-3 text-left"
       >
-        {formError && <Alert variant="error">{formError}</Alert>}
+        {formError && <FormErrorNotice message={formError} />}
 
         <ClientIdentitySection {...sectionProps} similarClients={similarClients} isEdit={isEdit} />
         <ClientContactSection {...sectionProps} />

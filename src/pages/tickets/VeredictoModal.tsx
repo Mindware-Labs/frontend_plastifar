@@ -8,6 +8,7 @@ import { z } from "zod";
 import { ApiError } from "../../api/client";
 import { ticketVerdictsApi } from "../../api/ticketVerdicts";
 import { Alert } from "../../components/ui/Alert";
+import { FormErrorNotice } from "../../components/ui/FormErrorNotice";
 import { Button } from "../../components/ui/Button";
 import { TextField, type FieldState } from "../../components/ui/Field";
 import { Modal } from "../../components/ui/Modal";
@@ -174,7 +175,7 @@ export function VeredictoModal({ verdict, onClose, onSaved }: VeredictoModalProp
         noValidate
         className="flex flex-col gap-3 text-left"
       >
-        {formError && <Alert variant="error">{formError}</Alert>}
+        {formError && <FormErrorNotice message={formError} />}
 
         {/* 1. IDENTIFICACIÓN */}
         <FormDivider title="Identificación" />

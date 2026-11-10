@@ -747,6 +747,11 @@ export interface TicketStaffOptionResponse {
   id: number;
   fullName: string;
   email: string;
+  /** Rol principal; null si no tiene ninguno. */
+  roleName?: string | null;
+  isAdmin?: boolean;
+  /** Departamentos a los que pertenece (el principal y sus accesos). */
+  departmentIds?: number[];
 }
 
 export interface TicketAssignmentNotice {

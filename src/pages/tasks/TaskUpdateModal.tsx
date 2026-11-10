@@ -1,7 +1,7 @@
 import { ClipboardList } from "lucide-react";
 import type React from "react";
 import { useState } from "react";
-import { Alert } from "../../components/ui/Alert";
+import { FormErrorNotice } from "../../components/ui/FormErrorNotice";
 import { Modal } from "../../components/ui/Modal";
 import { useModalAnimation } from "../../hooks/useModalAnimation";
 import type { TaskDetail } from "../../types/tasks";
@@ -78,7 +78,7 @@ export function TaskUpdateModal({ task, onClose, onUpdated }: TaskUpdateModalPro
 
         <TaskUpdateModeTabs mode={mode} onModeChange={setMode} showProgress={showProgress} showComplete={showComplete} />
 
-        {formError && <Alert variant="error">{formError}</Alert>}
+        {formError && <FormErrorNotice message={formError} />}
 
         {mode === "progress" && showProgress ? (
           <TaskProgressForm progress={progress} onKeyDown={handleKeyDown} onReportError={setFormError} />

@@ -2,7 +2,7 @@ import { Palette } from "lucide-react";
 import { useState } from "react";
 import { cannedCategoriesApi } from "../../api/canned";
 import { ApiError } from "../../api/client";
-import { Alert } from "../../components/ui/Alert";
+import { FormErrorNotice } from "../../components/ui/FormErrorNotice";
 import { Button } from "../../components/ui/Button";
 import { TextAreaField, TextField } from "../../components/ui/Field";
 import { Modal } from "../../components/ui/Modal";
@@ -127,7 +127,7 @@ export function CategoriaModal({ category, onClose, onSaved }: CategoriaModalPro
       }
     >
       <form onSubmit={handleSubmit} onKeyDown={handleKeyDown} noValidate className="flex flex-col gap-4 text-left">
-        {formError && <Alert variant="error">{formError}</Alert>}
+        {formError && <FormErrorNotice message={formError} />}
 
         <div>
           <TextField

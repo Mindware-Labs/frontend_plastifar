@@ -1,7 +1,7 @@
 import { AlertTriangle } from "lucide-react";
 import { useState, type ComponentType, type ReactNode } from "react";
 import { useModalAnimation } from "../../hooks/useModalAnimation";
-import { Alert } from "./Alert";
+import { FormErrorNotice } from "./FormErrorNotice";
 import { Button } from "./Button";
 import { Modal } from "./Modal";
 
@@ -94,7 +94,7 @@ export function ConfirmDialog({
 
         <div className="flex flex-col gap-3">
           <div className="text-[13.5px] leading-relaxed text-brand-gray">{description}</div>
-          {error && <Alert variant="error">{error}</Alert>}
+          {error && <FormErrorNotice message={error} />}
         </div>
       </div>
     </Modal>

@@ -4,7 +4,7 @@ import { useForm, type UseFormRegisterReturn } from "react-hook-form";
 import { ApiError } from "../../api/client";
 import { tasksApi } from "../../api/tasks";
 import { SubmitValidationButton } from "../../components/app/SubmitValidationButton";
-import { Alert } from "../../components/ui/Alert";
+import { FormErrorNotice } from "../../components/ui/FormErrorNotice";
 import { Button } from "../../components/ui/Button";
 import { buildValidationItems, focusFormField } from "../../lib/validationItems";
 import { TextAreaField } from "../../components/ui/Field";
@@ -155,7 +155,7 @@ export function TaskReasonModal({ task, mode, onClose, onSaved }: TaskReasonModa
         noValidate
         className="flex flex-col gap-3 text-left"
       >
-        {formError && <Alert variant="error">{formError}</Alert>}
+        {formError && <FormErrorNotice message={formError} />}
 
         <TaskFormDivider title="Justificación" />
 
