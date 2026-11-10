@@ -37,8 +37,6 @@ import { TeamsSection } from "./pages/settings/TeamsSection";
 import { StaffDetailPage } from "./pages/staff/StaffDetailPage";
 import { StaffPage } from "./pages/staff/StaffPage";
 import { RespuestasPage } from "./pages/respuestas/RespuestasPage";
-import { NotificationsLabPage } from "./pages/dev/NotificationsLabPage";
-import { TicketCardLabPage } from "./pages/dev/TicketCardLabPage";
 import { TicketDetailPage } from "./pages/tickets/TicketDetailPage";
 import { TicketsListLayout } from "./pages/tickets/TicketsListLayout";
 import { ticketDetailReservedRedirect } from "./pages/tickets/ticketLegacy";
@@ -83,8 +81,6 @@ export default function App() {
             /dashboard-calidad. */}
         <Route path="/dashboard" element={<CXDashboard />} />
         <Route path="/dashboard-calidad" element={<DashboardPage />} />
-        <Route path="/notificaciones-lab" element={<NotificationsLabPage />} />
-        <Route path="/tarjeta-ticket-lab" element={<TicketCardLabPage />} />
 
         <Route element={<PermissionRoute permission="tickets.read"><Outlet /></PermissionRoute>}>
           {/* Rutas anidadas: historico/motivos/veredictos deben resolverse antes que :id numérico. */}
