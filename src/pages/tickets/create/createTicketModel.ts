@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { buildValidationItems, type ValidationItem } from "../../../lib/validationItems.ts";
-import { staffBelongsToDepartment } from "../../../lib/departments.ts";
+import { assignmentConflict } from "../../../lib/staffOptions.ts";
 import type { SlaPolicy } from "../../../types/settings";
-import type { CreateManualTicketRequest, TicketContactOption, TicketStaffOptionResponse, TicketTopicOption } from "../../../types/api";
+import type { CreateManualTicketRequest, TicketContactOption, TicketTopicOption } from "../../../types/api";
 import type { Contact } from "../../../types/clients";
 
 export const createTicketSchema = z.object({
@@ -77,19 +77,7 @@ export function buildCreateTicketRequest(
   };
 }
 
-/** Aviso si el colaborador elegido no pertenece al departamento elegido; null si la combinación vale. */
-export function assignmentConflict(
-  staff: readonly TicketStaffOptionResponse[],
-  departments: readonly { id: number; name: string }[],
-  departmentId: string | undefined,
-  staffId: string | undefined,
-): string | null {
-  if (!departmentId || !staffId) return null;
-  const person = staff.find((s) => String(s.id) === staffId);
-  if (!person || staffBelongsToDepartment(person, Number(departmentId))) return null;
-  const department = departments.find((d) => String(d.id) === departmentId)?.name ?? "el departamento elegido";
-  return `${person.fullName} no pertenece a ${department}. Elige a otra persona o cambia el departamento.`;
-}
+export { assignmentConflict };
 
 export function createTicketMissing(subject: string, slaPolicyId: string, assignmentProblem: string | null = null): ValidationItem[] {
   return buildValidationItems([

@@ -1,4 +1,5 @@
 import { Building } from "lucide-react";
+import { fetchAllPages } from "../../../api/paging";
 import { useMemo, useState } from "react";
 import { departmentsApi } from "../../../api/departments";
 import { sedesApi } from "../../../api/sedes";
@@ -48,7 +49,8 @@ export function useDepartmentDirectory() {
 
   const { data: sedesList } = useReferenceData(
     ["sedes", "active"],
-    () => sedesApi.list({ includeInactive: false, pageSize: 100 }),
+    () =>
+      fetchAllPages((page, pageSize) => sedesApi.list({ includeInactive: false, page, pageSize })).then((items) => ({ items })),
     null,
   );
 

@@ -63,6 +63,14 @@ const detailPatterns: BreadcrumbPattern[] = [
     ],
   },
   {
+    path: "/tickets/historico",
+    build: () => [
+      { label: "Tickets y Tareas", to: "/tickets" },
+      { label: "Tickets", to: "/tickets" },
+      { label: "Histórico" },
+    ],
+  },
+  {
     path: "/tareas/:id",
     build: (title) => [
       { label: "Tickets y Tareas", to: "/tickets" },
@@ -85,6 +93,15 @@ const detailPatterns: BreadcrumbPattern[] = [
       { label: "Colaboradores", to: "/staff" },
       { label: name ?? "Colaborador", to: `/staff/${id}` },
       { label: "Accesos" },
+    ],
+  },
+  {
+    path: "/staff/:id/actividad",
+    build: (name, { id }) => [
+      { label: "Personal", to: "/staff" },
+      { label: "Colaboradores", to: "/staff" },
+      { label: name ?? "Colaborador", to: `/staff/${id}` },
+      { label: "Actividad" },
     ],
   },
   {

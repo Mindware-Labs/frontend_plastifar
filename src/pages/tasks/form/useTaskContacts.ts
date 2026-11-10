@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { fetchAllPages } from "../../../api/paging";
 import type { UseFormGetValues, UseFormSetValue } from "react-hook-form";
 import { clientsApi } from "../../../api/clients";
 import { tasksApi } from "../../../api/tasks";
@@ -73,14 +74,13 @@ export function useTaskContacts({ task, isEdit, senderEmail, clientId, getValues
     }
 
     let cancelled = false;
-    clientsApi.contacts
-      .list(numClientId, { page: 1, pageSize: 100, status: "activos" })
-      .then((page) => {
+    fetchAllPages((page, pageSize) => clientsApi.contacts.list(numClientId, { page, pageSize, status: "activos" }))
+      .then((items) => {
         if (cancelled) return;
-        contactsCache.set(numClientId, page.items);
-        setContacts(page.items);
+        contactsCache.set(numClientId, items);
+        setContacts(items);
         if (contactTouched || getValues("contactId") !== "") return;
-        const suggested = suggestedContact(page.items);
+        const suggested = suggestedContact(items);
         if (suggested) setValue("contactId", String(suggested.id), { shouldValidate: true });
       })
       .catch(() => {

@@ -1,3 +1,4 @@
+import { staffSelectOptions } from "../../../lib/staffOptions.ts";
 import { buildValidationItems, type ValidationItem } from "../../../lib/validationItems.ts";
 import type { TicketStaffOptionResponse } from "../../../types/api";
 
@@ -44,13 +45,10 @@ export function assigneeLabel(assignedStaffId: string, staff: TicketStaffOptionR
 }
 
 /** Opciones del responsable; la persona actual se marca con «(Tú)». */
-export function assigneeOptions(staff: TicketStaffOptionResponse[], currentStaffId: number) {
+export function assigneeOptions(staff: TicketStaffOptionResponse[], currentStaffId: number, selectedValue = "") {
   return [
     { value: "", label: "Sin asignar (cualquiera del equipo)" },
-    ...staff.map((s) => ({
-      value: String(s.id),
-      label: s.id === currentStaffId ? `${s.fullName} (Tú)` : s.fullName,
-    })),
+    ...staffSelectOptions(staff, { currentStaffId, selectedValue }),
   ];
 }
 

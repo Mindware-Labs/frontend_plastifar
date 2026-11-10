@@ -1,3 +1,4 @@
+import { setUnreadBadge } from "../lib/documentTitle";
 import { HubConnectionBuilder, HubConnectionState, LogLevel, type HubConnection } from "@microsoft/signalr";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { refreshSession } from "../api/client";
@@ -29,7 +30,6 @@ import {
   type TicketStatusChangeListener,
 } from "./useEmailCounts";
 
-const BASE_TITLE = "Plastifar · Panel interno";
 
 /** Un token a punto de vencer no sirve para negociar: se rota antes de entregarlo al hub. */
 const TOKEN_MARGIN_MS = 30_000;
@@ -146,12 +146,9 @@ export function EmailCountsProvider({ children }: { children: ReactNode }) {
 
   // El titulo de la pestana cuenta lo que hay sin leer: se ve desde cualquier otra ventana.
   useEffect(() => {
-    const unread = counts?.inbox.unread ?? 0;
-    document.title = unread > 0 ? `(${unread > 99 ? "99+" : unread}) ${BASE_TITLE}` : BASE_TITLE;
+    setUnreadBadge(counts?.inbox.unread ?? 0);
 
-    return () => {
-      document.title = BASE_TITLE;
-    };
+    return () => setUnreadBadge(0);
   }, [counts]);
 
   useEffect(() => {

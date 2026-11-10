@@ -1,4 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import { fetchAllPages } from "../../api/paging";
 import { Lock, Users } from "lucide-react";
 import { useMemo, useState, type KeyboardEvent } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -69,8 +70,7 @@ export function DepartmentModal({ department, onClose, onSaved }: DepartmentModa
   const sedesRef = useReferenceData<Sede[]>(
     ["sedes", "all"],
     async () => {
-      const res = await sedesApi.list({ includeInactive: true, pageSize: 100 });
-      return res.items;
+      return fetchAllPages((page, pageSize) => sedesApi.list({ includeInactive: true, page, pageSize }));
     },
     [],
   );

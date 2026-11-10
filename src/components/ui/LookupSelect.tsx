@@ -1,3 +1,4 @@
+import { matchesSearch } from "../../lib/searchText";
 import { Check, ChevronDown, Search, X } from "lucide-react";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "../../lib/portal";
@@ -70,13 +71,8 @@ const PANEL_MAX_HEIGHT = 300;
 const LIST_MAX_HEIGHT = 232;
 
 function filterOptions(options: LookupOption[], term: string): LookupOption[] {
-  const q = term.trim().toLowerCase();
-  if (!q) return options;
-  return options.filter(
-    (o) =>
-      o.label.toLowerCase().includes(q) ||
-      (o.hint !== undefined && o.hint.toLowerCase().includes(q)),
-  );
+  if (!term.trim()) return options;
+  return options.filter((o) => matchesSearch(term, o.label, o.hint));
 }
 
 /**

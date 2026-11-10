@@ -20,6 +20,8 @@ interface TicketTasksTabProps {
   isClosed: boolean;
   assignableStaff: TicketStaffOptionResponse[];
   currentStaffId: number;
+  ticketDepartmentId?: number | null;
+  ticketDepartmentName?: string | null;
   canCreateTask: boolean;
   canEditTask: boolean;
   canCommentTask: boolean;
@@ -38,6 +40,8 @@ export function TicketTasksTab({
   isClosed,
   assignableStaff,
   currentStaffId,
+  ticketDepartmentId,
+  ticketDepartmentName,
   canCreateTask,
   canEditTask,
   canCommentTask,
@@ -129,6 +133,8 @@ export function TicketTasksTab({
         onCreate={data.createTask}
         assignableStaff={assignableStaff}
         currentStaffId={currentStaffId}
+        ticketDepartmentId={ticketDepartmentId}
+        ticketDepartmentName={ticketDepartmentName}
       />
 
       <CompleteTaskModal

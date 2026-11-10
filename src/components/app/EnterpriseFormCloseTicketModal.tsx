@@ -1,4 +1,5 @@
 import { CheckCircle2 } from "lucide-react";
+import { fetchAllPages } from "../../api/paging";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ApiError } from "../../api/client";
 import { ticketsApi } from "../../api/tickets";
@@ -62,11 +63,10 @@ export function EnterpriseFormCloseTicketModal({
       }
     });
 
-    ticketVerdictsApi
-      .list({ page: 1, pageSize: 100, status: "activos" })
-      .then((res) => {
+    fetchAllPages((page, pageSize) => ticketVerdictsApi.list({ page, pageSize, status: "activos" }))
+      .then((items) => {
         // Sin preselección: el veredicto debe elegirse a conciencia para que los informes sean fiables.
-        setVerdicts(res.items.map((v) => ({ id: v.id, name: v.name })));
+        setVerdicts(items.map((v) => ({ id: v.id, name: v.name })));
         setSelectedVerdictId("");
       })
       .catch(() => setVerdicts([]));

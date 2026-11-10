@@ -1,3 +1,4 @@
+import { matchesSearch } from "../../lib/searchText";
 import { Building, Calendar, Check, ChevronDown, Search, X } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "../../lib/portal";
@@ -71,10 +72,7 @@ export function FilterDropdown({
 
   const filteredOptions =
     searchable && searchTerm.trim()
-      ? options.filter((opt) => {
-          const q = searchTerm.trim().toLowerCase();
-          return opt.label.toLowerCase().includes(q) || (opt.hint ? opt.hint.toLowerCase().includes(q) : false);
-        })
+      ? options.filter((opt) => matchesSearch(searchTerm, opt.label, opt.hint))
       : options;
 
   function openDropdown() {

@@ -129,7 +129,7 @@ describe("taskSlaPolicyChoice", () => {
 
 describe("validación", () => {
   it("la fecha pasada solo bloquea al crear", () => {
-    const base = { title: "T", instructions: "I", departmentId: "1", slaPolicyId: "1", dueDateIsPast: true };
+    const base = { title: "T", instructions: "I", departmentId: "1", slaPolicyId: "1", dueDateIsPast: true, assignmentProblem: null };
     assert.deepEqual(taskFormMissing({ ...base, isEdit: false }).map((item) => item.id), ["dueDate"]);
     assert.equal(taskFormMissing({ ...base, isEdit: true }).length, 0);
   });
@@ -142,6 +142,7 @@ describe("validación", () => {
       slaPolicyId: "",
       isEdit: true,
       dueDateIsPast: false,
+      assignmentProblem: null,
     });
     assert.deepEqual(missing.map((item) => item.id), ["title", "instructions", "departmentId", "task-form-sla"]);
   });

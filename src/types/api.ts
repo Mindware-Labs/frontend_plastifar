@@ -752,6 +752,10 @@ export interface TicketStaffOptionResponse {
   isAdmin?: boolean;
   /** Departamentos a los que pertenece (el principal y sus accesos). */
   departmentIds?: number[];
+  /** Departamento principal del colaborador. */
+  primaryDepartmentName?: string | null;
+  /** Solo en pantalla: por qué esta persona no se puede elegir para el departamento en curso. */
+  unavailableReason?: string | null;
 }
 
 export interface TicketAssignmentNotice {

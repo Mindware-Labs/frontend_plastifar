@@ -8,6 +8,7 @@ import { BreadcrumbLabelContext } from "../context/useBreadcrumb";
 import { KeepAliveOutlet } from "./KeepAliveOutlet";
 import { PageChromeProvider } from "./PageChromeContext";
 import { usePageChromeStore } from "./usePageChrome";
+import { usePageMeta } from "./usePageMeta";
 
 export function AppLayout() {
   return (
@@ -34,6 +35,7 @@ export function AppLayout() {
  */
 function Shell() {
   const { setDynamicLabel } = usePageChromeStore();
+  usePageMeta();
 
   return (
     <>

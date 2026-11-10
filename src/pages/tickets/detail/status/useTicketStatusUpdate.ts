@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type MouseEvent } from "react";
+import { fetchAllPages } from "../../../../api/paging";
 import { ticketsApi } from "../../../../api/tickets";
 import { ticketVerdictsApi } from "../../../../api/ticketVerdicts";
 import { useReceipts } from "../../../../context/useReceipts";
@@ -65,9 +66,8 @@ export function useTicketStatusUpdate({ ticket, openTasksCount, onClose, refresh
   const category = getUpdateCategory(ticket.status, targetStatus);
 
   useEffect(() => {
-    ticketVerdictsApi
-      .list({ page: 1, pageSize: 100, status: "activos" })
-      .then((res) => setVerdictOptions(res.items.map((v) => ({ id: v.id, name: v.name }))))
+    fetchAllPages((page, pageSize) => ticketVerdictsApi.list({ page, pageSize, status: "activos" }))
+      .then((items) => setVerdictOptions(items.map((v) => ({ id: v.id, name: v.name }))))
       .catch(() => setVerdictOptions([]))
       .finally(() => setLoadingVerdicts(false));
   }, []);

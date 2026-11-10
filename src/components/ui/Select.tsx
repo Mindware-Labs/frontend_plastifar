@@ -1,3 +1,4 @@
+import { matchesSearch } from "../../lib/searchText";
 import { Building, Check, ChevronDown, Search } from "lucide-react";
 import { useEffect, useId, useRef, useState, useCallback } from "react";
 import { createPortal } from "../../lib/portal";
@@ -109,8 +110,7 @@ export function Select({
   /** Visible = no oculta y, si hay busqueda activa, su texto la contiene. */
   function isVisible(option: SelectOption) {
     if (option.hidden) return false;
-    const q = query.trim().toLowerCase();
-    return !q || option.label.toLowerCase().includes(q) || (option.hint ? option.hint.toLowerCase().includes(q) : false);
+    return matchesSearch(query, option.label, option.hint);
   }
 
   function measure() {
@@ -180,10 +180,7 @@ export function Select({
 
   function handleQueryChange(next: string) {
     setQuery(next);
-    const q = next.trim().toLowerCase();
-    const firstMatch = options.findIndex(
-      (o) => !o.disabled && !o.hidden && (!q || o.label.toLowerCase().includes(q) || (o.hint ? o.hint.toLowerCase().includes(q) : false)),
-    );
+    const firstMatch = options.findIndex((o) => !o.disabled && !o.hidden && matchesSearch(next, o.label, o.hint));
     setActiveIndex(firstMatch);
   }
 

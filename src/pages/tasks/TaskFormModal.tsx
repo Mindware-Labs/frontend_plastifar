@@ -17,6 +17,8 @@ import type { EmailTaskPrefill, TaskDetail } from "../../types/tasks";
 import { TaskAssignmentSection } from "./form/TaskAssignmentSection";
 import { TaskAttachmentsSection } from "./form/TaskAttachmentsSection";
 import { TaskClientSection } from "./form/TaskClientSection";
+import { useCreateTicketCatalogs } from "../tickets/create/useCreateTicketCatalogs";
+import { assignmentConflict } from "../../lib/staffOptions";
 import { focusTaskField } from "./form/taskFormFocus";
 import {
   buildTaskCreateForm,
@@ -73,6 +75,7 @@ export function TaskFormModal({ task, prefill, onClose, onSaved }: TaskFormModal
   const clientId = useWatch({ control, name: "clientId" }) ?? "";
   const titleValue = useWatch({ control, name: "title" }) ?? "";
   const departmentValue = useWatch({ control, name: "departmentId" }) ?? "";
+  const assignedStaffValue = useWatch({ control, name: "assignedStaffId" }) ?? "";
   const slaPolicyValue = useWatch({ control, name: "slaPolicyId" }) ?? "";
   const instructions = useWatch({ control, name: "instructions" }) ?? "";
   const dueDateValue = useWatch({ control, name: "dueDate" }) ?? "";
@@ -80,7 +83,19 @@ export function TaskFormModal({ task, prefill, onClose, onSaved }: TaskFormModal
 
   const dueDateIsPast = useDueDateGuard({ isEdit, dueDate: dueDateValue, dueTime: dueTimeValue, setError, clearErrors });
   useTaskSlaDefault({ slaPolicies, task, getValues, setValue });
+  const { catalogs, loadingCatalogs } = useCreateTicketCatalogs(setFormError);
   const departments = useTaskDepartments({ task, isEdit, setValue, onLoadError: setFormError });
+
+  const departmentsForConflict = useMemo(
+    () => departments.options.map((option) => ({ id: Number(option.value), name: option.label })),
+    [departments.options],
+  );
+
+  const assignmentProblem = useMemo(
+    () =>
+      assignmentConflict(catalogs?.assignableStaff ?? [], departmentsForConflict, departmentValue, assignedStaffValue),
+    [catalogs?.assignableStaff, departmentsForConflict, departmentValue, assignedStaffValue],
+  );
   const { contacts, selectClient, markContactTouched } = useTaskContacts({
     task,
     isEdit,
@@ -99,8 +114,9 @@ export function TaskFormModal({ task, prefill, onClose, onSaved }: TaskFormModal
         slaPolicyId: slaPolicyValue,
         isEdit,
         dueDateIsPast,
+        assignmentProblem,
       }),
-    [titleValue, instructions, departmentValue, slaPolicyValue, isEdit, dueDateIsPast],
+    [titleValue, instructions, departmentValue, slaPolicyValue, isEdit, dueDateIsPast, assignmentProblem],
   );
 
   function stateOf(field: keyof TaskFormValues): FieldState {
@@ -208,6 +224,9 @@ export function TaskFormModal({ task, prefill, onClose, onSaved }: TaskFormModal
           {...sectionProps}
           currentStaffId={currentStaffId}
           departmentOptions={departments.options}
+          assignableStaff={catalogs?.assignableStaff ?? []}
+          loadingStaff={loadingCatalogs}
+          assignmentProblem={assignmentProblem}
           onAssigneeChosen={(staffId) => void departments.suggestDepartment(staffId)}
           onDepartmentChosen={departments.markDepartmentTouched}
         />

@@ -1,10 +1,10 @@
-import { Plus } from "lucide-react";
+import { ListTodo, Plus } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ModuleHeader } from "../../components/app/ModuleHeader";
 import { StatusTagSummary } from "../../components/app/StatusTagSummary";
 import { Button } from "../../components/ui/Button";
-import { EmptyResult } from "../../components/ui/EmptyResult";
+import { ListEmptyState } from "../../components/ui/ListEmptyState";
 import { ErrorRetry } from "../../components/ui/ErrorRetry";
 import { ListPanel } from "../../components/ui/ListPanel";
 import { Pagination } from "../../components/ui/Pagination";
@@ -115,11 +115,13 @@ export function TasksPage() {
         {listLoading ? (
           error === null && <TableSkeleton rows={directory.filters.pageSize} columns={9} />
         ) : rows.length === 0 ? (
-          <EmptyResult
-            message={
-              directory.unfiltered ? "Todavía no hay tareas registradas." : "Ninguna tarea coincide con este filtro o búsqueda."
-            }
-            onClear={directory.unfiltered ? undefined : directory.clearFilters}
+          <ListEmptyState
+            icon={ListTodo}
+            isFiltered={!directory.unfiltered}
+            filteredTitle="Ninguna tarea coincide con este filtro o búsqueda."
+            onClearFilters={directory.clearFilters}
+            emptyTitle="Todavía no hay tareas."
+            emptyDescription="Créalas con «Nueva tarea» o desde el detalle de un ticket."
           />
         ) : (
           <TaskTable

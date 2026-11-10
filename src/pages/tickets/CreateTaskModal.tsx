@@ -15,6 +15,8 @@ interface CreateTaskModalProps {
   onCreate: (formData: FormData) => Promise<void>;
   assignableStaff: TicketStaffOptionResponse[];
   currentStaffId: number;
+  ticketDepartmentId?: number | null;
+  ticketDepartmentName?: string | null;
 }
 
 /** Al cerrar (crear, cancelar o clic fuera) el diálogo se desmonta y la próxima tarea empieza en blanco. */
@@ -24,7 +26,14 @@ export function CreateTaskModal({ open, ...props }: CreateTaskModalProps) {
 }
 
 /** Tarea interna del ticket en dos pasos: detalle, y luego responsable y plazo. */
-function CreateTaskDialog({ onClose, onCreate, assignableStaff, currentStaffId }: Omit<CreateTaskModalProps, "open">) {
+function CreateTaskDialog({
+  onClose,
+  onCreate,
+  assignableStaff,
+  currentStaffId,
+  ticketDepartmentId,
+  ticketDepartmentName,
+}: Omit<CreateTaskModalProps, "open">) {
   const form = useCreateTaskForm();
   const { step, goTo, wrapRef, panelRef } = useStepTransition<CreateTaskStep>(0);
   const [today] = useState(() => localDateString(new Date()));
@@ -94,6 +103,8 @@ function CreateTaskDialog({ onClose, onCreate, assignableStaff, currentStaffId }
                 form={form}
                 assignableStaff={assignableStaff}
                 currentStaffId={currentStaffId}
+                ticketDepartmentId={ticketDepartmentId}
+                ticketDepartmentName={ticketDepartmentName}
                 minDate={today}
               />
             )}

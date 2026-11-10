@@ -73,7 +73,7 @@ export function TicketDetailPage() {
     activeTab,
     refreshTicket,
   });
-  const { assignableStaff, reloadAssignableStaff } = useAssignableStaff(ticketId);
+  const { assignableStaff, reloadAssignableStaff } = useAssignableStaff(ticketId, { id: ticket?.departmentId, name: ticket?.departmentName });
   const { tree: departmentTree, reload: reloadDepartmentTree } = useDepartmentTree();
   const [editCatalogs, setEditCatalogs] = useState<TicketCreateOptionsResponse | null>(null);
   const [dialog, setDialog] = useState<TicketDialog | null>(null);
@@ -217,6 +217,8 @@ export function TicketDetailPage() {
                     ticketId={ticket.id}
                     isClosed={flags.isClosed || flags.isSolucionado}
                     assignableStaff={assignableStaff}
+                    ticketDepartmentId={ticket.departmentId}
+                    ticketDepartmentName={ticket.departmentName}
                     permissions={permissions}
                     activeTask={activeCommentsTask}
                     latestAddedComment={latestAddedComment}

@@ -130,6 +130,7 @@ interface MissingInput {
   slaPolicyId: string;
   isEdit: boolean;
   dueDateIsPast: boolean;
+  assignmentProblem: string | null;
 }
 
 /** Lo que falta para guardar; la fecha pasada solo bloquea al crear. */
@@ -149,6 +150,12 @@ export function taskFormMissing(input: MissingInput): ValidationItem[] {
       valid: input.departmentId.trim().length > 0,
     },
     { id: SLA_FIELD_ID, label: "Falta elegir la política SLA", short: "la política SLA", valid: input.slaPolicyId.trim().length > 0 },
+    {
+      id: "task-assigned-staff",
+      label: input.assignmentProblem ?? "",
+      short: "el colaborador asignado",
+      valid: input.assignmentProblem === null,
+    },
     ...(!input.isEdit
       ? [
           {

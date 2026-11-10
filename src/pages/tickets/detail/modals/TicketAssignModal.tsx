@@ -1,15 +1,18 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { ticketsApi } from "../../../../api/tickets";
+import { AssigneeStaffSelect } from "../../../../components/app/AssigneeStaffSelect";
 import { Button } from "../../../../components/ui/Button";
-import { SelectField, TextField } from "../../../../components/ui/Field";
+import { TextField } from "../../../../components/ui/Field";
 import { Modal } from "../../../../components/ui/Modal";
 import { Spinner } from "../../../../components/ui/Spinner";
+import { assignmentConflict } from "../../../../lib/staffOptions";
+import { useAuth } from "../../../../context/useAuth";
 import { useReceipts } from "../../../../context/useReceipts";
 import { useSettle } from "../../../../hooks/useSettle";
 import type { TicketDetailResponse, TicketStaffOptionResponse } from "../../../../types/api";
 
 interface TicketAssignModalProps {
-  ticket: Pick<TicketDetailResponse, "id" | "number" | "assignedStaffId">;
+  ticket: Pick<TicketDetailResponse, "id" | "number" | "assignedStaffId" | "departmentId" | "departmentName">;
   assignableStaff: TicketStaffOptionResponse[];
   /** Vuelve a pedir la lista compartida; debe ser estable entre renders. */
   reloadAssignableStaff: () => Promise<void>;
@@ -25,6 +28,8 @@ export function TicketAssignModal({
   refreshTicket,
 }: TicketAssignModalProps) {
   const receipts = useReceipts();
+  const { user } = useAuth();
+  const currentStaffId = user?.staffId ?? 0;
   const [selectedStaffId, setSelectedStaffId] = useState(ticket.assignedStaffId ? String(ticket.assignedStaffId) : "");
   const [comment, setComment] = useState("");
   const [assigning, setAssigning] = useState(false);
@@ -32,6 +37,19 @@ export function TicketAssignModal({
   const needsStaff = assignableStaff.length === 0;
   const [loadingStaff, setLoadingStaff] = useState(needsStaff);
   const [settle, triggerSettle] = useSettle();
+
+  const assignmentProblem = useMemo(() => {
+    const departments =
+      ticket.departmentId != null
+        ? [{ id: ticket.departmentId, name: ticket.departmentName ?? "el departamento del ticket" }]
+        : [];
+    return assignmentConflict(
+      assignableStaff,
+      departments,
+      ticket.departmentId != null ? String(ticket.departmentId) : undefined,
+      selectedStaffId || undefined,
+    );
+  }, [assignableStaff, selectedStaffId, ticket.departmentId, ticket.departmentName]);
 
   // Si la carga inicial de la ficha falló, la lista se pide al abrir.
   useEffect(() => {
@@ -43,6 +61,11 @@ export function TicketAssignModal({
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
+    if (assignmentProblem) {
+      setError(assignmentProblem);
+      triggerSettle();
+      return;
+    }
     try {
       setAssigning(true);
       setError(null);
@@ -70,7 +93,7 @@ export function TicketAssignModal({
       settle={settle}
       eyebrow={ticket.number}
       title="Asignar ticket"
-      description="Solo aparecen colaboradores activos con acceso al departamento del ticket."
+      description="Aparecen todos los colaboradores activos; solo se pueden elegir los del departamento del ticket."
       maxWidth="max-w-md"
       onClose={() => {
         if (!assigning) onClose();
@@ -100,19 +123,21 @@ export function TicketAssignModal({
           </div>
         ) : (
           <>
-            <SelectField
+            <AssigneeStaffSelect
               id="assign-staff-select"
               label="Colaborador"
-              size="sm"
+              assignableStaff={assignableStaff}
+              departmentId={ticket.departmentId != null ? String(ticket.departmentId) : ""}
+              departmentName={ticket.departmentName}
               value={selectedStaffId}
               onChange={(val) => {
                 setSelectedStaffId(val);
                 if (error) setError(null);
               }}
-              options={[
-                { value: "", label: "Sin asignar" },
-                ...assignableStaff.map((s) => ({ value: String(s.id), label: s.fullName, hint: s.roleName ?? undefined })),
-              ]}
+              currentStaffId={currentStaffId}
+              assignmentProblem={assignmentProblem}
+              placeholder="Sin asignar"
+              emptyOptionLabel="Sin asignar"
             />
             <TextField
               id="assign-comment-input"

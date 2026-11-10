@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { fetchAllPages } from "../../../api/paging";
 import { rolesApi } from "../../../api/roles";
 import type { RoleResponse } from "../../../types/api";
 
@@ -9,10 +10,9 @@ export function useStaffRoles() {
 
   useEffect(() => {
     let mounted = true;
-    rolesApi
-      .list({ page: 1, pageSize: 100 })
-      .then((res) => {
-        if (mounted) setRoles(res.items);
+    fetchAllPages((page, pageSize) => rolesApi.list({ page, pageSize }))
+      .then((items) => {
+        if (mounted) setRoles(items);
       })
       .catch(() => {
         if (mounted) setRoles([]);

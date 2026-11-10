@@ -9,8 +9,9 @@ let cachedDepartmentTree: DepartmentResponse[] | null = null;
 let inflightCatalogs: Promise<TicketCreateOptionsResponse> | null = null;
 let inflightDepartmentTree: Promise<DepartmentResponse[]> | null = null;
 
-function loadCatalogs(): Promise<TicketCreateOptionsResponse> {
-  if (cachedCatalogs) return Promise.resolve(cachedCatalogs);
+/** Con `fresh` repite la consulta aunque haya caché: el personal y los departamentos cambian entre aperturas. */
+function loadCatalogs(fresh = false): Promise<TicketCreateOptionsResponse> {
+  if (cachedCatalogs && !fresh) return Promise.resolve(cachedCatalogs);
   if (!inflightCatalogs) {
     inflightCatalogs = ticketsApi
       .createOptions()
@@ -50,17 +51,24 @@ export function useCreateTicketCatalogs(onLoadError: (message: string) => void) 
   );
   const reportLoadError = useEffectEvent(onLoadError);
 
-  // Con caché la promesa resuelve al instante; así también se recoge lo que otra apertura cargó mientras tanto.
+  // Con caché se pinta al instante y se revalida en segundo plano, para no ofrecer personal o departamentos viejos.
   useEffect(() => {
-    loadCatalogs()
+    let active = true;
+    const hadCache = cachedCatalogs !== null;
+    loadCatalogs(true)
       .then((data) => {
+        if (!active) return;
         setCatalogs(data);
         setLoadingCatalogs(false);
       })
       .catch((err) => {
+        if (!active) return;
         setLoadingCatalogs(false);
-        reportLoadError(err instanceof Error ? err.message : "Error al cargar catálogos");
+        if (!hadCache) reportLoadError(err instanceof Error ? err.message : "Error al cargar catálogos");
       });
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {

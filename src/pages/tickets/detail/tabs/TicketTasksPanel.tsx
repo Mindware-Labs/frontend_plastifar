@@ -11,6 +11,8 @@ interface TicketTasksPanelProps {
   ticketId: number;
   isClosed: boolean;
   assignableStaff: TicketStaffOptionResponse[];
+  ticketDepartmentId?: number | null;
+  ticketDepartmentName?: string | null;
   permissions: Pick<TicketPermissions, "canCreateTask" | "canEditTask" | "canCommentTask" | "canDeleteTask">;
   activeTask: TicketTaskResponse | null;
   latestAddedComment: LatestTaskComment | null;
@@ -27,6 +29,8 @@ export function TicketTasksPanel({
   ticketId,
   isClosed,
   assignableStaff,
+  ticketDepartmentId,
+  ticketDepartmentName,
   permissions,
   activeTask,
   latestAddedComment,
@@ -50,6 +54,8 @@ export function TicketTasksPanel({
           isClosed={isClosed}
           assignableStaff={assignableStaff}
           currentStaffId={currentStaffId}
+          ticketDepartmentId={ticketDepartmentId}
+          ticketDepartmentName={ticketDepartmentName}
           canCreateTask={permissions.canCreateTask}
           canEditTask={permissions.canEditTask}
           canCommentTask={permissions.canCommentTask}

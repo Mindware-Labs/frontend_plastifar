@@ -60,7 +60,7 @@ export function TicketBulkModals({ bulk, selectedCount }: { bulk: TicketBulkActi
             onChange={bulk.setBulkStaffId}
             options={[
               { value: "", label: "Sin asignar" },
-              ...bulk.staffOptions.map((s) => ({ value: String(s.id), label: s.fullName, hint: s.roleName ?? undefined })),
+              ...bulk.staffOptions.map((s) => ({ value: String(s.id), label: s.fullName, hint: s.primaryDepartmentName ?? undefined })),
             ]}
           />
         </div>

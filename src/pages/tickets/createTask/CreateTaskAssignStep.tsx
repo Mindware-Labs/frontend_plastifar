@@ -1,8 +1,10 @@
-import { Calendar, UserCheck } from "lucide-react";
+import { Calendar } from "lucide-react";
+import { useMemo } from "react";
+import { AssigneeStaffSelect } from "../../../components/app/AssigneeStaffSelect";
 import { DatePicker } from "../../../components/ui/DatePicker";
-import { Select } from "../../../components/ui/Select";
 import type { TicketStaffOptionResponse } from "../../../types/api";
-import { assigneeLabel, assigneeOptions } from "./createTaskModel";
+import { assignmentConflict } from "../../../lib/staffOptions";
+import { assigneeLabel } from "./createTaskModel";
 import { CreateTaskPreview } from "./CreateTaskPreview";
 import type { CreateTaskForm } from "./useCreateTaskForm";
 
@@ -10,13 +12,29 @@ interface CreateTaskAssignStepProps {
   form: CreateTaskForm;
   assignableStaff: TicketStaffOptionResponse[];
   currentStaffId: number;
+  ticketDepartmentId?: number | null;
+  ticketDepartmentName?: string | null;
   /** Fecha mínima del selector (hoy, AAAA-MM-DD). */
   minDate: string;
 }
 
 /** Segundo paso: vista previa, responsable (con autoasignación rápida) y fecha límite opcional. */
-export function CreateTaskAssignStep({ form, assignableStaff, currentStaffId, minDate }: CreateTaskAssignStepProps) {
-  const isSelfAssigned = form.assignedStaffId === String(currentStaffId);
+export function CreateTaskAssignStep({
+  form,
+  assignableStaff,
+  currentStaffId,
+  ticketDepartmentId,
+  ticketDepartmentName,
+  minDate,
+}: CreateTaskAssignStepProps) {
+  const departmentId = ticketDepartmentId != null ? String(ticketDepartmentId) : "";
+  const assignmentProblem = useMemo(() => {
+    const departments =
+      ticketDepartmentId != null
+        ? [{ id: ticketDepartmentId, name: ticketDepartmentName ?? "el departamento del ticket" }]
+        : [];
+    return assignmentConflict(assignableStaff, departments, departmentId || undefined, form.assignedStaffId || undefined);
+  }, [assignableStaff, departmentId, form.assignedStaffId, ticketDepartmentId, ticketDepartmentName]);
 
   return (
     <>
@@ -28,33 +46,19 @@ export function CreateTaskAssignStep({ form, assignableStaff, currentStaffId, mi
         files={form.evidenceFiles}
       />
 
-      <div className="flex flex-col gap-1">
-        <div className="flex items-center justify-between">
-          <label htmlFor="task-assignee" className="font-heading text-[11px] font-semibold text-zinc-500">
-            Asignar a
-          </label>
-          <button
-            type="button"
-            onClick={() => form.setAssignedStaffId(String(currentStaffId))}
-            className={`inline-flex items-center gap-1 text-[11.5px] font-medium transition-colors ${
-              isSelfAssigned
-                ? "text-brand-red font-semibold cursor-default"
-                : "text-zinc-500 hover:text-zinc-900 cursor-pointer hover:underline"
-            }`}
-          >
-            <UserCheck className="size-3.5 text-brand-red" />
-            {isSelfAssigned ? "Asignada a mí ✓" : "Autoasignarme a mí"}
-          </button>
-        </div>
-
-        <Select
-          id="task-assignee"
-          value={form.assignedStaffId}
-          onChange={(val: string) => form.setAssignedStaffId(val)}
-          options={assigneeOptions(assignableStaff, currentStaffId)}
-          size="sm"
-        />
-      </div>
+      <AssigneeStaffSelect
+        id="task-assignee"
+        label="Asignar a"
+        assignableStaff={assignableStaff}
+        departmentId={departmentId}
+        departmentName={ticketDepartmentName}
+        value={form.assignedStaffId}
+        onChange={form.setAssignedStaffId}
+        currentStaffId={currentStaffId}
+        assignmentProblem={assignmentProblem}
+        placeholder="Sin asignar (cualquiera del equipo)"
+        emptyOptionLabel="Sin asignar (cualquiera del equipo)"
+      />
 
       <div className="flex flex-col gap-1">
         <label
