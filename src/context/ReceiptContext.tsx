@@ -46,7 +46,7 @@ export function ReceiptProvider({ children }: { children: ReactNode }) {
         count: 1,
       };
 
-      // Uno a la vez de los que se van solos; los fallos se quedan hasta que alguien los lea.
+      // Un solo acierto a la vez; los fallos duran más y se apilan (hasta tres) para no perder ninguno.
       const kept = current.filter((item) => item.kind === "failed").slice(-2);
       return [...kept, receipt];
     });

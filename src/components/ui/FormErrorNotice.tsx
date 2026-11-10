@@ -4,7 +4,7 @@ import { ReceiptCard } from "../app/ReceiptStack";
 import { Alert } from "./Alert";
 
 /**
- * Error de un formulario modal: una tarjeta persistente sobre el diálogo, a la vista aunque
+ * Error de un formulario modal: una tarjeta temporal sobre el diálogo, a la vista aunque
  * el formulario haga scroll. Fuera de un diálogo cae al `Alert` de siempre, en su sitio.
  */
 export function FormErrorNotice({ message, onDismiss }: { message: string; onDismiss?: () => void }) {
@@ -31,7 +31,7 @@ export function FormErrorNotice({ message, onDismiss }: { message: string; onDis
       {anchor && !dismissed && (
         <DialogAnchoredNotice anchor={anchor} onOrphan={() => setDismissed(true)}>
           <ReceiptCard
-            staticPreview
+            key={message}
             receipt={{ id: 0, action: "form-error", kind: "failed", title: message, count: 1 }}
             onDismiss={() => {
               setDismissed(true);

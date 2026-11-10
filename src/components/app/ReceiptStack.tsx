@@ -8,6 +8,8 @@ import { DialogAnchoredNotice, findTopDialog } from "./DialogAnchoredNotice";
 /** Con algo que revertir hace falta leer, decidir y llegar al botón; sin eso, basta con enterarse. */
 const WITH_ACTION = 7000;
 const PLAIN = 4500;
+/** Un error se lee con más calma que un acierto, pero tampoco se queda para siempre. */
+const FAILED = 8000;
 
 /** Respaldo del desmontaje tras la animación de salida Apple (280ms). */
 const EXIT_FALLBACK = 290;
@@ -35,18 +37,18 @@ export function ReceiptCard({
   const [busy, setBusy] = useState(false);
   const timer = useRef<number | null>(null);
   const tick = useRef<number | null>(null);
-  const left = useRef(receipt.action2 ? WITH_ACTION : PLAIN);
-  const startedAt = useRef(0);
-
   const failed = receipt.kind === "failed";
-  const duration = receipt.action2 ? WITH_ACTION : PLAIN;
+  const duration = failed ? FAILED : receipt.action2 ? WITH_ACTION : PLAIN;
+
+  const left = useRef(duration);
+  const startedAt = useRef(0);
 
   const [remaining, setRemaining] = useState(staticPreview ? Math.round(duration * 0.72) : duration);
   const seconds = Math.max(0, Math.ceil(remaining / 1000));
   const ratio = Math.max(0, Math.min(1, remaining / duration));
 
   useEffect(() => {
-    if (failed || staticPreview) return;
+    if (staticPreview) return;
 
     left.current = duration;
     // oxlint-disable-next-line react/set-state-in-effect
@@ -62,10 +64,10 @@ export function ReceiptCard({
       if (timer.current !== null) window.clearTimeout(timer.current);
       if (tick.current !== null) window.clearInterval(tick.current);
     };
-  }, [failed, duration, receipt.count, staticPreview]);
+  }, [duration, receipt.count, staticPreview]);
 
   function hold() {
-    if (failed || staticPreview || timer.current === null) return;
+    if (staticPreview || timer.current === null) return;
 
     window.clearTimeout(timer.current);
     timer.current = null;
@@ -80,7 +82,7 @@ export function ReceiptCard({
   }
 
   function resume() {
-    if (failed || staticPreview || timer.current !== null || leaving) return;
+    if (staticPreview || timer.current !== null || leaving) return;
 
     startedAt.current = performance.now();
     timer.current = window.setTimeout(() => setLeaving(true), left.current);
@@ -232,18 +234,16 @@ export function ReceiptCard({
       </div>
 
       {/* 4. Pista de progreso inferior integrada (2px) */}
-      {!failed && (
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-[2px] bg-zinc-100 motion-safe:block"
-        >
-          <span
-            style={{ transform: `scaleX(${ratio})` }}
-            data-urgent={Boolean(receipt.action2 && seconds <= 3)}
-            className="block h-full w-full origin-left bg-emerald-500/80 transition-transform duration-150 ease-linear data-[urgent=true]:bg-brand-red/85"
-          />
-        </div>
-      )}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-[2px] bg-zinc-100 motion-safe:block"
+      >
+        <span
+          style={{ transform: `scaleX(${ratio})` }}
+          data-urgent={failed || Boolean(receipt.action2 && seconds <= 3)}
+          className="block h-full w-full origin-left bg-emerald-500/80 transition-transform duration-150 ease-linear data-[urgent=true]:bg-brand-red/85"
+        />
+      </div>
     </div>
   );
 }
