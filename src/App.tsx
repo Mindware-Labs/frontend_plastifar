@@ -27,7 +27,6 @@ import { SedesPage } from "./pages/sedes/SedesPage";
 import { MotivosPage } from "./pages/tickets/MotivosPage";
 import { RolesPage } from "./pages/roles/RolesPage";
 import { VeredictosPage } from "./pages/tickets/VeredictosPage";
-import { MailboxesSection } from "./pages/settings/MailboxesSection";
 import { PlantsSection } from "./pages/settings/PlantsSection";
 import { ProductLinesSection } from "./pages/settings/ProductLinesSection";
 import { ProductsSection } from "./pages/settings/ProductsSection";
@@ -183,7 +182,9 @@ export default function App() {
             exige settings.write para escribir, que es lo que cada seccion ya gatea. */}
         <Route path="/configuracion" element={<Navigate to="/configuracion/sla" replace />} />
         <Route path="/configuracion/sla" element={<SlaSection />} />
-        <Route path="/configuracion/buzones" element={<MailboxesSection />} />
+        {/* Buzones oculto: ningún flujo lo usa (el correo entra por Resend). Se
+            conserva la pantalla hasta decidir si sirve para enrutar por departamento. */}
+        <Route path="/configuracion/buzones" element={<Navigate to="/configuracion/sla" replace />} />
         <Route path="/configuracion/lineas" element={<ProductLinesSection />} />
         {/* Rutas propuestas en docs/plan/00, seccion 11. Si los productos y las
             plantas deben seguir a las lineas de producto al grupo de Calidad
