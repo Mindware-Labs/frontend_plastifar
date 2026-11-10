@@ -14,7 +14,6 @@ import { ClientDetailPage } from "./pages/clients/ClientDetailPage";
 import { ClientDuplicatesPage } from "./pages/clients/ClientDuplicatesPage";
 import { ClientsPage } from "./pages/clients/ClientsPage";
 import { CXDashboard } from "./features/cx-dashboard";
-import { DashboardPage } from "./pages/dashboard/DashboardPage";
 import { DiscrepanciesPage } from "./pages/discrepancies/DiscrepanciesPage";
 import { DiscrepancyDetailPage } from "./pages/discrepancies/DiscrepancyDetailPage";
 import { WithdrawalDetailPage } from "./pages/withdrawals/WithdrawalDetailPage";
@@ -76,10 +75,9 @@ export default function App() {
       >
         {/* Tablero CX. Se monta dentro del layout: el riel, la barra superior y
             el shell exterior del mock quedaron fuera a proposito, porque la
-            aplicacion ya los provee. El tablero de reportes reales sigue en
-            /dashboard-calidad. */}
+            aplicacion ya los provee. Los indicadores de calidad viven en
+            /reportes. */}
         <Route path="/dashboard" element={<CXDashboard />} />
-        <Route path="/dashboard-calidad" element={<DashboardPage />} />
 
         <Route element={<PermissionRoute permission="tickets.read"><Outlet /></PermissionRoute>}>
           {/* Rutas anidadas: historico/motivos/veredictos deben resolverse antes que :id numérico. */}
