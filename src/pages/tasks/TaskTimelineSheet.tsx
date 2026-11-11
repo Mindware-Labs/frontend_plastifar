@@ -14,6 +14,7 @@ import { Button } from "../../components/ui/Button";
 import { SegmentedFilter } from "../../components/ui/SegmentedFilter";
 import { formatDateTime } from "../../lib/format";
 import type { TaskComment, TaskDetail, TaskEvent, TaskEventType } from "../../types/tasks";
+import { ScrollFadeArea } from "../../components/ui/ScrollFadeArea";
 
 export type TaskTimelineItem =
   | { kind: "comment"; data: TaskComment; createdAt: string }
@@ -206,7 +207,7 @@ export function TaskTimelineSheet({
         />
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+      <ScrollFadeArea className="flex-1" contentClassName="px-6 py-5">
         <div key={filter} className="animate-plf-apple-tab">
           {filtered.length === 0 ? (
             <div className="flex flex-col items-center gap-3 py-12 text-center">
@@ -227,7 +228,7 @@ export function TaskTimelineSheet({
             </ol>
           )}
         </div>
-      </div>
+      </ScrollFadeArea>
     </TimelineDrawer>
   );
 }

@@ -30,7 +30,11 @@ export interface PendingTaskTemplate extends TaskTemplateDraft {
   clientKey: string;
 }
 
-export function taskTemplateMissingItems(draft: TaskTemplateDraft): ValidationItem[] {
+export function taskTemplateMissingItems(
+  draft: TaskTemplateDraft,
+  /** Aviso si el responsable elegido no tiene acceso al departamento del motivo; null si no hay conflicto. */
+  assigneeConflict: string | null = null,
+): ValidationItem[] {
   const dueQty = draft.dueQty.trim();
   const dueValid =
     dueQty === "" || (!Number.isNaN(Number(dueQty)) && Number(dueQty) >= 1 && Number(dueQty) <= 9999);
@@ -45,6 +49,12 @@ export function taskTemplateMissingItems(draft: TaskTemplateDraft): ValidationIt
       label: "Indica el responsable específico",
       short: "el responsable",
       valid: staffValid,
+    },
+    {
+      id: "template-assignee",
+      label: assigneeConflict ?? "",
+      short: "un responsable con acceso al departamento",
+      valid: assigneeConflict === null,
     },
   ]);
 }

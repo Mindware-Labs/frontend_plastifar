@@ -15,4 +15,12 @@ describe("taskTemplateMissingItems", () => {
     });
     expect(missing.some((m) => m.id === "template-due")).toBe(true);
   });
+
+  it("blocks an assignee without access to the topic department", () => {
+    const draft = { ...emptyTaskTemplateDraft(), title: "Revisión", assigneeMode: "SpecificStaff" as const, assignedStaffId: "7" };
+    const conflict = "Ana no tiene acceso al departamento Ventas.";
+    const missing = taskTemplateMissingItems(draft, conflict);
+    expect(missing.find((m) => m.id === "template-assignee")?.label).toBe(conflict);
+    expect(taskTemplateMissingItems(draft, null).some((m) => m.id === "template-assignee")).toBe(false);
+  });
 });

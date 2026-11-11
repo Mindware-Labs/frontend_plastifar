@@ -7,6 +7,7 @@ import { Button } from "../../components/ui/Button";
 import { Modal } from "../../components/ui/Modal";
 import { useModalAnimation } from "../../hooks/useModalAnimation";
 import type { ProductImportResult } from "../../types/settings";
+import { ScrollFadeArea } from "../../components/ui/ScrollFadeArea";
 
 /** Espejo de `ProductCsv.MaxBytes` en el servidor (5 MB). */
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -171,7 +172,8 @@ function ImportSummary({ result }: { result: ProductImportResult }) {
       {result.rejections.length > 0 && (
         <div className="flex flex-col gap-2">
           <h3 className="text-[13px] font-semibold text-ink">Filas rechazadas</h3>
-          <ul className="flex max-h-56 flex-col divide-y divide-line overflow-y-auto border-y border-line">
+          <ScrollFadeArea className="max-h-56 border-y border-line" indicatorRight="-0.5rem">
+          <ul className="flex flex-col divide-y divide-line">
             {result.rejections.map((rejection) => (
               <li key={rejection.line} className="flex items-baseline gap-3 py-2 text-[12.5px]">
                 <span className="w-16 shrink-0 text-faint">Línea {rejection.line}</span>
@@ -182,6 +184,7 @@ function ImportSummary({ result }: { result: ProductImportResult }) {
               </li>
             ))}
           </ul>
+          </ScrollFadeArea>
           {result.rejectionsTruncated && (
             <p className="text-[12.5px] text-faint">
               Se muestran las primeras {result.rejections.length} de {result.rejected} filas rechazadas.

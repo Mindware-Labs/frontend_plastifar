@@ -3,6 +3,7 @@ import { useId, type ReactNode } from "react";
 import { createPortal } from "../../lib/portal";
 import { useDialogBehavior } from "../../hooks/useDialogBehavior";
 import { useDialogMotion } from "../../hooks/useDialogMotion";
+import { ScrollFadeArea } from "./ScrollFadeArea";
 import { dialogHeaderShellMutedClass, dialogHeaderStackClass } from "./dialogHeaderStyles";
 
 export type ModalSize = "sm" | "md" | "lg" | "xl" | "2xl" | "full";
@@ -74,7 +75,6 @@ export function Modal({
 
   useDialogBehavior(panelRef, requestClose);
 
-  const defaultBodyClass = "overflow-y-auto px-6 py-5 overscroll-contain";
   const defaultFooterClass =
     "flex shrink-0 items-center justify-end gap-2 border-t border-line bg-zinc-50/50 px-6 py-3.5";
 
@@ -142,7 +142,11 @@ export function Modal({
           </div>
         )}
 
-        <div className={bodyClassName ?? defaultBodyClass}>{children}</div>
+        {bodyClassName ? (
+          <div className={bodyClassName}>{children}</div>
+        ) : (
+          <ScrollFadeArea contentClassName="px-6 py-5">{children}</ScrollFadeArea>
+        )}
 
         {footer && (
           <div className={footerClassName ?? defaultFooterClass}>

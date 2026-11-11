@@ -4,6 +4,7 @@ import { createPortal } from "../../../lib/portal";
 import { useDialogBehavior } from "../../../hooks/useDialogBehavior";
 import { useDialogMotion } from "../../../hooks/useDialogMotion";
 import { prefersReducedMotion } from "../../../hooks/motion";
+import { ScrollFadeArea } from "../../../components/ui/ScrollFadeArea";
 
 // Misma curva y tiempos que el panel de comentarios de las tareas.
 const APPLE_EASING = "cubic-bezier(0.32, 0.72, 0, 1)";
@@ -161,7 +162,9 @@ export function MotivoSplitScrim({
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col gap-6 relative overflow-y-auto px-6 py-5 lg:flex-row lg:overflow-hidden">
-          <div className="min-h-0 w-full overscroll-contain lg:w-[33rem] lg:shrink-0 lg:overflow-y-auto">{left}</div>
+          <ScrollFadeArea className="w-full lg:w-[33rem] lg:shrink-0" contentClassName="-mx-1 px-1" indicatorRight="-0.875rem">
+            {left}
+          </ScrollFadeArea>
           {showRight && (
             <div
               ref={rightRef}

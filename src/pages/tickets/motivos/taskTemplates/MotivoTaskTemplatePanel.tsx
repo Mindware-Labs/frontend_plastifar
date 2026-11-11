@@ -1,13 +1,14 @@
 import { ListPlus } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { TaskEvidenceUpload } from "../../../../components/app/TaskEvidenceUpload";
 import { SubmitValidationButton } from "../../../../components/app/SubmitValidationButton";
 import { Button } from "../../../../components/ui/Button";
+import { ScrollFadeArea } from "../../../../components/ui/ScrollFadeArea";
 import { FormDivider } from "../../../../components/ui/FormDivider";
 import { FormErrorNotice } from "../../../../components/ui/FormErrorNotice";
 import { SelectField, TextAreaField, TextField } from "../../../../components/ui/Field";
 import type { SlaTimeUnit } from "../../../../lib/sla";
-import { staffSelectOptions } from "../../../../lib/staffOptions";
+import { markStaffOutsideDepartment, staffSelectOptions } from "../../../../lib/staffOptions";
 import { focusFormField } from "../../../../lib/validationItems";
 import { DurationField } from "../../../settings/sla/DurationField";
 import type { TicketStaffOptionResponse, TicketTopicTaskTemplateResponse } from "../../../../types/api";
@@ -29,6 +30,8 @@ interface MotivoTaskTemplatePanelProps {
   templates: TicketTopicTaskTemplateResponse[];
   assignableStaff: TicketStaffOptionResponse[];
   currentStaffId?: number;
+  /** Departamento del motivo: solo pueden ser responsables quienes tienen acceso a él. */
+  department?: { id: number | null; name?: string | null };
   editing: TicketTopicTaskTemplateResponse | null;
   initialDraft?: TaskTemplateDraft;
   onClose: () => void;
@@ -40,6 +43,7 @@ export function MotivoTaskTemplatePanel({
   templates,
   assignableStaff,
   currentStaffId = 0,
+  department,
   editing,
   initialDraft,
   onClose,
@@ -54,7 +58,18 @@ export function MotivoTaskTemplatePanel({
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
-  const missing = taskTemplateMissingItems(draft);
+  const scopedStaff = useMemo(
+    () => (department ? markStaffOutsideDepartment(assignableStaff, department) : assignableStaff),
+    [assignableStaff, department],
+  );
+  const assigneeConflict = useMemo(() => {
+    if (draft.assigneeMode !== "SpecificStaff" || !draft.assignedStaffId) return null;
+    const person = scopedStaff.find((s) => String(s.id) === draft.assignedStaffId);
+    if (!person?.unavailableReason) return null;
+    return `${person.fullName} no tiene acceso al departamento ${department?.name ?? "del motivo"}. Elige a otra persona o cambia el departamento.`;
+  }, [draft.assigneeMode, draft.assignedStaffId, scopedStaff, department?.name]);
+
+  const missing = taskTemplateMissingItems(draft, assigneeConflict);
 
   async function handleSave() {
     setBusy(true);
@@ -93,7 +108,7 @@ export function MotivoTaskTemplatePanel({
         </span>
       </div>
 
-      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-6 py-5">
+      <ScrollFadeArea className="flex-1" contentClassName="space-y-3 px-6 py-5">
         {formError && <FormErrorNotice message={formError} />}
 
         <FormDivider title="Qué hay que hacer" />
@@ -143,7 +158,8 @@ export function MotivoTaskTemplatePanel({
             required
             value={draft.assignedStaffId}
             onChange={(val) => setDraft((d) => ({ ...d, assignedStaffId: val }))}
-            options={staffSelectOptions(assignableStaff, {
+            error={assigneeConflict ?? undefined}
+            options={staffSelectOptions(scopedStaff, {
               currentStaffId,
               selectedValue: draft.assignedStaffId,
             })}
@@ -197,7 +213,7 @@ export function MotivoTaskTemplatePanel({
             ))}
           </ul>
         )}
-      </div>
+      </ScrollFadeArea>
 
       <div className="flex shrink-0 items-center justify-end gap-2 border-t border-line bg-white px-6 py-3.5">
         <Button type="button" variant="secondary" size="sm" onClick={onClose}>

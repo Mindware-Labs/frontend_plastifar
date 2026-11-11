@@ -6,6 +6,7 @@ import { formatDateTime } from "../../../../lib/format";
 import type { TaskAttachment, TaskDetail } from "../../../../types/tasks";
 import { TaskAttachmentInlineList } from "../../taskAttachments";
 import { TaskFormDivider } from "../../TaskFormDivider";
+import { ScrollFadeArea } from "../../../../components/ui/ScrollFadeArea";
 
 interface TaskInstructionsModalProps {
   task: TaskDetail;
@@ -48,11 +49,11 @@ export function TaskInstructionsModal({ task, attachments, onOpenAttachment, onC
     >
       <div className="flex flex-col gap-3 text-left">
         <TaskFormDivider title="Texto de las instrucciones" />
-        <div className="max-h-[50vh] overflow-y-auto rounded-lg border border-zinc-200/90 bg-zinc-50/60 p-3.5 text-left">
+        <ScrollFadeArea className="max-h-[50vh] rounded-lg border border-zinc-200/90 bg-zinc-50/60" contentClassName="p-3.5 text-left">
           <p className="whitespace-pre-wrap text-[12.5px] leading-relaxed text-zinc-800 selection:bg-brand-red/10 font-normal">
             {task.instructions}
           </p>
-        </div>
+        </ScrollFadeArea>
         <TaskAttachmentInlineList attachments={attachments} onOpen={onOpenAttachment} />
       </div>
     </Modal>

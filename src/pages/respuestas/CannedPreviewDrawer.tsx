@@ -21,6 +21,7 @@ import type { CannedResponseResponse } from "../../types/api";
 import { templateToReadablePlain } from "../../lib/cannedVariables";
 import { getCategoryBadgeClasses, parseCanned } from "./cannedHelpers";
 import { CannedTemplateInline } from "./CannedTemplateInline";
+import { ScrollFadeArea } from "../../components/ui/ScrollFadeArea";
 
 interface CannedPreviewDrawerProps {
   item: CannedResponseResponse;
@@ -179,7 +180,7 @@ export function CannedPreviewDrawer({
         </div>
 
         {/* Cuerpo / Previsualización tipo correo */}
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-zinc-50/40 p-6">
+        <ScrollFadeArea className="flex-1 bg-zinc-50/40" contentClassName="flex flex-col p-6">
           <div className="flex flex-1 flex-col overflow-hidden rounded-xl border border-zinc-200/80 bg-white shadow-2xs">
             {/* Cabecera del correo simulado */}
             <div className="border-b border-zinc-100 bg-white p-5">
@@ -223,7 +224,7 @@ export function CannedPreviewDrawer({
             </div>
 
             {/* Texto de la respuesta */}
-            <div className="flex-1 overflow-y-auto p-6">
+            <ScrollFadeArea className="flex-1" contentClassName="p-6">
               {cleanBody.trim() ? (
                 <div className="max-w-2xl space-y-4 font-sans text-[13.5px] leading-[1.75] text-ink">
                   {cleanBody.split(/\n{2,}/).map((para, i) => (
@@ -238,7 +239,7 @@ export function CannedPreviewDrawer({
                   <p className="mt-2 text-[13px] text-zinc-400">Sin contenido.</p>
                 </div>
               )}
-            </div>
+            </ScrollFadeArea>
 
             {/* Pie informativo */}
             <div className="flex items-center justify-between border-t border-zinc-100 bg-zinc-50/80 px-4 py-2.5 text-[11.5px] text-subtle">
@@ -253,7 +254,7 @@ export function CannedPreviewDrawer({
               </button>
             </div>
           </div>
-        </div>
+        </ScrollFadeArea>
 
         {/* Barra inferior de acciones */}
         <div className="flex shrink-0 items-center justify-between gap-3 border-t border-line bg-white px-6 py-3.5">

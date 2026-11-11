@@ -8,6 +8,7 @@ import { originLabel } from "./ticketOrigin";
 import { TimelineEventItem } from "./timeline/TimelineEventItem";
 import { TimelineHeader, TimelineSortBar } from "./timeline/TimelineHeader";
 import { TimelineMessageItem } from "./timeline/TimelineMessageItem";
+import { ScrollFadeArea } from "../../components/ui/ScrollFadeArea";
 import {
   filterTimeline,
   groupByDay,
@@ -88,7 +89,7 @@ export function TicketTimelineSheet({ ticket, timeline, onOpenAttachment, onClos
         onToggle={() => setSortOrder((prev) => (prev === "asc" ? "desc" : "asc"))}
       />
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+      <ScrollFadeArea className="flex-1" contentClassName="px-6 py-5">
         <div key={`${filter}-${sortOrder}`} className="animate-plf-apple-tab">
           {filtered.length === 0 ? (
             <div className="flex flex-col items-center gap-3 py-12 text-center">
@@ -130,7 +131,7 @@ export function TicketTimelineSheet({ ticket, timeline, onOpenAttachment, onClos
             </div>
           )}
         </div>
-      </div>
+      </ScrollFadeArea>
     </TimelineDrawer>
   );
 }
