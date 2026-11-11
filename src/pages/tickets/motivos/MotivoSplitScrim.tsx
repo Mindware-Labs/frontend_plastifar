@@ -165,8 +165,8 @@ export function MotivoSplitScrim({
           {showRight && (
             <div
               ref={rightRef}
-              className={`flex min-h-0 flex-col lg:min-w-[22rem] ${
-                open ? "lg:flex-1" : "lg:absolute lg:inset-y-5 lg:right-6 lg:w-[33rem]"
+              className={`flex min-h-0 flex-col border-line bg-zinc-50/60 lg:-my-5 lg:-mr-6 lg:min-w-[22rem] lg:border-l ${
+                open ? "lg:flex-1" : "lg:absolute lg:inset-y-0 lg:right-0 lg:w-[33rem]"
               }`}
             >
               {right ?? lastRight.current}

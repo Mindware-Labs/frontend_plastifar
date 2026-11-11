@@ -1,7 +1,9 @@
+import { ListPlus } from "lucide-react";
 import { useState } from "react";
 import { TaskEvidenceUpload } from "../../../../components/app/TaskEvidenceUpload";
 import { SubmitValidationButton } from "../../../../components/app/SubmitValidationButton";
 import { Button } from "../../../../components/ui/Button";
+import { FormDivider } from "../../../../components/ui/FormDivider";
 import { FormErrorNotice } from "../../../../components/ui/FormErrorNotice";
 import { SelectField, TextAreaField, TextField } from "../../../../components/ui/Field";
 import type { SlaTimeUnit } from "../../../../lib/sla";
@@ -69,21 +71,32 @@ export function MotivoTaskTemplatePanel({
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col rounded-xl border border-zinc-200/90 bg-zinc-50/40 shadow-inner">
-      <div className="border-b border-line px-5 py-4 bg-white/80 rounded-t-xl">
-        <p className="font-heading text-[10px] font-bold uppercase tracking-[0.1em] text-faint">
-          Tareas predefinidas
-        </p>
-        <h3 className="font-heading text-[15px] font-bold text-ink">
-          {editing ? "Editar plantilla" : "Nueva tarea al crear ticket"}
-        </h3>
-        <p className="mt-1 text-[12px] text-subtle">
-          Se guarda con el motivo. {templates.length} plantilla{templates.length === 1 ? "" : "s"} en este motivo.
-        </p>
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex shrink-0 items-start gap-3 border-b border-line px-6 py-4">
+        <span
+          aria-hidden
+          className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-red/10 text-brand-red"
+        >
+          <ListPlus className="size-4" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="font-heading text-[10px] font-bold uppercase tracking-[0.1em] text-faint">
+            Tareas predefinidas
+          </p>
+          <h3 className="font-heading text-[15px] font-bold leading-snug text-ink">
+            {editing ? "Editar plantilla" : "Nueva tarea al crear ticket"}
+          </h3>
+          <p className="mt-0.5 text-[12px] text-subtle">Se guarda junto con el motivo.</p>
+        </div>
+        <span className="mt-0.5 shrink-0 rounded-full bg-zinc-100 px-2 py-0.5 font-heading text-[10.5px] font-bold tabular-nums text-zinc-600">
+          {templates.length} {templates.length === 1 ? "plantilla" : "plantillas"}
+        </span>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-5 py-4 space-y-3">
+      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-6 py-5">
         {formError && <FormErrorNotice message={formError} />}
+
+        <FormDivider title="Qué hay que hacer" />
 
         <TextField
           id="template-title"
@@ -104,6 +117,8 @@ export function MotivoTaskTemplatePanel({
           placeholder="Qué debe hacer quien reciba la tarea…"
           className="text-[12.5px] shadow-2xs"
         />
+
+        <FormDivider title="Quién y cuándo" />
 
         <SelectField
           id="template-assignee-mode"
@@ -148,6 +163,8 @@ export function MotivoTaskTemplatePanel({
           }
         />
 
+        <FormDivider title="Material de apoyo" />
+
         <TaskEvidenceUpload
           files={draft.files}
           onFilesChange={(files) => setDraft((d) => ({ ...d, files }))}
@@ -182,7 +199,7 @@ export function MotivoTaskTemplatePanel({
         )}
       </div>
 
-      <div className="flex items-center justify-end gap-2 border-t border-line bg-white/80 px-5 py-3 rounded-b-xl">
+      <div className="flex shrink-0 items-center justify-end gap-2 border-t border-line bg-white px-6 py-3.5">
         <Button type="button" variant="secondary" size="sm" onClick={onClose}>
           Cerrar
         </Button>
