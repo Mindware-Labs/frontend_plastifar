@@ -202,12 +202,12 @@ export function MotivoTaskTemplatePanel({
                     setDraft((d) => ({
                       ...d,
                       removeAttachmentIds: d.removeAttachmentIds.includes(a.id)
-                        ? d.removeAttachmentIds
+                        ? d.removeAttachmentIds.filter((id) => id !== a.id)
                         : [...d.removeAttachmentIds, a.id],
                     }))
                   }
                 >
-                  {draft.removeAttachmentIds.includes(a.id) ? "Quitar" : "Eliminar al guardar"}
+                  {draft.removeAttachmentIds.includes(a.id) ? "Conservar" : "Eliminar al guardar"}
                 </Button>
               </li>
             ))}
