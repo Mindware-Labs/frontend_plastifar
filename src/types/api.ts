@@ -922,6 +922,28 @@ export interface TicketTopicListResponse {
   counts: TicketTopicCounts;
 }
 
+export interface TicketTopicTaskTemplateAttachmentResponse {
+  id: number;
+  fileName: string;
+  contentType: string;
+  sizeBytes: number;
+}
+
+export interface TicketTopicTaskTemplateResponse {
+  id: number;
+  topicId: number;
+  sortOrder: number;
+  title: string;
+  description: string | null;
+  assigneeMode: string;
+  assignedStaffId: number | null;
+  assignedStaffName: string | null;
+  dueQty: number | null;
+  dueUnit: string | null;
+  attachments: TicketTopicTaskTemplateAttachmentResponse[];
+  updatedAt: string;
+}
+
 export interface SaveTicketTopicRequest {
   name: string;
   defaultDepartmentId: number | null;

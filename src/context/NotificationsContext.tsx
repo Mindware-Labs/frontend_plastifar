@@ -144,6 +144,27 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     notificationsApi.markAllRead().catch(() => reload());
   }, [reload]);
 
+  const remove = useCallback(
+    (id: number) => {
+      const target = items.find((n) => n.id === id);
+      if (!target) return;
+      setItems((current) => current.filter((n) => n.id !== id));
+      if (!target.readAt) setUnreadCount((count) => Math.max(0, count - 1));
+      notificationsApi
+        .delete(id)
+        .then((result) => setUnreadCount(result.unreadCount))
+        .catch(() => reload());
+    },
+    [items, reload],
+  );
+
+  const clearAll = useCallback(() => {
+    setItems([]);
+    setUnreadCount(0);
+    setHasMore(false);
+    notificationsApi.deleteAll().catch(() => reload());
+  }, [reload]);
+
   const value = useMemo<NotificationsValue>(
     () => ({
       items,
@@ -159,8 +180,26 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       markRead,
       markUnread,
       markAllRead,
+      remove,
+      clearAll,
     }),
-    [items, unreadCount, filter, setFilter, status, hasMore, loadingMore, ensureLoaded, reload, loadMore, markRead, markUnread, markAllRead],
+  [
+    items,
+    unreadCount,
+    filter,
+    setFilter,
+    status,
+    hasMore,
+    loadingMore,
+    ensureLoaded,
+    reload,
+    loadMore,
+    markRead,
+    markUnread,
+    markAllRead,
+    remove,
+    clearAll,
+  ],
   );
 
   return <NotificationsContext.Provider value={value}>{children}</NotificationsContext.Provider>;

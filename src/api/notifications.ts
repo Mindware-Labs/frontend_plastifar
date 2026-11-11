@@ -14,4 +14,9 @@ export const notificationsApi = {
     apiRequest<{ unreadCount: number }>(`/api/notifications/${id}/unread`, { method: "POST" }),
 
   markAllRead: () => apiRequest<{ unreadCount: number }>("/api/notifications/read-all", { method: "POST" }),
+
+  delete: (id: number) =>
+    apiRequest<{ unreadCount: number }>(`/api/notifications/${id}`, { method: "DELETE" }),
+
+  deleteAll: () => apiRequest<{ unreadCount: number }>("/api/notifications", { method: "DELETE" }),
 };

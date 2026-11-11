@@ -17,6 +17,7 @@ import {
   Siren,
   Settings2,
   StickyNote,
+  Trash2,
   TriangleAlert,
   UserRoundCheck,
   type LucideIcon,
@@ -240,8 +241,22 @@ export function NotificationsPanel({
 
 /** Se monta con cada apertura: la hora de referencia nace fresca y no hace falta reiniciarla. */
 function PanelBody({ onClose, onOpenSettings }: { onClose: () => void; onOpenSettings: () => void }) {
-  const { items, unreadCount, filter, setFilter, status, hasMore, loadingMore, reload, loadMore, markRead, markUnread, markAllRead } =
-    useNotifications();
+  const {
+    items,
+    unreadCount,
+    filter,
+    setFilter,
+    status,
+    hasMore,
+    loadingMore,
+    reload,
+    loadMore,
+    markRead,
+    markUnread,
+    markAllRead,
+    remove,
+    clearAll,
+  } = useNotifications();
   const navigate = useNavigate();
   const [now, setNow] = useState(() => Date.now());
 
@@ -274,6 +289,9 @@ function PanelBody({ onClose, onOpenSettings }: { onClose: () => void; onOpenSet
         <h2 className="mr-1.5 font-heading text-[13px] font-semibold text-ink">Notificaciones</h2>
         <FilterTabs value={filter} unread={unreadCount} onChange={setFilter} />
         <div className="ml-auto flex items-center">
+          <IconButton label="Vaciar notificaciones" disabled={items.length === 0} onClick={clearAll}>
+            <Trash2 className="h-3.5 w-3.5" />
+          </IconButton>
           <IconButton label="Marcar todo como leído" disabled={unreadCount === 0} onClick={markAllRead}>
             <CheckCheck className="h-3.5 w-3.5" />
           </IconButton>
@@ -318,6 +336,7 @@ function PanelBody({ onClose, onOpenSettings }: { onClose: () => void; onOpenSet
                       onToggleRead={() =>
                         notification.readAt ? markUnread(notification.id) : markRead(notification.id)
                       }
+                      onDelete={() => remove(notification.id)}
                     />
                   ))}
                 </ul>
@@ -348,11 +367,13 @@ function NotificationRow({
   now,
   onOpen,
   onToggleRead,
+  onDelete,
 }: {
   notification: AppNotification;
   now: number;
   onOpen: () => void;
   onToggleRead: () => void;
+  onDelete: () => void;
 }) {
   const meta = KIND[notification.kind] ?? FALLBACK;
   const Icon = meta.icon;
@@ -367,7 +388,7 @@ function NotificationRow({
       <button
         type="button"
         onClick={onOpen}
-        className={`flex w-full items-start gap-2.5 rounded-lg px-2 py-2 pr-8 text-left outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-brand-red/25 cursor-pointer ${
+        className={`flex w-full items-start gap-2.5 rounded-lg px-2 py-2 pr-[4.25rem] text-left outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-brand-red/25 cursor-pointer ${
           unread ? "bg-brand-red/[0.025] hover:bg-zinc-100/80" : "hover:bg-zinc-100/70"
         }`}
       >
@@ -400,16 +421,32 @@ function NotificationRow({
       {unread && (
         <span
           aria-hidden
-          className="pointer-events-none absolute top-3 right-3 size-1.5 rounded-full bg-brand-red transition-opacity duration-150 group-hover/row:opacity-0 group-focus-within/row:opacity-0"
+          className="pointer-events-none absolute top-3 right-[4.25rem] size-1.5 rounded-full bg-brand-red transition-opacity duration-150 group-hover/row:opacity-0 group-focus-within/row:opacity-0"
         />
       )}
 
       <button
         type="button"
-        onClick={onToggleRead}
+        onClick={(e) => {
+          e.stopPropagation();
+          onDelete();
+        }}
+        aria-label="Eliminar notificación"
+        title="Eliminar"
+        className="absolute top-1.5 right-1.5 flex size-6 items-center justify-center rounded-md text-faint opacity-0 outline-none transition-all duration-150 hover:bg-white hover:text-rose-600 hover:shadow-2xs focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-brand-red/25 group-hover/row:opacity-100 cursor-pointer"
+      >
+        <Trash2 className="size-3" strokeWidth={2.2} />
+      </button>
+
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          onToggleRead();
+        }}
         aria-label={unread ? "Marcar como leída" : "Marcar como no leída"}
         title={unread ? "Marcar como leída" : "Marcar como no leída"}
-        className="absolute top-1.5 right-1.5 flex size-6 items-center justify-center rounded-md text-faint opacity-0 outline-none transition-all duration-150 hover:bg-white hover:text-zinc-800 hover:shadow-2xs focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-brand-red/25 group-hover/row:opacity-100 cursor-pointer"
+        className="absolute top-1.5 right-8 flex size-6 items-center justify-center rounded-md text-faint opacity-0 outline-none transition-all duration-150 hover:bg-white hover:text-zinc-800 hover:shadow-2xs focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-brand-red/25 group-hover/row:opacity-100 cursor-pointer"
       >
         {unread ? <Check className="size-3" strokeWidth={2.4} /> : <Circle className="size-2.5" strokeWidth={2.6} />}
       </button>
