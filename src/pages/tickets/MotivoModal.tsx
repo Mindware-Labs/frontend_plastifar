@@ -12,7 +12,6 @@ import { ticketTopicsApi } from "../../api/ticketTopics";
 import { FormErrorNotice } from "../../components/ui/FormErrorNotice";
 import { Button } from "../../components/ui/Button";
 import { SelectField, TextField, type FieldState } from "../../components/ui/Field";
-import { Modal } from "../../components/ui/Modal";
 import { useReceipts } from "../../context/useReceipts";
 import { useModalAnimation } from "../../hooks/useModalAnimation";
 import { departmentPathOptions } from "../../lib/departments";
@@ -509,24 +508,30 @@ export function MotivoModal({ topic, departments, onClose, onSaved }: MotivoModa
     </div>
   );
 
-  if (templateEditor !== null) {
-    const editingServer =
-      typeof templateEditor === "object" && templateEditor.type === "server" ? templateEditor.template : null;
-    const editingPending =
-      typeof templateEditor === "object" && templateEditor.type === "pending"
-        ? pendingTemplates.find((p) => p.clientKey === templateEditor.clientKey)
-        : undefined;
+  const editingServer =
+    typeof templateEditor === "object" && templateEditor?.type === "server" ? templateEditor.template : null;
+  const editingPending =
+    typeof templateEditor === "object" && templateEditor?.type === "pending"
+      ? pendingTemplates.find((p) => p.clientKey === templateEditor.clientKey)
+      : undefined;
 
-    return (
-      <MotivoSplitScrim
-        eyebrow={eyebrow}
-        title={title}
-        description="Completa el motivo y la plantilla; al guardar el motivo se persisten ambos."
-        onClose={onClose}
-        isExiting={isExiting}
-        onRequestClose={requestClose}
-        left={motivoForm}
-        right={
+  return (
+    <MotivoSplitScrim
+      eyebrow={eyebrow}
+      title={title}
+      description={
+        templateEditor !== null
+          ? "Completa el motivo y la plantilla; al guardar el motivo se persisten ambos."
+          : isEdit
+            ? "Configura la clasificación, el departamento asignado y las reglas del motivo."
+            : "Define un motivo para clasificar y enrutar los tickets en el sistema."
+      }
+      onClose={onClose}
+      isExiting={isExiting}
+      onRequestClose={requestClose}
+      left={motivoForm}
+      right={
+        templateEditor !== null ? (
           <MotivoTaskTemplatePanel
             templates={[...taskTemplates.items, ...pendingTemplates.map((p, i) => ({
               id: -i - 1,
@@ -549,28 +554,9 @@ export function MotivoModal({ topic, departments, onClose, onSaved }: MotivoModa
             onSaved={() => setTemplateEditor(null)}
             onSave={handleSaveTemplate}
           />
-        }
-        footer={motivoFooter}
-      />
-    );
-  }
-
-  return (
-    <Modal
-      maxWidth="max-w-xl"
-      eyebrow={eyebrow}
-      title={title}
-      description={
-        isEdit
-          ? "Configura la clasificación, el departamento asignado y las reglas del motivo."
-          : "Define un motivo para clasificar y enrutar los tickets en el sistema."
+        ) : null
       }
-      onClose={onClose}
-      isExiting={isExiting}
-      onRequestClose={requestClose}
       footer={motivoFooter}
-    >
-      {motivoForm}
-    </Modal>
+    />
   );
 }
