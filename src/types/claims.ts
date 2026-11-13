@@ -15,7 +15,7 @@ export type ClaimDefectFoundDuring = (typeof CLAIM_DEFECT_MOMENTS)[number];
 export const CLAIM_STATUSES = ["Registrada", "En tratamiento", "Cerrada"] as const;
 export type ClaimStatus = (typeof CLAIM_STATUSES)[number];
 
-export const CLAIM_CURRENCIES = ["DOP", "USD"] as const;
+export const CLAIM_CURRENCIES = ["DOP", "USD", "GTQ"] as const;
 
 export interface ClaimLine {
   id: number;

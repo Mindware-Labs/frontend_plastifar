@@ -87,9 +87,17 @@ interface DefaultValuesInput {
   ticketTopicId: number | null | undefined;
   /** Contacto y teléfono del ticket y del cliente: sugerencias que en edición ceden a lo guardado. */
   contact: { name?: string | null; phone?: string | null; clientPhone?: string | null; clientContactPersonName?: string | null };
+  /** Moneda de la región de quien registra (DOP en RD, GTQ en Guatemala); lo guardado manda en edición. */
+  defaultCurrency?: string;
 }
 
-export function buildClaimDefaultValues({ claim, initialData, ticketTopicId, contact }: DefaultValuesInput): ClaimFormValues {
+export function buildClaimDefaultValues({
+  claim,
+  initialData,
+  ticketTopicId,
+  contact,
+  defaultCurrency = "DOP",
+}: DefaultValuesInput): ClaimFormValues {
   const suggestedPhone = pickPhone(claim?.contactPhone, claim?.clientPhone, contact.phone, contact.clientPhone);
   return {
     claimDate: claim?.claimDate ?? today(),
@@ -105,7 +113,7 @@ export function buildClaimDefaultValues({ claim, initialData, ticketTopicId, con
     poNumber: claim?.poNumber ?? "",
     unitsToReturn: numberOrEmpty(claim?.unitsToReturn ?? null),
     defectFoundDuring: claim?.defectFoundDuring ?? "",
-    currency: claim?.currency ?? "DOP",
+    currency: claim?.currency ?? defaultCurrency,
     description: claim?.description ?? initialData?.description ?? "",
     comments: claim?.comments ?? "",
     receivedAt: claim?.receivedAt ?? today(),

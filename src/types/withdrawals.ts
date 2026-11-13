@@ -11,7 +11,7 @@ export type WithdrawalReason = (typeof WITHDRAWAL_REASONS)[number];
 export const WITHDRAWAL_ERROR_ORIGINS = ["Vendedor", "Almacén"] as const;
 export type WithdrawalErrorOrigin = (typeof WITHDRAWAL_ERROR_ORIGINS)[number];
 
-export const WITHDRAWAL_CURRENCIES = ["DOP", "USD"] as const;
+export const WITHDRAWAL_CURRENCIES = ["DOP", "USD", "GTQ"] as const;
 
 export interface WithdrawalLine {
   id: number;

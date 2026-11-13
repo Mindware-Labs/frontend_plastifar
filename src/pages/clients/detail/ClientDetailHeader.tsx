@@ -5,6 +5,7 @@ import { Button } from "../../../components/ui/Button";
 import { ErrorRetry } from "../../../components/ui/ErrorRetry";
 import type { Client } from "../../../types/clients";
 import type { clientDetailSections } from "./clientDetailModel";
+import { useCurrentRegion } from "../../../hooks/useCurrentRegion";
 
 type ClientSections = ReturnType<typeof clientDetailSections>;
 
@@ -18,8 +19,9 @@ interface ClientDetailHeaderProps {
   onNewContact: () => void;
 }
 
-/** Cabecera idéntica en todas las pestañas: código, estado, tipo, RNC y acciones de edición. */
+/** Cabecera idéntica en todas las pestañas: código, estado, tipo, RNC o NIT y acciones de edición. */
 export function ClientDetailHeader({ client, sections, canWrite, onEditClient, onNewContact }: ClientDetailHeaderProps) {
+  const { taxIdLabel } = useCurrentRegion();
   return (
     <ModuleHeader
       {...BACK}
@@ -47,7 +49,7 @@ export function ClientDetailHeader({ client, sections, canWrite, onEditClient, o
               <span aria-hidden className="text-line-strong">
                 ·
               </span>
-              <span>RNC: {client.taxId}</span>
+              <span>{taxIdLabel}: {client.taxId}</span>
             </>
           )}
         </div>

@@ -9,8 +9,11 @@ import { KeepAliveOutlet } from "./KeepAliveOutlet";
 import { PageChromeProvider } from "./PageChromeContext";
 import { usePageChromeStore } from "./usePageChrome";
 import { usePageMeta } from "./usePageMeta";
+import { useCurrentRegion } from "../hooks/useCurrentRegion";
 
 export function AppLayout() {
+  // Se pide al entrar: los formularios con moneda y la ficha del cliente la usan al abrirse.
+  useCurrentRegion();
   return (
     <EmailCountsProvider>
       <NotificationsProvider>

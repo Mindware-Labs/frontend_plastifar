@@ -35,6 +35,7 @@ import { GeneralInfoStep } from "./form/GeneralInfoStep";
 import { useClaimCatalogs } from "./form/useClaimCatalogs";
 import { useClaimLines } from "./form/useClaimLines";
 import { useClaimSteps } from "./form/useClaimSteps";
+import { useCurrentRegion } from "../../hooks/useCurrentRegion";
 
 type ClaimDraftSnapshot = { step: ClaimStep; values: ClaimFormValues; activeLineIndex: number };
 
@@ -103,6 +104,7 @@ export function ClaimFormModal({
     closeModalOnSave: true,
   });
   const catalogs = useClaimCatalogs(ticketId, ticketProductsProp, claim);
+  const { defaultCurrency } = useCurrentRegion();
 
   const [defaultValues] = useState(() =>
     buildClaimDefaultValues({
@@ -110,6 +112,7 @@ export function ClaimFormModal({
       initialData,
       ticketTopicId,
       contact: { name: contactNameProp, phone: contactPhoneProp, clientPhone: clientPhoneProp, clientContactPersonName },
+      defaultCurrency,
     }),
   );
   const form = useForm<ClaimFormValues>({ resolver: zodResolver(claimFormSchema), mode: "onTouched", defaultValues });
