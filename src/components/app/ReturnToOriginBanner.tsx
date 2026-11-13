@@ -8,6 +8,7 @@ import {
   type PlfListLocationState,
 } from "../../lib/enterpriseListReturn";
 import { Button } from "../ui/Button";
+import { useViewRegion } from "../../hooks/useViewRegion";
 
 interface ReturnToOriginBannerProps {
   ticketId: number;
@@ -19,6 +20,8 @@ function notifyReturnBannerChanged() {
 
 export function ReturnToOriginBanner({ ticketId }: ReturnToOriginBannerProps) {
   const navigate = useNavigate();
+  // Con el aviso de región abajo, este sube para no taparlo.
+  const viewingRegion = useViewRegion() !== null;
   const [, tick] = useState(0);
   const [mainEl, setMainEl] = useState<HTMLElement | null>(null);
 
@@ -57,7 +60,7 @@ export function ReturnToOriginBanner({ ticketId }: ReturnToOriginBannerProps) {
 
   return createPortal(
     <div
-      className="pointer-events-none absolute inset-x-0 bottom-6 z-[70] flex justify-center px-4 no-print"
+      className={`pointer-events-none absolute inset-x-0 ${viewingRegion ? "bottom-28" : "bottom-6"} z-[70] flex justify-center px-4 no-print`}
       role="region"
       aria-label="Volver al listado anterior"
     >

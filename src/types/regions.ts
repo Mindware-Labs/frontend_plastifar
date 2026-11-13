@@ -15,6 +15,8 @@ export interface CurrentRegion {
 export interface RegionListResponse {
   regions: CurrentRegion[];
   canSupervise: boolean;
+  /** Si viendo otra región se pueden editar sus datos (interruptor del servidor mientras se corrigen). */
+  canEditInView: boolean;
 }
 
 /** Lo que se corrige de región: un ticket, una conversación, un cliente o un colaborador. */

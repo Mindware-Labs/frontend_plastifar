@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { useAuth } from "../context/useAuth";
+import { useRegions } from "./useRegions";
 import { useViewRegion } from "./useViewRegion";
 import {
   can as canWith,
@@ -18,15 +19,18 @@ import {
  */
 export function usePermissions() {
   const { user } = useAuth();
-  const supervisorView = useViewRegion() !== null;
+  const viewing = useViewRegion() !== null;
+  const { canEditInView } = useRegions();
+  // Viendo otra región el servidor lo trata como administrador de ella; si esa vista es de solo lectura, solo consulta.
+  const supervisorView = viewing && !canEditInView;
+  const viewAdmin = viewing && canEditInView;
 
   return useMemo(() => {
-    const holder = user && { ...user, supervisorView };
+    const holder = user && { ...user, isAdmin: user.isAdmin || viewAdmin, supervisorView };
     return {
-      /** Viendo otra región nadie administra: todo es de solo lectura (fase 4). */
-      isAdmin: Boolean(user?.isAdmin) && !supervisorView,
+      isAdmin: viewing ? viewAdmin : Boolean(user?.isAdmin),
 
-      /** Supervisor viendo otra región: la interfaz no ofrece nada que escriba. */
+      /** Supervisor viendo otra región en solo lectura: la interfaz no ofrece nada que escriba. */
       supervisorView,
 
       /** Fuera de la región madre: roles y permisos se ven, pero los administra RD. */
@@ -40,7 +44,7 @@ export function usePermissions() {
       departmentsWith: (permission: PermissionKey) => departmentsWithFor(holder, permission),
 
       /** Union de sus permisos. Vacia en un administrador: tiene el catalogo entero. */
-      permissions: effectivePermissions(user),
+      permissions: effectivePermissions(holder),
     };
-  }, [user, supervisorView]);
+  }, [user, viewing, viewAdmin, supervisorView]);
 }

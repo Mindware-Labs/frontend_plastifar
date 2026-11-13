@@ -10,7 +10,7 @@ import { PageChromeProvider } from "./PageChromeContext";
 import { usePageChromeStore } from "./usePageChrome";
 import { usePageMeta } from "./usePageMeta";
 import { useCurrentRegion } from "../hooks/useCurrentRegion";
-import { RegionViewBanner } from "../components/app/RegionViewBanner";
+import { RegionViewNotice } from "../components/app/RegionViewNotice";
 import { useViewRegion } from "../hooks/useViewRegion";
 
 export function AppLayout() {
@@ -65,9 +65,6 @@ function Shell() {
             {/* El lienzo tintado. Las superficies de trabajo —tablas, paneles,
                 tarjetas— flotan encima en blanco. Esa diferencia minima de
                 valor es lo que las despega sin necesitar una sombra pesada. */}
-            <div className="no-print print:hidden">
-              <RegionViewBanner />
-            </div>
             <div className="flex min-h-0 flex-1 flex-col px-3 pb-3 lg:px-4 lg:pb-3.5 print:block print:h-auto print:min-h-0 print:p-0 print:overflow-visible">
               <KeepAliveOutlet key={viewRegion ?? "home"} />
             </div>
@@ -76,6 +73,8 @@ function Shell() {
           <div className="no-print print:hidden">
             <ReceiptStack />
           </div>
+
+          <RegionViewNotice />
         </main>
       </div>
     </>

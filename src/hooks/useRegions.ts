@@ -23,6 +23,7 @@ export function useRegions() {
 
   const regions = data?.regions ?? [];
   const canSupervise = Boolean(data?.canSupervise);
+  const canEditInView = Boolean(data?.canEditInView);
   const homeCode = user?.regionCode ?? regions.find((region) => region.isParent)?.code ?? null;
 
   // Sin el permiso (revocado, o sesión de otra persona) no se queda viendo la otra región.
@@ -43,6 +44,7 @@ export function useRegions() {
   return {
     regions,
     canSupervise,
+    canEditInView,
     homeCode,
     activeCode: view ?? homeCode,
     viewing: view ? (regions.find((region) => region.code === view) ?? null) : null,
