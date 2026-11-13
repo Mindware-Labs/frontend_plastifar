@@ -37,6 +37,8 @@ function userFromToken(accessToken: string | null): AuthUser | null {
     departmentAccess: parseDepartmentAccess(claims.dept_access),
     firstName,
     lastName,
+    regionCode: claims.region_code,
+    regionIsParent: claims.region_parent !== "false",
   };
 }
 

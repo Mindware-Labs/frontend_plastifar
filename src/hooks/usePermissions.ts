@@ -22,6 +22,9 @@ export function usePermissions() {
     () => ({
       isAdmin: Boolean(user?.isAdmin),
 
+      /** Fuera de la región madre: roles y permisos se ven, pero los administra RD. */
+      rolesManagedByParent: user?.regionIsParent === false,
+
       /** «Puede en algun departamento», o «puede en este» si se pasa el id. */
       can: (permission: PermissionKey, departmentId?: number) =>
         canWith(user, permission, departmentId),

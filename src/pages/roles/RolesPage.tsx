@@ -22,7 +22,9 @@ import { useRolePermissionsCatalog } from "./list/useRolePermissionsCatalog";
 
 export function RolesPage() {
   const { user } = useAuth();
-  const isAdmin = Boolean(user?.isAdmin);
+  // Fuera de la región madre los roles se consultan; crearlos y editarlos es de RD (división Guatemala, D10).
+  const rolesManagedByParent = user?.regionIsParent === false;
+  const isAdmin = Boolean(user?.isAdmin) && !rolesManagedByParent;
 
   const [searchParams, setSearchParams] = useSearchParams();
   const currentTab: RolesTab = searchParams.get("tab") === "permisos" ? "permisos" : "roles";
@@ -111,6 +113,7 @@ export function RolesPage() {
               }}
               tabSwitcher={tabSwitcher}
               isAdmin={isAdmin}
+              managedByParent={rolesManagedByParent}
               onNewRole={() => setModal("nuevo")}
             />
 

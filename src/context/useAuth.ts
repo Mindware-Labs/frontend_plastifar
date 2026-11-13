@@ -9,6 +9,10 @@ export interface AuthUser {
   departmentAccess: DepartmentAccessClaim[];
   firstName?: string;
   lastName?: string;
+  /** Código de la región del colaborador (RD, GT). */
+  regionCode?: string;
+  /** false solo si el token dice que no es la región madre: roles y permisos los administra RD. */
+  regionIsParent?: boolean;
 }
 
 export interface AuthContextValue {

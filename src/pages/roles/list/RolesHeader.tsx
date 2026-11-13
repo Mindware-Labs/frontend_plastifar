@@ -12,10 +12,12 @@ interface RolesHeaderProps {
   onFilter: (filter: FilterKey) => void;
   tabSwitcher: ReactNode;
   isAdmin: boolean;
+  /** Fuera de la región madre: se muestra que los roles los administra RD. */
+  managedByParent?: boolean;
   onNewRole: () => void;
 }
 
-export function RolesHeader({ counts, filter, onFilter, tabSwitcher, isAdmin, onNewRole }: RolesHeaderProps) {
+export function RolesHeader({ counts, filter, onFilter, tabSwitcher, isAdmin, managedByParent, onNewRole }: RolesHeaderProps) {
   return (
     <ModuleHeader
       title="Roles y permisos"
@@ -77,6 +79,14 @@ export function RolesHeader({ counts, filter, onFilter, tabSwitcher, isAdmin, on
       action={
         <div className="flex items-center gap-2">
           {tabSwitcher}
+          {managedByParent && (
+            <span
+              className="rounded-md border border-zinc-200 px-2 py-1 text-[12px] text-faint"
+              title="Los roles y permisos los administra República Dominicana; aquí puedes consultarlos."
+            >
+              Administrado por RD
+            </span>
+          )}
           {isAdmin && (
             <Button size="sm" onClick={onNewRole}>
               <Plus className="h-[15px] w-[15px]" />

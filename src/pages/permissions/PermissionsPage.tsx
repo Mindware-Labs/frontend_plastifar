@@ -79,7 +79,7 @@ export function PermissionsView({ headerExtra, title, onMatrixLoaded }: Permissi
 
   // Sin roles.write la matriz sigue siendo util para consultar la politica: se
   // muestra entera, pero las celdas no se tocan y no hay nada que guardar.
-  const { can } = usePermissions();
+  const { can, rolesManagedByParent } = usePermissions();
   const canWrite = can("roles.write");
   const receipts = useReceipts();
 
@@ -133,8 +133,10 @@ export function PermissionsView({ headerExtra, title, onMatrixLoaded }: Permissi
   useConfigNoticeReceipt(
     matrix !== null && !canWrite,
     "permissions-read-only",
-    "Modo consulta",
-    "Para cambiar los permisos de un rol necesitas el permiso roles.write.",
+    rolesManagedByParent ? "Administrado por RD" : "Modo consulta",
+    rolesManagedByParent
+      ? "Los roles y permisos los administra República Dominicana; aquí puedes consultarlos."
+      : "Para cambiar los permisos de un rol necesitas el permiso roles.write.",
   );
 
   const catalog = useMemo(() => (matrix ? flattenPermissions(matrix.groups) : []), [matrix]);

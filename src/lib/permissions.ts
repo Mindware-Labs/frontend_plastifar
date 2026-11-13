@@ -56,7 +56,12 @@ export function parseDepartmentAccess(raw: string | undefined): DepartmentAccess
 export interface PermissionHolder {
   isAdmin: boolean;
   departmentAccess: DepartmentAccessClaim[];
+  /** false fuera de la región madre: ahí ni un administrador cambia roles y permisos. */
+  regionIsParent?: boolean;
 }
+
+/** Catálogo compartido entre regiones: solo lo cambia la región madre (división Guatemala, D10). */
+const PARENT_REGION_ONLY: ReadonlySet<PermissionKey> = new Set<PermissionKey>(["roles.write"]);
 
 /**
  * Decide si esta persona puede hacer algo, opcionalmente dentro de un
@@ -74,6 +79,7 @@ export function can(
   departmentId?: number,
 ): boolean {
   if (!holder) return false;
+  if (holder.regionIsParent === false && PARENT_REGION_ONLY.has(permission)) return false;
   if (holder.isAdmin) return true;
 
   /*
