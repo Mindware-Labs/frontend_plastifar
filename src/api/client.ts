@@ -2,6 +2,7 @@ import { authLockout } from "../lib/authLockout";
 import { API_URL } from "../lib/env";
 import { decodeAccessToken } from "../lib/jwt";
 import { markAllStale } from "../lib/queryClient";
+import { getViewRegion } from "../lib/regionView";
 import type { LoginResponse } from "../types/api";
 import { tokenStore } from "./tokenStore";
 
@@ -215,6 +216,7 @@ export async function downloadFile(
 
   const accessToken = tokenStore.getAccessToken();
   if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
+  applyRegionView(headers);
 
   const response = await fetch(`${BASE_URL}${path}`, { ...options, headers });
 
@@ -239,6 +241,7 @@ export async function apiBlob(path: string): Promise<{ blob: Blob; fileName: str
   const headers = new Headers();
   const accessToken = tokenStore.getAccessToken();
   if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
+  applyRegionView(headers);
 
   let response = await fetch(`${BASE_URL}${path}`, { headers });
   if (response.status === 401 && tokenStore.getRefreshToken() && (await refreshSession())) {
@@ -252,6 +255,12 @@ export async function apiBlob(path: string): Promise<{ blob: Blob; fileName: str
   return { blob: await response.blob(), fileName: name };
 }
 
+/** Un supervisor viendo otra región la manda en cada petición; quien ya la fijó (vacía) la deja como está. */
+function applyRegionView(headers: Headers): void {
+  const region = getViewRegion();
+  if (region && !headers.has("X-Region")) headers.set("X-Region", region);
+}
+
 export async function apiRequest<T>(
   path: string,
   options: RequestInit = {},
@@ -263,6 +272,7 @@ export async function apiRequest<T>(
 
   const accessToken = tokenStore.getAccessToken();
   if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
+  applyRegionView(headers);
 
   const response = await fetch(`${BASE_URL}${path}`, { ...options, headers });
 

@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { regionsApi } from "../api/regions";
 import { useAuth } from "../context/useAuth";
+import { useViewRegion } from "./useViewRegion";
 
 /**
  * Región de quien usa el panel (división Guatemala, fase 3): rotula el dato
@@ -9,8 +10,9 @@ import { useAuth } from "../context/useAuth";
  */
 export function useCurrentRegion() {
   const { user } = useAuth();
+  const view = useViewRegion();
   const { data } = useQuery({
-    queryKey: ["regions", "current", user?.staffId],
+    queryKey: ["regions", "current", user?.staffId, view],
     queryFn: () => regionsApi.current(),
     enabled: Boolean(user),
     staleTime: Infinity,

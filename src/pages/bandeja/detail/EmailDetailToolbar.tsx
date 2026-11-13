@@ -8,6 +8,7 @@ import type { EmailDetailResponse, EmailNoteResponse } from "../../../types/api"
 import type { EmailLinkedTask } from "../../../types/tasks";
 import { AssignmentControl } from "../ConversationTools";
 import { MailToolbarIconButton } from "../MailToolbarIconButton";
+import { RegionMoveButton } from "../../../components/app/RegionMoveDialog";
 import { TOOL_BUTTON_CLASS } from "./detailStyles";
 import { ticketsNote } from "./emailThread";
 import { ExportConversationMenu } from "./ExportConversationMenu";
@@ -89,6 +90,10 @@ export function EmailDetailToolbar(props: EmailDetailToolbarProps) {
       </div>
 
       <div className="ml-auto flex items-center gap-1.5">
+        {/* La conversación de un ticket se corrige con el ticket (división Guatemala, fase 4). */}
+        {!email.ticketId && (
+          <RegionMoveButton kind="conversation" id={email.id} subject="esta conversación" onMoved={props.onClose} />
+        )}
         {permissions.manage && (
           <AssignmentControl
             emailId={email.id}

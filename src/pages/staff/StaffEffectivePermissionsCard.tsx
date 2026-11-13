@@ -30,7 +30,13 @@ export function StaffEffectivePermissionsCard({
   const { user } = useAuth();
   const isSelf = user?.staffId === staff.id;
 
-  const matrix = useMemo(() => buildPermissionMatrix(staff, catalogGroups), [staff, catalogGroups]);
+  // La supervisión regional solo se concede desde RD: fuera de ella ni se ofrece (división Guatemala, fase 4).
+  const parentRegion = user?.regionIsParent !== false;
+  const groups = useMemo(
+    () => (parentRegion ? catalogGroups : catalogGroups.filter((group) => group.module !== "Supervisión regional")),
+    [catalogGroups, parentRegion],
+  );
+  const matrix = useMemo(() => buildPermissionMatrix(staff, groups), [staff, groups]);
   const { allowedCount, deniedCount, totalCount } = matrix;
   const filteredItems = useMemo(
     () => filterPermissions(matrix.items, { status, module: selectedModule, search }),

@@ -2,6 +2,8 @@ import { ArrowLeft } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { SegmentedTabs, type SegmentedTabItem } from "../ui/SegmentedTabs";
+import { isRegionScopedPath } from "../../lib/regionScopedPaths";
+import { RegionTabs } from "./RegionTabs";
 
 /** Alinea bloques bajo el header con el título cuando hay botón volver (32px + gap-x-3). */
 export const MODULE_HEADER_TITLE_GUTTER_CLASS = "pl-11";
@@ -118,6 +120,7 @@ export function ModuleHeader({
         ) : null}
 
         <div className="flex h-full items-center gap-3">
+          {isRegionScopedPath(location.pathname) && <RegionTabs />}
           {sectionItems && sectionItems.length > 0 && (
             <SegmentedTabs
               items={sectionItems}

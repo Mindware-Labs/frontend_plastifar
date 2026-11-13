@@ -69,7 +69,8 @@ export type PermissionKey =
   | "reports.read"
   // Bitácora de auditoría: expone IP y navegador de cada acceso.
   | "audit.read"
-  | "settings.write";
+  | "settings.write"
+  | "regions.supervise";
 
 export interface Permission {
   key: PermissionKey;

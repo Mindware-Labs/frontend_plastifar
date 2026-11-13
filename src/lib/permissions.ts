@@ -58,7 +58,12 @@ export interface PermissionHolder {
   departmentAccess: DepartmentAccessClaim[];
   /** false fuera de la región madre: ahí ni un administrador cambia roles y permisos. */
   regionIsParent?: boolean;
+  /** Supervisor viendo otra región (fase 4): solo lee, como lo exige el servidor. */
+  supervisorView?: boolean;
 }
+
+/** Lo que se puede hacer viendo otra región: consultar. */
+const isReadPermission = (permission: PermissionKey) => permission.endsWith(".read") || permission.endsWith(".read_all");
 
 /** Catálogo compartido entre regiones: solo lo cambia la región madre (división Guatemala, D10). */
 const PARENT_REGION_ONLY: ReadonlySet<PermissionKey> = new Set<PermissionKey>(["roles.write"]);
@@ -79,6 +84,7 @@ export function can(
   departmentId?: number,
 ): boolean {
   if (!holder) return false;
+  if (holder.supervisorView) return isReadPermission(permission);
   if (holder.regionIsParent === false && PARENT_REGION_ONLY.has(permission)) return false;
   if (holder.isAdmin) return true;
 
@@ -146,6 +152,6 @@ export function departmentsWith(
  * leeria como si le faltara algo.
  */
 export function effectivePermissions(holder: PermissionHolder | null): PermissionKey[] {
-  if (!holder || holder.isAdmin) return [];
+  if (!holder || holder.isAdmin || holder.supervisorView) return [];
   return [...new Set(holder.departmentAccess.flatMap((access) => access.permissions))];
 }

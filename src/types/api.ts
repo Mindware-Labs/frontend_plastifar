@@ -374,6 +374,8 @@ export interface InboxArrival {
   subject: string;
   folder: EmailFolder;
   hasAttachments: boolean;
+  /** Región del correo: un supervisor recibe los de las dos y solo avisa de la que está viendo. */
+  regionId?: number | null;
 }
 
 /** Aviso en vivo de que a esta persona le asignaron una conversacion. */

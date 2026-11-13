@@ -29,6 +29,7 @@ import {
   type TicketSlaListener,
   type TicketStatusChangeListener,
 } from "./useEmailCounts";
+import { useCurrentRegion } from "../hooks/useCurrentRegion";
 
 
 /** Un token a punto de vencer no sirve para negociar: se rota antes de entregarlo al hub. */
@@ -54,6 +55,12 @@ export function EmailCountsProvider({ children }: { children: ReactNode }) {
   const arrivalListeners = useRef(new Set<ArrivalListener>());
   const assignmentListeners = useRef(new Set<AssignmentListener>());
   const composingListeners = useRef(new Set<ComposingListener>());
+  // Un supervisor recibe los avisos de todas las regiones: solo suenan los de la que está viendo (fase 4).
+  const { region } = useCurrentRegion();
+  const regionIdRef = useRef<number | null>(null);
+  useEffect(() => {
+    regionIdRef.current = region?.id ?? null;
+  }, [region?.id]);
   const ticketChangeListeners = useRef(new Set<Listener>());
   const ticketAssignListeners = useRef(new Set<TicketAssignmentListener>());
   const ticketStatusListeners = useRef(new Set<TicketStatusChangeListener>());
@@ -158,6 +165,7 @@ export function EmailCountsProvider({ children }: { children: ReactNode }) {
     }
 
     function received(arrival: InboxArrival) {
+      if (arrival.regionId && regionIdRef.current && arrival.regionId !== regionIdRef.current) return;
       arrivalListeners.current.forEach((listener) => listener(arrival));
     }
 

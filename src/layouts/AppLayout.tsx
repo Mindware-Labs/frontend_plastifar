@@ -10,6 +10,8 @@ import { PageChromeProvider } from "./PageChromeContext";
 import { usePageChromeStore } from "./usePageChrome";
 import { usePageMeta } from "./usePageMeta";
 import { useCurrentRegion } from "../hooks/useCurrentRegion";
+import { RegionViewBanner } from "../components/app/RegionViewBanner";
+import { useViewRegion } from "../hooks/useViewRegion";
 
 export function AppLayout() {
   // Se pide al entrar: los formularios con moneda y la ficha del cliente la usan al abrirse.
@@ -39,6 +41,8 @@ export function AppLayout() {
 function Shell() {
   const { setDynamicLabel } = usePageChromeStore();
   usePageMeta();
+  // Al cambiar de región se vuelven a montar las vistas guardadas: ninguna conserva datos de la otra.
+  const viewRegion = useViewRegion();
 
   return (
     <>
@@ -61,8 +65,11 @@ function Shell() {
             {/* El lienzo tintado. Las superficies de trabajo —tablas, paneles,
                 tarjetas— flotan encima en blanco. Esa diferencia minima de
                 valor es lo que las despega sin necesitar una sombra pesada. */}
+            <div className="no-print print:hidden">
+              <RegionViewBanner />
+            </div>
             <div className="flex min-h-0 flex-1 flex-col px-3 pb-3 lg:px-4 lg:pb-3.5 print:block print:h-auto print:min-h-0 print:p-0 print:overflow-visible">
-              <KeepAliveOutlet />
+              <KeepAliveOutlet key={viewRegion ?? "home"} />
             </div>
           </BreadcrumbLabelContext.Provider>
 

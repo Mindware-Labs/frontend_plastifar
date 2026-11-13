@@ -1,6 +1,6 @@
 import { Building2, KeyRound, Star, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useLocation, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { ApiError } from "../../api/client";
 import { departmentsApi } from "../../api/departments";
 import { permissionsApi } from "../../api/permissions";
@@ -28,6 +28,7 @@ import { StaffActivityTab } from "./StaffActivityTab";
 import { StaffEffectivePermissionsCard } from "./StaffEffectivePermissionsCard";
 import { StaffOverview } from "./StaffOverview";
 import { STAFF_DEPARTMENTS_SECTION_ID } from "./staffSections";
+import { RegionMoveButton } from "../../components/app/RegionMoveDialog";
 
 interface StaffDetailPageProps {
   section: "datos" | "accesos" | "actividad";
@@ -46,6 +47,7 @@ function formatDate(value: string | null) {
 
 export function StaffDetailPage({ section }: StaffDetailPageProps) {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { isAdmin } = usePermissions();
   const canWrite = isAdmin;
 
@@ -214,6 +216,14 @@ export function StaffDetailPage({ section }: StaffDetailPageProps) {
         title={fullName}
         summary={`${staff.email} · ${primary ? primary.departmentName : "Sin departamento principal"}`}
         sections={sections}
+        action={
+          <RegionMoveButton
+            kind="staff"
+            id={staff.id}
+            subject={fullName}
+            onMoved={() => navigate("/staff")}
+          />
+        }
       />
 
       <div className="min-h-0 flex-1 overflow-y-auto pb-8 pr-0.5">
