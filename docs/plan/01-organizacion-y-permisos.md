@@ -5,7 +5,7 @@ Panel interno Plastifar · Plan de construcción · Ampliación v0.1 · 11 de oc
 **Responsable:** Por asignar  ·  **Prioridad:** primera entrega, bloquea a 02  ·  **Tablas nuevas:** ninguna; amplía `Department` y `Staff`, y añade la baja lógica a `Ticket` y `TicketTask`
 
 Marcas usadas: **[Fuente]**, **[Propuesta]**, **[Abierta]**. Ver [README](README.md), sección 2.
-
+.
 > **Módulos de otros responsables.** Este documento amplía el catálogo de permisos (sección 6 del plan original,
 > Yordy Acosta) y exige que la Bandeja de tickets y sus tareas (sección 9, Richard De León) comprueben las claves
 > nuevas. La división de la clave `tickets.write` cambia el contrato de autorización de la Bandeja y debe
