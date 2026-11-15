@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ShieldCheck } from "lucide-react";
+import { Building2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -189,15 +189,14 @@ export function LoginPage() {
       settle={settle}
       footer={
         <div className="space-y-4">
-          <div className="flex items-center justify-between text-[12px] text-subtle">
-            <span className="flex items-center gap-1.5 font-medium text-ink">
-              <ShieldCheck className="h-4 w-4 text-emerald-600" />
-              Acceso seguro SSL
+          <div className="flex items-center gap-3 rounded-xl border border-line bg-canvas/70 p-2.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-brand-red shadow-2xs ring-1 ring-line">
+              <Building2 className="h-4 w-4" />
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas px-2.5 py-0.5 text-[11px] font-medium text-subtle">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              Uso interno
-            </span>
+            <div className="min-w-0 leading-tight">
+              <p className="text-[12.5px] font-semibold text-ink">Herramienta de uso interno</p>
+              <p className="text-[11.5px] text-subtle">Exclusiva para el equipo de Plastifar</p>
+            </div>
           </div>
           <p className="text-center text-[12.5px] leading-relaxed text-subtle">
             ¿Aún no tienes acceso?{" "}
