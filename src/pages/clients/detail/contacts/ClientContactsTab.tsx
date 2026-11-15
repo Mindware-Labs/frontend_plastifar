@@ -1,5 +1,6 @@
-import { Plus } from "lucide-react";
+import { Plus, Users } from "lucide-react";
 import { Button } from "../../../../components/ui/Button";
+import { EmptyResult } from "../../../../components/ui/EmptyResult";
 import { ClearFiltersButton } from "../../../../components/ui/FilterDropdown";
 import { ListPanel } from "../../../../components/ui/ListPanel";
 import { Pagination } from "../../../../components/ui/Pagination";
@@ -82,19 +83,22 @@ export function ClientContactsTab({
           error === null && <TableSkeleton rows={contacts.pageSize} columns={7} />
         ) : rows.length === 0 ? (
           contacts.unfiltered ? (
-            <div className="py-12 text-center">
-              <p className="text-[13.5px] text-faint">Todavía no tiene contactos registrados.</p>
+            <EmptyResult icon={Users} message="Todavía no tiene contactos registrados.">
               {canWrite && (
-                <div className="mt-3 flex justify-center">
-                  <Button size="sm" onClick={onAddContact}>
-                    <Plus className="h-[15px] w-[15px]" />
-                    Agregar el primero
-                  </Button>
-                </div>
+                <Button size="sm" onClick={onAddContact}>
+                  <Plus className="h-[15px] w-[15px]" />
+                  Agregar el primero
+                </Button>
               )}
-            </div>
+            </EmptyResult>
           ) : (
-            <p className="py-14 text-center text-[13.5px] text-faint">Ningún contacto coincide con este filtro o búsqueda.</p>
+            <EmptyResult
+              message="Ningún contacto coincide con este filtro o búsqueda."
+              onClear={() => {
+                setSearch("");
+                setChip("todos");
+              }}
+            />
           )
         ) : (
           <ClientContactsTable

@@ -14,25 +14,17 @@ interface PermissionMatrixEmptyProps {
 /** Explica por qué la matriz quedó vacía según el filtro y la situación del colaborador. */
 export function PermissionMatrixEmpty({ adminWithoutRestrictions, nothingAllowed, filtered, onClearFilters }: PermissionMatrixEmptyProps) {
   return (
-    <div className="py-12 text-center">
+    <div>
       {adminWithoutRestrictions ? (
-        <div className="space-y-1">
-          <ShieldCheck className="mx-auto size-9 text-emerald-500" />
-          <p className="mt-2 text-[13px] font-semibold text-ink">Sin permisos restringidos</p>
-          <p className="mx-auto max-w-sm text-[12px] text-faint">
-            Al ser administrador activo del sistema, este colaborador posee autorización completa en todos los módulos y
-            departamentos.
-          </p>
-        </div>
+        <EmptyResult
+          icon={ShieldCheck}
+          message="Sin permisos restringidos: al ser administrador activo, este colaborador tiene autorización completa en todos los módulos y departamentos."
+        />
       ) : nothingAllowed ? (
-        <div className="space-y-1">
-          <ShieldAlert className="mx-auto size-9 text-amber-500" />
-          <p className="mt-2 text-[13px] font-semibold text-ink">Sin permisos concedidos</p>
-          <p className="mx-auto max-w-sm text-[12px] text-faint">
-            Este colaborador no tiene departamentos con roles activos asignados, por lo que no puede realizar acciones
-            dentro del panel.
-          </p>
-        </div>
+        <EmptyResult
+          icon={ShieldAlert}
+          message="Sin permisos concedidos: este colaborador no tiene departamentos con roles activos, por lo que no puede realizar acciones en el panel."
+        />
       ) : filtered ? (
         <EmptyResult
           message="No se encontraron permisos coincidentes con los filtros aplicados."
@@ -40,7 +32,7 @@ export function PermissionMatrixEmpty({ adminWithoutRestrictions, nothingAllowed
           clearLabel="Limpiar búsqueda y filtros"
         />
       ) : (
-        <div className="text-[12.5px] text-faint">No hay permisos para mostrar.</div>
+        <EmptyResult icon={ShieldAlert} message="No hay permisos para mostrar." />
       )}
     </div>
   );

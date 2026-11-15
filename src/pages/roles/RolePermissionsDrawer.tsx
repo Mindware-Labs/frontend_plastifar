@@ -1,6 +1,7 @@
 import { AlertCircle, Search } from "lucide-react";
 import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { Drawer } from "../../components/ui/Drawer";
+import { EmptyResult } from "../../components/ui/EmptyResult";
 import { ErrorRetry } from "../../components/ui/ErrorRetry";
 import { Spinner } from "../../components/ui/Spinner";
 import type { RoleResponse } from "../../types/api";
@@ -108,15 +109,14 @@ export function RolePermissionsDrawer({
               <p className="mt-3 text-[12.5px]">Cargando catálogo de permisos…</p>
             </div>
           ) : filteredGroups.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line py-14 text-center">
-              <Search className="h-6 w-6 text-zinc-300" />
-              <p className="mt-2 text-[13px] font-medium text-zinc-700">
-                No se encontraron permisos
-              </p>
-              <p className="text-[12px] text-faint mt-0.5">
-                Prueba con otro término de búsqueda o cambia el filtro de módulo.
-              </p>
-            </div>
+            <EmptyResult
+              icon={Search}
+              message="Ningún permiso coincide con la búsqueda o el módulo elegido."
+              onClear={() => {
+                editor.setSearch("");
+                editor.setSelectedModule("todos");
+              }}
+            />
           ) : (
             <div className="flex flex-col gap-4">
               {filteredGroups.map((group) => (

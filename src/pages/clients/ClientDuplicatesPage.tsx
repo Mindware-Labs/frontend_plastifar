@@ -6,6 +6,7 @@ import { ApiError } from "../../api/client";
 import { ModuleHeader } from "../../components/app/ModuleHeader";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
+import { EmptyResult } from "../../components/ui/EmptyResult";
 import { ConfirmDialog, type ConfirmDialogProps } from "../../components/ui/ConfirmDialog";
 import { DataTable, HeadRow, Row, Td, Th } from "../../components/ui/DataTable";
 import { ErrorRetry } from "../../components/ui/ErrorRetry";
@@ -248,9 +249,8 @@ export function ClientDuplicatesPage() {
         {data === null && error === null && <TableSkeleton rows={6} columns={8} />}
 
         {data !== null && groups.length === 0 && (
-          <div className="flex flex-col items-center gap-2 rounded-card border border-line bg-white px-6 py-14 text-center shadow-card">
-            <CopyCheck className="h-5 w-5 text-emerald-600" />
-            <p className="text-[13.5px] font-medium text-ink">No se encontraron clientes repetidos.</p>
+          <div className="rounded-card border border-line bg-white shadow-card">
+            <EmptyResult icon={CopyCheck} message="No se encontraron clientes repetidos." />
           </div>
         )}
 

@@ -1,4 +1,4 @@
-import { LogOut, UserX } from "lucide-react";
+import { LogOut, Users, UserX } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ConfirmDialog, type ConfirmDialogProps } from "../../components/ui/ConfirmDialog";
@@ -116,6 +116,7 @@ export function StaffPage() {
             )
           ) : rows.length === 0 ? (
             <EmptyResult
+              icon={Users}
               message={
                 directory.unfiltered
                   ? "Todavía no hay personal registrado."

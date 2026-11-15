@@ -1,6 +1,7 @@
-import { Plus, Trash2 } from "lucide-react";
+import { ListFilter, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "../../components/ui/Button";
+import { EmptyResult } from "../../components/ui/EmptyResult";
 import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { SegmentedFilter } from "../../components/ui/SegmentedFilter";
 import { TicketTasksSkeleton } from "../../components/ui/Skeleton";
@@ -100,8 +101,13 @@ export function TicketTasksTab({
       ) : tasks.length === 0 ? (
         <TicketTasksEmpty canCreate={!isClosed && canCreateTask} onCreate={() => setShowCreateModal(true)} />
       ) : shown.length === 0 ? (
-        <div className="rounded-lg border border-zinc-200 bg-white p-6 text-center text-[12.5px] text-zinc-500">
-          No hay tareas en la categoría seleccionada ({filter}).
+        <div className="rounded-lg border border-zinc-200 bg-white">
+          <EmptyResult
+            icon={ListFilter}
+            message="Ninguna tarea coincide con la categoría seleccionada."
+            onClear={() => setFilter("all")}
+            clearLabel="Ver todas"
+          />
         </div>
       ) : (
         <div className="space-y-3">

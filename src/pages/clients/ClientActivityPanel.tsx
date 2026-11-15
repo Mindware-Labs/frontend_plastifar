@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { EmptyResult } from "../../components/ui/EmptyResult";
 import { claimsApi } from "../../api/claims";
 import { ApiError } from "../../api/client";
 import { discrepanciesApi } from "../../api/discrepancies";
@@ -241,7 +242,7 @@ function ModuleCard({
       )}
 
       {state.status === "ready" && state.data.rows.length === 0 && (
-        <p className="px-4 py-6 text-center text-[12.5px] text-faint">{module.empty}</p>
+        <EmptyResult icon={module.icon} message={module.empty} />
       )}
 
       {state.status === "ready" && state.data.rows.length > 0 && (

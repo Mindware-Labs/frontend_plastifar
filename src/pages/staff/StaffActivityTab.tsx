@@ -10,6 +10,7 @@ import {
   Workflow,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { EmptyResult } from "../../components/ui/EmptyResult";
 import { Link } from "react-router-dom";
 import { staffApi } from "../../api/staff";
 import { Badge } from "../../components/ui/Badge";
@@ -265,19 +266,24 @@ export function StaffActivityTab({ staffId, staffName }: StaffActivityTabProps) 
             </ul>
           </div>
         ) : (
-          <div className="py-12 text-center px-4">
-            <History className="mx-auto h-9 w-9 text-zinc-300" />
-            <p className="mt-2.5 text-[13.5px] font-medium text-zinc-700">
-              No se encontraron registros de actividad
-            </p>
-            <p className="mt-1 text-[12px] text-faint max-w-sm mx-auto">
-              {search
-                ? `No hay acciones que coincidan con la búsqueda "${search}".`
+          <EmptyResult
+            icon={History}
+            message={
+              search
+                ? `Ninguna acción coincide con la búsqueda «${search}».`
                 : category !== "all"
-                ? `No hay acciones registradas en la categoría ${category}.`
-                : "Este colaborador aún no registra acciones o movimientos dentro del sistema."}
-            </p>
-          </div>
+                  ? "No hay acciones registradas en esta categoría."
+                  : "Este colaborador aún no registra acciones dentro del sistema."
+            }
+            onClear={
+              search || category !== "all"
+                ? () => {
+                    setSearch("");
+                    setCategory("all");
+                  }
+                : undefined
+            }
+          />
         )}
 
         {/* Paginación en el pie de la tarjeta */}

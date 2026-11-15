@@ -1,4 +1,4 @@
-import { UserCog } from "lucide-react";
+import { Building2, UserCog } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { EmptyResult } from "../../components/ui/EmptyResult";
@@ -104,6 +104,7 @@ export function ClientsPage() {
           error === null && <TableSkeleton rows={directory.pageSize} columns={9} />
         ) : rows.length === 0 ? (
           <EmptyResult
+            icon={Building2}
             message={
               directory.unfiltered
                 ? "Todavía no hay clientes registrados."
