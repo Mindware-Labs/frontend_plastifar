@@ -33,12 +33,18 @@ export function usePermissions() {
       /** Supervisor viendo otra región en solo lectura: la interfaz no ofrece nada que escriba. */
       supervisorView,
 
-      /** Fuera de la región madre, o viendo otra región: roles y permisos se ven, pero se cambian desde RD. */
-      rolesManagedByParent: user?.regionIsParent === false || viewing,
+      /** Fuera de la región madre roles y permisos se ven, pero se cambian desde RD; viendo otra región se usan los de la propia. */
+      rolesManagedByParent: user?.regionIsParent === false,
+
+      /** Personal (editar, desactivar, trasladar) exige ser administrador de verdad, también viendo otra región. */
+      staffAdmin: Boolean(user?.isAdmin) && !supervisorView,
 
       /** «Puede en algun departamento», o «puede en este» si se pasa el id. */
       can: (permission: PermissionKey, departmentId?: number) =>
         canWith(holder, permission, departmentId),
+
+      /** Lo compartido (roles, permisos) se pide sin la región vista: cuentan los permisos de la propia. */
+      canShared: (permission: PermissionKey) => canWith(user, permission),
 
       /** Departamentos donde ejerce el permiso; para acotar listados y selectores. */
       departmentsWith: (permission: PermissionKey) => departmentsWithFor(holder, permission),

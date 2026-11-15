@@ -1,5 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import { tokenStore } from "../api/tokenStore";
+import { subscribeViewRegion } from "./regionView";
 
 /**
  * Cliente de TanStack Query de toda la app.
@@ -45,6 +46,15 @@ export const queryClient = new QueryClient({
 export function markAllStale() {
   void queryClient.invalidateQueries({ refetchType: "none" });
 }
+
+/*
+ * Al cambiar la región vista (selector, permiso retirado) se descarta lo leído
+ * de la otra: ninguna pantalla mezcla datos de dos regiones. La lista de
+ * regiones se queda, porque es la misma desde cualquiera.
+ */
+subscribeViewRegion(() => {
+  void queryClient.resetQueries({ predicate: (query) => !(query.queryKey[0] === "regions" && query.queryKey[1] === "list") });
+});
 
 /*
  * Al cerrar sesion (aqui o en otra pestaña) se vacia la cache entera. Sin esto,

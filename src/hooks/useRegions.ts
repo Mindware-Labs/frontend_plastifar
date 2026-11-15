@@ -1,4 +1,4 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect } from "react";
 import { regionsApi } from "../api/regions";
 import { useAuth } from "../context/useAuth";
@@ -13,12 +13,12 @@ import { useViewRegion } from "./useViewRegion";
 export function useRegions() {
   const { user } = useAuth();
   const view = useViewRegion();
-  const queryClient = useQueryClient();
+  // Caduca al minuto: si le retiran la supervisión, las pestañas de región se van sin recargar la página.
   const { data } = useQuery({
     queryKey: ["regions", "list", user?.staffId],
     queryFn: () => regionsApi.list(),
     enabled: Boolean(user),
-    staleTime: Infinity,
+    staleTime: 60_000,
   });
 
   const regions = data?.regions ?? [];
@@ -35,10 +35,10 @@ export function useRegions() {
     (code: string) => {
       const next = code === homeCode ? null : code;
       if (next === getViewRegion()) return;
+      // Lo leído de la otra región se descarta en queryClient.ts, al cambiar la vista.
       setViewRegion(next);
-      void queryClient.resetQueries({ predicate: (query) => !(query.queryKey[0] === "regions" && query.queryKey[1] === "list") });
     },
-    [homeCode, queryClient],
+    [homeCode],
   );
 
   return {

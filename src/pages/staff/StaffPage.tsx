@@ -25,8 +25,8 @@ import { StaffModal } from "./StaffModal";
 export function StaffPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
-  // Viendo otra región (supervisión) nadie administra: es de solo lectura.
-  const { isAdmin } = usePermissions();
+  // Personal lo administra quien es administrador de verdad, también viendo otra región.
+  const { staffAdmin: isAdmin } = usePermissions();
 
   const { departments, options: departmentOptions, nameOf: departmentName } = useStaffDepartments();
   const [confirmation, setConfirmation] = useState<Omit<ConfirmDialogProps, "onClose"> | null>(null);

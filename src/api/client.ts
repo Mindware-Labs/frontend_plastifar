@@ -1,8 +1,8 @@
 import { authLockout } from "../lib/authLockout";
 import { API_URL } from "../lib/env";
 import { decodeAccessToken } from "../lib/jwt";
-import { markAllStale } from "../lib/queryClient";
-import { getViewRegion } from "../lib/regionView";
+import { markAllStale, queryClient } from "../lib/queryClient";
+import { getViewRegion, setViewRegion } from "../lib/regionView";
 import type { LoginResponse } from "../types/api";
 import { tokenStore } from "./tokenStore";
 
@@ -216,7 +216,7 @@ export async function downloadFile(
 
   const accessToken = tokenStore.getAccessToken();
   if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
-  applyRegionView(headers);
+  applyRegionView(path, headers);
 
   const response = await fetch(`${BASE_URL}${path}`, { ...options, headers });
 
@@ -241,7 +241,7 @@ export async function apiBlob(path: string): Promise<{ blob: Blob; fileName: str
   const headers = new Headers();
   const accessToken = tokenStore.getAccessToken();
   if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
-  applyRegionView(headers);
+  applyRegionView(path, headers);
 
   let response = await fetch(`${BASE_URL}${path}`, { headers });
   if (response.status === 401 && tokenStore.getRefreshToken() && (await refreshSession())) {
@@ -255,10 +255,24 @@ export async function apiBlob(path: string): Promise<{ blob: Blob; fileName: str
   return { blob: await response.blob(), fileName: name };
 }
 
+/** Roles y permisos son un catálogo de todas las regiones que se administra desde la propia: no llevan la región vista. */
+const SHARED_PATHS = ["/api/roles", "/api/permissions"];
+
+function isSharedPath(path: string): boolean {
+  return SHARED_PATHS.some((shared) => path === shared || path.startsWith(`${shared}/`) || path.startsWith(`${shared}?`));
+}
+
 /** Un supervisor viendo otra región la manda en cada petición; quien ya la fijó (vacía) la deja como está. */
-function applyRegionView(headers: Headers): void {
+function applyRegionView(path: string, headers: Headers): void {
   const region = getViewRegion();
-  if (region && !headers.has("X-Region")) headers.set("X-Region", region);
+  if (region && !headers.has("X-Region") && !isSharedPath(path)) headers.set("X-Region", region);
+}
+
+/** Si le retiraron la supervisión, vuelve a su región en vez de fallar en cada pantalla (cuarta auditoría). */
+function leaveRevokedView(error: ApiError, headers: Headers): void {
+  if (error.status !== 403 || error.code !== "region_view_denied" || !headers.get("X-Region")) return;
+  setViewRegion(null);
+  void queryClient.invalidateQueries({ queryKey: ["regions"] });
 }
 
 export async function apiRequest<T>(
@@ -272,7 +286,7 @@ export async function apiRequest<T>(
 
   const accessToken = tokenStore.getAccessToken();
   if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
-  applyRegionView(headers);
+  applyRegionView(path, headers);
 
   const response = await fetch(`${BASE_URL}${path}`, { ...options, headers });
 
@@ -280,7 +294,11 @@ export async function apiRequest<T>(
     if (await refreshSession()) return apiRequest<T>(path, options, false);
   }
 
-  if (!response.ok) throw await readError(response);
+  if (!response.ok) {
+    const error = await readError(response);
+    leaveRevokedView(error, headers);
+    throw error;
+  }
 
   // Una escritura aceptada deja vieja la cache de lecturas (ver queryClient.ts).
   const method = (options.method ?? "GET").toUpperCase();

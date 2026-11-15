@@ -2,6 +2,7 @@ import { CheckCircle2, LogOut, ShieldCheck } from "lucide-react";
 import { useMemo, useState } from "react";
 import { DetailCard } from "../../components/ui/DetailCard";
 import { useAuth } from "../../context/useAuth";
+import { useViewRegion } from "../../hooks/useViewRegion";
 import { DEFAULT_PERMISSION_GROUPS } from "../../lib/permissionCatalog";
 import type { PermissionGroup, StaffDetail } from "../../types/permissions";
 import { buildPermissionMatrix, filterPermissions, type PermissionStatusFilter } from "./permissions/effectivePermissionsModel";
@@ -30,8 +31,9 @@ export function StaffEffectivePermissionsCard({
   const { user } = useAuth();
   const isSelf = user?.staffId === staff.id;
 
-  // La supervisión regional solo se concede desde RD: fuera de ella ni se ofrece (división Guatemala, fase 4).
-  const parentRegion = user?.regionIsParent !== false;
+  // La supervisión regional solo se concede a gente de RD: viendo otra región, el colaborador es de ella y no se ofrece.
+  const viewing = useViewRegion() !== null;
+  const parentRegion = user?.regionIsParent !== false && !viewing;
   const groups = useMemo(
     () => (parentRegion ? catalogGroups : catalogGroups.filter((group) => group.module !== "Supervisión regional")),
     [catalogGroups, parentRegion],

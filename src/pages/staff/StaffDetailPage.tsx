@@ -48,8 +48,8 @@ function formatDate(value: string | null) {
 export function StaffDetailPage({ section }: StaffDetailPageProps) {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { isAdmin } = usePermissions();
-  const canWrite = isAdmin;
+  const { staffAdmin } = usePermissions();
+  const canWrite = staffAdmin;
 
   const [staff, setStaff] = useState<StaffDetail | null>(null);
   const { hash } = useLocation();
@@ -217,12 +217,14 @@ export function StaffDetailPage({ section }: StaffDetailPageProps) {
         summary={`${staff.email} · ${primary ? primary.departmentName : "Sin departamento principal"}`}
         sections={sections}
         action={
-          <RegionMoveButton
-            kind="staff"
-            id={staff.id}
-            subject={fullName}
-            onMoved={() => navigate("/staff")}
-          />
+          canWrite ? (
+            <RegionMoveButton
+              kind="staff"
+              id={staff.id}
+              subject={fullName}
+              onMoved={() => navigate("/staff")}
+            />
+          ) : undefined
         }
       />
 

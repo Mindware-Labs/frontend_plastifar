@@ -255,7 +255,9 @@ export function PermissionMatrix({
                         {role.grantsAll
                           ? "todo el catálogo"
                           : role.isActive
-                            ? `${role.assignedStaff} ${role.assignedStaff === 1 ? "persona" : "personas"}`
+                            ? `${role.assignedStaff} ${role.assignedStaff === 1 ? "persona" : "personas"}${
+                                role.assignedStaffElsewhere ? ` · ${role.assignedStaffElsewhere} de otras regiones` : ""
+                              }`
                             : "inactivo"}
                       </span>
                     </span>

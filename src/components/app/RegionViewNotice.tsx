@@ -1,7 +1,9 @@
 import { Eye, X } from "lucide-react";
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import { useNoticeInset } from "../../context/useReceipts";
 import { useRegions } from "../../hooks/useRegions";
+import { isRegionScopedPath } from "../../lib/regionScopedPaths";
 import { Button } from "../ui/Button";
 
 /**
@@ -11,9 +13,11 @@ import { Button } from "../ui/Button";
  */
 export function RegionViewNotice() {
   const { viewing, home, homeCode, canEditInView, switchTo } = useRegions();
+  const { pathname } = useLocation();
   // Cerrarlo vale solo para la región que se está viendo: al entrar de nuevo vuelve a salir.
   const [dismissedFor, setDismissedFor] = useState<string | null>(null);
-  const visible = viewing !== null && homeCode !== null && dismissedFor !== viewing.code;
+  // Fuera de los módulos por región (roles, permisos, perfil) se trabaja en la propia: el aviso no aplica.
+  const visible = viewing !== null && homeCode !== null && dismissedFor !== viewing.code && isRegionScopedPath(pathname);
   // Los recibos suben para no quedar debajo del aviso.
   useNoticeInset(visible ? 84 : 0);
   if (!visible || !viewing || !homeCode) return null;
