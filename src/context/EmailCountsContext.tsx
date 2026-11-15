@@ -38,6 +38,7 @@ const TOKEN_MARGIN_MS = 30_000;
 /** Reintentos del arranque cuando el hub no responde: 2 s que se duplican hasta 30 s. */
 const RETRY_MIN_MS = 2_000;
 const RETRY_MAX_MS = 30_000;
+const REGION_REFRESH_MS = 60_000;
 
 async function freshAccessToken(): Promise<string> {
   const current = tokenStore.getAccessToken();
@@ -262,11 +263,17 @@ export function EmailCountsProvider({ children }: { children: ReactNode }) {
       if (mounted) scheduleStart();
     });
 
+    // Cada minuto el servidor recalcula los grupos de región: quien deja de supervisar no sigue recibiendo avisos de la otra región.
+    const regionsTimer = window.setInterval(() => {
+      if (connection.state === HubConnectionState.Connected) void connection.invoke("RefreshRegions").catch(() => undefined);
+    }, REGION_REFRESH_MS);
+
     connectionRef.current = connection;
     void start();
 
     return () => {
       mounted = false;
+      window.clearInterval(regionsTimer);
       if (retryTimer !== null) window.clearTimeout(retryTimer);
       connection.off("inbox:changed", announce);
       connection.off("inbox:received", received);
