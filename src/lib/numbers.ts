@@ -9,6 +9,7 @@ const plainAmountFormat = new Intl.NumberFormat("es-DO", { minimumFractionDigits
 const currencyFormats: Record<string, Intl.NumberFormat> = {
   DOP: new Intl.NumberFormat("es-DO", { style: "currency", currency: "DOP" }),
   USD: new Intl.NumberFormat("es-DO", { style: "currency", currency: "USD" }),
+  GTQ: new Intl.NumberFormat("es-GT", { style: "currency", currency: "GTQ" }),
 };
 
 /** Cantidad sin moneda: las unidades no llevan símbolo. Sin dato, una raya. */

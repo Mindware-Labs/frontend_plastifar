@@ -8,6 +8,7 @@ import { ListPanel } from "../../components/ui/ListPanel";
 import { ServerPagination } from "../../components/ui/ServerPagination";
 import { TableSkeleton } from "../../components/ui/Skeleton";
 import { useAuth } from "../../context/useAuth";
+import { usePermissions } from "../../hooks/usePermissions";
 import { useActionErrorReceipt } from "../../hooks/useNoticeReceipts";
 import { useVisibleRowSelection } from "../../hooks/useVisibleRowSelection";
 import type { StaffResponse } from "../../types/api";
@@ -24,7 +25,8 @@ import { StaffModal } from "./StaffModal";
 export function StaffPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const isAdmin = Boolean(user?.isAdmin);
+  // Personal lo administra quien es administrador de verdad, también viendo otra región.
+  const { staffAdmin: isAdmin } = usePermissions();
 
   const { departments, options: departmentOptions, nameOf: departmentName } = useStaffDepartments();
   const [confirmation, setConfirmation] = useState<Omit<ConfirmDialogProps, "onClose"> | null>(null);

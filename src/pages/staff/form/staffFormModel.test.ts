@@ -58,6 +58,7 @@ describe("staffFormMissingItems", () => {
 describe("reglas de guardado", () => {
   it("el conflicto de correo apunta al campo", () => {
     assert.equal(conflictField("Ya existe un staff con ese correo: ana@plastifar.com"), "email");
+    assert.equal(conflictField("Ese correo no está disponible: usa otro"), "email");
     assert.equal(conflictField("Otro problema"), null);
   });
 

@@ -38,7 +38,7 @@ export type ClientFormValues = z.infer<typeof clientFormSchema>;
 
 /** Palabras del mensaje del servidor que indican a qué campo pertenece el error. */
 export const CLIENT_FIELD_RULES: FieldRule<keyof ClientFormValues>[] = [
-  { field: "taxId", matches: ["rnc", "registro nacional"] },
+  { field: "taxId", matches: ["rnc", "registro nacional", "nit"] },
   { field: "salesRepStaffId", matches: ["vendedor"] },
   { field: "email", matches: ["correo"] },
   { field: "phone", matches: ["telefono", "teléfono"] },

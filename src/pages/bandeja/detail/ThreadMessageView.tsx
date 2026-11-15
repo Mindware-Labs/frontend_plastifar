@@ -7,6 +7,7 @@ import type { EmailAttachmentResponse, EmailThreadMessageResponse } from "../../
 import { ATTACHMENT_CHIP_CLASS, SPOOFING_WARNING } from "./detailStyles";
 import { ALERTING_STATUSES, getThreadMessageBadge, openMessageContent, ticketsNote, type FetchedBody } from "./emailThread";
 import { TicketsOriginPopover } from "./TicketsOriginPopover";
+import { ScrollFadeArea } from "../../../components/ui/ScrollFadeArea";
 
 interface ThreadMessageViewProps {
   message: EmailThreadMessageResponse;
@@ -105,7 +106,7 @@ export function ThreadMessageView({
           <div className="h-3 w-2/3 animate-pulse rounded bg-fill" />
         </div>
       ) : body.failed ? (
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
+        <ScrollFadeArea className="flex-1" contentClassName="px-4 py-3">
           <div className="mb-2 flex items-center gap-2 text-[12px] text-brand-gray">
             <span>No se pudo cargar el correo completo; abajo va un extracto.</span>
             <button type="button" onClick={() => onRetryBody(message.id)} className="font-medium text-brand-red hover:underline">
@@ -113,13 +114,13 @@ export function ThreadMessageView({
             </button>
           </div>
           <div className="whitespace-pre-wrap text-[13px] leading-relaxed text-ink">{message.bodyText}</div>
-        </div>
+        </ScrollFadeArea>
       ) : body.html ? (
         <EmailBodyFrame key={message.id} html={body.html} title={`Correo de ${message.fromEmail}`} className="min-h-0 flex-1" />
       ) : (
-        <div className="min-h-0 flex-1 overflow-y-auto whitespace-pre-wrap px-4 py-3 text-[13px] leading-relaxed text-ink">
+        <ScrollFadeArea className="flex-1" contentClassName="whitespace-pre-wrap px-4 py-3 text-[13px] leading-relaxed text-ink">
           {body.text}
-        </div>
+        </ScrollFadeArea>
       )}
 
       {body.attachments.length > 0 && (

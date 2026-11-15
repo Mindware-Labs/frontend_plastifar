@@ -10,6 +10,10 @@ interface AccessTokenClaims {
    * cada comprobacion; se interpretan con parseDepartmentAccess.
    */
   dept_access?: string;
+  /** Región del colaborador (división Guatemala): id, código y si es la madre (RD). */
+  region?: string;
+  region_code?: string;
+  region_parent?: "true" | "false";
   exp: number;
   given_name?: string;
   family_name?: string;

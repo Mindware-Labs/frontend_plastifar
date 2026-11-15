@@ -14,7 +14,6 @@ import { focusFormField } from "../../lib/validationItems";
 import { WITHDRAWAL_FORM_CONTROL } from "../../lib/withdrawals";
 import type { TicketProductResponse } from "../../types/api";
 import {
-  WITHDRAWAL_CURRENCIES,
   WITHDRAWAL_REASONS,
   type MerchandiseWithdrawal,
   type WithdrawalDetail,
@@ -40,6 +39,7 @@ import {
 } from "./form/withdrawalValidation";
 import { WithdrawalWizardFooter } from "./form/WithdrawalWizardFooter";
 import { WithdrawalLinesSpreadsheet } from "./WithdrawalLinesSpreadsheet";
+import { useCurrentRegion } from "../../hooks/useCurrentRegion";
 
 /** El campo que se enfoca existe solo cuando su paso está montado: se espera a que entre. */
 const FOCUS_AFTER_STEP_MS = 60;
@@ -96,7 +96,10 @@ export function WithdrawalFormModal({
   const [requestDate, setRequestDate] = useState(withdrawal?.requestDate ?? today());
   const [reason, setReason] = useState<WithdrawalReason>(withdrawal?.reason ?? WITHDRAWAL_REASONS[0]);
   const [errorOrigin, setErrorOrigin] = useState<string>(withdrawal?.errorOrigin ?? "");
-  const [currency, setCurrency] = useState<string>(withdrawal?.currency ?? WITHDRAWAL_CURRENCIES[0]);
+  // Sin elección propia ni retiro guardado, la moneda es la de la región (GTQ en Guatemala).
+  const { defaultCurrency } = useCurrentRegion();
+  const [chosenCurrency, setCurrency] = useState<string | null>(withdrawal?.currency ?? null);
+  const currency = chosenCurrency ?? defaultCurrency;
   const { lines, setLines, highlightLineKey, setHighlightLineKey, patchLine, addLine, removeLine, rowRef } =
     useWithdrawalLines(() => initialWithdrawalLines({ withdrawal, initialLines, ticketProducts }), step);
 

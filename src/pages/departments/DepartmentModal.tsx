@@ -30,7 +30,8 @@ import { useReferenceData } from "../settings/catalogState";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Al menos 2 caracteres").max(60, "Máximo 60 caracteres"),
-  sedeId: z.string(),
+  // Todo departamento tiene sede desde la división Guatemala (fase 1).
+  sedeId: z.string().min(1, "Elige la sede del departamento"),
   type: z.enum(["Publico", "Privado"], { message: "Elige si es público o privado" }),
   defaultRoleId: z.string(),
   managerStaffId: z.string(),
@@ -39,7 +40,6 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>;
 
-const SIN_SEDE = "";
 const NINGUNO = "";
 
 const CAMPO_POR_MENSAJE: ServerErrorRule<keyof FormValues>[] = [
@@ -47,6 +47,7 @@ const CAMPO_POR_MENSAJE: ServerErrorRule<keyof FormValues>[] = [
   { field: "name", startsWith: "ya existe un departamento" },
   { field: "type", startsWith: "el tipo debe" },
   { field: "sedeId", startsWith: "la sede" },
+  { field: "sedeId", startsWith: "elige la sede" },
   { field: "defaultRoleId", startsWith: "el rol no existe" },
   { field: "managerStaffId", startsWith: "el responsable no existe" },
 ];
@@ -93,7 +94,7 @@ export function DepartmentModal({ department, onClose, onSaved }: DepartmentModa
     mode: "onTouched",
     defaultValues: {
       name: department?.name ?? "",
-      sedeId: department?.sedeId != null ? String(department.sedeId) : SIN_SEDE,
+      sedeId: department?.sedeId != null ? String(department.sedeId) : "",
       type: (department?.type as "Publico" | "Privado") ?? "Publico",
       defaultRoleId: department?.defaultRoleId != null ? String(department.defaultRoleId) : NINGUNO,
       managerStaffId:
@@ -117,7 +118,6 @@ export function DepartmentModal({ department, onClose, onSaved }: DepartmentModa
   );
 
   const opcionesSede = [
-    { value: SIN_SEDE, label: "Sin sede" },
     ...sedesRef.data
       .filter((s) => s.isActive || s.id === department?.sedeId)
       .map((s) => ({
@@ -171,7 +171,7 @@ export function DepartmentModal({ department, onClose, onSaved }: DepartmentModa
     const request = {
       name: values.name.trim(),
       parentId: department?.parentId ?? null,
-      sedeId: values.sedeId === SIN_SEDE ? null : Number(values.sedeId),
+      sedeId: Number(values.sedeId),
       isActive: values.isActive,
       type: values.type,
       defaultRoleId: values.defaultRoleId === NINGUNO ? null : Number(values.defaultRoleId),
@@ -261,8 +261,9 @@ export function DepartmentModal({ department, onClose, onSaved }: DepartmentModa
                 value={field.value}
                 onChange={field.onChange}
                 onBlur={field.onBlur}
-                placeholder="Sin sede"
+                placeholder="Elige una sede"
                 options={opcionesSede}
+                required
                 state={stateOf("sedeId")}
                 error={errors.sedeId?.message}
               />

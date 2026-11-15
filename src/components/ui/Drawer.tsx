@@ -3,6 +3,7 @@ import { useId, type ReactNode } from "react";
 import { createPortal } from "../../lib/portal";
 import { useDialogBehavior } from "../../hooks/useDialogBehavior";
 import { useDialogMotion } from "../../hooks/useDialogMotion";
+import { ScrollFadeArea } from "./ScrollFadeArea";
 
 export type DrawerSize = "sm" | "md" | "lg" | "xl";
 
@@ -117,7 +118,7 @@ export function Drawer({
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
+        <ScrollFadeArea className="flex-1" contentClassName="px-6 py-5">{children}</ScrollFadeArea>
 
         {footer && (
           <div className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-line bg-fill px-6 py-3.5">

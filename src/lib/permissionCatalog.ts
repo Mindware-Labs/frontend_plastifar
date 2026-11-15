@@ -113,4 +113,10 @@ export const DEFAULT_PERMISSION_GROUPS: PermissionGroup[] = [
       { key: "settings.write", label: "Editar catálogos y configuración", hint: "Motivos, políticas de SLA, plantillas, líneas de producto y buzones", reserved: false },
     ],
   },
+  {
+    module: "Supervisión regional",
+    permissions: [
+      { key: "regions.supervise", label: "Supervisar Guatemala", hint: "Ver Guatemala en solo lectura y corregir la región de un caso; solo vale para colaboradores de República Dominicana", reserved: false },
+    ],
+  },
 ];

@@ -29,7 +29,7 @@ import { useTemplateSelection } from "./list/useTemplateSelection";
 /** Plantillas de correo y categorías con selección múltiple y gestión en lote. */
 export function RespuestasPage() {
   const { user } = useAuth();
-  const { can } = usePermissions();
+  const { can, isAdmin, supervisorView } = usePermissions();
   const canMailSend = can("mail.send");
 
   const [activeTab, setActiveTab] = useState<"plantillas" | "categorias">("plantillas");
@@ -103,7 +103,7 @@ export function RespuestasPage() {
 
   function canManage(item: CannedResponseResponse) {
     if (!canMailSend) return false;
-    return Boolean(user?.isAdmin) || item.createdByStaffId === user?.staffId;
+    return !supervisorView && (isAdmin || item.createdByStaffId === user?.staffId);
   }
 
   function handleDuplicate(item: CannedResponseResponse) {

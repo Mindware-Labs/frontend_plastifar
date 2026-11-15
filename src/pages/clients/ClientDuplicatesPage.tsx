@@ -19,6 +19,7 @@ import type {
   DuplicateListResponse,
   DuplicateSignal,
 } from "../../types/clients";
+import { useCurrentRegion } from "../../hooks/useCurrentRegion";
 
 const SIGNALS: Record<DuplicateSignal, { label: string; tone: "red" | "amber" | "neutral" }> = {
   TaxId: { label: "Mismo RNC", tone: "red" },
@@ -82,6 +83,7 @@ function GroupCard({
   const [keepId, setKeepId] = useState(() => suggestedKeep(group));
   const keep = group.clients.find((c) => c.id === keepId) ?? group.clients[0];
   const others = group.clients.filter((c) => c.id !== keep.id);
+  const { taxIdLabel } = useCurrentRegion();
 
   return (
     <section className="overflow-hidden rounded-card border border-line bg-white shadow-card">
@@ -89,7 +91,7 @@ function GroupCard({
         <div className="flex flex-wrap items-center gap-1.5">
           {group.signals.map((signal) => (
             <Badge key={signal} tone={SIGNALS[signal].tone}>
-              {SIGNALS[signal].label}
+              {signal === "TaxId" ? `Mismo ${taxIdLabel}` : SIGNALS[signal].label}
             </Badge>
           ))}
           <span className="text-[11.5px] text-faint">{group.clients.length} fichas</span>
@@ -108,7 +110,7 @@ function GroupCard({
             {canWrite && <Th className="w-20">Conservar</Th>}
             <Th className="w-28">Código</Th>
             <Th>Nombre</Th>
-            <Th>RNC</Th>
+            <Th>{taxIdLabel}</Th>
             <Th>Teléfono</Th>
             <Th>Correo</Th>
             <Th className="text-right">Tickets</Th>
@@ -158,6 +160,7 @@ function GroupCard({
 
 /** Clientes que probablemente son el mismo, para revisarlos y fusionarlos. Nada se fusiona sin confirmar. */
 export function ClientDuplicatesPage() {
+  const { taxIdLabel } = useCurrentRegion();
   const { can } = usePermissions();
   const canWrite = can("clients.write");
   const receipts = useReceipts();
@@ -191,7 +194,7 @@ export function ClientDuplicatesPage() {
             {others.map((c) => `${c.name} (${c.code})`).join(", ")}
           </strong>{" "}
           pasarán a <strong className="font-semibold text-ink">{keep.name} ({keep.code})</strong>, y esas fichas
-          quedarán dadas de baja. Los datos que le falten a {keep.code} (RNC, teléfono, correo) se completan con los
+          quedarán dadas de baja. Los datos que le falten a {keep.code} ({taxIdLabel}, teléfono, correo) se completan con los
           del duplicado. No se puede deshacer desde el panel; queda registrado en la bitácora.
         </>
       ),
@@ -235,7 +238,7 @@ export function ClientDuplicatesPage() {
 
       <div className="flex-1 min-h-0 space-y-3.5 overflow-y-auto pb-8">
         <p className="max-w-[90ch] text-[12.5px] leading-relaxed text-faint">
-          Fichas que comparten RNC, correo, nombre o teléfono, en la ficha o en sus contactos. El RNC y el correo casi
+          Fichas que comparten {taxIdLabel}, correo, nombre o teléfono, en la ficha o en sus contactos. El {taxIdLabel} y el correo casi
           siempre señalan el mismo cliente; el nombre y el teléfono pueden ser sucursales distintas, revísalos antes
           de fusionar.
         </p>

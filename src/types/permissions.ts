@@ -69,7 +69,8 @@ export type PermissionKey =
   | "reports.read"
   // Bitácora de auditoría: expone IP y navegador de cada acceso.
   | "audit.read"
-  | "settings.write";
+  | "settings.write"
+  | "regions.supervise";
 
 export interface Permission {
   key: PermissionKey;
@@ -109,6 +110,8 @@ export interface RoleSummary {
   grantsAll: boolean;
   /** Cuanta gente lo tiene asignado hoy; se muestra bajo la cabecera. */
   assignedStaff: number;
+  /** Solo desde RD: gente de otras regiones con este rol, a quien también alcanza un cambio. */
+  assignedStaffElsewhere?: number | null;
 }
 
 /** Estado completo de la matriz: que roles conceden que permisos. */

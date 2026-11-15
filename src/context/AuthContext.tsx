@@ -7,6 +7,7 @@ import { clearAllDrafts } from "../lib/drafts";
 import { decodeAccessToken } from "../lib/jwt";
 import { parseDepartmentAccess } from "../lib/permissions";
 import { AuthContext, type AuthUser } from "./useAuth";
+import { setViewRegion } from "../lib/regionView";
 
 function userFromToken(accessToken: string | null): AuthUser | null {
   if (!accessToken) return null;
@@ -37,6 +38,8 @@ function userFromToken(accessToken: string | null): AuthUser | null {
     departmentAccess: parseDepartmentAccess(claims.dept_access),
     firstName,
     lastName,
+    regionCode: claims.region_code,
+    regionIsParent: claims.region_parent !== "false",
   };
 }
 
@@ -106,11 +109,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   async function login(email: string, password: string) {
+    // Cada sesión empieza en la región propia (división Guatemala, fase 4).
+    setViewRegion(null);
     const response = await authApi.login({ email, password });
     tokenStore.setTokens(response.accessToken, response.refreshToken);
   }
 
   function logout() {
+    setViewRegion(null);
     const refreshToken = tokenStore.getRefreshToken();
 
     // Limpia el estado local de inmediato para que la UI responda al instante.

@@ -10,9 +10,11 @@ export const ERROR_ORIGIN_OPTIONS = [
   ...WITHDRAWAL_ERROR_ORIGINS.map((value) => ({ value, label: value })),
 ];
 
+const CURRENCY_LABELS: Record<string, string> = { DOP: "DOP (RD$)", USD: "USD (US$)", GTQ: "GTQ (Q)" };
+
 export const CURRENCY_OPTIONS = WITHDRAWAL_CURRENCIES.map((value) => ({
   value,
-  label: value === "DOP" ? "DOP (RD$)" : "USD (US$)",
+  label: CURRENCY_LABELS[value] ?? value,
 }));
 
 export const REASON_SUBTITLES: Record<WithdrawalReason, string> = {

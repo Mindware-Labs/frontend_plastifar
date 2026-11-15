@@ -5,6 +5,7 @@ import { resolveStaffLabel, searchSalesRepStaff } from "../../../lib/lookups";
 import { ClientViewMenu } from "../ClientViewMenu";
 import { CLIENT_FOCUS_OPTIONS, CLIENT_SORT_OPTIONS, TYPE_OPTIONS } from "./clientListModel";
 import type { ClientDirectory } from "./useClientDirectory";
+import { useCurrentRegion } from "../../../hooks/useCurrentRegion";
 
 interface ClientsToolbarProps {
   directory: ClientDirectory;
@@ -14,6 +15,7 @@ interface ClientsToolbarProps {
 
 /** Búsqueda, vendedor, tipo, limpiar y el menú de orden y enfoque. */
 export function ClientsToolbar({ directory, salesRepLabel }: ClientsToolbarProps) {
+  const { taxIdLabel } = useCurrentRegion();
   const { search, salesRepId, type } = directory;
 
   return (
@@ -21,7 +23,7 @@ export function ClientsToolbar({ directory, salesRepLabel }: ClientsToolbarProps
       <SearchInput
         value={search}
         onChange={directory.setSearch}
-        placeholder="Buscar por nombre, código, RNC o contacto…"
+        placeholder={`Buscar por nombre, código, ${taxIdLabel} o contacto…`}
         className="w-full sm:w-[260px]"
       />
 

@@ -9,7 +9,7 @@ import { ListPanel } from "../../components/ui/ListPanel";
 import { Pagination } from "../../components/ui/Pagination";
 import { SearchInput } from "../../components/ui/SearchInput";
 import { TableSkeleton } from "../../components/ui/Skeleton";
-import { useAuth } from "../../context/useAuth";
+import { usePermissions } from "../../hooks/usePermissions";
 import { useTablePageSelection } from "../../hooks/useTablePageSelection";
 import type { TicketVerdictResponse } from "../../types/api";
 import { catalogStatusTags } from "./catalog/catalogModel";
@@ -27,8 +27,8 @@ const VEREDICTO_COPY: CatalogCopy = {
 
 /** Gestión del catálogo de veredictos para tickets solucionados. */
 export function VeredictosPage() {
-  const { user } = useAuth();
-  const isAdmin = Boolean(user?.isAdmin);
+  // Viendo otra región (supervisión) nadie administra: es de solo lectura.
+  const { isAdmin } = usePermissions();
   const catalog = useVeredictoCatalog();
   const { rows, data, error, listLoading, counts } = catalog;
 

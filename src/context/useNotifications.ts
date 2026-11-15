@@ -18,6 +18,8 @@ export interface NotificationsValue {
   markRead: (id: number) => void;
   markUnread: (id: number) => void;
   markAllRead: () => void;
+  remove: (id: number) => void;
+  clearAll: () => void;
 }
 
 export const NotificationsContext = createContext<NotificationsValue>({
@@ -34,6 +36,8 @@ export const NotificationsContext = createContext<NotificationsValue>({
   markRead: () => undefined,
   markUnread: () => undefined,
   markAllRead: () => undefined,
+  remove: () => undefined,
+  clearAll: () => undefined,
 });
 
 export function useNotifications() {

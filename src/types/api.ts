@@ -374,6 +374,8 @@ export interface InboxArrival {
   subject: string;
   folder: EmailFolder;
   hasAttachments: boolean;
+  /** Región del correo: un supervisor recibe los de las dos y solo avisa de la que está viendo. */
+  regionId?: number | null;
 }
 
 /** Aviso en vivo de que a esta persona le asignaron una conversacion. */
@@ -920,6 +922,28 @@ export interface TicketTopicListResponse {
   total: number;
   totalPages: number;
   counts: TicketTopicCounts;
+}
+
+export interface TicketTopicTaskTemplateAttachmentResponse {
+  id: number;
+  fileName: string;
+  contentType: string;
+  sizeBytes: number;
+}
+
+export interface TicketTopicTaskTemplateResponse {
+  id: number;
+  topicId: number;
+  sortOrder: number;
+  title: string;
+  description: string | null;
+  assigneeMode: string;
+  assignedStaffId: number | null;
+  assignedStaffName: string | null;
+  dueQty: number | null;
+  dueUnit: string | null;
+  attachments: TicketTopicTaskTemplateAttachmentResponse[];
+  updatedAt: string;
 }
 
 export interface SaveTicketTopicRequest {

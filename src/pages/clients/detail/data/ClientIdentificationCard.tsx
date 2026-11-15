@@ -3,9 +3,11 @@ import { CopyButton } from "../../../../components/ui/CopyButton";
 import { DetailCard } from "../../../../components/ui/DetailCard";
 import type { Client } from "../../../../types/clients";
 import { ClientInfoRow, ClientTypeIcon } from "./clientDataParts";
+import { useCurrentRegion } from "../../../../hooks/useCurrentRegion";
 
-/** Razón social, RNC, tipo y vendedor asignado. */
+/** Razón social, RNC o NIT, tipo y vendedor asignado. */
 export function ClientIdentificationCard({ client, salesRepName }: { client: Client; salesRepName: string | null }) {
+  const { taxIdLabel, taxIdFieldLabel } = useCurrentRegion();
   return (
     <DetailCard
       icon={Building2}
@@ -21,10 +23,10 @@ export function ClientIdentificationCard({ client, salesRepName }: { client: Cli
           <span className="font-semibold text-ink text-right">{client.name}</span>
         </ClientInfoRow>
 
-        <ClientInfoRow label="RNC / Cédula">
+        <ClientInfoRow label={taxIdFieldLabel}>
           <div className="flex items-center gap-1.5">
             <span className="font-mono text-ink tabular-nums">{client.taxId ?? "—"}</span>
-            {client.taxId && <CopyButton text={client.taxId} label="Copiar RNC" />}
+            {client.taxId && <CopyButton text={client.taxId} label={`Copiar ${taxIdLabel}`} />}
           </div>
         </ClientInfoRow>
 

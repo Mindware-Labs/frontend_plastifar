@@ -6,6 +6,7 @@ import { emailsApi } from "../api/emails";
 import { tokenStore } from "../api/tokenStore";
 import { API_URL } from "../lib/env";
 import { decodeAccessToken } from "../lib/jwt";
+import { getViewRegion } from "../lib/regionView";
 import type {
   AppNotification,
   ComposingPresence,
@@ -29,6 +30,8 @@ import {
   type TicketSlaListener,
   type TicketStatusChangeListener,
 } from "./useEmailCounts";
+import { useCurrentRegion } from "../hooks/useCurrentRegion";
+import { useViewRegion } from "../hooks/useViewRegion";
 
 
 /** Un token a punto de vencer no sirve para negociar: se rota antes de entregarlo al hub. */
@@ -37,6 +40,7 @@ const TOKEN_MARGIN_MS = 30_000;
 /** Reintentos del arranque cuando el hub no responde: 2 s que se duplican hasta 30 s. */
 const RETRY_MIN_MS = 2_000;
 const RETRY_MAX_MS = 30_000;
+const REGION_REFRESH_MS = 60_000;
 
 async function freshAccessToken(): Promise<string> {
   const current = tokenStore.getAccessToken();
@@ -49,11 +53,23 @@ async function freshAccessToken(): Promise<string> {
 
 /** Contadores del menu y canal en vivo: viven arriba porque los comparten la barra y la bandeja. */
 export function EmailCountsProvider({ children }: { children: ReactNode }) {
-  const [counts, setCounts] = useState<EmailFolderCounts | null>(null);
+  // Los contadores guardan la región con que se pidieron: viendo otra, no se muestran los de la anterior.
+  const [stored, setStored] = useState<{ view: string | null; counts: EmailFolderCounts } | null>(null);
+  const setCounts = useCallback((next: EmailFolderCounts) => setStored({ view: getViewRegion(), counts: next }), []);
   const listeners = useRef(new Set<Listener>());
   const arrivalListeners = useRef(new Set<ArrivalListener>());
   const assignmentListeners = useRef(new Set<AssignmentListener>());
   const composingListeners = useRef(new Set<ComposingListener>());
+  // Un supervisor recibe los avisos de todas las regiones: solo suenan los de la que está viendo (fase 4).
+  const { region } = useCurrentRegion();
+  const viewRegion = useViewRegion();
+  const counts = stored?.view === viewRegion ? stored.counts : null;
+  const regionIdRef = useRef<number | null>(null);
+  const regionCodeRef = useRef<string | null>(null);
+  useEffect(() => {
+    regionIdRef.current = region?.id ?? null;
+    regionCodeRef.current = region?.code ?? null;
+  }, [region?.id, region?.code]);
   const ticketChangeListeners = useRef(new Set<Listener>());
   const ticketAssignListeners = useRef(new Set<TicketAssignmentListener>());
   const ticketStatusListeners = useRef(new Set<TicketStatusChangeListener>());
@@ -63,10 +79,16 @@ export function EmailCountsProvider({ children }: { children: ReactNode }) {
   const notificationChangeListeners = useRef(new Set<Listener>());
   const connectionRef = useRef<HubConnection | null>(null);
 
+  // Solo cuenta la última petición: una que salió antes de cambiar de región no pisa los contadores nuevos.
+  const requestRef = useRef(0);
   const refresh = useCallback(() => {
+    const request = ++requestRef.current;
+    const view = getViewRegion();
     emailsApi
       .counts()
-      .then(setCounts)
+      .then((next) => {
+        if (request === requestRef.current) setStored({ view, counts: next });
+      })
       .catch(() => undefined);
   }, []);
 
@@ -142,7 +164,10 @@ export function EmailCountsProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  useEffect(refresh, [refresh]);
+  // Otra región, otros contadores: se piden de nuevo (cuarta auditoría).
+  useEffect(() => {
+    refresh();
+  }, [viewRegion, refresh]);
 
   // El titulo de la pestana cuenta lo que hay sin leer: se ve desde cualquier otra ventana.
   useEffect(() => {
@@ -157,7 +182,16 @@ export function EmailCountsProvider({ children }: { children: ReactNode }) {
       listeners.current.forEach((listener) => listener());
     }
 
+    // Suena solo lo de la región que se ve: la propia sale del token; la vista, de su región ya cargada (mientras carga, nada).
+    function expectedRegionId(): number | null {
+      const view = getViewRegion();
+      if (view) return regionCodeRef.current === view ? regionIdRef.current : null;
+      const own = Number(decodeAccessToken(tokenStore.getAccessToken() ?? "")?.region);
+      return Number.isFinite(own) && own > 0 ? own : regionIdRef.current;
+    }
+
     function received(arrival: InboxArrival) {
+      if (arrival.regionId && arrival.regionId !== expectedRegionId()) return;
       arrivalListeners.current.forEach((listener) => listener(arrival));
     }
 
@@ -254,11 +288,17 @@ export function EmailCountsProvider({ children }: { children: ReactNode }) {
       if (mounted) scheduleStart();
     });
 
+    // Cada minuto el servidor recalcula los grupos de región: quien deja de supervisar no sigue recibiendo avisos de la otra región.
+    const regionsTimer = window.setInterval(() => {
+      if (connection.state === HubConnectionState.Connected) void connection.invoke("RefreshRegions").catch(() => undefined);
+    }, REGION_REFRESH_MS);
+
     connectionRef.current = connection;
     void start();
 
     return () => {
       mounted = false;
+      window.clearInterval(regionsTimer);
       if (retryTimer !== null) window.clearTimeout(retryTimer);
       connection.off("inbox:changed", announce);
       connection.off("inbox:received", received);

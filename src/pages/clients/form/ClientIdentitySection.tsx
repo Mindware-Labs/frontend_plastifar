@@ -6,6 +6,7 @@ import { SegmentedChoice } from "../../../components/ui/SegmentedChoice";
 import type { ClientType, SimilarClient } from "../../../types/clients";
 import type { ClientFormValues } from "./clientFormModel";
 import { SimilarClientsNotice } from "./SimilarClientsNotice";
+import { useCurrentRegion } from "../../../hooks/useCurrentRegion";
 
 const CLIENT_TYPE_ITEMS: { value: ClientType; label: string; icon: typeof Truck }[] = [
   { value: "Distribuidor", label: "Distribuidor", icon: Truck },
@@ -23,8 +24,9 @@ interface ClientIdentitySectionProps {
   isEdit: boolean;
 }
 
-/** Nombre, RNC (con el aviso de fichas parecidas) y tipo de cliente. */
+/** Nombre, RNC o NIT (con el aviso de fichas parecidas) y tipo de cliente. */
 export function ClientIdentitySection({ control, register, errors, stateOf, similarClients, isEdit }: ClientIdentitySectionProps) {
+  const { taxIdFieldLabel } = useCurrentRegion();
   return (
     <>
       <FormDivider title="Identificación" />
@@ -44,7 +46,7 @@ export function ClientIdentitySection({ control, register, errors, stateOf, simi
         <div>
           <TextField
             size="sm"
-            label="RNC / Cédula"
+            label={taxIdFieldLabel}
             placeholder="Opcional"
             state={stateOf("taxId")}
             error={errors.taxId?.message}

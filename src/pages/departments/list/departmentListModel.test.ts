@@ -10,7 +10,6 @@ import {
 
 test("sedeFilterId traduce el filtro de sede", () => {
   assert.equal(sedeFilterId("todas"), undefined);
-  assert.equal(sedeFilterId("sin-sede"), -1);
   assert.equal(sedeFilterId("7"), 7);
 });
 

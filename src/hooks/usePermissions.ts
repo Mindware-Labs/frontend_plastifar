@@ -1,5 +1,7 @@
 import { useMemo } from "react";
 import { useAuth } from "../context/useAuth";
+import { useRegions } from "./useRegions";
+import { useViewRegion } from "./useViewRegion";
 import {
   can as canWith,
   departmentsWith as departmentsWithFor,
@@ -17,21 +19,38 @@ import {
  */
 export function usePermissions() {
   const { user } = useAuth();
+  const viewing = useViewRegion() !== null;
+  const { canEditInView } = useRegions();
+  // Viendo otra región el servidor lo trata como administrador de ella; si esa vista es de solo lectura, solo consulta.
+  const supervisorView = viewing && !canEditInView;
+  const viewAdmin = viewing && canEditInView;
 
-  return useMemo(
-    () => ({
-      isAdmin: Boolean(user?.isAdmin),
+  return useMemo(() => {
+    const holder = user && { ...user, isAdmin: user.isAdmin || viewAdmin, supervisorView };
+    return {
+      isAdmin: viewing ? viewAdmin : Boolean(user?.isAdmin),
+
+      /** Supervisor viendo otra región en solo lectura: la interfaz no ofrece nada que escriba. */
+      supervisorView,
+
+      /** Fuera de la región madre roles y permisos se ven, pero se cambian desde RD; viendo otra región se usan los de la propia. */
+      rolesManagedByParent: user?.regionIsParent === false,
+
+      /** Personal (editar, desactivar, trasladar) exige ser administrador de verdad, también viendo otra región. */
+      staffAdmin: Boolean(user?.isAdmin) && !supervisorView,
 
       /** «Puede en algun departamento», o «puede en este» si se pasa el id. */
       can: (permission: PermissionKey, departmentId?: number) =>
-        canWith(user, permission, departmentId),
+        canWith(holder, permission, departmentId),
+
+      /** Lo compartido (roles, permisos) se pide sin la región vista: cuentan los permisos de la propia. */
+      canShared: (permission: PermissionKey) => canWith(user, permission),
 
       /** Departamentos donde ejerce el permiso; para acotar listados y selectores. */
-      departmentsWith: (permission: PermissionKey) => departmentsWithFor(user, permission),
+      departmentsWith: (permission: PermissionKey) => departmentsWithFor(holder, permission),
 
       /** Union de sus permisos. Vacia en un administrador: tiene el catalogo entero. */
-      permissions: effectivePermissions(user),
-    }),
-    [user],
-  );
+      permissions: effectivePermissions(holder),
+    };
+  }, [user, viewing, viewAdmin, supervisorView]);
 }

@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ArrowLeft, KeyRound } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { z } from "zod";
@@ -9,6 +9,7 @@ import { ApiError, isAuthLockout } from "../../api/client";
 import { AuthLockNotice } from "../../components/auth/AuthLockNotice";
 import { OtpCodeInput } from "../../components/auth/OtpCodeInput";
 import { Alert } from "../../components/ui/Alert";
+import { AnimatedCheckIcon } from "../../components/ui/AnimatedCheckIcon";
 import { Button, type ButtonTone } from "../../components/ui/Button";
 import { PasswordField, TextField, type FieldState } from "../../components/ui/Field";
 import { PasswordStrength } from "../../components/ui/PasswordStrength";
@@ -57,6 +58,96 @@ const CONFIRM_HOLD_MS = 760;
 type ToastState = { message: string; variant: "error" | "success" };
 
 const RESEND_COOLDOWN_SECONDS = 120;
+const REDIRECT_SECONDS = 3;
+
+/** Confirmación animada (mismo sello que el envío de correo) con cuenta regresiva; al llegar a cero vuelve al login. */
+function ResetSuccess({ onDone }: { onDone: () => void }) {
+  const [seconds, setSeconds] = useState(REDIRECT_SECONDS);
+  const onDoneRef = useRef(onDone);
+
+  useEffect(() => {
+    onDoneRef.current = onDone;
+  }, [onDone]);
+
+  useEffect(() => {
+    const interval = window.setInterval(() => setSeconds((s) => Math.max(0, s - 1)), 1000);
+    return () => window.clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    if (seconds === 0) onDoneRef.current();
+  }, [seconds]);
+
+  return (
+    <div className="relative flex flex-col items-center text-center select-none" role="status" aria-live="polite">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -top-10 left-1/2 h-56 w-72 -translate-x-1/2"
+        style={{
+          background:
+            "radial-gradient(circle at 50% 40%, rgba(16, 185, 129, 0.085) 0%, rgba(16, 185, 129, 0.02) 42%, transparent 70%)",
+        }}
+      />
+
+      <div className="relative flex size-[72px] items-center justify-center">
+        <span aria-hidden className="pointer-events-none absolute inset-0 rounded-full border border-emerald-400/40 animate-plf-composer-send-wave" />
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -inset-2 rounded-full border border-emerald-500/14 bg-emerald-500/[0.025] animate-plf-composer-send-ring"
+        />
+        <span className="animate-plf-composer-send-badge relative flex size-[72px] items-center justify-center rounded-full bg-gradient-to-b from-white via-emerald-50/40 to-emerald-100/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_1px_2px_rgba(16,185,129,0.08),0_12px_28px_-8px_rgba(16,185,129,0.25)]">
+          <svg aria-hidden viewBox="0 0 72 72" className="pointer-events-none absolute inset-0 size-full -rotate-90">
+            <circle cx="36" cy="36" r="33" fill="none" strokeWidth="1.25" className="stroke-emerald-500/15" />
+            <circle
+              cx="36"
+              cy="36"
+              r="33"
+              fill="none"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              className="animate-plf-composer-send-arc stroke-emerald-500/50"
+            />
+          </svg>
+          <span className="relative flex size-12 items-center justify-center rounded-full bg-gradient-to-b from-emerald-500 to-emerald-600 text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.35),0_6px_14px_-3px_rgba(5,150,105,0.48)]">
+            <span className="plf-composer-send-check flex items-center justify-center">
+              <AnimatedCheckIcon size={24} strokeWidth={2.75} />
+            </span>
+          </span>
+        </span>
+        <span
+          aria-hidden
+          className="animate-plf-composer-send-satellite absolute -bottom-0.5 -right-0.5 flex size-6 items-center justify-center rounded-full border border-emerald-200/90 bg-white text-emerald-600 ring-2 ring-white"
+        >
+          <KeyRound className="size-3" strokeWidth={2.35} />
+        </span>
+      </div>
+
+      <p
+        className="relative mt-5 text-[13px] font-medium leading-snug text-subtle animate-plf-composer-send-copy"
+        style={{ animationDelay: "0.14s" }}
+      >
+        Te llevamos al inicio de sesión en{" "}
+        <span className="inline-block min-w-[1ch] font-semibold tabular-nums text-ink">{seconds}</span>
+        {seconds === 1 ? " segundo" : " segundos"}
+      </p>
+
+      <div
+        aria-hidden
+        className="relative mt-4 h-[3px] w-24 overflow-hidden rounded-full bg-zinc-100 animate-plf-composer-send-copy"
+        style={{ animationDelay: "0.22s" }}
+      >
+        <div
+          className="h-full w-full origin-left rounded-full bg-emerald-500/80 animate-plf-composer-send-progress"
+          style={{ animationDuration: `${REDIRECT_SECONDS * 1000}ms` }}
+        />
+      </div>
+
+      <Button className="relative mt-6 w-full" onClick={onDone}>
+        Ir ahora
+      </Button>
+    </div>
+  );
+}
 
 export function ResetPasswordPage() {
   const navigate = useNavigate();
@@ -271,15 +362,15 @@ export function ResetPasswordPage() {
 
   if (step === "done") {
     return (
-      <AuthLayout title={isInvite ? "Cuenta activada" : "Contraseña actualizada"}>
-        <Alert variant="success">
-          {isInvite
-            ? "Tu contraseña se configuró correctamente. Ya puedes iniciar sesión en el panel."
-            : "Tu contraseña se actualizó correctamente. Ya puedes iniciar sesión."}
-        </Alert>
-        <Button className="mt-5 w-full" onClick={() => navigate("/login", { replace: true })}>
-          Ir a iniciar sesión
-        </Button>
+      <AuthLayout
+        title={isInvite ? "Cuenta activada" : "Contraseña actualizada"}
+        subtitle={
+          isInvite
+            ? "Tu contraseña se configuró correctamente."
+            : "Tu contraseña se restableció correctamente."
+        }
+      >
+        <ResetSuccess onDone={() => navigate("/login", { replace: true })} />
       </AuthLayout>
     );
   }

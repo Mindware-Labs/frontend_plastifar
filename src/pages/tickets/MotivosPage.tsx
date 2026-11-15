@@ -6,7 +6,7 @@ import { ListEmptyState } from "../../components/ui/ListEmptyState";
 import { ListPanel } from "../../components/ui/ListPanel";
 import { Pagination } from "../../components/ui/Pagination";
 import { TableSkeleton } from "../../components/ui/Skeleton";
-import { useAuth } from "../../context/useAuth";
+import { usePermissions } from "../../hooks/usePermissions";
 import { useTablePageSelection } from "../../hooks/useTablePageSelection";
 import { ticketTopicsApi } from "../../api/ticketTopics";
 import { departmentPaths } from "../../lib/departments";
@@ -28,8 +28,8 @@ const MOTIVO_COPY: CatalogCopy = {
 
 /** Gestión del catálogo de motivos y departamentos asociados. */
 export function MotivosPage() {
-  const { user } = useAuth();
-  const isAdmin = Boolean(user?.isAdmin);
+  // Viendo otra región (supervisión) nadie administra: es de solo lectura.
+  const { isAdmin } = usePermissions();
   const catalog = useMotivoCatalog();
   const { rows, data, error, listLoading, counts, filters } = catalog;
 
