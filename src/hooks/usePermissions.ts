@@ -33,8 +33,8 @@ export function usePermissions() {
       /** Supervisor viendo otra región en solo lectura: la interfaz no ofrece nada que escriba. */
       supervisorView,
 
-      /** Fuera de la región madre: roles y permisos se ven, pero los administra RD. */
-      rolesManagedByParent: user?.regionIsParent === false,
+      /** Fuera de la región madre, o viendo otra región: roles y permisos se ven, pero se cambian desde RD. */
+      rolesManagedByParent: user?.regionIsParent === false || viewing,
 
       /** «Puede en algun departamento», o «puede en este» si se pasa el id. */
       can: (permission: PermissionKey, departmentId?: number) =>

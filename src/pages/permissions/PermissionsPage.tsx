@@ -80,7 +80,7 @@ export function PermissionsView({ headerExtra, title, onMatrixLoaded }: Permissi
   // Sin roles.write la matriz sigue siendo util para consultar la politica: se
   // muestra entera, pero las celdas no se tocan y no hay nada que guardar.
   const { can, rolesManagedByParent } = usePermissions();
-  const canWrite = can("roles.write");
+  const canWrite = can("roles.write") && !rolesManagedByParent;
   const receipts = useReceipts();
 
   /**

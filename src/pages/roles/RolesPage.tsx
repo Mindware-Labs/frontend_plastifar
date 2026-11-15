@@ -8,6 +8,7 @@ import { Pagination } from "../../components/ui/Pagination";
 import { SearchInput } from "../../components/ui/SearchInput";
 import { TableSkeleton } from "../../components/ui/Skeleton";
 import { useAuth } from "../../context/useAuth";
+import { usePermissions } from "../../hooks/usePermissions";
 import { useTablePageSelection } from "../../hooks/useTablePageSelection";
 import type { RoleResponse } from "../../types/api";
 import { PermissionsView } from "../permissions/PermissionsPage";
@@ -22,8 +23,8 @@ import { useRolePermissionsCatalog } from "./list/useRolePermissionsCatalog";
 
 export function RolesPage() {
   const { user } = useAuth();
-  // Fuera de la región madre los roles se consultan; crearlos y editarlos es de RD (división Guatemala, D10).
-  const rolesManagedByParent = user?.regionIsParent === false;
+  // Fuera de la región madre, o viendo otra, los roles se consultan; crearlos y editarlos es de RD (D10).
+  const { rolesManagedByParent } = usePermissions();
   const isAdmin = Boolean(user?.isAdmin) && !rolesManagedByParent;
 
   const [searchParams, setSearchParams] = useSearchParams();
