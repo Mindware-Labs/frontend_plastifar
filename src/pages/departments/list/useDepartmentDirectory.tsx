@@ -74,20 +74,11 @@ export function useDepartmentDirectory() {
       });
     }
 
-    options.push({
-      value: "sin-sede",
-      label: "Sin sede asignada",
-      icon: <Building className="h-4 w-4 text-faint" />,
-    });
-
     return options;
   }, [sedesList]);
 
   const bulkSedeOptions = useMemo(
-    () => [
-      { value: "", label: "Sin sede asignada" },
-      ...(sedesList?.items ?? []).map((s) => ({ value: String(s.id), label: s.name })),
-    ],
+    () => (sedesList?.items ?? []).map((s) => ({ value: String(s.id), label: s.name })),
     [sedesList],
   );
 

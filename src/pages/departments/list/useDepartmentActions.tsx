@@ -111,8 +111,9 @@ export function useDepartmentActions({ selectedIds, clearSelection, refresh }: U
   }
 
   async function saveBulkSede() {
-    const sid = selectedBulkSedeId === "" ? null : Number(selectedBulkSedeId);
-    await runBulk("set-sede", sid);
+    // Un departamento no puede quedar sin sede: sin elegir una no se guarda.
+    if (selectedBulkSedeId === "") return;
+    await runBulk("set-sede", Number(selectedBulkSedeId));
     setBulkSedeModalOpen(false);
   }
 

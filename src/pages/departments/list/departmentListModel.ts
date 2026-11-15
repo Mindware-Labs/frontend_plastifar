@@ -12,10 +12,9 @@ export const BULK_TITLES: Record<BulkAction, string> = {
   delete: "Departamentos eliminados",
 };
 
-/** Valor del filtro de sede al id del servidor: -1 es "sin sede" y `undefined` no filtra. */
+/** Valor del filtro de sede al id del servidor; `undefined` no filtra. */
 export function sedeFilterId(selectedSedeId: string): number | undefined {
-  if (selectedSedeId === "todas") return undefined;
-  return selectedSedeId === "sin-sede" ? -1 : Number(selectedSedeId);
+  return selectedSedeId === "todas" ? undefined : Number(selectedSedeId);
 }
 
 export function isFilteringList(search: string, chip: ChipKey, typeChip: TypeKey, selectedSedeId: string): boolean {

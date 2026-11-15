@@ -25,7 +25,7 @@ export function BulkSedeModal({ selectedCount, busy, sedeId, options, onSedeChan
           <Button type="button" variant="secondary" size="sm" onClick={onClose}>
             Cancelar
           </Button>
-          <Button size="sm" isLoading={busy} onClick={onSave}>
+          <Button size="sm" isLoading={busy} disabled={sedeId === ""} onClick={onSave}>
             Guardar cambios
           </Button>
         </div>
@@ -37,8 +37,9 @@ export function BulkSedeModal({ selectedCount, busy, sedeId, options, onSedeChan
         label="Sede destino"
         value={sedeId}
         onChange={onSedeChange}
-        placeholder="Sin sede asignada"
+        placeholder="Elige una sede"
         options={options}
+        required
       />
     </Modal>
   );
