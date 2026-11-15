@@ -3,7 +3,7 @@ import { buildValidationItems, type ValidationItem } from "../../../lib/validati
 import type { RoleResponse, StaffResponse } from "../../../types/api";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/;
-const EMAIL_CONFLICT_PREFIX = "Ya existe un staff con ese correo";
+const EMAIL_CONFLICT_PREFIXES = ["Ya existe un staff con ese correo", "Ese correo no está disponible"];
 
 export const staffFormSchema = z.object({
   firstName: z.string().trim().min(2, "Al menos 2 caracteres").max(60, "Máximo 60 caracteres"),
@@ -62,7 +62,7 @@ export function staffFormMissingItems({ firstName, lastName, email, primaryDepar
 
 /** Campo al que pertenece un conflicto 409 del servidor, o null si no es de un campo. */
 export function conflictField(message: string): "email" | null {
-  if (message.startsWith(EMAIL_CONFLICT_PREFIX)) return "email";
+  if (EMAIL_CONFLICT_PREFIXES.some((prefix) => message.startsWith(prefix))) return "email";
   return null;
 }
 
