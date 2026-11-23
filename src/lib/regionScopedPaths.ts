@@ -13,6 +13,12 @@ const REGION_SCOPED_PATHS = [
   "/calidad/hca",
 ];
 
+/** Las vistas de detalle (/modulo/:id) pertenecen a una sola región: cambiar de región dentro de ellas no aplica. */
+function isDetailPath(pathname: string): boolean {
+  return /\/\d+(?:\/|$)/.test(pathname);
+}
+
 export function isRegionScopedPath(pathname: string): boolean {
+  if (isDetailPath(pathname)) return false;
   return REGION_SCOPED_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
 }

@@ -6,8 +6,6 @@ import type { TicketDetailResponse } from "../../../types/api";
 import { PriorityCell, StatusCell } from "../ticketCells";
 import type { TicketDetailTab } from "../TicketTimelineSheet";
 import type { TicketStatusFlags } from "./ticketDetailModel";
-import { useNavigate } from "react-router-dom";
-import { RegionMoveButton } from "../../../components/app/RegionMoveDialog";
 
 interface TicketDetailHeaderProps {
   ticket: Pick<TicketDetailResponse, "id" | "number" | "status" | "priority">;
@@ -25,7 +23,6 @@ interface TicketDetailHeaderProps {
 
 export function TicketDetailHeader(props: TicketDetailHeaderProps) {
   const { ticket, flags, readOnly, counts } = props;
-  const navigate = useNavigate();
 
   return (
     <ModuleHeader
@@ -51,7 +48,6 @@ export function TicketDetailHeader(props: TicketDetailHeaderProps) {
       sections={buildSections(props)}
       action={
         <div className="flex items-center gap-2">
-          <RegionMoveButton kind="ticket" id={ticket.id} subject={`el ticket ${ticket.number}`} onMoved={() => navigate("/tickets")} />
           <Button type="button" variant="secondary" size="sm" onClick={props.onShowTimeline}>
             <History className="h-[15px] w-[15px]" />
             Historial
