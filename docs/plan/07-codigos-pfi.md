@@ -6,10 +6,10 @@ Panel interno Plastifar · Plan de construcción · 23 de noviembre de 2026
 
 **Rama:** `features/productos-codigo-pfi` en `frontend_plastifar` y en `backend_plastifar`.
 
-> **Estado (23 de noviembre de 2026):** construido en backend y frontend, sin fusionar en `main`. La
-> migración `AddProductPfiAndEnglishName` existe pero **no se ha aplicado en ninguna base**: la
-> configuración de desarrollo apunta a Railway y se decidió no migrar todavía. Probado con el maestro
-> real en SQLite (sección 12). Pendiente: aplicar la migración, cargar el maestro en Railway y las
+> **Estado (23 de noviembre de 2026):** construido en backend y frontend y fusionado en `main` de los dos
+> repositorios. La migración `AddProductPfiAndEnglishName` la aplica el pre-deploy de Railway
+> (`--migrate`) al desplegar el backend. Probado con el maestro real en SQLite (sección 12). Pendiente:
+> confirmar el despliegue, cargar el maestro desde Configuración › Productos, la prueba manual y las
 > preguntas de la sección 8.
 
 Marcas usadas: **[Fuente]**, **[Propuesta]**, **[Abierta]**. Ver [README](README.md), sección 2.
