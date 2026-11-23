@@ -18,6 +18,3 @@ export interface RegionListResponse {
   /** Si viendo otra región se pueden editar sus datos (interruptor del servidor mientras se corrigen). */
   canEditInView: boolean;
 }
-
-/** Lo que se corrige de región: un cliente o un colaborador. */
-export type RegionMoveKind = "client" | "staff";

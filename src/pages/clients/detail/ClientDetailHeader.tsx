@@ -6,8 +6,6 @@ import { ErrorRetry } from "../../../components/ui/ErrorRetry";
 import type { Client } from "../../../types/clients";
 import type { clientDetailSections } from "./clientDetailModel";
 import { useCurrentRegion } from "../../../hooks/useCurrentRegion";
-import { useNavigate } from "react-router-dom";
-import { RegionMoveButton } from "../../../components/app/RegionMoveDialog";
 
 type ClientSections = ReturnType<typeof clientDetailSections>;
 
@@ -24,7 +22,6 @@ interface ClientDetailHeaderProps {
 /** Cabecera idéntica en todas las pestañas: código, estado, tipo, RNC o NIT y acciones de edición. */
 export function ClientDetailHeader({ client, sections, canWrite, onEditClient, onNewContact }: ClientDetailHeaderProps) {
   const { taxIdLabel } = useCurrentRegion();
-  const navigate = useNavigate();
   return (
     <ModuleHeader
       {...BACK}
@@ -59,22 +56,19 @@ export function ClientDetailHeader({ client, sections, canWrite, onEditClient, o
       }
       sections={sections}
       action={
-        <div className="flex items-center gap-2">
-          <RegionMoveButton kind="client" id={client.id} subject={`el cliente ${client.code}`} onMoved={() => navigate("/clientes")} />
-          {canWrite && (
-            <>
-              {/* Bajo 2xl las pestañas ocupan el ancho: los botones quedan en icono. */}
-              <Button size="sm" variant="secondary" onClick={onEditClient} aria-label="Editar cliente" title="Editar cliente">
-                <Pencil className="h-[15px] w-[15px]" />
-                <span className="hidden 2xl:inline">Editar cliente</span>
-              </Button>
-              <Button size="sm" onClick={onNewContact} aria-label="Nuevo contacto" title="Nuevo contacto">
-                <Plus className="h-[15px] w-[15px]" />
-                <span className="hidden 2xl:inline">Nuevo contacto</span>
-              </Button>
-            </>
-          )}
-        </div>
+        canWrite ? (
+          <div className="flex items-center gap-2">
+            {/* Bajo 2xl las pestañas ocupan el ancho: los botones quedan en icono. */}
+            <Button size="sm" variant="secondary" onClick={onEditClient} aria-label="Editar cliente" title="Editar cliente">
+              <Pencil className="h-[15px] w-[15px]" />
+              <span className="hidden 2xl:inline">Editar cliente</span>
+            </Button>
+            <Button size="sm" onClick={onNewContact} aria-label="Nuevo contacto" title="Nuevo contacto">
+              <Plus className="h-[15px] w-[15px]" />
+              <span className="hidden 2xl:inline">Nuevo contacto</span>
+            </Button>
+          </div>
+        ) : undefined
       }
     />
   );
