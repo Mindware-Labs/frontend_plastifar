@@ -55,6 +55,16 @@ Documento 00 (catálogo `Product`, carga por archivo `ProductCsv`), ya construid
 
 Hoja única `Master PF - PFI`, 1 087 filas: cabecera, 1 083 productos y 3 notas al pie.
 
+**Cómo lo explica Plastifar** (23 de noviembre de 2026): hay dos catálogos, Plastifar Local y Plastifar
+Internacional. Casi todos los productos tienen el mismo código en los dos y solo cambia la descripción:
+español en el local, inglés en el internacional. Los 18 resaltados en verde son la excepción y cambian de
+código. De ahí sale la regla, que el modelo de la sección 6 ya cubre sin cambios:
+
+| | Catálogo Local | Catálogo Internacional |
+|---|---|---|
+| Código | `Code` | `CodePfi` si existe; si no, `Code` |
+| Descripción | `Name` | `NameEn` |
+
 | Columna | Contenido | Destino |
 |---|---|---|
 | A · Código PF | Numérico, sin duplicados, siempre presente | `Code` |
@@ -144,8 +154,17 @@ carga del maestro.
 ## 8. Preguntas abiertas para Plastifar
 
 0. **[Abierta]** Corregir en el maestro la descripción del PF 45061 («lato» por «Plato»; sección 4).
-1. **[Abierta]** ¿Dónde se sabe que un caso es de mercado internacional (cliente, país, ticket)? Sin ese dato el
-   sistema no puede mostrar el PFI en lugar del PF; por ahora muestra los dos.
+1. **[Abierta]** ¿Plastifar Internacional es otra empresa (otra razón social) con sus propios clientes, o
+   un mismo cliente compra a veces en un catálogo y a veces en el otro? Sin ese dato el sistema no sabe qué
+   catálogo usar en un caso, así que por ahora muestra los dos códigos y la persona elige. Hoy ni el cliente
+   (`Clients.cs`: región, tipo, dirección…) ni el ticket ni los formularios guardan el mercado; la región
+   (RD, GT) es la división de la empresa, no el catálogo.
+   - Si cada cliente es de un solo catálogo: campo «Catálogo: Local / Internacional» en el cliente, local
+     por defecto. **[Propuesta]**
+   - Si un cliente compra en los dos: el catálogo se elige en cada caso.
+
+   En los casos internacionales, los selectores, los impresos y los exportes mostrarían código y
+   descripción del catálogo internacional. Lo que se vea en el ticket es de Richard.
 2. **[Abierta]** En reclamaciones, retiros y discrepancias, ¿el reporte impreso o exportado debe llevar el PFI
    cuando exista?
 3. **[Abierta]** ¿Los productos que estén en el catálogo y no aparezcan en el maestro se dan de baja?
