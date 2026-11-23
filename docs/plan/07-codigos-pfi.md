@@ -7,10 +7,10 @@ Panel interno Plastifar · Plan de construcción · 23 de noviembre de 2026
 **Rama:** `features/productos-codigo-pfi` en `frontend_plastifar` y en `backend_plastifar`.
 
 > **Estado (23 de noviembre de 2026):** construido en backend y frontend y fusionado en `main` de los dos
-> repositorios. La migración `AddProductPfiAndEnglishName` la aplica el pre-deploy de Railway
-> (`--migrate`) al desplegar el backend. Probado con el maestro real en SQLite (sección 12). Pendiente:
-> confirmar el despliegue, cargar el maestro desde Configuración › Productos, la prueba manual y las
-> preguntas de la sección 8.
+> repositorios. La migración `AddProductPfiAndEnglishName` la aplicó el pre-deploy de Railway en la base
+> de **desarrollo**, y el maestro se cargó ahí desde Configuración › Productos: 1 083 creados y 3
+> rechazados (las notas). Pendiente: la misma carga en producción cuando se despliegue, el resto de la
+> prueba manual y las preguntas de la sección 8.
 
 Marcas usadas: **[Fuente]**, **[Propuesta]**, **[Abierta]**. Ver [README](README.md), sección 2.
 
@@ -183,8 +183,8 @@ Los criterios de carga se comprobaron el 23 de noviembre de 2026 pasando el `.xl
 conversión del navegador y por `ProductsController.Import` sobre SQLite, en una prueba de un solo uso que
 no se guardó en el repositorio.
 
-- [ ] Migración aplicada; `Product` tiene `CodePfi` y `NameEn`. **No aplicada:** la base de desarrollo es
-      Railway y se decidió no migrar todavía.
+- [x] Migración aplicada en la base de desarrollo de Railway, por el pre-deploy. Producción: pendiente
+      de su despliegue.
 - [x] Cargar el maestro tal cual produce 1 083 productos creados y 3 rechazos (las notas, líneas 1085 a
       1087).
 - [x] Los 18 productos de la sección 4 quedan con su PFI; ningún otro tiene PFI.
@@ -197,9 +197,10 @@ no se guardó en el repositorio.
       búsqueda por PFI e inglés, carga con las cabeceras del maestro, choques de PFI en archivo y catálogo.
       Suite completa: 891 pasan.
 - [x] Ningún archivo de tickets, tareas, Bandeja o Respuestas modificado.
-- [ ] Carga del maestro en Railway: después de aplicar la migración.
-- [ ] Prueba manual en el navegador: modal, listado, carga del `.xlsx` y selectores. Requiere la
-      migración aplicada en la base a la que apunte el backend.
+- [x] Carga del maestro en la base de desarrollo desde la pantalla, con el `.xlsx` tal cual: 1 083
+      creados, 0 actualizados, 3 rechazados (líneas 1085 a 1087). Producción: pendiente.
+- [ ] Resto de la prueba manual en el navegador: búsqueda «80001» en el listado, modal con PFI y
+      selectores de los formularios.
 
 ## 13. Riesgos
 
