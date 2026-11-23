@@ -1,5 +1,5 @@
 import { useMemo, type ComponentProps } from "react";
-import { resolveProductLabel, searchProducts } from "../../lib/lookups";
+import { resolveProductLabel, searchProductsWithPfi } from "../../lib/lookups";
 import {
   ticketProductLabelMap,
   ticketProductsToLookupOptions,
@@ -20,12 +20,12 @@ type ProductLookupFieldProps = Omit<
 /**
  * Selector de producto (docs/plan/00, RF-B4).
  *
- * Misma búsqueda que discrepancia de cargas: `searchProducts`, etiquetas por id
+ * Busca con `searchProductsWithPfi` (código, PFI o descripción), etiquetas por id
  * y, si hay `ticketProducts`, pestañas de recomendados del caso.
  */
 export function ProductLookupField({
   placeholder,
-  searchPlaceholder = "Código o descripción…",
+  searchPlaceholder = "Código, PFI o descripción…",
   ticketProducts,
   recommendedOptions,
   selectedLabel,
@@ -56,7 +56,7 @@ export function ProductLookupField({
       value={value}
       placeholder={resolvedPlaceholder}
       searchPlaceholder={searchPlaceholder}
-      search={searchProducts}
+      search={searchProductsWithPfi}
       resolveSelectedLabel={resolveProductLabel}
       recommendedOptions={resolvedRecommended}
       selectedLabel={resolvedSelectedLabel}

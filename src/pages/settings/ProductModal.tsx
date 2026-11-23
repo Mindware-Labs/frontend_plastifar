@@ -15,15 +15,28 @@ import { PLANT_COUNTRIES, type Plant, type Product, type ProductLine } from "../
  * (ProductsController.cs): codigo de 1 a 20 caracteres, unico sin distinguir
  * mayusculas, y descripcion de 2 a 200. La linea y la planta son opcionales;
  * que existan y esten activas lo comprueba el servidor, y aqui solo se ofrecen
- * las activas.
+ * las activas. El codigo PFI (hasta 20, distinto del codigo) y la descripcion
+ * en ingles (2 a 200) son opcionales (docs/plan/07); que el PFI no choque con
+ * otro producto lo comprueba el servidor.
  */
-const schema = z.object({
-  code: z.string().trim().min(1, "Escribe el código").max(20, "Máximo 20 caracteres"),
-  name: z.string().trim().min(2, "Al menos 2 caracteres").max(200, "Máximo 200 caracteres"),
-  productLineId: z.string(),
-  plantId: z.string(),
-  isActive: z.boolean(),
-});
+const schema = z
+  .object({
+    code: z.string().trim().min(1, "Escribe el código").max(20, "Máximo 20 caracteres"),
+    name: z.string().trim().min(2, "Al menos 2 caracteres").max(200, "Máximo 200 caracteres"),
+    codePfi: z.string().trim().max(20, "Máximo 20 caracteres"),
+    nameEn: z
+      .string()
+      .trim()
+      .refine((value) => value === "" || value.length >= 2, "Al menos 2 caracteres")
+      .refine((value) => value.length <= 200, "Máximo 200 caracteres"),
+    productLineId: z.string(),
+    plantId: z.string(),
+    isActive: z.boolean(),
+  })
+  .refine((values) => values.codePfi === "" || values.codePfi.toLowerCase() !== values.code.toLowerCase(), {
+    path: ["codePfi"],
+    message: "El código PFI no puede ser igual al código",
+  });
 
 type FormValues = z.infer<typeof schema>;
 
@@ -35,8 +48,16 @@ const NINGUNO = "";
  * un solo campo. Lo que no este aqui va al aviso general del formulario.
  */
 const CAMPO_POR_MENSAJE: ServerErrorRule<keyof FormValues>[] = [
+  // Las del PFI van antes: «ya existe un producto con ese código pfi» también
+  // empieza como el mensaje del código.
+  { field: "codePfi", startsWith: "ya existe un producto con ese código pfi" },
+  { field: "codePfi", startsWith: "ese código pfi" },
+  { field: "codePfi", startsWith: "el código pfi" },
+  { field: "code", startsWith: "ese código ya es el código pfi" },
   { field: "code", startsWith: "el código debe" },
+  { field: "code", startsWith: "ya existe un producto con ese código o ese código pfi" },
   { field: "code", startsWith: "ya existe un producto" },
+  { field: "nameEn", startsWith: "la descripción en inglés" },
   { field: "name", startsWith: "la descripción debe" },
   { field: "productLineId", startsWith: "la línea de producto no existe" },
   { field: "plantId", startsWith: "la planta no existe" },
@@ -78,6 +99,8 @@ export function ProductModal({
     defaultValues: {
       code: product?.code ?? "",
       name: product?.name ?? "",
+      codePfi: product?.codePfi ?? "",
+      nameEn: product?.nameEn ?? "",
       productLineId: product?.productLineId != null ? String(product.productLineId) : NINGUNO,
       plantId: product?.plantId != null ? String(product.plantId) : NINGUNO,
       isActive: product?.isActive ?? true,
@@ -133,6 +156,8 @@ export function ProductModal({
     const request = {
       code: values.code.trim(),
       name: values.name.trim(),
+      codePfi: values.codePfi.trim() || null,
+      nameEn: values.nameEn.trim() || null,
       productLineId: values.productLineId === NINGUNO ? null : Number(values.productLineId),
       plantId: values.plantId === NINGUNO ? null : Number(values.plantId),
       isActive: values.isActive,
@@ -152,7 +177,7 @@ export function ProductModal({
           rules: CAMPO_POR_MENSAJE,
           // Solo el codigo y la descripcion estan registrados con ref; la linea
           // y la planta van por Controller sin ella y setFocus no las alcanzaria.
-          focusable: ["code", "name"],
+          focusable: ["code", "name", "codePfi", "nameEn"],
           fallback: "No se pudo guardar el producto",
         }),
       );
@@ -198,6 +223,23 @@ export function ProductModal({
           state={stateOf("name")}
           error={errors.name?.message}
           {...register("name")}
+        />
+
+        <TextField
+          label="Código PFI"
+          placeholder="Ej. 80001"
+          hint="Solo para el mercado internacional. Déjalo vacío si el producto no tiene."
+          state={stateOf("codePfi")}
+          error={errors.codePfi?.message}
+          {...register("codePfi")}
+        />
+
+        <TextField
+          label="Descripción en inglés"
+          placeholder="Ej. 1Lb Oblong Aluminum Container"
+          state={stateOf("nameEn")}
+          error={errors.nameEn?.message}
+          {...register("nameEn")}
         />
 
         <Controller

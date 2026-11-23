@@ -6,6 +6,7 @@ import { Alert } from "../../components/ui/Alert";
 import { Button } from "../../components/ui/Button";
 import { Modal } from "../../components/ui/Modal";
 import { useModalAnimation } from "../../hooks/useModalAnimation";
+import { xlsxToCsvFile } from "../../lib/productSheet";
 import type { ProductImportResult } from "../../types/settings";
 import { ScrollFadeArea } from "../../components/ui/ScrollFadeArea";
 
@@ -20,10 +21,15 @@ interface ProductImportModalProps {
   onImported: () => void;
 }
 
+const isXlsx = (name: string) => name.toLowerCase().endsWith(".xlsx");
+
 /**
  * Carga de productos por archivo (docs/plan/00, regla 6). El servidor nunca
  * borra: crea los códigos que no existen y corrige la descripción de los que
  * sí. Lo que aquí se pinta es exactamente lo que respondió; nada se adelanta.
+ *
+ * Acepta también el .xlsx del maestro de productos terminados (docs/plan/07):
+ * se convierte a CSV aquí, en el navegador, y se sube como cualquier CSV.
  */
 export function ProductImportModal({ onClose, onImported }: ProductImportModalProps) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -52,9 +58,9 @@ export function ProductImportModal({ onClose, onImported }: ProductImportModalPr
     }
 
     // Mismas dos comprobaciones que hace el servidor, para no subir en balde.
-    if (!chosen.name.toLowerCase().endsWith(".csv")) {
+    if (!chosen.name.toLowerCase().endsWith(".csv") && !isXlsx(chosen.name)) {
       setFile(null);
-      setError("El archivo debe ser un CSV (.csv).");
+      setError("El archivo debe ser un CSV (.csv) o un Excel (.xlsx).");
       return;
     }
     if (chosen.size > MAX_BYTES) {
@@ -72,7 +78,21 @@ export function ProductImportModal({ onClose, onImported }: ProductImportModalPr
     setBusy(true);
     setError(null);
     try {
-      const response = await settingsApi.products.import(file);
+      let upload = file;
+      if (isXlsx(file.name)) {
+        try {
+          upload = await xlsxToCsvFile(file);
+        } catch {
+          setError("No se pudo leer el Excel. Ábrelo, guárdalo de nuevo como .xlsx o como «CSV UTF-8» y vuelve a cargarlo.");
+          return;
+        }
+        if (upload.size > MAX_BYTES) {
+          setError("El archivo supera el máximo de 5 MB.");
+          return;
+        }
+      }
+
+      const response = await settingsApi.products.import(upload);
       setResult(response);
       setFile(null);
       if (response.created > 0 || response.updated > 0) onImported();
@@ -86,7 +106,7 @@ export function ProductImportModal({ onClose, onImported }: ProductImportModalPr
   return (
     <Modal
       title="Cargar productos por archivo"
-      description="Crea los códigos que no existen y corrige la descripción de los que sí. Nunca elimina productos."
+      description="Crea los códigos que no existen y corrige la descripción, el código PFI y la descripción en inglés de los que sí. Nunca elimina productos."
       onClose={onClose}
       isExiting={isExiting}
       onRequestClose={handleClose}
@@ -106,19 +126,23 @@ export function ProductImportModal({ onClose, onImported }: ProductImportModalPr
 
         <div className="flex flex-col gap-2">
           <p className="text-[12.5px] leading-relaxed text-subtle">
-            Archivo CSV en UTF-8, de hasta 5 MB y {MAX_ROWS.toLocaleString("es")} filas, con una
-            primera fila de cabecera que incluya las
+            Excel (.xlsx, se lee la primera hoja) o CSV en UTF-8, de hasta 5 MB y{" "}
+            {MAX_ROWS.toLocaleString("es")} filas, con una primera fila de cabecera que incluya las
             columnas <strong className="font-semibold text-ink">Code</strong> y{" "}
-            <strong className="font-semibold text-ink">Name</strong> (también se aceptan «Código» y
-            «Descripción»). El separador puede ser coma o punto y coma. Las demás columnas se ignoran.
+            <strong className="font-semibold text-ink">Name</strong> (también se aceptan «Código» o
+            «Código PF» y «Descripción»). Opcionales:{" "}
+            <strong className="font-semibold text-ink">Código PFI</strong> y{" "}
+            <strong className="font-semibold text-ink">Descripción en inglés</strong>; una celda vacía
+            no borra lo ya guardado. El maestro de productos terminados se carga tal cual. Las demás
+            columnas se ignoran.
           </p>
 
           <input
             ref={inputRef}
             type="file"
-            accept=".csv,text/csv"
+            accept=".csv,text/csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
             className="hidden"
-            aria-label="Archivo CSV de productos"
+            aria-label="Archivo de productos (CSV o Excel)"
             onChange={(event) => {
               choose(event.target.files?.[0] ?? null);
               // Permite volver a elegir el mismo archivo tras corregirlo.

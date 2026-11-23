@@ -1,7 +1,7 @@
 import { Trash2 } from "lucide-react";
 import { Fragment, type Ref } from "react";
 import { LookupSelect, type LookupOption } from "../../../components/ui/LookupSelect";
-import { resolveProductLabel, searchProducts } from "../../../lib/lookups";
+import { resolveProductLabel, searchProductsWithPfi } from "../../../lib/lookups";
 import { formatAmountOrPlain } from "../../../lib/numbers";
 import { computeLineValue, MAX_PACK_DETAIL_CHARS } from "../../../lib/withdrawals";
 import { parseOptionalPrice, parsePositiveDecimal } from "../form/withdrawalLines";
@@ -92,7 +92,7 @@ export function WithdrawalLineRow({
             placeholder="Buscar código o descripción…"
             searchPlaceholder="Código o descripción…"
             recommendedOptions={recommendedOptions.length > 0 ? recommendedOptions : undefined}
-            search={searchProducts}
+            search={searchProductsWithPfi}
             resolveSelectedLabel={resolveProductLabel}
             onChange={(val) => onPatch({ productId: val, productLabel: undefined })}
             state={errors.productId ? "error" : "idle"}

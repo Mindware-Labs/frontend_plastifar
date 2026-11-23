@@ -6,6 +6,12 @@ Panel interno Plastifar · Plan de construcción · 23 de noviembre de 2026
 
 **Rama:** `features/productos-codigo-pfi` en `frontend_plastifar` y en `backend_plastifar`.
 
+> **Estado (23 de noviembre de 2026):** construido en backend y frontend, sin fusionar en `main`. La
+> migración `AddProductPfiAndEnglishName` existe pero **no se ha aplicado en ninguna base**: la
+> configuración de desarrollo apunta a Railway y se decidió no migrar todavía. Probado con el maestro
+> real en SQLite (sección 12). Pendiente: aplicar la migración, cargar el maestro en Railway y las
+> preguntas de la sección 8.
+
 Marcas usadas: **[Fuente]**, **[Propuesta]**, **[Abierta]**. Ver [README](README.md), sección 2.
 
 ## 1. Situación y objetivo
@@ -37,7 +43,9 @@ cualquiera de los dos códigos.
 - Elegir automáticamente PF o PFI según el mercado. El sistema no tiene hoy un dato de mercado (ver sección 8).
 - Cotización, pedidos y facturación: no existen en este sistema.
 - Cambios en tickets, tareas, Bandeja o Respuestas (código de Richard De León). `TicketProductsField` y
-  `TicketsController.Products.cs` siguen mostrando solo el código PF.
+  `TicketsController.Products.cs` siguen mostrando solo el código PF. El buscador del ticket
+  (`ProductAddSearch`) usa `searchProducts`, que no cambia: `TicketProductsField` guarda la pista de la
+  opción como código del producto, y meterle el PFI ahí lo corrompería.
 
 ## 3. Dependencias
 
@@ -71,11 +79,13 @@ El PFI 80013 no se usa.
 
 **Defectos del archivo** que la carga debe tolerar:
 
-1. Las 3 últimas filas son notas escritas en la columna del código («Nota: … doble funda», «Pesos … en
-   libras», «Ti-Hi pendiente a definir»). No son productos.
+1. Las 3 últimas filas (1085 a 1087) son notas escritas en la columna del código («Nota: … doble
+   funda», «Pesos … en libras», «Ti-Hi pendiente a definir»). No son productos.
 2. En 13 filas hay letras cirílicas idénticas a las latinas (`С`, `А`, `В` en «CA» y «BAG»), por ejemplo en
    16117, 14250, 18618 o 45060. Guardadas tal cual, una búsqueda de «CA» no encuentra esos productos.
 3. Los códigos vienen como números de celda, no como texto.
+4. La descripción en español del PF 45061 dice «lato Transp #6 Plastifar 14/50 CA»: le falta la «P» de
+   «Plato». Se carga tal cual; hay que avisar a Plastifar para que lo corrija en su maestro.
 
 ## 5. Lo que ya existe
 
@@ -106,24 +116,34 @@ carga del maestro.
    su equivalente latino. Se aplica en el backend para que valga para cualquier origen.
 2. **Carga del maestro.**
    - El navegador convierte el `.xlsx` a CSV con `exceljs` (carga diferida) y lo envía al endpoint `import`
-     existente. El backend no gana dependencias nuevas.
+     existente. El backend no gana dependencias nuevas. La conversión (`src/lib/productSheet.ts`) lee la
+     primera hoja y escribe una línea por fila, también las vacías, para que los rechazos citen la misma
+     fila que se ve en Excel. Un salto de línea dentro de una celda pasa a espacio, porque el lector CSV no
+     los admite dentro de un campo.
    - `ProductCsv` reconoce dos cabeceras opcionales: código PFI (`codigo pfi`, `pfi`) y descripción en inglés
      (`descripcion ingles`, `descripcion de producto en ingles`, `name en`, `english`). Las cabeceras
      actuales de código y descripción se amplían para reconocer las del maestro («Código PF», «Descripción de
      Producto En Español»).
-   - Las filas cuyo código no es un código válido (las notas) se rechazan con motivo «no es un código de
-     producto», como cualquier otro rechazo; no detienen la carga.
+   - Las notas al pie se rechazan por la regla de largo del código (más de 20 caracteres), como cualquier
+     otro rechazo; no detienen la carga.
    - Upsert por `Code`, como hoy. Una celda PFI o inglés vacía **no borra** un valor existente: el maestro solo
      trae PFI para 18 productos y no debe limpiar datos cargados a mano. **[Propuesta]**
-   - Rechazo de fila si su PFI ya pertenece a otro producto, o coincide con el `Code` de otro.
+   - Rechazo de la fila entera (no solo de su PFI) si el PFI se repite en el archivo, si es el código de
+     otra fila, o si en el catálogo ya es el PFI o el código de otro producto. También si el código de la
+     fila es el PFI de otro producto. Los rechazos vuelven ordenados por línea.
    - El resumen de la carga sigue igual: creados, actualizados, sin cambio, rechazados.
 3. **Búsqueda.** `GET api/settings/products?search=` y `GET api/settings/products/lookup?search=` buscan
    también en `CodePfi` y `NameEn`. Una coincidencia exacta de PF o PFI se ordena primero.
 4. **Formularios.** Las líneas de 03, 04 y 06 siguen guardando el `ProductId`; el PFI se resuelve al mismo
-   producto. No se guarda qué código se tecleó.
+   producto. No se guarda qué código se tecleó. Los selectores de los formularios (`ProductLookupField`,
+   que usan reclamación y HCA, y los de discrepancia y retiro) buscan con `searchProductsWithPfi`.
+5. **Activar o desactivar desde el listado** reenvía el producto completo, PFI e inglés incluidos: el
+   servidor vacía los que no lleguen. En el frontend `SaveProductRequest` los exige para que el
+   compilador avise si alguien los olvida.
 
 ## 8. Preguntas abiertas para Plastifar
 
+0. **[Abierta]** Corregir en el maestro la descripción del PF 45061 («lato» por «Plato»; sección 4).
 1. **[Abierta]** ¿Dónde se sabe que un caso es de mercado internacional (cliente, país, ticket)? Sin ese dato el
    sistema no puede mostrar el PFI en lugar del PF; por ahora muestra los dos.
 2. **[Abierta]** En reclamaciones, retiros y discrepancias, ¿el reporte impreso o exportado debe llevar el PFI
@@ -145,11 +165,13 @@ Sin rutas nuevas. Cambian los contratos:
 
 ## 10. Pantallas
 
-- **Configuración › Productos:** columna PFI (vacía en la mayoría) y descripción en inglés como texto
-  secundario bajo la española. El buscador encuentra por PFI.
-- **Modal de producto:** campos «Código PFI (mercado internacional)» y «Descripción en inglés», opcionales.
+- **Configuración › Productos:** sin columna nueva; «PFI 80001» va como segunda línea bajo el código, y la
+  descripción en inglés como texto secundario bajo la española. El buscador encuentra por PFI y por inglés.
+- **Modal de producto:** campos «Código PFI» (con la ayuda «Solo para el mercado internacional») y
+  «Descripción en inglés», opcionales. Mismas reglas que el servidor; sus 409 caen en el campo que toca.
 - **Carga de productos:** acepta `.xlsx` además de `.csv`. Texto de ayuda con las columnas reconocidas.
-- **Selector de productos:** cuando el producto tiene PFI, se muestra junto al código PF («17248 · PFI 80001»).
+- **Selector de productos de los formularios:** cuando el producto tiene PFI, la pista muestra
+  «17248 · PFI 80001». El del ticket no cambia (sección 2).
 
 ## 11. Permisos
 
@@ -157,18 +179,27 @@ Sin cambios: los mismos del catálogo de productos (doc 00, sección 12).
 
 ## 12. Criterios de aceptación
 
-- [ ] Migración aplicada en local; `Product` tiene `CodePfi` y `NameEn`.
-- [ ] Cargar el maestro tal cual produce 1 083 productos creados o actualizados y 3 rechazos (las notas).
-- [ ] Los 18 productos de la sección 4 quedan con su PFI; ningún otro tiene PFI.
-- [ ] Ningún producto cargado contiene letras cirílicas (16117 se encuentra buscando «CA»).
-- [ ] Repetir la carga da 0 creados y 0 actualizados.
-- [ ] Buscar «80001» en el listado y en el selector devuelve el producto 17248.
-- [ ] Guardar un producto con un PFI ya usado devuelve 409 con mensaje claro.
-- [ ] Una celda PFI vacía en una carga posterior no borra el PFI existente.
-- [ ] Pruebas xunit: lector con columnas nuevas, normalización cirílica, rechazo de notas, PFI duplicado,
-      búsqueda por PFI.
-- [ ] Ningún archivo de tickets, tareas, Bandeja o Respuestas modificado.
-- [ ] Carga en Railway: pendiente de credenciales, como las demás migraciones.
+Los criterios de carga se comprobaron el 23 de noviembre de 2026 pasando el `.xlsx` real por la misma
+conversión del navegador y por `ProductsController.Import` sobre SQLite, en una prueba de un solo uso que
+no se guardó en el repositorio.
+
+- [ ] Migración aplicada; `Product` tiene `CodePfi` y `NameEn`. **No aplicada:** la base de desarrollo es
+      Railway y se decidió no migrar todavía.
+- [x] Cargar el maestro tal cual produce 1 083 productos creados y 3 rechazos (las notas, líneas 1085 a
+      1087).
+- [x] Los 18 productos de la sección 4 quedan con su PFI; ningún otro tiene PFI.
+- [x] Ningún producto cargado contiene letras cirílicas (16117 se encuentra buscando «CA»).
+- [x] Repetir la carga da 0 creados y 0 actualizados (1 083 sin cambio).
+- [x] Buscar «80001» en el listado y en el selector devuelve el producto 17248, primero.
+- [x] Guardar un producto con un PFI ya usado devuelve 409 con mensaje claro.
+- [x] Una celda PFI vacía en una carga posterior no borra el PFI existente.
+- [x] Pruebas xunit (`ProductsControllerTests`, 5 nuevas): alta y edición con PFI, letras cirílicas,
+      búsqueda por PFI e inglés, carga con las cabeceras del maestro, choques de PFI en archivo y catálogo.
+      Suite completa: 891 pasan.
+- [x] Ningún archivo de tickets, tareas, Bandeja o Respuestas modificado.
+- [ ] Carga del maestro en Railway: después de aplicar la migración.
+- [ ] Prueba manual en el navegador: modal, listado, carga del `.xlsx` y selectores. Requiere la
+      migración aplicada en la base a la que apunte el backend.
 
 ## 13. Riesgos
 
