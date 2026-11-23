@@ -67,6 +67,7 @@ Los números de línea se desplazan con cada cambio; ante la duda manda el nombr
 | 04 | [Retiro de mercancía](04-retiro-de-mercancia.md) | Formulario PF-FOR-068 | `MerchandiseWithdrawal`, `MerchandiseWithdrawalLine` |
 | 05 | [HCA ampliada](05-hca-ampliada.md) | Formulario PF-FOR-109, como delta sobre el módulo de Calidad existente | `HcaCause`, `HcaParticipant`, `ActionPlanItemAttachment`; amplía `CorrectiveActionSheet` y `ActionPlanItem` |
 | 06 | [Discrepancia de carga](06-discrepancia-de-carga.md) | Formulario PF-FOR-291 | `LoadDiscrepancy`, `LoadDiscrepancyLine`, `LoadDiscrepancyCheck` |
+| 07 | [Códigos PFI](07-codigos-pfi.md) | Código PFI y descripción en inglés del maestro de productos terminados | Ninguna; amplía `Product` |
 
 Los nombres de tabla son **[Propuesta]** y se cierran en la revisión cruzada.
 
