@@ -19,5 +19,5 @@ export interface RegionListResponse {
   canEditInView: boolean;
 }
 
-/** Lo que se corrige de región: un ticket, una conversación, un cliente o un colaborador. */
-export type RegionMoveKind = "ticket" | "conversation" | "client" | "staff";
+/** Lo que se corrige de región: un cliente o un colaborador. */
+export type RegionMoveKind = "client" | "staff";

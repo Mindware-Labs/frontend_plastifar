@@ -11,10 +11,7 @@ import { Button } from "../ui/Button";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 
 const WHAT_MOVES: Record<RegionMoveKind, string> = {
-  ticket:
-    "El ticket pasa con sus formularios, tareas y conversaciones. Departamento, motivo y cliente se buscan en la región destino (el cliente se copia si no existe) y queda sin asignar.",
-  conversation: "La conversación pasa entera, con sus notas internas, y queda sin asignar.",
-  client: "La ficha pasa con sus contactos. Solo se puede si no tiene casos: los casos se corrigen uno a uno y la ficha se copia sola.",
+  client: "La ficha pasa con sus contactos. Solo se puede si no tiene casos.",
   staff: "Pasa con un nuevo departamento principal y pierde los accesos de su región actual. Tendrá que volver a iniciar sesión.",
 };
 
