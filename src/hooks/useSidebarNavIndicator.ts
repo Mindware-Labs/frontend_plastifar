@@ -171,10 +171,11 @@ export function useSidebarNavIndicator(
     const showMark = !isChild;
     const markAtEdge = !isChild;
     const markHeight = showMark ? 16 : 0;
+    // En el riel la marca va pegada al borde de la barra, sea cual sea su ancho.
     const markLeft = isChild
       ? pillLeft
       : isRail
-        ? pillLeft - 16
+        ? 0
         : Math.max(0, pillLeft - 8);
 
     geometryRef.current = { top, height, pillLeft, pillWidth, markLeft, markHeight, markAtEdge, showMark };

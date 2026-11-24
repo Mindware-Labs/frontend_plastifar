@@ -1182,32 +1182,32 @@ function sessionMainSkeleton(pathname: string) {
 export function AppShellSessionSkeleton({ pathname = "/" }: { pathname?: string } = {}) {
   return (
     <div
-      className="flex h-screen bg-canvas print:block print:h-auto"
+      className="flex h-dvh bg-canvas print:block print:h-auto"
       role="status"
       aria-label="Restableciendo sesión"
     >
-      <aside className="no-print print:hidden relative flex h-screen w-60 shrink-0 flex-col border-r border-zinc-200/80 bg-white select-none">
-        <div className="flex h-14 shrink-0 items-center justify-between border-b border-zinc-200/80 px-3">
-          <Skeleton className="h-6 w-[7.5rem] rounded-md" />
-          <Skeleton className="h-8 w-8 rounded-lg" delay={30} />
+      <aside className="no-print print:hidden relative flex h-dvh w-12 shrink-0 flex-col border-r border-zinc-200/80 bg-white select-none lg:w-60">
+        <div className="flex h-[3.75rem] shrink-0 items-center justify-center border-b border-zinc-200/80 px-0 lg:h-14 lg:justify-between lg:px-3">
+          <Skeleton className="h-6 w-[7.5rem] rounded-md max-lg:hidden" />
+          <Skeleton className="h-7 w-7 rounded-lg lg:h-8 lg:w-8" delay={30} />
         </div>
-        <div className="flex flex-1 flex-col gap-4 overflow-hidden p-2.5 pt-3">
+        <div className="flex flex-1 flex-col gap-4 overflow-hidden p-1.5 pt-3 max-lg:items-center max-lg:gap-1.5 lg:p-2.5 lg:pt-3">
           {[0, 1, 2, 3].map((section) => (
-            <div key={section} className="space-y-2">
-              <Skeleton className="h-2.5 w-20 rounded" delay={section * 45} />
+            <div key={section} className="space-y-2 max-lg:space-y-1.5">
+              <Skeleton className="h-2.5 w-20 rounded max-lg:hidden" delay={section * 45} />
               {[0, 1, 2].map((row) => (
-                <div key={row} className="flex h-[34px] items-center gap-2.5 rounded-lg px-2.5">
+                <div key={row} className="flex h-[34px] items-center gap-2.5 rounded-lg px-2.5 max-lg:h-9 max-lg:w-9 max-lg:justify-center max-lg:px-0">
                   <Skeleton className="size-4 shrink-0 rounded" delay={section * 45 + row * 25} />
-                  <Skeleton className="h-3 flex-1 rounded" delay={section * 45 + row * 25 + 15} />
+                  <Skeleton className="h-3 flex-1 rounded max-lg:hidden" delay={section * 45 + row * 25 + 15} />
                 </div>
               ))}
             </div>
           ))}
         </div>
-        <div className="shrink-0 border-t border-zinc-200/80 p-3">
-          <div className="flex items-center gap-2.5">
-            <Skeleton className="size-9 shrink-0 rounded-full" />
-            <div className="min-w-0 flex-1 space-y-1.5">
+        <div className="shrink-0 border-t border-zinc-200/80 p-1.5 lg:p-3">
+          <div className="flex items-center gap-2.5 max-lg:justify-center">
+            <Skeleton className="size-8 shrink-0 rounded-full lg:size-9" />
+            <div className="min-w-0 flex-1 space-y-1.5 max-lg:hidden">
               <Skeleton className="h-3 w-28 rounded" />
               <Skeleton className="h-2.5 w-36 rounded" delay={20} />
             </div>

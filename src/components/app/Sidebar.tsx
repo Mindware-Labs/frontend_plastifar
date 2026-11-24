@@ -559,15 +559,19 @@ function SidebarPanel({ layout, onOpen, onClose }: SidebarPanelProps) {
     ? counts.inbox.unread + counts.archived.unread + counts.starred.unread + counts.trash.unread
     : 0;
 
-  // Solo escritorio anima el ancho; el riel y el cajón móviles tienen medidas fijas.
+  // Solo escritorio anima el ancho; el riel (48 px, más angosto) y el cajón móviles tienen medidas fijas.
+  // `dvh` y no `vh`: en un teléfono `vh` incluye la zona bajo la barra del navegador y el pie quedaba fuera de vista.
   const asideLayoutClass =
     layout === "desktop"
-      ? `relative h-screen shrink-0 will-change-[width] transition-[width] duration-[320ms] ease-plf-spring motion-reduce:transition-none ${
+      ? `relative h-dvh shrink-0 will-change-[width] transition-[width] duration-[320ms] ease-plf-spring motion-reduce:transition-none ${
           collapsed ? "w-[68px]" : "w-60"
         }`
       : layout === "rail"
-        ? "relative h-screen w-[68px] shrink-0"
+        ? "relative h-dvh w-12 shrink-0"
         : "h-full w-60";
+  // En móvil el riel solo navega: las opciones de cada grupo se ven abriendo la barra, no con menús flotantes.
+  const hasFlyout = layout === "desktop";
+  const isRail = layout === "rail";
 
   return (
     <aside
@@ -576,7 +580,7 @@ function SidebarPanel({ layout, onOpen, onClose }: SidebarPanelProps) {
       {/* 1. Cabecera superior: altura fija elegante (h-14) con cross-fade ágil */}
       <div
         className={`relative flex shrink-0 items-center border-b border-zinc-200/80 px-3 overflow-hidden transition-[height] duration-[260ms] ease-plf-spring motion-reduce:transition-none ${
-          collapsed ? "h-[4.25rem]" : "h-14"
+          isRail ? "h-[3.75rem]" : collapsed ? "h-[4.25rem]" : "h-14"
         }`}
       >
         {/* Versión expandida */}
@@ -646,7 +650,7 @@ function SidebarPanel({ layout, onOpen, onClose }: SidebarPanelProps) {
         <div ref={navListRef} className="relative z-[2] min-h-0">
         {/* Modo Riel (Contraído) */}
         <div
-          className={`flex flex-col items-center gap-2 p-2 transition-all duration-[260ms] ease-plf-spring motion-reduce:transition-none ${
+          className={`flex flex-col items-center ${isRail ? "gap-1.5 p-1.5" : "gap-2 p-2"} transition-all duration-[260ms] ease-plf-spring motion-reduce:transition-none ${
             collapsed
               ? "opacity-100 pointer-events-auto translate-x-0"
               : "opacity-0 pointer-events-none -translate-x-2 absolute inset-x-0 top-0"
@@ -659,10 +663,10 @@ function SidebarPanel({ layout, onOpen, onClose }: SidebarPanelProps) {
                 to={group.to ?? group.children![0].to}
                 onClick={(event) => openWhereLeft(event, group.to ?? group.children![0].to)}
                 aria-label={group.label}
-                onMouseEnter={(event) => openFlyout(group, event.currentTarget)}
-                onMouseLeave={scheduleClose}
-                onFocus={(event) => openFlyout(group, event.currentTarget)}
-                onBlur={scheduleClose}
+                onMouseEnter={hasFlyout ? (event) => openFlyout(group, event.currentTarget) : undefined}
+                onMouseLeave={hasFlyout ? scheduleClose : undefined}
+                onFocus={hasFlyout ? (event) => openFlyout(group, event.currentTarget) : undefined}
+                onBlur={hasFlyout ? scheduleClose : undefined}
                 className={`group relative z-[2] flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-brand-red/25 ${
                   isGroupActive(group)
                     ? "text-zinc-950"
@@ -805,7 +809,7 @@ function SidebarPanel({ layout, onOpen, onClose }: SidebarPanelProps) {
       )}
 
       {/* 4. Pie de Tarjeta de Usuario y Menú Desplegable */}
-      <div className="shrink-0 border-t border-zinc-200/80 p-2" ref={menuRef}>
+      <div className={`shrink-0 border-t border-zinc-200/80 ${isRail ? "p-1.5" : "p-2"}`} ref={menuRef}>
         <div className="relative">
           {/* Menú flotante de perfil */}
           {menuMotion.mounted && (
@@ -905,7 +909,7 @@ function SidebarPanel({ layout, onOpen, onClose }: SidebarPanelProps) {
               menuOpen
                 ? "bg-zinc-100 text-zinc-900"
                 : "hover:bg-zinc-100/80 text-zinc-700"
-            } ${collapsed ? "justify-center p-1.5" : "p-1.5"}`}
+            } ${collapsed ? (isRail ? "justify-center p-0.5" : "justify-center p-1.5") : "p-1.5"}`}
           >
             {/* Avatar circular con aro y presencia en línea */}
             <div className="relative flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full bg-zinc-900 font-heading text-[11px] font-bold text-white shadow-xs">

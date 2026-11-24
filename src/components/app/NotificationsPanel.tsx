@@ -68,7 +68,7 @@ const PANEL_WIDTH = 340;
 const PANEL_MAX_HEIGHT = 480;
 const GAP = 8;
 /** Ancho del riel de la barra lateral, que es lo único visible junto al panel bajo `lg`. */
-const RAIL_WIDTH = 68;
+const RAIL_WIDTH = 48;
 
 const timeFormat = new Intl.DateTimeFormat("es-DO", { hour: "2-digit", minute: "2-digit" });
 const dateFormat = new Intl.DateTimeFormat("es-DO", { day: "2-digit", month: "short" });

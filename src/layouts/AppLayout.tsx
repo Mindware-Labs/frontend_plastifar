@@ -55,7 +55,7 @@ function Shell() {
           no eran superficies —eran el fondo— y por eso la pagina se partia en
           dos mundos: cromo plano arriba y a la izquierda, tarjetas flotando en
           el resto. */}
-      <div className="flex h-screen bg-canvas print:block print:h-auto print:min-h-0 print:bg-white print:overflow-visible">
+      <div className="flex h-dvh bg-canvas print:block print:h-auto print:min-h-0 print:bg-white print:overflow-visible">
         <Sidebar />
 
         {/* `overflow-hidden` sigue siendo a proposito: cada pagina decide su
