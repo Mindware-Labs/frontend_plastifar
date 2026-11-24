@@ -15,6 +15,7 @@ import {
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
 import { useEmailCounts } from "../../context/useEmailCounts";
+import { openOverlay } from "../../hooks/overlayStack";
 import { useDisclosureMotion } from "../../hooks/useDisclosureMotion";
 import { useIsMobile } from "../../hooks/useIsMobile";
 import { useHasOpenedNotifications } from "../../hooks/useNotifyPrefs";
@@ -175,11 +176,20 @@ export function Sidebar() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [preferCollapsed, setPreferCollapsed] = useState(readCollapsed);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
-  /** Bajo `lg` la barra se pliega al riel, se prefiera o no. */
+  /** Bajo `lg` la barra es un riel y, al abrirla, se superpone al contenido en vez de empujarlo. */
   const isNarrow = useIsMobile(1023);
-  const collapsed = preferCollapsed || isNarrow;
+  const overlayOpen = isNarrow && mobileOpen;
+  const collapsed = isNarrow ? !mobileOpen : preferCollapsed;
   const setCollapsed = setPreferCollapsed;
+
+  // La barra superpuesta se cierra al cambiar de ruta o al pasar a escritorio.
+  const [seenPath, setSeenPath] = useState(pathname);
+  if (seenPath !== pathname || (!isNarrow && mobileOpen)) {
+    setSeenPath(pathname);
+    setMobileOpen(false);
+  }
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [changingPassword, setChangingPassword] = useState(false);
@@ -226,7 +236,27 @@ export function Sidebar() {
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [flyout]);
 
+  useEffect(() => {
+    if (!overlayOpen) return;
+    const overlay = openOverlay();
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape" && overlay.isTop()) setMobileOpen(false);
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      overlay.close();
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [overlayOpen]);
+
   useEffect(() => () => cancelClose(), []);
+
+  // Un toque en cualquier enlace del árbol cierra la barra, aunque la ruta no cambie.
+  function closeOnNavigate(event: MouseEvent<HTMLElement>) {
+    if (overlayOpen && (event.target as Element).closest("a")) setMobileOpen(false);
+  }
 
   function cancelClose() {
     if (closeTimer.current !== null) window.clearTimeout(closeTimer.current);
@@ -248,11 +278,16 @@ export function Sidebar() {
   }
 
   function toggleCollapsed() {
-    const next = !collapsed;
-    setCollapsed(next);
     setMenuOpen(false);
     setFlyoutOpen(false);
     flyoutMotion.snap();
+    // En móvil abrir y cerrar no toca la preferencia guardada de escritorio.
+    if (isNarrow) {
+      setMobileOpen(!mobileOpen);
+      return;
+    }
+    const next = !collapsed;
+    setCollapsed(next);
     try {
       localStorage.setItem(collapsedKey, next ? "1" : "0");
     } catch {
@@ -486,9 +521,22 @@ export function Sidebar() {
     : 0;
 
   return (
+    <>
+    {/* Bajo lg la barra sale del flujo: este hueco reserva el riel para que abrirla no empuje el contenido. */}
+    <div aria-hidden className="w-[68px] shrink-0 lg:hidden print:hidden" />
+    <div
+      aria-hidden
+      onClick={() => setMobileOpen(false)}
+      className={`no-print fixed inset-0 z-[49] bg-black/30 transition-opacity duration-[320ms] ease-plf-spring motion-reduce:transition-none lg:hidden print:hidden ${
+        overlayOpen ? "opacity-100" : "pointer-events-none opacity-0"
+      }`}
+    />
     <aside
-      className={`no-print print:hidden relative flex h-screen shrink-0 flex-col border-r border-zinc-200/80 bg-white select-none will-change-[width]
-        transition-[width] duration-[320ms] ease-plf-spring motion-reduce:transition-none ${collapsed ? "w-[68px]" : "w-60"}`}
+      className={`no-print print:hidden flex shrink-0 flex-col border-r border-zinc-200/80 bg-white select-none will-change-[width]
+        max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50 lg:relative lg:h-screen
+        transition-[width] duration-[320ms] ease-plf-spring motion-reduce:transition-none ${collapsed ? "w-[68px]" : "w-60"} ${
+          overlayOpen ? "max-lg:shadow-[12px_0_40px_-12px_rgba(24,24,27,0.35)]" : ""
+        }`}
     >
       {/* 1. Cabecera superior: altura fija elegante (h-14) con cross-fade ágil */}
       <div
@@ -550,7 +598,7 @@ export function Sidebar() {
       </div>
 
       {/* 2. Árbol de Navegación Principal con transición suave y ágil */}
-      <nav ref={navRef} className="no-scrollbar relative flex-1 overflow-y-auto overflow-x-hidden">
+      <nav ref={navRef} onClick={closeOnNavigate} className="no-scrollbar relative flex-1 overflow-y-auto overflow-x-hidden">
         {indicatorRect && (
           <SidebarNavIndicator
             rect={indicatorRect}
@@ -858,6 +906,7 @@ export function Sidebar() {
             collapsed={collapsed}
             onToggle={() => {
               setMenuOpen(false);
+              setMobileOpen(false);
               setNotificationsOpen((value) => !value);
             }}
           />
@@ -906,6 +955,7 @@ export function Sidebar() {
         }}
       />
     </aside>
+    </>
   );
 }
 
