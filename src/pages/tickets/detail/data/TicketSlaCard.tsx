@@ -86,7 +86,7 @@ export function TicketSlaCard({ ticket, sla }: TicketSlaCardProps) {
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex items-center justify-between py-2">
+    <div className="flex items-center justify-between gap-3 py-2">
       <span className="text-zinc-500 font-medium">{label}</span>
       {children}
     </div>

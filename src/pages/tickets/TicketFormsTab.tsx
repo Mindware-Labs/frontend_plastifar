@@ -47,6 +47,9 @@ interface TicketFormsTabProps {
   onViewDocument?: (form: RegisteredFormItem) => void;
 }
 
+// En teléfonos la banda alineada al código del ticket se come demasiado ancho.
+const TICKET_FORMS_BAND_CLASS = `${MODULE_HEADER_CONTENT_BAND_CLASS} max-sm:pl-0 max-sm:pr-0`;
+
 /** Pestaña Formularios (PF-FOR-034/068/291/109): compone carga, borradores, editor en línea y diálogos; la lógica vive en `./forms`. */
 export function TicketFormsTab({
   ticket,
@@ -112,7 +115,7 @@ export function TicketFormsTab({
   if (forms.loading && !editor) {
     // Misma banda que el contenido cargado: el esqueleto no debe ensancharse ni salirse de la caja.
     return (
-      <div className={embeddedInTask ? "w-full min-w-0" : `mt-3.5 min-w-0 ${MODULE_HEADER_CONTENT_BAND_CLASS}`}>
+      <div className={embeddedInTask ? "w-full min-w-0" : `mt-3.5 min-w-0 ${TICKET_FORMS_BAND_CLASS}`}>
         <TicketFormsSkeleton />
       </div>
     );
@@ -129,7 +132,7 @@ export function TicketFormsTab({
   if (editor) {
     // En ficha de tarea: mismo ancho que Datos/Notas, sin la banda del header de tickets.
     return (
-      <div className={embeddedInTask ? "w-full min-w-0" : `mt-3.5 w-full min-w-0 ${MODULE_HEADER_CONTENT_BAND_CLASS}`}>
+      <div className={embeddedInTask ? "w-full min-w-0" : `mt-3.5 w-full min-w-0 ${TICKET_FORMS_BAND_CLASS}`}>
         <InlineFormEditor
           editor={editor}
           ticket={ticket}
@@ -157,7 +160,7 @@ export function TicketFormsTab({
       className={
         embeddedInTask
           ? "min-w-0 w-full space-y-3.5 animate-plf-fade"
-          : `mt-3.5 min-w-0 space-y-4 animate-plf-fade ${MODULE_HEADER_CONTENT_BAND_CLASS}`
+          : `mt-3.5 min-w-0 space-y-4 animate-plf-fade ${TICKET_FORMS_BAND_CLASS}`
       }
     >
       {registeredForms.length === 0 ? (

@@ -21,36 +21,57 @@ interface TicketDetailHeaderProps {
   onUpdateStatus?: () => void;
 }
 
+interface TicketHeaderBadgesProps {
+  ticket: Pick<TicketDetailResponse, "status" | "priority">;
+  flags: TicketStatusFlags;
+  readOnly: boolean;
+  className?: string;
+}
+
+/** Estado, prioridad y solo lectura; en teléfonos bajan junto al asunto porque no caben en la cabecera. */
+export function TicketHeaderBadges({ ticket, flags, readOnly, className = "" }: TicketHeaderBadgesProps) {
+  return (
+    <div className={`flex flex-wrap items-center gap-1.5 ${className}`}>
+      <StatusCell status={ticket.status} />
+      {!flags.isClosed && <PriorityCell priority={ticket.priority} />}
+      {readOnly && (
+        <Badge
+          tone="slate"
+          title="Consulta sin edición: el alcance de tu rol o departamento limita los cambios en este ticket."
+          className="gap-1 px-2"
+        >
+          <Eye className="size-3 shrink-0 opacity-80" strokeWidth={2.25} aria-hidden />
+          Solo lectura
+        </Badge>
+      )}
+    </div>
+  );
+}
+
 export function TicketDetailHeader(props: TicketDetailHeaderProps) {
   const { ticket, flags, readOnly, counts } = props;
+  const updateLabel = flags.isSolucionado ? "Reabrir ticket" : "Actualizar ticket";
 
   return (
     <ModuleHeader
       backTo="/tickets"
       backLabel="Volver al listado de tickets"
       title={ticket.number}
-      badge={
-        <div className="flex flex-wrap items-center gap-1.5">
-          <StatusCell status={ticket.status} />
-          {!flags.isClosed && <PriorityCell priority={ticket.priority} />}
-          {readOnly && (
-            <Badge
-              tone="slate"
-              title="Consulta sin edición: el alcance de tu rol o departamento limita los cambios en este ticket."
-              className="gap-1 px-2"
-            >
-              <Eye className="size-3 shrink-0 opacity-80" strokeWidth={2.25} aria-hidden />
-              Solo lectura
-            </Badge>
-          )}
-        </div>
-      }
+      badge={<TicketHeaderBadges ticket={ticket} flags={flags} readOnly={readOnly} className="max-sm:hidden" />}
       sections={buildSections(props)}
+      stackBelowLg
       action={
         <div className="flex items-center gap-2">
-          <Button type="button" variant="secondary" size="sm" onClick={props.onShowTimeline}>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={props.onShowTimeline}
+            aria-label={`Historial (${counts.timeline})`}
+            title="Historial de eventos"
+          >
             <History className="h-[15px] w-[15px]" />
-            Historial
+            <span className="max-lg:hidden">Historial</span>
             <span className="tabular-nums text-subtle">{counts.timeline}</span>
           </Button>
           {props.onUpdateStatus ? (
@@ -59,24 +80,29 @@ export function TicketDetailHeader(props: TicketDetailHeaderProps) {
               size="sm"
               variant={flags.isSolucionado ? "secondary" : "primary"}
               onClick={props.onUpdateStatus}
+              aria-label={updateLabel}
+              title={updateLabel}
               className="group font-heading font-semibold tracking-[-0.01em] shadow-xs hover:shadow-sm transition-all active:scale-[0.98]"
             >
               {flags.isSolucionado ? (
                 <>
                   <RotateCcw className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-rotate-45" />
-                  Reabrir Ticket
+                  <span className="max-sm:hidden">Reabrir Ticket</span>
                 </>
               ) : (
                 <>
                   <Workflow className="h-3.5 w-3.5 transition-transform duration-200 group-hover:scale-110" />
-                  Actualizar ticket
+                  <span className="max-sm:hidden">Actualizar ticket</span>
                 </>
               )}
             </Button>
           ) : (
-            <span className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200/80 bg-zinc-50/80 px-2.5 py-1 text-[11.5px] font-semibold text-zinc-600 shadow-2xs">
+            <span
+              title="Cierre definitivo"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-zinc-200/80 bg-zinc-50/80 px-2.5 py-1 text-[11.5px] font-semibold text-zinc-600 shadow-2xs sm:h-auto"
+            >
               <Lock className="size-3 text-zinc-400" strokeWidth={2.25} />
-              <span>Cierre definitivo</span>
+              <span className="max-sm:hidden">Cierre definitivo</span>
             </span>
           )}
         </div>

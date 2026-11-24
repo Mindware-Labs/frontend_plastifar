@@ -1,9 +1,27 @@
 import { ArrowLeft } from "lucide-react";
-import { useMemo, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { SegmentedTabs, type SegmentedTabItem } from "../ui/SegmentedTabs";
+import { prefersReducedMotion } from "../../hooks/motion";
 import { isRegionScopedPath } from "../../lib/regionScopedPaths";
 import { RegionTabs } from "./RegionTabs";
+
+const INLINE_LAYOUT = {
+  root: "h-14",
+  row: "flex h-full items-center justify-between gap-x-4",
+  heading: "flex shrink-0 items-center gap-x-3",
+  titleGroup: "flex items-center gap-2",
+  trailing: "flex h-full items-center gap-3",
+};
+
+// Bajo lg: volver, título y acciones en una fila; las pestañas bajan a una tira desplazable a todo el ancho.
+const STACKED_LAYOUT = {
+  root: "py-2 lg:h-14 lg:py-0",
+  row: "flex flex-wrap items-center justify-between gap-x-3 gap-y-2 lg:h-full lg:flex-nowrap lg:gap-x-4",
+  heading: "flex min-w-0 flex-1 items-center gap-x-3 lg:flex-none",
+  titleGroup: "flex min-w-0 items-center gap-2",
+  trailing: "contents lg:flex lg:h-full lg:items-center lg:gap-3",
+};
 
 /** Alinea bloques bajo el header con el título cuando hay botón volver (32px + gap-x-3). */
 export const MODULE_HEADER_TITLE_GUTTER_CLASS = "pl-11";
@@ -42,6 +60,8 @@ interface ModuleHeaderProps {
   sections?: ModuleHeaderSection[];
   /** Accion principal de la pagina. */
   action?: ReactNode;
+  /** Bajo lg reparte la cabecera en dos filas en vez de recortarla (fichas con muchas pestañas). */
+  stackBelowLg?: boolean;
 }
 
 export function ModuleHeader({
@@ -52,9 +72,13 @@ export function ModuleHeader({
   summary,
   sections,
   action,
+  stackBelowLg = false,
 }: ModuleHeaderProps) {
   const hasHeading = title !== undefined || summary !== undefined || backTo !== undefined;
   const location = useLocation();
+  const layout = stackBelowLg ? STACKED_LAYOUT : INLINE_LAYOUT;
+  const tabsScrollRef = useRef<HTMLDivElement>(null);
+  const firstTabsScroll = useRef(true);
 
   const sectionItems: SegmentedTabItem[] | null = useMemo(() => {
     if (!sections?.length) return null;
@@ -85,11 +109,32 @@ export function ModuleHeader({
     return null;
   }, [sections, location.pathname]);
 
+  // En la tira desplazable la pestaña activa queda centrada a la vista.
+  useEffect(() => {
+    const scroller = tabsScrollRef.current;
+    const instant = firstTabsScroll.current || prefersReducedMotion();
+    firstTabsScroll.current = false;
+    if (!scroller || scroller.scrollWidth <= scroller.clientWidth) return;
+    const tab = scroller.querySelector<HTMLElement>('[aria-current="page"], [data-section-active]');
+    if (!tab) return;
+    const box = scroller.getBoundingClientRect();
+    const rect = tab.getBoundingClientRect();
+    scroller.scrollBy({ left: rect.left - box.left - (box.width - rect.width) / 2, behavior: instant ? "auto" : "smooth" });
+  }, [activeSectionKey]);
+
+  const sectionTabs = sectionItems && sectionItems.length > 0 && (
+    <SegmentedTabs
+      items={sectionItems}
+      activeKey={activeSectionKey}
+      ariaLabel="Secciones de la ficha"
+    />
+  );
+
   return (
-    <div className="shrink-0 border-b border-zinc-200/80 -mx-3 lg:-mx-4 px-3 lg:px-4 mb-3 h-14">
-      <div className="flex h-full items-center justify-between gap-x-4">
+    <div className={`shrink-0 border-b border-zinc-200/80 -mx-3 lg:-mx-4 px-3 lg:px-4 mb-3 ${layout.root}`}>
+      <div className={layout.row}>
         {hasHeading ? (
-          <div className="flex shrink-0 items-center gap-x-3">
+          <div className={layout.heading}>
             {backTo ? (
               <Link
                 to={backTo}
@@ -101,7 +146,7 @@ export function ModuleHeader({
               </Link>
             ) : null}
             {title && (
-              <div className="flex items-center gap-2">
+              <div className={layout.titleGroup}>
                 <h1 className="font-heading text-[20px] font-bold leading-none tracking-[-0.02em] text-zinc-900">
                   {title}
                 </h1>
@@ -119,15 +164,19 @@ export function ModuleHeader({
           </div>
         ) : null}
 
-        <div className="flex h-full items-center gap-3">
+        <div className={layout.trailing}>
           {isRegionScopedPath(location.pathname) && <RegionTabs />}
-          {sectionItems && sectionItems.length > 0 && (
-            <SegmentedTabs
-              items={sectionItems}
-              activeKey={activeSectionKey}
-              ariaLabel="Secciones de la ficha"
-            />
-          )}
+          {sectionTabs &&
+            (stackBelowLg ? (
+              <div
+                ref={tabsScrollRef}
+                className="no-scrollbar order-last -mx-3 flex basis-[calc(100%+1.5rem)] overflow-x-auto px-3 lg:order-none lg:mx-0 lg:basis-auto lg:overflow-visible lg:px-0"
+              >
+                {sectionTabs}
+              </div>
+            ) : (
+              sectionTabs
+            ))}
 
           {action && <div className="flex items-center gap-2 shrink-0">{action}</div>}
         </div>

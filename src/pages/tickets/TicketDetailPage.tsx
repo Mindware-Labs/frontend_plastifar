@@ -27,7 +27,7 @@ import {
   splitTicketMessages,
 } from "./detail/ticketDetailModel";
 import { TicketDetailError } from "./detail/TicketDetailError";
-import { TicketDetailHeader } from "./detail/TicketDetailHeader";
+import { TicketDetailHeader, TicketHeaderBadges } from "./detail/TicketDetailHeader";
 import { TicketSubjectBar } from "./detail/TicketSubjectBar";
 import { useAssignableStaff } from "./detail/useAssignableStaff";
 import { useDepartmentTree } from "./detail/useDepartmentTree";
@@ -162,7 +162,12 @@ export function TicketDetailPage() {
               composerMounted ? "relative flex flex-col overflow-hidden pb-3 pt-2" : "overflow-y-auto pb-8"
             }`}
           >
-            <TicketSubjectBar ticket={ticket} hidden={composerMounted} reveal={reply.conversationReveal} />
+            <TicketSubjectBar
+              ticket={ticket}
+              hidden={composerMounted}
+              reveal={reply.conversationReveal}
+              badges={<TicketHeaderBadges ticket={ticket} flags={flags} readOnly={permissions.readOnly} />}
+            />
 
             <div
               className={`mt-3.5 transition-all duration-200 ${isFormsTab ? "w-full" : "mx-auto max-w-6xl"} ${

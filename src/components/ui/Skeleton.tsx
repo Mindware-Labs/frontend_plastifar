@@ -229,8 +229,8 @@ export function TicketDetailSkeleton() {
       className="flex min-h-0 flex-1 flex-col overflow-hidden select-none"
     >
       {/* 1. Header estructural idéntico a ModuleHeader para 0 saltos de layout */}
-      <div className="shrink-0 border-b border-zinc-200/80 -mx-3 lg:-mx-4 px-3 lg:px-4 mb-3 h-14 flex items-center justify-between gap-x-4">
-        <div className="flex shrink-0 items-center gap-x-3">
+      <div className="shrink-0 border-b border-zinc-200/80 -mx-3 lg:-mx-4 px-3 lg:px-4 mb-3 py-2 lg:h-14 lg:py-0 flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-3 gap-y-2 lg:gap-x-4">
+        <div className="flex min-w-0 flex-1 items-center gap-x-3 lg:flex-none">
           {/* Botón volver */}
           <div className="h-8 w-8 rounded-lg border border-zinc-200/90 bg-white shadow-2xs flex items-center justify-center p-2">
             <Skeleton className="h-3.5 w-3.5 rounded" />
@@ -239,14 +239,14 @@ export function TicketDetailSkeleton() {
           {/* Código de ticket + badges */}
           <div className="flex items-center gap-2">
             <Skeleton className="h-5 w-24 rounded-md" />
-            <Skeleton className="h-5 w-20 rounded-full" delay={60} />
-            <Skeleton className="h-5 w-16 rounded-full" delay={120} />
+            <Skeleton className="h-5 w-20 rounded-full max-sm:hidden" delay={60} />
+            <Skeleton className="h-5 w-16 rounded-full max-sm:hidden" delay={120} />
           </div>
 
-          <span aria-hidden className="hidden h-4 w-px bg-zinc-200/90 sm:inline-block" />
+          <span aria-hidden className="hidden h-4 w-px bg-zinc-200/90 lg:inline-block" />
 
           {/* Tira de pestañas */}
-          <div className="hidden md:flex items-center gap-1.5">
+          <div className="hidden lg:flex items-center gap-1.5">
             <Skeleton className="h-6 w-14 rounded-md" delay={140} />
             <Skeleton className="h-6 w-24 rounded-md" delay={180} />
             <Skeleton className="h-6 w-18 rounded-md" delay={220} />
@@ -257,17 +257,26 @@ export function TicketDetailSkeleton() {
 
         {/* Acciones superiores derechas */}
         <div className="flex items-center gap-2">
-          <Skeleton className="h-8 w-20 rounded-lg" delay={100} />
-          <Skeleton className="h-8 w-28 rounded-lg" delay={160} />
+          <Skeleton className="h-8 w-14 lg:w-20 rounded-lg" delay={100} />
+          <Skeleton className="h-8 w-9 sm:w-28 rounded-lg" delay={160} />
+        </div>
+
+        {/* Bajo lg las pestañas van en su propia fila, como en ModuleHeader con stackBelowLg */}
+        <div className="basis-full lg:hidden">
+          <Skeleton className="h-8 w-[26rem] max-w-full rounded-lg" delay={140} />
         </div>
       </div>
 
       {/* 2. Zona de contenido con scroll vertical asegurado */}
       <div className="flex-1 min-h-0 overflow-y-auto pr-0.5 pb-8">
-        <div className="pt-2 pr-3 lg:pr-4">
+        <div className="pt-2 pr-3 lg:pr-4 max-sm:pr-0">
+          <div className="mb-2 flex gap-1.5 sm:hidden">
+            <Skeleton className="h-5 w-20 rounded-full" delay={60} />
+            <Skeleton className="h-5 w-16 rounded-full" delay={120} />
+          </div>
           <div className="flex flex-wrap items-center justify-between gap-3">
             {/* Asunto */}
-            <div className={`min-w-0 max-w-full lg:max-w-2xl ${MODULE_HEADER_TITLE_GUTTER_CLASS}`}>
+            <div className={`min-w-0 max-w-full lg:max-w-2xl ${MODULE_HEADER_TITLE_GUTTER_CLASS} max-sm:pl-0`}>
               <Skeleton className="h-6 w-80 max-w-full rounded-md" delay={80} />
             </div>
 

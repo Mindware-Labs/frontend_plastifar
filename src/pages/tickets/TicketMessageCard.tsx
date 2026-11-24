@@ -232,13 +232,13 @@ function CollapsedMessageRow({
       className="flex w-full items-center gap-2.5 rounded-lg border border-zinc-200 bg-white px-3.5 py-2 text-left shadow-2xs transition-colors hover:bg-zinc-50"
     >
       <Avatar name={author} seed={seed} size={20} />
-      <span className="shrink-0 text-[12.5px] font-semibold text-zinc-900">{author}</span>
+      <span className="min-w-0 truncate text-[12.5px] font-semibold text-zinc-900 sm:shrink-0">{author}</span>
       <span className="shrink-0 rounded-md bg-zinc-100 px-1.5 py-0.5 font-heading text-[9px] font-bold uppercase tracking-[0.06em] text-zinc-500">
         {message.isOrigin ? origin.label : isOutbound ? "Respuesta" : "Cliente"}
       </span>
       <span className="min-w-0 flex-1 truncate text-[12px] text-zinc-500">{messageSnippet(message)}</span>
       {message.attachments.length > 0 && <Paperclip aria-label="Con adjuntos" className="size-3.5 shrink-0 text-zinc-400" />}
-      <time dateTime={message.createdAt} className="shrink-0 text-[11px] tabular-nums text-zinc-400">
+      <time dateTime={message.createdAt} className="shrink-0 text-[11px] tabular-nums text-zinc-400 max-sm:hidden">
         {formatDateTime(message.createdAt)}
       </time>
     </button>

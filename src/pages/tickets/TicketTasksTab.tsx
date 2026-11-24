@@ -68,17 +68,21 @@ export function TicketTasksTab({
   return (
     <div className="mt-3.5 space-y-3.5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <SegmentedFilter
-          aria-label="Filtro de tareas"
-          value={filter}
-          onChange={setFilter}
-          items={[
-            { key: "all", label: "Todas", count: counts.all },
-            { key: "pending", label: "Pendientes", count: counts.pending },
-            { key: "completed", label: "Completadas", count: counts.completed },
-            { key: "mine", label: "Mis tareas", count: counts.mine },
-          ]}
-        />
+        {/* En teléfonos el filtro se desplaza de lado en vez de partir las etiquetas. */}
+        <div className="no-scrollbar min-w-0 max-w-full overflow-x-auto">
+          <SegmentedFilter
+            aria-label="Filtro de tareas"
+            value={filter}
+            onChange={setFilter}
+            className="w-max"
+            items={[
+              { key: "all", label: "Todas", count: counts.all },
+              { key: "pending", label: "Pendientes", count: counts.pending },
+              { key: "completed", label: "Completadas", count: counts.completed },
+              { key: "mine", label: "Mis tareas", count: counts.mine },
+            ]}
+          />
+        </div>
 
         {canCreateTask && (
           <Button

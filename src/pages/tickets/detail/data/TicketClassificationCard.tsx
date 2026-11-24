@@ -28,7 +28,8 @@ export function TicketClassificationCard({ ticket, departmentLabel, onEdit }: Ti
             className="inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-2.5 text-[11px] font-medium text-zinc-600 shadow-2xs outline-none transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900 active:scale-95 focus-visible:ring-2 focus-visible:ring-brand-red/25 motion-reduce:active:scale-100"
           >
             <Pencil className="size-3 text-zinc-400" />
-            <span>Editar clasificación</span>
+            <span className="max-sm:hidden">Editar clasificación</span>
+            <span className="sm:hidden">Editar</span>
           </button>
         )
       }
@@ -88,7 +89,7 @@ export function TicketClassificationCard({ ticket, departmentLabel, onEdit }: Ti
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex items-center justify-between py-2 text-[12.5px]">
+    <div className="flex items-center justify-between gap-3 py-2 text-[12.5px]">
       <span className="text-zinc-500 font-medium">{label}</span>
       {children}
     </div>

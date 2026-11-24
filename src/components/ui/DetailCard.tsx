@@ -14,7 +14,7 @@ interface DetailCardProps {
 export function DetailCard({ icon: Icon, title, aside, id, children }: DetailCardProps) {
   return (
     <div id={id} className="rounded-card border border-line bg-white shadow-card overflow-hidden">
-      <div className="flex items-center justify-between px-4 py-2.5 border-b border-zinc-100 bg-zinc-50/50">
+      <div className="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-zinc-100 bg-zinc-50/50">
         <div className="flex items-center gap-2">
           <Icon className="h-4 w-4 text-zinc-500" />
           <h3 className="font-heading text-[11.5px] font-bold uppercase tracking-wider text-zinc-800">{title}</h3>
