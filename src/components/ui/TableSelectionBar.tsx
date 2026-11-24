@@ -18,6 +18,8 @@ export interface TableSelectionBarProps {
   onTogglePage: () => void;
   onClear: () => void;
   actions: TableSelectionAction[];
+  /** En teléfonos las acciones muestran solo su icono y la barra gana alto táctil. */
+  compactOnPhone?: boolean;
 }
 
 const actionButtonClass =
@@ -35,6 +37,7 @@ export function TableSelectionBar({
   onTogglePage,
   onClear,
   actions,
+  compactOnPhone = false,
 }: TableSelectionBarProps) {
   return (
     <div
@@ -42,7 +45,9 @@ export function TableSelectionBar({
       aria-label="Acciones sobre la selección"
       className={`${
         isExiting ? "animate-plf-selection-out pointer-events-none" : "animate-plf-selection-in"
-      } flex h-8 w-full items-center rounded-lg border border-zinc-200 bg-white shadow-2xs pl-2.5 pr-1`}
+      } flex h-8 w-full items-center rounded-lg border border-zinc-200 bg-white shadow-2xs pl-2.5 pr-1 ${
+        compactOnPhone ? "max-sm:h-10" : ""
+      }`}
     >
       <SelectBox
         checked={pageState}
@@ -66,10 +71,11 @@ export function TableSelectionBar({
             type="button"
             disabled={busy || isExiting || action.disabled}
             onClick={action.onClick}
-            className={actionButtonClass}
+            title={compactOnPhone ? action.label : undefined}
+            className={`${actionButtonClass} ${compactOnPhone ? "max-sm:size-8 max-sm:justify-center max-sm:px-0" : ""}`}
           >
             {action.icon}
-            {action.label}
+            <span className={compactOnPhone ? "max-sm:sr-only" : ""}>{action.label}</span>
           </button>
         ))}
 
@@ -81,7 +87,9 @@ export function TableSelectionBar({
           onClick={onClear}
           aria-label="Quitar la selección (Esc)"
           title="Quitar la selección (Esc)"
-          className="flex h-6.5 w-6.5 items-center justify-center rounded-md text-faint outline-none transition-colors hover:bg-zinc-100 hover:text-zinc-700 focus-visible:ring-2 focus-visible:ring-brand-red/25"
+          className={`flex h-6.5 w-6.5 items-center justify-center rounded-md text-faint outline-none transition-colors hover:bg-zinc-100 hover:text-zinc-700 focus-visible:ring-2 focus-visible:ring-brand-red/25 ${
+            compactOnPhone ? "max-sm:size-8" : ""
+          }`}
         >
           <X className="h-4 w-4" />
         </button>

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { SegmentedTabs, type SegmentedTabItem } from "../ui/SegmentedTabs";
 import { prefersReducedMotion } from "../../hooks/motion";
+import { useIsMobile } from "../../hooks/useIsMobile";
 import { isRegionScopedPath } from "../../lib/regionScopedPaths";
 import { RegionTabs } from "./RegionTabs";
 
@@ -62,6 +63,8 @@ interface ModuleHeaderProps {
   action?: ReactNode;
   /** Bajo lg reparte la cabecera en dos filas en vez de recortarla (fichas con muchas pestañas). */
   stackBelowLg?: boolean;
+  /** Con `stackBelowLg`, las pestañas ocupan todo el ancho de su fila en vez de desplazarse (pocas pestañas). */
+  fillTabsBelowLg?: boolean;
 }
 
 export function ModuleHeader({
@@ -73,9 +76,11 @@ export function ModuleHeader({
   sections,
   action,
   stackBelowLg = false,
+  fillTabsBelowLg = false,
 }: ModuleHeaderProps) {
   const hasHeading = title !== undefined || summary !== undefined || backTo !== undefined;
   const location = useLocation();
+  const narrow = useIsMobile(1023);
   const layout = stackBelowLg ? STACKED_LAYOUT : INLINE_LAYOUT;
   const tabsScrollRef = useRef<HTMLDivElement>(null);
   const firstTabsScroll = useRef(true);
@@ -127,6 +132,7 @@ export function ModuleHeader({
       items={sectionItems}
       activeKey={activeSectionKey}
       ariaLabel="Secciones de la ficha"
+      fullWidth={stackBelowLg && fillTabsBelowLg && narrow}
     />
   );
 

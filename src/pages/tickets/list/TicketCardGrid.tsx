@@ -16,6 +16,8 @@ interface TicketCardGridProps {
   /** Con error no se muestra el esqueleto: el aviso ya está en el recibo. */
   hasError: boolean;
   pageSize: number;
+  /** Teléfono: una columna de tarjetas compactas y paginación en botones grandes. */
+  compact: boolean;
   hasCriteria: boolean;
   onClearCriteria: () => void;
   gridRef: RefObject<HTMLDivElement | null>;
@@ -35,6 +37,7 @@ export function TicketCardGrid({
   loading,
   hasError,
   pageSize,
+  compact,
   hasCriteria,
   onClearCriteria,
   gridRef,
@@ -46,7 +49,7 @@ export function TicketCardGrid({
   onPageSizeChange,
 }: TicketCardGridProps) {
   if (loading) {
-    return hasError ? null : <TicketCardsSkeleton count={pageSize} />;
+    return hasError ? null : <TicketCardsSkeleton count={pageSize} compact={compact} />;
   }
 
   if (rows.length === 0) {
@@ -70,13 +73,19 @@ export function TicketCardGrid({
 
   return (
     <div className="plf-results-in">
-      <div ref={gridRef} className="grid auto-rows-fr grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3">
+      <div
+        ref={gridRef}
+        className={
+          compact ? "grid grid-cols-1 gap-2.5" : "grid auto-rows-fr grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3"
+        }
+      >
         {rows.map((t) => (
           <TicketCard
             key={t.id}
             ticket={t}
             checked={selectedIds.has(t.id)}
             department={cardDepartmentLabel(t, departmentPathById)}
+            compact={compact}
             onToggleSelect={onToggleSelect}
             onOpen={onOpen}
           />
@@ -92,6 +101,7 @@ export function TicketCardGrid({
             totalPages={data.totalPages}
             onPageChange={onPageChange}
             onPageSizeChange={onPageSizeChange}
+            layout={compact ? "compact" : "toolbar"}
             pageSizes={CARD_PAGE_SIZES}
             rowsLabel="Tarjetas"
             noun="tickets"

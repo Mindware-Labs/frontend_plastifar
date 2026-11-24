@@ -93,7 +93,41 @@ export function TableSkeleton({
  * Esqueleto simétrico de la cuadrícula de tickets (3×3 por defecto).
  * Reproduce las zonas de cada tarjeta, con el mismo alto, para evitar cualquier salto de layout.
  */
-export function TicketCardsSkeleton({ count = 9 }: { count?: number }) {
+export function TicketCardsSkeleton({ count = 9, compact = false }: { count?: number; compact?: boolean }) {
+  if (compact) {
+    return (
+      <div role="status" aria-label="Cargando tickets" className="grid grid-cols-1 gap-2.5">
+        {Array.from({ length: Math.min(count, 5) }).map((_, i) => {
+          const baseDelay = Math.min(i * 60, 300);
+          return (
+            <div key={i} className="flex flex-col rounded-card border border-line bg-white p-3.5 shadow-card">
+              <div className="flex items-center justify-between gap-2">
+                <Skeleton className="h-7 w-24 rounded-[6px]" delay={baseDelay} />
+                <Skeleton className="h-5 w-20 rounded-[6px]" delay={baseDelay + 20} />
+              </div>
+              <div className="mt-2.5 flex flex-col gap-1.5">
+                <Skeleton className="h-3.5 w-full rounded" delay={baseDelay + 40} />
+                <Skeleton className="h-3.5 w-[60%] rounded" delay={baseDelay + 55} />
+              </div>
+              <Skeleton className="mt-3 h-3 w-[55%] rounded" delay={baseDelay + 70} />
+              <div className="mt-2.5 flex gap-1.5">
+                <Skeleton className="h-7 w-24 rounded-edge" delay={baseDelay + 85} />
+                <Skeleton className="h-7 w-28 rounded-edge" delay={baseDelay + 100} />
+              </div>
+              <div className="mt-3 flex items-center justify-between gap-3 border-t border-line-soft pt-2.5">
+                <div className="flex h-6 items-center gap-2">
+                  <Skeleton className="size-5 rounded-full" delay={baseDelay + 115} />
+                  <Skeleton className="h-3 w-24 rounded" delay={baseDelay + 125} />
+                </div>
+                <Skeleton className="h-3 w-16 rounded" delay={baseDelay + 135} />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
   return (
     <div
       role="status"
@@ -1070,17 +1104,27 @@ function TicketsListSessionSkeleton() {
         </div>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto pb-8">
-        <div className="mb-3.5 grid min-h-8">
-          <div className="col-start-1 row-start-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div className="mb-3.5 grid min-h-10 sm:min-h-8">
+          <div className="col-start-1 row-start-1 flex items-center gap-2 sm:hidden">
+            <Skeleton className="size-10 shrink-0 rounded-lg" />
+            <Skeleton className="h-10 min-w-0 flex-1 rounded-lg" delay={25} />
+            <Skeleton className="size-10 shrink-0 rounded-lg" delay={45} />
+          </div>
+          <div className="col-start-1 row-start-1 hidden flex-wrap items-center justify-between gap-x-4 gap-y-2 sm:flex">
             <div className="flex flex-wrap items-center gap-2">
-              <Skeleton className="h-8 w-[260px] rounded-lg sm:w-[290px]" />
+              <Skeleton className="h-8 w-[290px] rounded-lg" />
               <Skeleton className="h-8 w-[132px] rounded-lg" delay={25} />
               <Skeleton className="h-8 w-[112px] rounded-lg" delay={45} />
             </div>
             <Skeleton className="h-8 w-28 shrink-0 rounded-lg" delay={65} />
           </div>
         </div>
-        <TicketCardsSkeleton count={9} />
+        <div className="sm:hidden">
+          <TicketCardsSkeleton compact />
+        </div>
+        <div className="hidden sm:block">
+          <TicketCardsSkeleton count={9} />
+        </div>
       </div>
     </div>
   );

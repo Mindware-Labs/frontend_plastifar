@@ -12,6 +12,9 @@ export interface TicketSort {
 // Múltiplos de 3 para mantener la simetría exacta de la cuadrícula 3×3 en escritorio.
 export const CARD_PAGE_SIZES = [9, 18, 27, 45];
 
+/** Orden con el que arranca la lista; el panel de filtros lo marca como «distinto» si cambia. */
+export const DEFAULT_SORT_VALUE = "actividad:desc";
+
 export const SORT_OPTIONS: TicketFilterOption[] = [
   { value: "actividad:desc", label: "Actividad reciente" },
   { value: "actividad:asc", label: "Actividad más antigua" },

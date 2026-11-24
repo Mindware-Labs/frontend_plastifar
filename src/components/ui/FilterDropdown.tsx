@@ -24,6 +24,8 @@ export interface FilterDropdownProps {
   className?: string;
   searchable?: boolean;
   searchPlaceholder?: string;
+  /** Ocupa todo el ancho de su contenedor, con un alto táctil (paneles de filtros en móvil). */
+  block?: boolean;
 }
 
 interface Anchor {
@@ -36,8 +38,8 @@ interface Anchor {
 const PANEL_MIN_WIDTH = 210;
 const VIEWPORT_GUTTER = 12;
 
-const triggerClasses = (isOpen: boolean) =>
-  `group inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[12.5px] font-medium shadow-2xs outline-none transition-colors duration-150 cursor-pointer select-none ${
+const triggerClasses = (isOpen: boolean, block = false) =>
+  `group inline-flex ${block ? "h-10 w-full" : "h-8"} items-center gap-1.5 rounded-lg border px-2.5 text-[12.5px] font-medium shadow-2xs outline-none transition-colors duration-150 cursor-pointer select-none ${
     isOpen
       ? "border-zinc-300 bg-zinc-50/80 text-zinc-900"
       : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900"
@@ -60,6 +62,7 @@ export function FilterDropdown({
   className = "",
   searchable = false,
   searchPlaceholder = "Buscar…",
+  block = false,
 }: FilterDropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -149,7 +152,7 @@ export function FilterDropdown({
   }, [isOpen, closeDropdown, panelRef]);
 
   return (
-    <div className={`relative shrink-0 ${className}`}>
+    <div className={`relative ${block ? "w-full" : "shrink-0"} ${className}`}>
       <button
         ref={triggerRef}
         type="button"
@@ -159,12 +162,14 @@ export function FilterDropdown({
         aria-controls={mounted ? panelId : undefined}
         aria-label={ariaLabel ?? activeOption?.label}
         data-open={isOpen}
-        className={triggerClasses(isOpen)}
+        className={triggerClasses(isOpen, block)}
       >
         <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center text-zinc-500 group-hover:text-zinc-800">
           {activeOption?.icon ?? defaultIcon}
         </span>
-        <span className="max-w-[240px] truncate whitespace-nowrap">{activeOption?.label}</span>
+        <span className={`truncate whitespace-nowrap ${block ? "min-w-0 flex-1 text-left" : "max-w-[240px]"}`}>
+          {activeOption?.label}
+        </span>
         {activeOption?.hint && (
           <span className="inline-flex shrink-0 items-center gap-1 rounded-[5px] bg-zinc-100 px-1.5 py-0.5 font-heading text-[10px] font-semibold uppercase tracking-wider text-zinc-600 border border-zinc-200/80">
             <Building className="h-2.5 w-2.5 text-zinc-400" />
@@ -215,7 +220,9 @@ export function FilterDropdown({
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     placeholder={searchPlaceholder}
-                    className="w-full rounded-md border border-zinc-200 bg-zinc-50/70 py-1 pl-7 pr-6 text-[12px] text-zinc-900 placeholder:text-faint outline-none focus:border-brand-red focus:bg-white focus:ring-1 focus:ring-brand-red/20 transition-all"
+                    className={`w-full rounded-md border border-zinc-200 bg-zinc-50/70 py-1 pl-7 pr-6 text-[12px] text-zinc-900 placeholder:text-faint outline-none focus:border-brand-red focus:bg-white focus:ring-1 focus:ring-brand-red/20 transition-all ${
+                      block ? "max-sm:py-2 max-sm:text-base" : ""
+                    }`}
                     autoFocus
                     onKeyDown={(e) => {
                       if (e.key === "Escape") {
@@ -258,7 +265,7 @@ export function FilterDropdown({
                         triggerRef.current?.focus();
                       }}
                       className={`group flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-[12.5px]
-                        transition-colors duration-100 ease-out cursor-pointer select-none ${
+                        transition-colors duration-100 ease-out cursor-pointer select-none ${block ? "max-sm:py-2.5" : ""} ${
                           isSelected
                             ? "bg-zinc-100 font-semibold text-zinc-900"
                             : "font-medium text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 active:bg-zinc-100/70"

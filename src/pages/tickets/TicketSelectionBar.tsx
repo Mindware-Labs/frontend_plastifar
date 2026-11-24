@@ -31,6 +31,7 @@ export function TicketSelectionBar({
       isExiting={isExiting}
       onTogglePage={onTogglePage}
       onClear={onClear}
+      compactOnPhone
       actions={[
         {
           key: "assign",

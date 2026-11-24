@@ -11,7 +11,8 @@ interface PaginationProps {
   onPageSizeChange: (pageSize: number) => void;
   noun: string;
   nounSingular?: string;
-  layout?: "toolbar" | "panel";
+  /** `compact`: dos filas con botones táctiles de 36 px y sin selector de tamaño (teléfonos). */
+  layout?: "toolbar" | "panel" | "compact";
   pageSizes?: number[];
   rowsLabel?: string;
   loading?: boolean;
@@ -80,18 +81,22 @@ function PageNav({
   onPageChange,
   tone = "brand",
   maxSlots = 7,
+  size = "md",
 }: {
   page: number;
   totalPages: number;
   onPageChange: (page: number) => void;
   tone?: NavTone;
   maxSlots?: 5 | 7;
+  size?: "md" | "lg";
 }) {
   const safeTotalPages = Math.max(totalPages, 1);
   const slots = pageSlots(page, safeTotalPages, maxSlots);
+  const large = size === "lg";
 
-  const cell =
-    "flex h-7 min-w-7 shrink-0 cursor-pointer items-center justify-center px-1 text-[12px] font-medium leading-none tabular-nums outline-none transition-colors focus-visible:relative focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-brand-red/30";
+  const cell = `flex ${
+    large ? "h-9 min-w-9 text-[13px]" : "h-7 min-w-7 text-[12px]"
+  } shrink-0 cursor-pointer items-center justify-center px-1 font-medium leading-none tabular-nums outline-none transition-colors focus-visible:relative focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-brand-red/30`;
 
   const arrow = `${cell} text-subtle hover:bg-canvas hover:text-ink disabled:cursor-not-allowed disabled:text-line-strong disabled:hover:bg-transparent`;
 
@@ -121,7 +126,7 @@ function PageNav({
         title="Página anterior"
         className={arrow}
       >
-        <ChevronLeft className="h-3.5 w-3.5" />
+        <ChevronLeft className={large ? "h-4 w-4" : "h-3.5 w-3.5"} />
       </button>
 
       {slots.map((slot) =>
@@ -140,7 +145,9 @@ function PageNav({
           <span
             key={slot}
             aria-hidden="true"
-            className="flex h-7 w-7 shrink-0 select-none items-center justify-center text-[12px] leading-none text-faint"
+            className={`flex shrink-0 select-none items-center justify-center text-[12px] leading-none text-faint ${
+              large ? "h-9 w-9" : "h-7 w-7"
+            }`}
           >
             …
           </span>
@@ -155,7 +162,7 @@ function PageNav({
         title="Página siguiente"
         className={arrow}
       >
-        <ChevronRight className="h-3.5 w-3.5" />
+        <ChevronRight className={large ? "h-4 w-4" : "h-3.5 w-3.5"} />
       </button>
     </nav>
   );
@@ -268,6 +275,52 @@ function PanelPagination({
   );
 }
 
+/** Teléfonos: total y progreso arriba y la navegación de páginas, en botones grandes, centrada debajo. */
+function CompactPagination({
+  page,
+  total,
+  totalPages,
+  from,
+  to,
+  noun,
+  nounSingular,
+  onPageChange,
+}: {
+  page: number;
+  total: number;
+  totalPages: number;
+  from: number;
+  to: number;
+  noun: string;
+  nounSingular?: string;
+  onPageChange: (page: number) => void;
+}) {
+  const label = nounLabel(total, noun, nounSingular);
+  const safeTotalPages = Math.max(totalPages, 1);
+
+  return (
+    <div className="flex w-full min-w-0 flex-col items-center gap-2.5 py-2 text-[12px] text-subtle">
+      <div className="flex h-4 w-full min-w-0 items-center justify-between gap-2 leading-none tabular-nums">
+        <p className="min-w-0 truncate" title={`Mostrando ${from} a ${to} de ${total}`}>
+          <span className="font-semibold text-ink">{total}</span> {label}
+          <span className="sr-only">
+            {" "}
+            (mostrando {from} a {to})
+          </span>
+        </p>
+        <div className="flex shrink-0 items-center gap-2">
+          <RangeBar from={from} to={to} total={total} className="w-10" />
+          <span aria-hidden="true">
+            Pág. <span className="font-semibold text-ink">{page}</span>/{safeTotalPages}
+          </span>
+        </div>
+      </div>
+
+      <PageNav page={page} totalPages={totalPages} onPageChange={onPageChange} tone="brand" maxSlots={5} size="lg" />
+    </div>
+  );
+}
+
 export function Pagination({
   page,
   pageSize,
@@ -286,6 +339,23 @@ export function Pagination({
 
   const from = (page - 1) * pageSize + 1;
   const to = Math.min(page * pageSize, total);
+
+  if (layout === "compact") {
+    return (
+      <div className={loading ? "pointer-events-none opacity-50 transition-opacity" : "transition-opacity"}>
+        <CompactPagination
+          page={page}
+          total={total}
+          totalPages={totalPages}
+          from={from}
+          to={to}
+          noun={noun}
+          nounSingular={nounSingular}
+          onPageChange={onPageChange}
+        />
+      </div>
+    );
+  }
 
   if (layout === "panel") {
     return (

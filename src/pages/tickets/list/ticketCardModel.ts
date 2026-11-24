@@ -1,5 +1,6 @@
-import { Check, Pause, Timer, TriangleAlert, type LucideIcon } from "lucide-react";
-import type { formatSlaRemaining } from "../../../lib/format";
+import { Check, Minus, Pause, Timer, TriangleAlert, type LucideIcon } from "lucide-react";
+import { formatActivityDate, formatSlaRemaining } from "../../../lib/format";
+import type { TicketListItemResponse } from "../../../types/api";
 
 export type SlaTone = ReturnType<typeof formatSlaRemaining>["tone"];
 
@@ -8,6 +9,13 @@ export type SlaTone = ReturnType<typeof formatSlaRemaining>["tone"];
 /** Geometría única de toda insignia: mismo alto, radio, relleno y cuerpo de letra. */
 export const CHIP =
   "inline-flex h-5 shrink-0 items-center gap-1 whitespace-nowrap rounded-[6px] border px-1.5 font-heading text-[11px] font-semibold leading-none tabular-nums";
+
+/** Fondo y filete de un mosaico o píldora; el tono solo se enciende cuando algo pide atención. */
+export const TILE_TONE = {
+  none: "bg-canvas/60 ring-line-soft",
+  warn: "bg-amber-50/70 ring-amber-200/70",
+  danger: "bg-red-50/70 ring-red-200/70",
+};
 
 export const normalize = (value: string) =>
   value.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
@@ -52,3 +60,29 @@ export function splitDepartment(path: string | null) {
     sede: match ? match[2].trim() : null,
   };
 }
+
+export type PriorityTone = "danger" | "warn" | "none";
+
+/** Lo que la tarjeta completa y la compacta calculan del ticket. */
+export function deriveTicketCard(t: TicketListItemResponse, department: string | null) {
+  const sla = formatSlaRemaining(t.resolutionDueAt, Boolean(t.pausedAt), t.status, t.closedAt);
+  const noSla = sla.text === "Sin SLA" || sla.text === "Cancelado";
+  const priorityKey = normalize(t.priority);
+  const priorityTone: PriorityTone = priorityKey === "emergencia" ? "danger" : priorityKey === "alta" ? "warn" : "none";
+
+  return {
+    sla,
+    noSla,
+    SlaIcon: noSla ? Minus : SLA_MARK[sla.tone].icon,
+    activity: formatActivityDate(t.lastActivityAt),
+    client: t.clientName && t.clientName !== "Sin cliente" ? t.clientName : null,
+    clientCode: t.clientCode && t.clientCode !== "-" ? t.clientCode : null,
+    topic: t.topicName?.trim() ? t.topicName : null,
+    dept: splitDepartment(department),
+    priority: PRIORITY[priorityKey] ?? PRIORITY.normal,
+    readOnly: t.accessLevel === "readOnly",
+    priorityTone,
+  };
+}
+
+export type TicketCardView = ReturnType<typeof deriveTicketCard>;

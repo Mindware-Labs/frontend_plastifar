@@ -1,6 +1,8 @@
-import { Check, Lock, MapPin, Slash, type LucideIcon } from "lucide-react";
+import { Check, Clock, Lock, MapPin, Slash, type LucideIcon } from "lucide-react";
 import { useState, type CSSProperties, type ReactNode } from "react";
-import { CHIP, normalize } from "./ticketCardModel";
+import { Avatar } from "../../../components/ui/Avatar";
+import type { TicketListItemResponse } from "../../../types/api";
+import { CHIP, TILE_TONE, normalize } from "./ticketCardModel";
 import { clientDotColor } from "./ticketListModel";
 
 type Side = "start" | "end";
@@ -49,11 +51,14 @@ export function SelectChip({
   checked,
   readOnly,
   onToggle,
+  large = false,
 }: {
   number: string;
   checked: boolean;
   readOnly: boolean;
   onToggle: () => void;
+  /** Objetivo táctil mayor para la tarjeta de teléfono. */
+  large?: boolean;
 }) {
   const [copied, setCopied] = useState(false);
   return (
@@ -74,7 +79,9 @@ export function SelectChip({
         setCopied(true);
         setTimeout(() => setCopied(false), 1400);
       }}
-      className={`group/chip inline-flex h-5 min-w-0 shrink-0 items-center whitespace-nowrap rounded-[6px] border px-1.5 font-heading text-[11px] font-semibold leading-none tabular-nums outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-brand-red/25 active:scale-[0.97] ${
+      className={`group/chip inline-flex ${
+        large ? "h-7 px-2 text-[12px]" : "h-5 px-1.5 text-[11px]"
+      } min-w-0 shrink-0 items-center whitespace-nowrap rounded-[6px] border font-heading font-semibold leading-none tabular-nums outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-brand-red/25 active:scale-[0.97] ${
         checked ? "border-brand-red bg-brand-red text-white" : "border-line bg-canvas text-subtle hover:border-zinc-300 hover:bg-white hover:text-ink"
       }`}
     >
@@ -126,12 +133,6 @@ export function StatusBeacon({ status }: { status: string }) {
 }
 
 /** Mosaico espejo (el tono solo se enciende cuando algo pide atención): la medalla con el icono queda en el borde exterior y el texto se alinea hacia el eje central. */
-const TILE_TONE = {
-  none: "bg-canvas/60 ring-line-soft",
-  warn: "bg-amber-50/70 ring-amber-200/70",
-  danger: "bg-red-50/70 ring-red-200/70",
-};
-
 export function Tile({
   side,
   label,
@@ -228,5 +229,41 @@ export function SedeTag({ sede }: { sede: string }) {
       <MapPin aria-hidden className="size-3 shrink-0 text-faint" strokeWidth={2.25} />
       <span className="truncate">{sede}</span>
     </span>
+  );
+}
+
+/** Pie de la tarjeta: a quién está asignado y cuándo hubo la última actividad. */
+export function TicketCardFooter({
+  ticket: t,
+  activity,
+  className = "",
+}: {
+  ticket: Pick<TicketListItemResponse, "assignedStaffId" | "assignedStaffName">;
+  activity: { compact: string; full: string };
+  className?: string;
+}) {
+  return (
+    <footer className={`flex items-center justify-between gap-3 ${className}`}>
+      {t.assignedStaffName && t.assignedStaffId !== null ? (
+        <span className="flex h-6 min-w-0 items-center gap-2" title={`Asignado a ${t.assignedStaffName}`}>
+          <Avatar name={t.assignedStaffName} seed={t.assignedStaffId} size={20} />
+          <span className="truncate text-[12px] font-medium text-zinc-800">{t.assignedStaffName}</span>
+        </span>
+      ) : (
+        <span className="flex h-6 min-w-0 items-center gap-2 text-[12px] text-faint">
+          <span aria-hidden className="size-5 shrink-0 rounded-full border border-dashed border-zinc-300" />
+          Sin asignar
+        </span>
+      )}
+      <span
+        className="flex h-6 shrink-0 items-center gap-2 whitespace-nowrap text-[12px] font-medium tabular-nums text-subtle"
+        title={`Última actividad: ${activity.full}`}
+      >
+        {activity.compact}
+        <span aria-hidden className="flex size-5 items-center justify-center rounded-full bg-fill text-faint">
+          <Clock className="size-3" strokeWidth={2.25} />
+        </span>
+      </span>
+    </footer>
   );
 }

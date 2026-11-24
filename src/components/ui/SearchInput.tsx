@@ -6,10 +6,12 @@ interface SearchInputProps {
   onChange: (value: string) => void;
   placeholder: string;
   className?: string;
+  /** Clases extra del campo, p. ej. alto táctil y 16 px en teléfonos (evita el zoom automático de iOS). */
+  inputClassName?: string;
 }
 
 /** Campo de búsqueda contextual para tablas y listados. */
-export function SearchInput({ value, onChange, placeholder, className = "" }: SearchInputProps) {
+export function SearchInput({ value, onChange, placeholder, className = "", inputClassName = "" }: SearchInputProps) {
   const id = useId();
 
   return (
@@ -25,9 +27,9 @@ export function SearchInput({ value, onChange, placeholder, className = "" }: Se
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="w-full h-8 rounded-lg border border-zinc-200 bg-white pl-8 pr-7 text-[12.5px] text-zinc-800
+        className={`w-full h-8 rounded-lg border border-zinc-200 bg-white pl-8 pr-7 text-[12.5px] text-zinc-800
           placeholder:text-faint placeholder:font-normal shadow-2xs outline-none transition-colors hover:border-zinc-300
-          focus:border-zinc-400 focus:ring-2 focus:ring-zinc-400/20 [&::-webkit-search-cancel-button]:hidden"
+          focus:border-zinc-400 focus:ring-2 focus:ring-zinc-400/20 [&::-webkit-search-cancel-button]:hidden ${inputClassName}`}
       />
       {value && (
         <button

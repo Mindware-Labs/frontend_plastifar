@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useReceipts } from "../../context/useReceipts";
+import { useIsMobile } from "../../hooks/useIsMobile";
 import { usePermissions } from "../../hooks/usePermissions";
 import { useSelectionTransition } from "../../hooks/useSelectionTransition";
 import { CreateTicketModal } from "./CreateTicketModal";
@@ -8,6 +9,7 @@ import { TicketBulkModals } from "./list/TicketBulkModals";
 import { TicketCardGrid } from "./list/TicketCardGrid";
 import { TicketListControls } from "./list/TicketListControls";
 import { TicketsListHeader } from "./list/TicketsListHeader";
+import { TicketStatusTags } from "./list/TicketStatusTags";
 import { useCardGridPageTurn } from "./list/useCardGridPageTurn";
 import { useOriginTransition } from "./list/useOriginTransition";
 import { useTicketBulkActions, type TicketBulkModal } from "./list/useTicketBulkActions";
@@ -27,6 +29,9 @@ export function TicketsPage({ origin = "plastifar" }: TicketsPageProps) {
   const navigate = useNavigate();
   const receipts = useReceipts();
   const { can } = usePermissions();
+  // Bajo lg las etiquetas de estado salen de la cabecera; bajo sm la lista pasa a tarjetas compactas y filtros en panel.
+  const narrow = useIsMobile(1023);
+  const phone = useIsMobile(639);
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [bulkModal, setBulkModal] = useState<TicketBulkModal>(null);
 
@@ -68,6 +73,18 @@ export function TicketsPage({ origin = "plastifar" }: TicketsPageProps) {
           listEnterMotion === "forward" ? "animate-plf-side-panel-in" : "animate-plf-side-panel-back"
         }`}
       >
+        {narrow && (
+          <div className="mb-3">
+            <TicketStatusTags
+              origin={origin}
+              counts={list.counts}
+              filter={criteria.filter}
+              onSelectFilter={criteria.setFilter}
+              touch
+            />
+          </div>
+        )}
+
         <TicketListControls
           criteria={criteria}
           departmentOptions={departments.options}
@@ -78,6 +95,8 @@ export function TicketsPage({ origin = "plastifar" }: TicketsPageProps) {
           onClearSelection={selection.clearSelection}
           transition={transition}
           bulk={bulk}
+          phone={phone}
+          resultCount={list.data?.total}
         />
 
         <TicketCardGrid
@@ -87,6 +106,7 @@ export function TicketsPage({ origin = "plastifar" }: TicketsPageProps) {
           loading={list.listLoading}
           hasError={list.error !== null}
           pageSize={criteria.pageSize}
+          compact={phone}
           hasCriteria={criteria.hasCriteria}
           onClearCriteria={criteria.clearCriteria}
           gridRef={cardsGridRef}
