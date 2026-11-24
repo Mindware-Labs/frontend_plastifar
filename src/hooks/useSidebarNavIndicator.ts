@@ -83,17 +83,6 @@ function followLayoutDuringAnimation(measure: () => void, durationMs: number) {
   return () => cancelAnimationFrame(frame);
 }
 
-const emptyRect: SidebarNavIndicatorRect = {
-  top: 0,
-  height: 0,
-  pillLeft: 0,
-  pillWidth: 0,
-  markLeft: 0,
-  markHeight: 16,
-  markAtEdge: true,
-  showMark: false,
-};
-
 /** Un único highlight medido: nunca se intercambia con estilos de fila (evita parpadeos). */
 export function useSidebarNavIndicator(
   activeKey: SidebarNavTargetKey | null,
@@ -103,7 +92,11 @@ export function useSidebarNavIndicator(
   const navRef = useRef<HTMLElement | null>(null);
   const navListRef = useRef<HTMLDivElement | null>(null);
   const targetsRef = useRef<Map<SidebarNavTargetKey, HTMLElement>>(new Map());
-  const [rect, setRect] = useState<SidebarNavIndicatorRect | null>(null);
+  // La geometría se escribe directo en el DOM: React solo sabe si hay indicador y si lleva marca.
+  const [presence, setPresence] = useState<{ showMark: boolean } | null>(null);
+  const geometryRef = useRef<SidebarNavIndicatorRect | null>(null);
+  const pillRef = useRef<HTMLElement | null>(null);
+  const markRef = useRef<HTMLElement | null>(null);
   const [motionReady, setMotionReady] = useState(false);
   const [indicatorMotion, setIndicatorMotion] = useState<SidebarIndicatorMotion>("none");
   const primedRef = useRef(false);
@@ -118,10 +111,48 @@ export function useSidebarNavIndicator(
     [],
   );
 
+  const paint = useCallback(() => {
+    const geometry = geometryRef.current;
+    if (!geometry) return;
+    const pill = pillRef.current;
+    if (pill) {
+      pill.style.top = `${geometry.top}px`;
+      pill.style.left = `${geometry.pillLeft}px`;
+      pill.style.width = `${geometry.pillWidth}px`;
+      pill.style.height = `${geometry.height}px`;
+    }
+    const mark = markRef.current;
+    if (mark) {
+      mark.style.top = `${geometry.top + (geometry.height - geometry.markHeight) / 2}px`;
+      mark.style.left = `${geometry.markLeft}px`;
+      mark.style.width = `${geometry.markAtEdge ? 3 : 2.5}px`;
+      mark.style.height = `${geometry.markHeight}px`;
+    }
+  }, []);
+
+  const bindPill = useCallback(
+    (node: HTMLElement | null) => {
+      pillRef.current = node;
+      paint();
+    },
+    [paint],
+  );
+
+  const bindMark = useCallback(
+    (node: HTMLElement | null) => {
+      markRef.current = node;
+      paint();
+    },
+    [paint],
+  );
+
   const measure = useCallback(() => {
     const nav = navRef.current;
     if (!nav || !activeKey) {
-      if (!activeKey) setRect(null);
+      if (!activeKey) {
+        geometryRef.current = null;
+        setPresence(null);
+      }
       return;
     }
 
@@ -146,23 +177,17 @@ export function useSidebarNavIndicator(
         ? pillLeft - 16
         : Math.max(0, pillLeft - 8);
 
-    setRect({
-      top,
-      height,
-      pillLeft,
-      pillWidth,
-      markLeft,
-      markHeight,
-      markAtEdge,
-      showMark,
-    });
+    geometryRef.current = { top, height, pillLeft, pillWidth, markLeft, markHeight, markAtEdge, showMark };
+    paint();
+    const withMark = showMark && markHeight > 0;
+    setPresence((prev) => (prev && prev.showMark === withMark ? prev : { showMark: withMark }));
 
     if (!primedRef.current) {
       primedRef.current = true;
       setMotionReady(false);
       requestAnimationFrame(() => setMotionReady(true));
     }
-  }, [activeKey]);
+  }, [activeKey, paint]);
 
   const measureRef = useRef(measure);
   measureRef.current = measure;
@@ -223,10 +248,10 @@ export function useSidebarNavIndicator(
     navRef,
     navListRef,
     registerTarget,
-    rect,
+    bindPill,
+    bindMark,
+    presence,
     motionReady,
     indicatorMotion,
-    visible: Boolean(activeKey && rect),
-    emptyRect,
   };
 }

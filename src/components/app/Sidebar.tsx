@@ -10,7 +10,6 @@ import {
   resolveSidebarNavTargetKey,
   useSidebarNavIndicator,
   type SidebarIndicatorMotion,
-  type SidebarNavIndicatorRect,
 } from "../../hooks/useSidebarNavIndicator";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
@@ -36,41 +35,35 @@ function sidebarIndicatorMotionClass(motion: SidebarIndicatorMotion, motionReady
   return "transition-none";
 }
 
+/** La posición la escribe el hook directo en el DOM (refs): moverla no vuelve a renderizar la barra. */
 function SidebarNavIndicator({
-  rect,
+  showMark,
+  bindPill,
+  bindMark,
   motionReady,
   indicatorMotion,
 }: {
-  rect: SidebarNavIndicatorRect;
+  showMark: boolean;
+  bindPill: (node: HTMLElement | null) => void;
+  bindMark: (node: HTMLElement | null) => void;
   motionReady: boolean;
   indicatorMotion: SidebarIndicatorMotion;
 }) {
   const motion = sidebarIndicatorMotionClass(indicatorMotion, motionReady);
-  const markTop = rect.top + (rect.height - rect.markHeight) / 2;
   const layer = "pointer-events-none absolute z-0";
 
   return (
     <>
       <span
+        ref={bindPill}
         aria-hidden
         className={`${layer} rounded-lg bg-zinc-100/95 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_1px_2px_rgba(24,24,27,0.04)] ring-1 ring-zinc-900/[0.06] ${motion}`}
-        style={{
-          top: rect.top,
-          left: rect.pillLeft,
-          width: rect.pillWidth,
-          height: rect.height,
-        }}
       />
-      {rect.showMark && rect.markHeight > 0 && (
+      {showMark && (
         <span
+          ref={bindMark}
           aria-hidden
           className={`${layer} rounded-r-full bg-brand-red shadow-[0_0_10px_rgba(228,0,43,0.38)] ${motion}`}
-          style={{
-            top: markTop,
-            left: rect.markLeft,
-            width: rect.markAtEdge ? 3 : 2.5,
-            height: rect.markHeight,
-          }}
         />
       )}
     </>
@@ -128,8 +121,81 @@ function readCollapsed() {
   }
 }
 
-/** Barra lateral: logotipo, arbol de modulos y, al pie, la persona conectada. */
+type SidebarLayout = "desktop" | "rail" | "drawer";
+
+/** Escritorio: una barra que empuja el contenido. Móvil: riel fijo y, encima, un cajón que se desliza sin recalcular diseño. */
 export function Sidebar() {
+  const isNarrow = useIsMobile(1023);
+  const { pathname } = useLocation();
+  const [open, setOpen] = useState(false);
+  const drawerOpen = isNarrow && open;
+
+  // El cajón se cierra al cambiar de ruta o al pasar a escritorio.
+  const [seenPath, setSeenPath] = useState(pathname);
+  if (seenPath !== pathname || (!isNarrow && open)) {
+    setSeenPath(pathname);
+    setOpen(false);
+  }
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const overlay = openOverlay();
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape" && overlay.isTop()) setOpen(false);
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      overlay.close();
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [drawerOpen]);
+
+  if (!isNarrow) return <SidebarPanel layout="desktop" />;
+
+  return (
+    <>
+      <SidebarPanel layout="rail" onOpen={() => setOpen(true)} />
+      <div
+        aria-hidden
+        onClick={() => setOpen(false)}
+        className={`no-print fixed inset-0 z-[49] bg-black/30 transition-opacity duration-[320ms] ease-plf-spring motion-reduce:transition-none print:hidden ${
+          open ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
+      />
+      {/* Ancho fijo y solo se traslada: la animación corre en la GPU, sin tocar el diseño de la barra. */}
+      <div
+        inert={open ? undefined : true}
+        onClick={(event) => {
+          if ((event.target as Element).closest('a[href^="/"]')) setOpen(false);
+        }}
+        className={`no-print fixed inset-y-0 left-0 z-50 w-60 will-change-transform transition-transform duration-[320ms] ease-plf-spring motion-reduce:transition-none print:hidden ${
+          open ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        <div
+          aria-hidden
+          className={`pointer-events-none absolute inset-0 -z-10 shadow-[12px_0_40px_-12px_rgba(24,24,27,0.35)] transition-opacity duration-[320ms] motion-reduce:transition-none ${
+            open ? "opacity-100" : "opacity-0"
+          }`}
+        />
+        <SidebarPanel layout="drawer" onClose={() => setOpen(false)} />
+      </div>
+    </>
+  );
+}
+
+interface SidebarPanelProps {
+  layout: SidebarLayout;
+  /** Solo el riel: abre el cajón. */
+  onOpen?: () => void;
+  /** Solo el cajón: lo cierra. */
+  onClose?: () => void;
+}
+
+/** Barra lateral: logotipo, arbol de modulos y, al pie, la persona conectada. */
+function SidebarPanel({ layout, onOpen, onClose }: SidebarPanelProps) {
   const { user, logout } = useAuth();
 
   // Lo marcado como solo administradores no aparece para el resto.
@@ -176,20 +242,10 @@ export function Sidebar() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [preferCollapsed, setPreferCollapsed] = useState(readCollapsed);
-  const [mobileOpen, setMobileOpen] = useState(false);
 
-  /** Bajo `lg` la barra es un riel y, al abrirla, se superpone al contenido en vez de empujarlo. */
-  const isNarrow = useIsMobile(1023);
-  const overlayOpen = isNarrow && mobileOpen;
-  const collapsed = isNarrow ? !mobileOpen : preferCollapsed;
+  /** En móvil el riel va siempre plegado y el cajón siempre extendido; solo escritorio guarda la preferencia. */
+  const collapsed = layout === "desktop" ? preferCollapsed : layout === "rail";
   const setCollapsed = setPreferCollapsed;
-
-  // La barra superpuesta se cierra al cambiar de ruta o al pasar a escritorio.
-  const [seenPath, setSeenPath] = useState(pathname);
-  if (seenPath !== pathname || (!isNarrow && mobileOpen)) {
-    setSeenPath(pathname);
-    setMobileOpen(false);
-  }
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [changingPassword, setChangingPassword] = useState(false);
@@ -236,27 +292,7 @@ export function Sidebar() {
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [flyout]);
 
-  useEffect(() => {
-    if (!overlayOpen) return;
-    const overlay = openOverlay();
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape" && overlay.isTop()) setMobileOpen(false);
-    }
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      overlay.close();
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [overlayOpen]);
-
   useEffect(() => () => cancelClose(), []);
-
-  // Un toque en cualquier enlace del árbol cierra la barra, aunque la ruta no cambie.
-  function closeOnNavigate(event: MouseEvent<HTMLElement>) {
-    if (overlayOpen && (event.target as Element).closest("a")) setMobileOpen(false);
-  }
 
   function cancelClose() {
     if (closeTimer.current !== null) window.clearTimeout(closeTimer.current);
@@ -281,9 +317,10 @@ export function Sidebar() {
     setMenuOpen(false);
     setFlyoutOpen(false);
     flyoutMotion.snap();
-    // En móvil abrir y cerrar no toca la preferencia guardada de escritorio.
-    if (isNarrow) {
-      setMobileOpen(!mobileOpen);
+    // En móvil el botón abre o cierra el cajón y no toca la preferencia guardada de escritorio.
+    if (layout !== "desktop") {
+      if (layout === "rail") onOpen?.();
+      else onClose?.();
       return;
     }
     const next = !collapsed;
@@ -331,7 +368,9 @@ export function Sidebar() {
     navRef,
     navListRef,
     registerTarget,
-    rect: indicatorRect,
+    bindPill,
+    bindMark,
+    presence: indicatorPresence,
     motionReady: indicatorMotionReady,
     indicatorMotion,
   } = useSidebarNavIndicator(activeNavKey, navLayoutKey, pathname);
@@ -520,23 +559,19 @@ export function Sidebar() {
     ? counts.inbox.unread + counts.archived.unread + counts.starred.unread + counts.trash.unread
     : 0;
 
+  // Solo escritorio anima el ancho; el riel y el cajón móviles tienen medidas fijas.
+  const asideLayoutClass =
+    layout === "desktop"
+      ? `relative h-screen shrink-0 will-change-[width] transition-[width] duration-[320ms] ease-plf-spring motion-reduce:transition-none ${
+          collapsed ? "w-[68px]" : "w-60"
+        }`
+      : layout === "rail"
+        ? "relative h-screen w-[68px] shrink-0"
+        : "h-full w-60";
+
   return (
-    <>
-    {/* Bajo lg la barra sale del flujo: este hueco reserva el riel para que abrirla no empuje el contenido. */}
-    <div aria-hidden className="w-[68px] shrink-0 lg:hidden print:hidden" />
-    <div
-      aria-hidden
-      onClick={() => setMobileOpen(false)}
-      className={`no-print fixed inset-0 z-[49] bg-black/30 transition-opacity duration-[320ms] ease-plf-spring motion-reduce:transition-none lg:hidden print:hidden ${
-        overlayOpen ? "opacity-100" : "pointer-events-none opacity-0"
-      }`}
-    />
     <aside
-      className={`no-print print:hidden flex shrink-0 flex-col border-r border-zinc-200/80 bg-white select-none will-change-[width]
-        max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-50 lg:relative lg:h-screen
-        transition-[width] duration-[320ms] ease-plf-spring motion-reduce:transition-none ${collapsed ? "w-[68px]" : "w-60"} ${
-          overlayOpen ? "max-lg:shadow-[12px_0_40px_-12px_rgba(24,24,27,0.35)]" : ""
-        }`}
+      className={`no-print print:hidden flex flex-col border-r border-zinc-200/80 bg-white select-none ${asideLayoutClass}`}
     >
       {/* 1. Cabecera superior: altura fija elegante (h-14) con cross-fade ágil */}
       <div
@@ -598,10 +633,12 @@ export function Sidebar() {
       </div>
 
       {/* 2. Árbol de Navegación Principal con transición suave y ágil */}
-      <nav ref={navRef} onClick={closeOnNavigate} className="no-scrollbar relative flex-1 overflow-y-auto overflow-x-hidden">
-        {indicatorRect && (
+      <nav ref={navRef} className="no-scrollbar relative flex-1 overflow-y-auto overflow-x-hidden">
+        {indicatorPresence && (
           <SidebarNavIndicator
-            rect={indicatorRect}
+            showMark={indicatorPresence.showMark}
+            bindPill={bindPill}
+            bindMark={bindMark}
             motionReady={indicatorMotionReady}
             indicatorMotion={indicatorMotion}
           />
@@ -906,7 +943,7 @@ export function Sidebar() {
             collapsed={collapsed}
             onToggle={() => {
               setMenuOpen(false);
-              setMobileOpen(false);
+              onClose?.();
               setNotificationsOpen((value) => !value);
             }}
           />
@@ -955,7 +992,6 @@ export function Sidebar() {
         }}
       />
     </aside>
-    </>
   );
 }
 
