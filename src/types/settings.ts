@@ -127,6 +127,10 @@ export interface Product {
   code: string;
   /** Descripción del producto. */
   name: string;
+  /** Código PFI, solo para el mercado internacional (docs/plan/07). La mayoría no lo tiene. */
+  codePfi: string | null;
+  /** Descripción en inglés, del maestro de productos terminados. */
+  nameEn: string | null;
   productLineId: number | null;
   /** Viene con el producto para pintar la columna sin pedirlo fila por fila. */
   productLineName: string | null;
@@ -137,9 +141,16 @@ export interface Product {
   isActive: boolean;
 }
 
+/**
+ * `codePfi` y `nameEn` son obligatorios en el tipo a propósito: el servidor
+ * vacía los que no lleguen, y quien reenvía un producto entero (activar,
+ * desactivar) no puede olvidarlos sin que el compilador lo diga.
+ */
 export interface SaveProductRequest {
   code: string;
   name: string;
+  codePfi: string | null;
+  nameEn: string | null;
   productLineId: number | null;
   plantId: number | null;
   isActive: boolean;
@@ -150,6 +161,7 @@ export interface ProductLookupItem {
   id: number;
   code: string;
   name: string;
+  codePfi: string | null;
 }
 
 export interface ProductImportRejection {

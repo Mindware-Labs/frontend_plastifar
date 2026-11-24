@@ -10,7 +10,7 @@ import {
 } from "react-hook-form";
 import { LookupField, SelectField, TextField } from "../../../components/ui/Field";
 import type { LookupOption } from "../../../components/ui/LookupSelect";
-import { resolveClientLabel, resolveProductLabel, searchClients, searchProducts } from "../../../lib/lookups";
+import { resolveClientLabel, resolveProductLabel, searchClients, searchProductsWithPfi } from "../../../lib/lookups";
 import type { DiscrepancyLine } from "../../../types/discrepancies";
 import {
   DISCREPANCY_TYPE_OPTIONS,
@@ -158,7 +158,7 @@ export function DiscrepancyLineCard(props: DiscrepancyLineCardProps) {
                   onBlur={productField.onBlur}
                   placeholder="Buscar producto…"
                   searchPlaceholder="Código o descripción…"
-                  search={searchProducts}
+                  search={searchProductsWithPfi}
                   recommendedOptions={props.recommendedProductOptions}
                   resolveSelectedLabel={resolveProductLabel}
                   error={lineErrors?.productId?.message}

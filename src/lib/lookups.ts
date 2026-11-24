@@ -125,6 +125,25 @@ export async function searchProducts(term: string): Promise<LookupResult> {
 }
 
 /**
+ * Igual que `searchProducts`, pero la pista muestra también el código PFI
+ * cuando el producto lo tiene («17248 · PFI 80001», docs/plan/07). Es para los
+ * selectores de los formularios. `searchProducts` no cambia: el selector de
+ * productos del ticket guarda su pista como código del producto.
+ */
+export async function searchProductsWithPfi(term: string): Promise<LookupResult> {
+  const items = await settingsApi.products.lookup(term || undefined);
+
+  return {
+    options: items.map((product) => ({
+      value: String(product.id),
+      label: product.name,
+      hint: product.codePfi ? `${product.code} · PFI ${product.codePfi}` : product.code,
+    })),
+    hasMore: items.length >= LOOKUP_PAGE_SIZE,
+  };
+}
+
+/**
  * Descripción de un producto por id, para pintar lo ya seleccionado. Va contra
  * el detalle y no contra la búsqueda: un producto que se desactivó después de
  * elegirlo ya no sale en el selector, pero el formulario tiene que seguir

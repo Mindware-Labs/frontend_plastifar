@@ -139,6 +139,9 @@ export function ProductsSection() {
           await settingsApi.products.update(current.id, {
             code: current.code,
             name: current.name,
+            // Sin estos dos el servidor los vaciaría al cambiar el estado.
+            codePfi: current.codePfi,
+            nameEn: current.nameEn,
             productLineId: current.productLineId,
             plantId: current.plantId,
             isActive: !current.isActive,
@@ -277,7 +280,7 @@ export function ProductsSection() {
             <SearchInput
               value={search}
               onChange={setSearch}
-              placeholder="Buscar por código o descripción…"
+              placeholder="Buscar por código, PFI o descripción…"
               className="w-full sm:w-[260px]"
             />
 
@@ -389,8 +392,23 @@ export function ProductsSection() {
                   <Row key={product.id} busy={busyId === product.id}>
                     <Td>
                       <span className="font-mono text-[12px] text-brand-gray">{product.code}</span>
+                      {product.codePfi && (
+                        <span
+                          className="mt-0.5 block font-mono text-[11px] text-faint"
+                          title="Código PFI · mercado internacional"
+                        >
+                          PFI {product.codePfi}
+                        </span>
+                      )}
                     </Td>
-                    <Td className="text-[12.5px] font-medium text-ink">{product.name}</Td>
+                    <Td className="text-[12.5px] font-medium text-ink">
+                      {product.name}
+                      {product.nameEn && (
+                        <span className="mt-0.5 block text-[11.5px] font-normal text-faint" lang="en">
+                          {product.nameEn}
+                        </span>
+                      )}
+                    </Td>
                     <Td className="text-[12.5px] text-subtle">
                       {product.productLineName ?? <span className="text-faint">Sin línea</span>}
                     </Td>
