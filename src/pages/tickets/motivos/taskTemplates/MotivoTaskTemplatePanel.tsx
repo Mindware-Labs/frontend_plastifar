@@ -87,7 +87,7 @@ export function MotivoTaskTemplatePanel({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 items-start gap-3 border-b border-line px-6 py-4">
+      <div className="flex shrink-0 items-start gap-3 border-b border-line px-6 py-4 max-sm:px-4 max-sm:py-3">
         <span
           aria-hidden
           className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-red/10 text-brand-red"
@@ -108,7 +108,7 @@ export function MotivoTaskTemplatePanel({
         </span>
       </div>
 
-      <ScrollFadeArea className="flex-1" contentClassName="space-y-3 px-6 py-5">
+      <ScrollFadeArea className="flex-1" contentClassName="space-y-3 px-6 py-5 max-sm:px-4 max-sm:py-4">
         {formError && <FormErrorNotice message={formError} />}
 
         <FormDivider title="Qué hay que hacer" />
@@ -215,7 +215,7 @@ export function MotivoTaskTemplatePanel({
         )}
       </ScrollFadeArea>
 
-      <div className="flex shrink-0 items-center justify-end gap-2 border-t border-line bg-white px-6 py-3.5">
+      <div className="flex shrink-0 items-center justify-end gap-2 border-t border-line bg-white px-6 py-3.5 max-sm:px-4 max-sm:py-3">
         <Button type="button" variant="secondary" size="sm" onClick={onClose}>
           Cerrar
         </Button>

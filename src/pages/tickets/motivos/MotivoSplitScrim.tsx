@@ -3,6 +3,8 @@ import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { createPortal } from "../../../lib/portal";
 import { useDialogBehavior } from "../../../hooks/useDialogBehavior";
 import { useDialogMotion } from "../../../hooks/useDialogMotion";
+import { useIsMobile } from "../../../hooks/useIsMobile";
+import { useVisibleViewport } from "../../../hooks/useVisibleViewport";
 import { prefersReducedMotion } from "../../../hooks/motion";
 import { ScrollFadeArea } from "../../../components/ui/ScrollFadeArea";
 
@@ -57,6 +59,11 @@ export function MotivoSplitScrim({
   const { isExiting, scrimRef, panelRef } = motion;
   const requestClose = externalRequestClose ?? motion.requestClose;
   const titleId = useId();
+
+  // Teléfono: el telón mide solo lo visible (sin teclado), así el diálogo se acomoda sobre el teclado.
+  const phone = useIsMobile(639);
+  const viewport = useVisibleViewport();
+  const showDescription = Boolean(description) && !(phone && viewport.keyboardOpen);
 
   useDialogBehavior(panelRef, requestClose);
 
@@ -117,7 +124,8 @@ export function MotivoSplitScrim({
     <div
       ref={scrimRef}
       inert={isExiting ? true : undefined}
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 py-8 backdrop-blur-[2px] ${
+      style={phone ? { top: viewport.top, height: viewport.height || undefined } : undefined}
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 py-8 backdrop-blur-[2px] max-sm:px-3 max-sm:py-3 ${
         isExiting ? "pointer-events-none" : ""
       }`}
       onMouseDown={(event) => {
@@ -130,11 +138,11 @@ export function MotivoSplitScrim({
         aria-modal="true"
         aria-labelledby={titleId}
         style={{ transitionDuration: `${open ? ENTER_MS : EXIT_MS}ms`, transitionTimingFunction: APPLE_EASING }}
-        className={`flex w-full flex-col overflow-hidden rounded-xl border border-zinc-200/90 bg-white shadow-[0_12px_36px_rgba(27,27,29,0.14)] max-h-[min(100%,44rem)] transition-[max-width] ${
+        className={`plf-touch-fields flex w-full flex-col overflow-hidden rounded-xl border border-zinc-200/90 bg-white shadow-[0_12px_36px_rgba(27,27,29,0.14)] max-h-[min(100%,44rem)] transition-[max-width] ${
           open ? "max-w-6xl" : "max-w-xl"
         } ${isExiting ? "pointer-events-none" : ""}`}
       >
-        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-line bg-zinc-50/80 px-6 py-4">
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-line bg-zinc-50/80 px-6 py-4 max-sm:px-4 max-sm:py-3">
           <div>
             {eyebrow && (
               <p className="font-heading text-[10px] font-bold uppercase tracking-[0.1em] text-faint">{eyebrow}</p>
@@ -142,7 +150,7 @@ export function MotivoSplitScrim({
             <h2 id={titleId} className="font-heading text-[16px] font-bold text-ink">
               {title}
             </h2>
-            {description && (
+            {showDescription && (
               <div
                 key={typeof description === "string" ? description : undefined}
                 className="animate-plf-header-fade mt-1 text-[12px] text-subtle"
@@ -161,15 +169,24 @@ export function MotivoSplitScrim({
           </button>
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col gap-6 relative overflow-y-auto px-6 py-5 lg:flex-row lg:overflow-hidden">
-          <ScrollFadeArea className="w-full lg:w-[33rem] lg:shrink-0" contentClassName="-mx-1 px-1" indicatorRight="-0.875rem">
+        {/* Bajo lg la plantilla ocupa el lugar del formulario (que sigue montado, solo oculto) en vez de apilarse debajo. */}
+        <div
+          className={`relative flex min-h-0 flex-1 flex-col gap-6 px-6 py-5 lg:flex-row ${
+            open ? "overflow-hidden max-lg:gap-0 max-lg:p-0" : "overflow-y-auto max-sm:px-4 max-sm:py-4 lg:overflow-hidden"
+          }`}
+        >
+          <ScrollFadeArea
+            className={`w-full lg:w-[33rem] lg:shrink-0 ${open ? "max-lg:hidden" : ""}`}
+            contentClassName="-mx-1 px-1"
+            indicatorRight="-0.875rem"
+          >
             {left}
           </ScrollFadeArea>
           {showRight && (
             <div
               ref={rightRef}
-              className={`flex min-h-0 flex-col border-line bg-zinc-50/60 lg:-my-5 lg:-mr-6 lg:min-w-[22rem] lg:border-l ${
-                open ? "lg:flex-1" : "lg:absolute lg:inset-y-0 lg:right-0 lg:w-[33rem]"
+              className={`flex min-h-0 flex-col border-line bg-white lg:-my-5 lg:-mr-6 lg:min-w-[22rem] lg:border-l lg:bg-zinc-50/60 ${
+                open ? "flex-1" : "max-lg:absolute max-lg:inset-0 max-lg:z-10 lg:absolute lg:inset-y-0 lg:right-0 lg:w-[33rem]"
               }`}
             >
               {right ?? lastRight.current}
@@ -187,7 +204,7 @@ export function MotivoSplitScrim({
             }`}
           >
             <div className="min-h-0 overflow-hidden">
-              <div className="flex items-center justify-end gap-2 border-t border-line bg-zinc-50/50 px-6 py-3.5">
+              <div className="flex items-center justify-end gap-2 border-t border-line bg-zinc-50/50 px-6 py-3.5 max-sm:px-4 max-sm:py-3">
                 {footer}
               </div>
             </div>

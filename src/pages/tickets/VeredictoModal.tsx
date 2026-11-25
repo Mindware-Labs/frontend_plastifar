@@ -128,6 +128,7 @@ export function VeredictoModal({ verdict, onClose, onSaved }: VeredictoModalProp
   return (
     <Modal
       maxWidth="max-w-xl"
+      touchFields
       eyebrow={isEdit ? `Tickets · Veredicto #${verdict.id}` : "Tickets · Veredictos"}
       title={isEdit ? `Editar ${verdict.name}` : "Nuevo veredicto"}
       description={
@@ -215,7 +216,7 @@ export function VeredictoModal({ verdict, onClose, onSaved }: VeredictoModalProp
                       role="radio"
                       aria-checked={field.value === true}
                       onClick={() => field.onChange(true)}
-                      className={`inline-flex h-7 items-center justify-center gap-1.5 rounded-md px-2 text-[12px] transition-all cursor-pointer select-none ${
+                      className={`inline-flex h-7 max-sm:h-9 items-center justify-center gap-1.5 rounded-md px-2 text-[12px] transition-all cursor-pointer select-none ${
                         field.value === true
                           ? "border border-zinc-200 bg-white font-semibold text-zinc-900 shadow-2xs"
                           : "border border-transparent font-medium text-zinc-600 hover:text-zinc-900 hover:bg-white/50"
@@ -233,7 +234,7 @@ export function VeredictoModal({ verdict, onClose, onSaved }: VeredictoModalProp
                       role="radio"
                       aria-checked={field.value === false}
                       onClick={() => field.onChange(false)}
-                      className={`inline-flex h-7 items-center justify-center gap-1.5 rounded-md px-2 text-[12px] transition-all cursor-pointer select-none ${
+                      className={`inline-flex h-7 max-sm:h-9 items-center justify-center gap-1.5 rounded-md px-2 text-[12px] transition-all cursor-pointer select-none ${
                         field.value === false
                           ? "border border-zinc-200 bg-white font-semibold text-zinc-900 shadow-2xs"
                           : "border border-transparent font-medium text-zinc-600 hover:text-zinc-900 hover:bg-white/50"

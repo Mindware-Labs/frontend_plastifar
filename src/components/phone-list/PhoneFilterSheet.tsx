@@ -51,9 +51,10 @@ export function PhoneFilterSheet({ eyebrow, doneLabel, canClear, onClear, onClos
 const DEFAULT_PAGE_SIZES = [10, 25, 50];
 
 interface SheetSortFieldsProps {
-  sortValue: string;
-  sortOptions: FilterOption[];
-  onSortChange: (value: string) => void;
+  /** Sin orden (sortOptions ausente) solo se muestra el tamaño de página. */
+  sortValue?: string;
+  sortOptions?: FilterOption[];
+  onSortChange?: (value: string) => void;
   pageSize: number;
   onPageSizeChange: (size: number) => void;
   /** Lo que se cuenta por página, en plural: «tareas», «reclamaciones»… */
@@ -75,33 +76,44 @@ export function SheetSortFields({
     (size) => ({ value: String(size), label: `${size} ${noun}` }),
   );
 
+  const sorted = sortOptions !== undefined && sortValue !== undefined && onSortChange !== undefined;
+
+  const pageSizeField = (
+    <SheetField label={`${noun.charAt(0).toUpperCase()}${noun.slice(1)} por página`}>
+      <FilterDropdown
+        block
+        title={`${noun} por página`}
+        aria-label={`${noun} por página`}
+        value={String(pageSize)}
+        onChange={(next) => onPageSizeChange(Number(next))}
+        defaultIcon={<LayoutGrid className="h-4 w-4 text-zinc-500" />}
+        options={sizeOptions}
+      />
+    </SheetField>
+  );
+
   return (
     <>
-      <div className="border-t border-line pt-4">
-        <SheetField label="Ordenar por">
-          <FilterDropdown
-            block
-            title="Ordenar"
-            aria-label="Ordenar"
-            value={sortValue}
-            onChange={onSortChange}
-            defaultIcon={<SlidersHorizontal className="h-4 w-4 text-zinc-500" />}
-            options={sortOptions}
-          />
-        </SheetField>
-      </div>
-
-      <SheetField label={`${noun.charAt(0).toUpperCase()}${noun.slice(1)} por página`}>
-        <FilterDropdown
-          block
-          title={`${noun} por página`}
-          aria-label={`${noun} por página`}
-          value={String(pageSize)}
-          onChange={(next) => onPageSizeChange(Number(next))}
-          defaultIcon={<LayoutGrid className="h-4 w-4 text-zinc-500" />}
-          options={sizeOptions}
-        />
-      </SheetField>
+      {sorted ? (
+        <>
+          <div className="border-t border-line pt-4">
+            <SheetField label="Ordenar por">
+              <FilterDropdown
+                block
+                title="Ordenar"
+                aria-label="Ordenar"
+                value={sortValue}
+                onChange={onSortChange}
+                defaultIcon={<SlidersHorizontal className="h-4 w-4 text-zinc-500" />}
+                options={sortOptions}
+              />
+            </SheetField>
+          </div>
+          {pageSizeField}
+        </>
+      ) : (
+        <div className="border-t border-line pt-4">{pageSizeField}</div>
+      )}
     </>
   );
 }

@@ -36,6 +36,13 @@ export function useMotivoCatalog() {
   const rows = useMemo(() => (isStale ? [] : (data?.items ?? [])), [data?.items, isStale]);
   const pageIds = useMemo(() => rows.map((row) => row.id), [rows]);
 
+  /** Criterios del panel de teléfono: la búsqueda tiene su barra y el estado sus etiquetas. */
+  const sheetActiveCount = (departmentId !== "todos" ? 1 : 0) + (priority !== "todas" ? 1 : 0);
+  const clearSheetFilters = () => {
+    setDepartmentId("todos");
+    setPriority("todas");
+  };
+
   /** Limpia la barra; el estado elegido en la cabecera se conserva. */
   const clearToolbarFilters = () => {
     setSearch("");
@@ -64,6 +71,8 @@ export function useMotivoCatalog() {
       setPage(1);
     },
     clearToolbarFilters,
+    sheetActiveCount,
+    clearSheetFilters,
     clearAllFilters: () => {
       setSearch("");
       setStatus("todos");

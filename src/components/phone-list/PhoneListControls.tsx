@@ -11,9 +11,9 @@ interface PhoneListControlsProps {
   onSearch: (value: string) => void;
   placeholder: string;
   /** Filtros y orden activos: el contador del botón. */
-  activeFilters: number;
-  /** El panel de filtros; recibe cómo cerrarse. */
-  renderFilters: (close: () => void) => ReactNode;
+  activeFilters?: number;
+  /** El panel de filtros; recibe cómo cerrarse. Sin él no hay botón de filtros. */
+  renderFilters?: (close: () => void) => ReactNode;
   selection: {
     count: number;
     pageState: boolean | "mixed";
@@ -31,7 +31,7 @@ export function PhoneListControls({
   search,
   onSearch,
   placeholder,
-  activeFilters,
+  activeFilters = 0,
   renderFilters,
   selection,
   trailing,
@@ -67,24 +67,26 @@ export function PhoneListControls({
               inputClassName="max-sm:h-10 max-sm:text-base"
             />
 
-            <button
-              type="button"
-              onClick={() => setFiltersOpen(true)}
-              aria-label={activeFilters > 0 ? `Filtros y orden (${activeFilters} activos)` : "Filtros y orden"}
-              title="Filtros y orden"
-              className={`relative inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border bg-white shadow-2xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand-red/25 active:scale-[0.97] ${
-                activeFilters > 0
-                  ? "border-brand-red/40 text-brand-red"
-                  : "border-zinc-200 text-zinc-600 hover:border-zinc-300 hover:text-zinc-900"
-              }`}
-            >
-              <SlidersHorizontal className="size-4" />
-              {activeFilters > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brand-red px-1 font-heading text-[10.5px] font-bold leading-none tabular-nums text-white shadow-[0_1px_4px_rgba(228,0,43,0.35)]">
-                  {activeFilters}
-                </span>
-              )}
-            </button>
+            {renderFilters && (
+              <button
+                type="button"
+                onClick={() => setFiltersOpen(true)}
+                aria-label={activeFilters > 0 ? `Filtros y orden (${activeFilters} activos)` : "Filtros y orden"}
+                title="Filtros y orden"
+                className={`relative inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border bg-white shadow-2xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand-red/25 active:scale-[0.97] ${
+                  activeFilters > 0
+                    ? "border-brand-red/40 text-brand-red"
+                    : "border-zinc-200 text-zinc-600 hover:border-zinc-300 hover:text-zinc-900"
+                }`}
+              >
+                <SlidersHorizontal className="size-4" />
+                {activeFilters > 0 && (
+                  <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brand-red px-1 font-heading text-[10.5px] font-bold leading-none tabular-nums text-white shadow-[0_1px_4px_rgba(228,0,43,0.35)]">
+                    {activeFilters}
+                  </span>
+                )}
+              </button>
+            )}
 
             {trailing}
           </div>
@@ -106,7 +108,7 @@ export function PhoneListControls({
         )}
       </div>
 
-      {filtersOpen && renderFilters(() => setFiltersOpen(false))}
+      {filtersOpen && renderFilters?.(() => setFiltersOpen(false))}
     </div>
   );
 }

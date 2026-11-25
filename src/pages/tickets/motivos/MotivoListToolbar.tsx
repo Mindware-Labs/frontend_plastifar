@@ -1,18 +1,11 @@
-import { AlertOctagon, AlertTriangle, Building2, CheckCircle2, Clock, Flag } from "lucide-react";
+import { Building2, Flag } from "lucide-react";
 import { ClearFiltersButton } from "../../../components/ui/FilterDropdown";
 import { SearchInput } from "../../../components/ui/SearchInput";
 import { buildDepartmentFilterOptions } from "../../../lib/departmentFilterOptions";
-import { TicketFilterDropdown, type TicketFilterOption } from "../TicketFilterDropdown";
+import { TicketFilterDropdown } from "../TicketFilterDropdown";
+import { PRIORITY_FILTER_OPTIONS } from "./motivoFilterOptions";
 import { hasToolbarFilters } from "./motivoListModel";
 import type { MotivoCatalog } from "./useMotivoCatalog";
-
-const PRIORITY_FILTER_OPTIONS: TicketFilterOption[] = [
-  { value: "todas", label: "Todas las prioridades", icon: <Flag className="h-4 w-4 text-zinc-500" /> },
-  { value: "Emergencia", label: "Emergencia", icon: <AlertOctagon className="h-4 w-4 text-brand-red" /> },
-  { value: "Alta", label: "Alta", icon: <AlertTriangle className="h-4 w-4 text-amber-500" /> },
-  { value: "Normal", label: "Normal", icon: <CheckCircle2 className="h-4 w-4 text-zinc-500" /> },
-  { value: "Baja", label: "Baja", icon: <Clock className="h-4 w-4 text-zinc-400" /> },
-];
 
 /** Búsqueda, departamento, prioridad y limpiar. */
 export function MotivoListToolbar({ catalog }: { catalog: MotivoCatalog }) {

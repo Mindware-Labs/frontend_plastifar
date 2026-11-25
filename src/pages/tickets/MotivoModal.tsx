@@ -308,7 +308,7 @@ export function MotivoModal({ topic, departments, onClose, onSaved }: MotivoModa
                     role="radio"
                     aria-checked={isSelected}
                     onClick={() => field.onChange(item.value)}
-                    className={`inline-flex h-7 items-center justify-center gap-1.5 rounded-md px-2 text-[12px] transition-all cursor-pointer select-none ${
+                    className={`inline-flex h-7 max-sm:h-9 items-center justify-center gap-1.5 rounded-md px-2 text-[12px] transition-all cursor-pointer select-none ${
                       isSelected
                         ? "border border-zinc-200 bg-white font-semibold text-zinc-900 shadow-2xs"
                         : "border border-transparent font-medium text-zinc-600 hover:text-zinc-900 hover:bg-white/50"
@@ -346,14 +346,14 @@ export function MotivoModal({ topic, departments, onClose, onSaved }: MotivoModa
                 <span className="flex shrink-0 gap-1">
                   <button
                     type="button"
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100"
+                    className="inline-flex h-7 w-7 max-sm:h-9 max-sm:w-9 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100"
                     onClick={() => setTemplateEditor({ type: "pending", clientKey: item.clientKey })}
                   >
                     <Pencil className="h-3.5 w-3.5" />
                   </button>
                   <button
                     type="button"
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-md text-zinc-500 hover:bg-red-50 hover:text-brand-red"
+                    className="inline-flex h-7 w-7 max-sm:h-9 max-sm:w-9 items-center justify-center rounded-md text-zinc-500 hover:bg-red-50 hover:text-brand-red"
                     onClick={() =>
                       setPendingTemplates((prev) => prev.filter((p) => p.clientKey !== item.clientKey))
                     }
@@ -372,7 +372,7 @@ export function MotivoModal({ topic, departments, onClose, onSaved }: MotivoModa
                 <span className="flex shrink-0 gap-1">
                   <button
                     type="button"
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100"
+                    className="inline-flex h-7 w-7 max-sm:h-9 max-sm:w-9 items-center justify-center rounded-md text-zinc-500 hover:bg-zinc-100"
                     aria-label={`Editar ${item.title}`}
                     onClick={() => setTemplateEditor({ type: "server", template: item })}
                   >
@@ -380,7 +380,7 @@ export function MotivoModal({ topic, departments, onClose, onSaved }: MotivoModa
                   </button>
                   <button
                     type="button"
-                    className="inline-flex h-7 w-7 items-center justify-center rounded-md text-zinc-500 hover:bg-red-50 hover:text-brand-red"
+                    className="inline-flex h-7 w-7 max-sm:h-9 max-sm:w-9 items-center justify-center rounded-md text-zinc-500 hover:bg-red-50 hover:text-brand-red"
                     aria-label={`Eliminar ${item.title}`}
                     onClick={() => void taskTemplates.remove(item.id)}
                   >
@@ -444,7 +444,7 @@ export function MotivoModal({ topic, departments, onClose, onSaved }: MotivoModa
                     role="radio"
                     aria-checked={field.value === true}
                     onClick={() => field.onChange(true)}
-                    className={`inline-flex h-7 items-center justify-center gap-1.5 rounded-md px-2 text-[12px] ${
+                    className={`inline-flex h-7 max-sm:h-9 items-center justify-center gap-1.5 rounded-md px-2 text-[12px] ${
                       field.value === true
                         ? "border border-zinc-200 bg-white font-semibold text-zinc-900 shadow-2xs"
                         : "border border-transparent font-medium text-zinc-600"
@@ -458,7 +458,7 @@ export function MotivoModal({ topic, departments, onClose, onSaved }: MotivoModa
                     role="radio"
                     aria-checked={field.value === false}
                     onClick={() => field.onChange(false)}
-                    className={`inline-flex h-7 items-center justify-center gap-1.5 rounded-md px-2 text-[12px] ${
+                    className={`inline-flex h-7 max-sm:h-9 items-center justify-center gap-1.5 rounded-md px-2 text-[12px] ${
                       field.value === false
                         ? "border border-zinc-200 bg-white font-semibold text-zinc-900 shadow-2xs"
                         : "border border-transparent font-medium text-zinc-600"
