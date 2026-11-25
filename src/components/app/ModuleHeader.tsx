@@ -65,6 +65,8 @@ interface ModuleHeaderProps {
   stackBelowLg?: boolean;
   /** Con `stackBelowLg`, las pestañas ocupan todo el ancho de su fila en vez de desplazarse (pocas pestañas). */
   fillTabsBelowLg?: boolean;
+  /** Clases extra del riel de pestañas, p. ej. un alto mayor para etiquetas de dos líneas. */
+  tabsClassName?: string;
 }
 
 export function ModuleHeader({
@@ -77,6 +79,7 @@ export function ModuleHeader({
   action,
   stackBelowLg = false,
   fillTabsBelowLg = false,
+  tabsClassName,
 }: ModuleHeaderProps) {
   const hasHeading = title !== undefined || summary !== undefined || backTo !== undefined;
   const location = useLocation();
@@ -133,6 +136,7 @@ export function ModuleHeader({
       activeKey={activeSectionKey}
       ariaLabel="Secciones de la ficha"
       fullWidth={stackBelowLg && fillTabsBelowLg && narrow}
+      className={tabsClassName}
     />
   );
 

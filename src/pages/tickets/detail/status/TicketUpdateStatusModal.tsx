@@ -31,6 +31,7 @@ export function TicketUpdateStatusModal({
 
   return (
     <Modal
+      touchFields
       settle={flow.settle}
       eyebrow={copy.eyebrowStep ? `${ticket.number} · ${copy.eyebrowStep}` : undefined}
       title={copy.title}

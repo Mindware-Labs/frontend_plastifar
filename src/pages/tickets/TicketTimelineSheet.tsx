@@ -70,7 +70,7 @@ export function TicketTimelineSheet({ ticket, timeline, onOpenAttachment, onClos
         )
       }
     >
-      <div className="shrink-0 border-b border-line bg-zinc-50/50 px-6 py-2.5">
+      <div className="shrink-0 border-b border-line bg-zinc-50/50 px-4 py-2.5 sm:px-6">
         <SegmentedFilter
           fullWidth
           aria-label="Filtro del historial"
@@ -89,7 +89,7 @@ export function TicketTimelineSheet({ ticket, timeline, onOpenAttachment, onClos
         onToggle={() => setSortOrder((prev) => (prev === "asc" ? "desc" : "asc"))}
       />
 
-      <ScrollFadeArea className="flex-1" contentClassName="px-6 py-5">
+      <ScrollFadeArea className="flex-1" contentClassName="px-4 py-5 sm:px-6">
         <div key={`${filter}-${sortOrder}`} className="animate-plf-apple-tab">
           {filtered.length === 0 ? (
             <div className="flex flex-col items-center gap-3 py-12 text-center">

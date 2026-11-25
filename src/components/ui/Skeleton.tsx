@@ -297,7 +297,7 @@ export function TicketDetailSkeleton() {
 
         {/* Bajo lg las pestañas van en su propia fila, como en ModuleHeader con stackBelowLg */}
         <div className="basis-full lg:hidden">
-          <Skeleton className="h-8 w-[26rem] max-w-full rounded-lg" delay={140} />
+          <Skeleton className="h-11 w-full rounded-lg sm:h-8 sm:w-[26rem] sm:max-w-full" delay={140} />
         </div>
       </div>
 

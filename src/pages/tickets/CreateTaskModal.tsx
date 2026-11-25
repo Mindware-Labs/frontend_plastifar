@@ -70,6 +70,7 @@ function CreateTaskDialog({
 
   return (
     <Modal
+      touchFields
       settle={form.settle}
       onClose={() => {
         if (!form.saving) onClose();

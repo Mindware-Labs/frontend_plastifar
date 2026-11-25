@@ -20,7 +20,7 @@ export function TicketOriginMessageCard({ message, alignToId, onExpand, onOpenAt
     <DetailCard
       icon={FileText}
       title="Descripción Inicial del Caso"
-      aside={<span className="text-[11px] text-zinc-400 font-mono tabular-nums">{formatDateTime(message.createdAt)}</span>}
+      aside={<span className="text-[11px] text-zinc-400 font-mono tabular-nums max-sm:hidden">{formatDateTime(message.createdAt)}</span>}
     >
       <AlignedClampBody alignToId={alignToId} onExpand={onExpand}>
         <div className="space-y-3">

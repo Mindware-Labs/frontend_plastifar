@@ -166,7 +166,7 @@ export function TicketDetailPage() {
               ticket={ticket}
               hidden={composerMounted}
               reveal={reply.conversationReveal}
-              badges={<TicketHeaderBadges ticket={ticket} flags={flags} readOnly={permissions.readOnly} />}
+              badges={<TicketHeaderBadges ticket={ticket} flags={flags} readOnly={permissions.readOnly} channel={ticket.channel} />}
             />
 
             <div

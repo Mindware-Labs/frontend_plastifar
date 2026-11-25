@@ -153,6 +153,7 @@ export function CompleteTaskModal({
 
   return (
     <Modal
+      touchFields
       settle={settle}
       onClose={() => {
         if (!saving) onClose();

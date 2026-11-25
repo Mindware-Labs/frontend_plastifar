@@ -90,6 +90,7 @@ export function TicketAssignModal({
 
   return (
     <Modal
+      touchFields
       settle={settle}
       eyebrow={ticket.number}
       title="Asignar ticket"

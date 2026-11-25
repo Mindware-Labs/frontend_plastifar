@@ -120,12 +120,13 @@ export function TicketReplyComposer({ ticket, reply, panelRef }: TicketReplyComp
               <CannedPicker onPick={reply.insertCanned} variableContext={reply.cannedVariableContext} />
               <span className="hidden text-[11px] text-faint sm:inline">{SEND_SHORTCUT} para enviar</span>
 
-              <div className="ml-auto flex shrink-0 items-center gap-2">
-                <Button type="button" variant="secondary" disabled={reply.sending} onClick={reply.close}>
+              <div className="ml-auto flex shrink-0 items-center gap-2 max-sm:w-full">
+                <Button type="button" variant="secondary" disabled={reply.sending} onClick={reply.close} className="max-sm:flex-1">
                   Cancelar
                 </Button>
                 <Button
                   type="button"
+                  className="max-sm:flex-1"
                   isLoading={reply.sending}
                   disabled={(!reply.ready && !reply.sendError) || reply.celebrating}
                   tone={reply.sendError ? "ink" : "primary"}

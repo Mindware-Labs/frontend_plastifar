@@ -42,6 +42,8 @@ export interface ModalProps {
   panelClassName?: string;
   bodyClassName?: string;
   footerClassName?: string;
+  /** Campos de 16 px en teléfonos, para que iOS no haga zoom al enfocarlos (formularios). */
+  touchFields?: boolean;
 }
 
 /** Diálogo modal accesible con animación fluida y soporte para reducción de movimiento. */
@@ -63,6 +65,7 @@ export function Modal({
   panelClassName,
   bodyClassName,
   footerClassName,
+  touchFields = false,
 }: ModalProps) {
   const motion = useDialogMotion(onClose, { exiting: externalIsExiting });
   const { isExiting, scrimRef, panelRef } = motion;
@@ -99,7 +102,7 @@ export function Modal({
           isExiting ? "pointer-events-none" : ""
         } ${
           settle ? "animate-plf-settle" : ""
-        } flex max-h-full w-full ${resolvedMaxWidth} flex-col overflow-hidden rounded-xl border border-zinc-200/90 bg-white shadow-[0_12px_36px_rgba(27,27,29,0.14)] transition-[max-width] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${panelClassName ?? ""}`}
+        } flex max-h-full w-full ${resolvedMaxWidth} flex-col overflow-hidden rounded-xl border border-zinc-200/90 bg-white shadow-[0_12px_36px_rgba(27,27,29,0.14)] transition-[max-width] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${touchFields ? "plf-touch-fields" : ""} ${panelClassName ?? ""}`}
       >
         {(typeof header === "function" ? header({ requestClose }) : header) ?? (
           <div className={dialogHeaderShellMutedClass}>

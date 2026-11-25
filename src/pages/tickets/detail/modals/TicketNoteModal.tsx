@@ -81,6 +81,7 @@ export function TicketNoteModal({ open, ticketId, ticketNumber, onClose, refresh
 
   return (
     <Modal
+      touchFields
       maxWidth="max-w-xl"
       settle={settle}
       eyebrow={ticketNumber}

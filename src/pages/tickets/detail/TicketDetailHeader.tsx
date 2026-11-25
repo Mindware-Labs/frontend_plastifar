@@ -1,7 +1,8 @@
-import { Eye, History, Lock, RotateCcw, Workflow } from "lucide-react";
+import { Eye, FileText, History, LayoutGrid, ListChecks, Lock, MessageSquare, RotateCcw, Workflow, type LucideIcon } from "lucide-react";
 import { ModuleHeader, type ModuleHeaderSection } from "../../../components/app/ModuleHeader";
 import { Badge } from "../../../components/ui/Badge";
 import { Button } from "../../../components/ui/Button";
+import { useIsMobile } from "../../../hooks/useIsMobile";
 import type { TicketDetailResponse } from "../../../types/api";
 import { PriorityCell, StatusCell } from "../ticketCells";
 import type { TicketDetailTab } from "../TicketTimelineSheet";
@@ -26,10 +27,12 @@ interface TicketHeaderBadgesProps {
   flags: TicketStatusFlags;
   readOnly: boolean;
   className?: string;
+  /** Canal de origen como una insignia más; en teléfono sustituye a su lugar en la línea del asunto. */
+  channel?: string;
 }
 
 /** Estado, prioridad y solo lectura; en teléfonos bajan junto al asunto porque no caben en la cabecera. */
-export function TicketHeaderBadges({ ticket, flags, readOnly, className = "" }: TicketHeaderBadgesProps) {
+export function TicketHeaderBadges({ ticket, flags, readOnly, className = "", channel }: TicketHeaderBadgesProps) {
   return (
     <div className={`flex flex-wrap items-center gap-1.5 ${className}`}>
       <StatusCell status={ticket.status} />
@@ -44,12 +47,36 @@ export function TicketHeaderBadges({ ticket, flags, readOnly, className = "" }: 
           Solo lectura
         </Badge>
       )}
+      {channel && (
+        <span className="inline-flex h-5 items-center rounded-md border border-zinc-200/80 bg-zinc-50 px-1.5 font-heading text-[9.5px] font-bold uppercase tracking-[0.08em] text-zinc-500">
+          {channel}
+        </span>
+      )}
     </div>
+  );
+}
+
+/** Pestaña de teléfono: icono con su contador y la etiqueta debajo, para que las cinco quepan a la vista. */
+function PhoneTabLabel({ icon: Icon, label, count, dot }: { icon: LucideIcon; label: string; count?: number; dot?: boolean }) {
+  return (
+    <span className="-mx-1.5 flex flex-col items-center gap-[3px] leading-none">
+      <span className="relative flex">
+        <Icon aria-hidden className="size-[17px]" strokeWidth={2} />
+        {count != null && count > 0 && (
+          <span className="absolute -right-3.5 -top-2 flex h-[15px] min-w-[15px] items-center justify-center rounded-full bg-zinc-200/90 px-1 font-heading text-[9px] font-bold tabular-nums leading-none text-zinc-700">
+            {count > 99 ? "99+" : count}
+          </span>
+        )}
+        {dot && <span aria-hidden className="absolute -right-2 -top-1 size-2 rounded-full bg-brand-red ring-1 ring-white" />}
+      </span>
+      <span className="text-[10.5px]">{label}</span>
+    </span>
   );
 }
 
 export function TicketDetailHeader(props: TicketDetailHeaderProps) {
   const { ticket, flags, readOnly, counts } = props;
+  const phone = useIsMobile(639);
   const updateLabel = flags.isSolucionado ? "Reabrir ticket" : "Actualizar ticket";
 
   return (
@@ -58,8 +85,10 @@ export function TicketDetailHeader(props: TicketDetailHeaderProps) {
       backLabel="Volver al listado de tickets"
       title={ticket.number}
       badge={<TicketHeaderBadges ticket={ticket} flags={flags} readOnly={readOnly} className="max-sm:hidden" />}
-      sections={buildSections(props)}
+      sections={phone ? buildPhoneSections(props) : buildSections(props)}
       stackBelowLg
+      fillTabsBelowLg={phone}
+      tabsClassName={phone ? "!h-11" : undefined}
       action={
         <div className="flex items-center gap-2">
           <Button
@@ -109,6 +138,35 @@ export function TicketDetailHeader(props: TicketDetailHeaderProps) {
       }
     />
   );
+}
+
+/** Las mismas pestañas con etiquetas cortas para teléfono; el contador de ceros se omite. */
+function buildPhoneSections({ activeTab, counts, forms, onSelectTab }: TicketDetailHeaderProps): ModuleHeaderSection[] {
+  const sections: ModuleHeaderSection[] = [
+    { label: <PhoneTabLabel icon={LayoutGrid} label="Datos" />, active: activeTab === "datos", onClick: () => onSelectTab("datos") },
+    {
+      label: <PhoneTabLabel icon={MessageSquare} label="Mensajes" count={counts.conversation} />,
+      active: activeTab === "conversacion",
+      onClick: () => onSelectTab("conversacion"),
+    },
+    {
+      label: <PhoneTabLabel icon={ListChecks} label="Tareas" count={counts.tasks} />,
+      active: activeTab === "tareas",
+      onClick: () => onSelectTab("tareas"),
+    },
+    {
+      label: <PhoneTabLabel icon={Lock} label="Notas" count={counts.notes} />,
+      active: activeTab === "notas",
+      onClick: () => onSelectTab("notas"),
+    },
+  ];
+  if (!forms.visible) return sections;
+  sections.push({
+    label: <PhoneTabLabel icon={FileText} label="Formularios" dot={Boolean(forms.hasForms)} />,
+    active: activeTab === "formularios" || activeTab === "reclamacion",
+    onClick: () => onSelectTab("formularios"),
+  });
+  return sections;
 }
 
 function buildSections({ activeTab, counts, forms, onSelectTab }: TicketDetailHeaderProps): ModuleHeaderSection[] {

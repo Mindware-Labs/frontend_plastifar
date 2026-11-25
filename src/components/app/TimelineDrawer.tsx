@@ -87,14 +87,14 @@ export function TimelineDrawer({
 
         {children}
 
-        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-line bg-white px-6 py-3">
-          <span className="inline-flex items-center gap-1.5 text-[11.5px] text-zinc-400">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-line bg-white px-4 py-3 sm:px-6">
+          <span className="inline-flex items-center gap-1.5 text-[11.5px] text-zinc-400 max-sm:hidden">
             <kbd className="rounded-md border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 font-mono text-[10px] font-medium text-zinc-600">
               Esc
             </kbd>
             <span>para cerrar</span>
           </span>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 max-sm:w-full max-sm:justify-end">
             {renderFooterActions?.(requestClose)}
             <Button type="button" size="sm" onClick={requestClose}>
               Cerrar

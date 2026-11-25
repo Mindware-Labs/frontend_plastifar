@@ -130,6 +130,7 @@ export function TicketEditModal({
 
   return (
     <Modal
+      touchFields
       settle={settle}
       eyebrow={ticket.number}
       title="Editar clasificación y detalles"
