@@ -23,6 +23,7 @@ import {
 import { EmailDetailToolbar, type EmailDetailToolbarProps } from "./detail/EmailDetailToolbar";
 import { EmailHeader } from "./detail/EmailHeader";
 import { EmailReplyComposer } from "./detail/EmailReplyComposer";
+import { PhoneConversationActions } from "./detail/PhoneConversationActions";
 import { PhoneConversationStrip, PhoneEmailTopBar } from "./detail/PhoneEmailTopBar";
 import { ComposerOpeners, ThreadHistory } from "./detail/ThreadHistory";
 import { ThreadMessageView } from "./detail/ThreadMessageView";
@@ -286,7 +287,7 @@ export function EmailDetailPane({ emailId, starred: starredProp, onTicketCreated
     </>
   );
 
-  // Teléfono: una sola columna que se desplaza, con la barra arriba y Responder/Reenviar siempre a la vista abajo.
+  // Teléfono: una sola columna que se desplaza, con la barra arriba y Responder, Reenviar y Nota siempre a la vista abajo.
   if (phone) {
     return (
       <div className="relative flex h-full w-full flex-1 min-h-0 flex-col overflow-hidden bg-white">
@@ -300,14 +301,21 @@ export function EmailDetailPane({ emailId, starred: starredProp, onTicketCreated
           <PhoneConversationStrip {...toolbarProps} />
           <EmailBody email={email} frameInert={exportOpen} fit />
           {attachmentList}
-          {notePanel}
           <Separator className="bg-zinc-100" />
           <div className="px-4 py-2">{history}</div>
         </div>
 
-        {openers && (
+        {(canMailSend || canMailManage) && (
           <div className="shrink-0 border-t border-line bg-white px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))]">
-            {openers}
+            <PhoneConversationActions
+              emailId={email.id}
+              canNote={canMailManage}
+              canReply={canMailSend}
+              outbound={email.direction === "Outbound"}
+              senderLabel={displayName}
+              onOpenComposer={composer.open}
+              onNoteAdded={handleNoteAdded}
+            />
           </div>
         )}
 
