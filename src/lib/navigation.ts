@@ -22,6 +22,7 @@ import {
   Layers,
   LayoutDashboard,
   ListTodo,
+  Mail,
   MessageSquareText,
   Package,
   PackageMinus,
@@ -166,6 +167,7 @@ export const SIDEBAR_NAV: NavGroup[] = [
     section: "Otros",
     children: [
       { label: "SLA", to: "/configuracion/sla", icon: Timer },
+      { label: "Buzones", to: "/configuracion/buzones", icon: Mail },
       { label: "Líneas de productos", to: "/configuracion/lineas", icon: Layers },
       { label: "Productos", to: "/configuracion/productos", icon: Package },
       { label: "Plantas", to: "/configuracion/plantas", icon: Factory },
