@@ -28,6 +28,7 @@ export function WithdrawalsPage() {
 
   const { selectedIds, pageState, togglePage, toggleSelect, clearSelection } = useTablePageSelection(
     directory.pageIds,
+    JSON.stringify({ ...directory.filters, pageSize: null, sort: null }),
   );
   const { cache, selectedItems } = useSelectedRows(rows, selectedIds);
   const bulk = useBulkExportActions(

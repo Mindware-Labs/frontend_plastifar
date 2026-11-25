@@ -2,12 +2,7 @@
 // negocio (condiciones de cierre, separacion entre quien pide y quien aprueba
 // un credito) las resuelve el servidor; este archivo ya no las duplica.
 import type { ActionPlanItem, CorrectiveActionSheet, HcaStatus } from "../types/quality";
-
-/**
- * República Dominicana es UTC−4 todo el año: no hay horario de verano desde
- * 2000. Espejo de `QualityRules.DominicanOffset` en el servidor.
- */
-const DOMINICAN_OFFSET_MS = -4 * 60 * 60 * 1000;
+import { operationToday } from "./operationDay";
 
 /**
  * Hoy según la operación, no según el reloj de quien mira.
@@ -18,13 +13,14 @@ const DOMINICAN_OFFSET_MS = -4 * 60 * 60 * 1000;
  * horas, y entre las 20:00 y la medianoche de aquí el servidor ya contaba una
  * HCA como vencida mientras la pantalla seguía diciendo «Vence hoy». Contra la
  * hora del navegador el desfase es el que tenga esa máquina, que puede ser
- * cualquiera. Por eso las dos partes anclan el día a la zona de la operación.
+ * cualquiera. Por eso las dos partes anclan el día a la zona de la región que
+ * se está viendo: RD (UTC−4) o Guatemala (UTC−6).
  *
- * Espejo exacto de `QualityRules.DominicanToday()` en el backend: si una
- * cambia, cambia la otra.
+ * Espejo de `RegionSettings.TodayAsync()` en el backend: si una cambia, cambia
+ * la otra.
  */
 export function today(): string {
-  return new Date(Date.now() + DOMINICAN_OFFSET_MS).toISOString().slice(0, 10);
+  return operationToday();
 }
 
 /** «Abierta» se guarda así, pero en pantalla la hoja recién creada se lee «Registrada». */

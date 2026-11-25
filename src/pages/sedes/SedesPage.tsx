@@ -69,7 +69,7 @@ export function SedesPage() {
 
   const pageIds = useMemo(() => rows.map((row) => row.id), [rows]);
   const { selectedIds, pageState, togglePage, toggleSelect, clearSelection } =
-    useTablePageSelection(pageIds);
+    useTablePageSelection(pageIds, JSON.stringify([debouncedSearch, chip]));
 
   const actions = useSedeActions({ selectedIds, clearSelection, refresh });
   const { busyId, bulkBusy } = actions;

@@ -123,7 +123,10 @@ export function ClaimsPage() {
 
   // Multi-row selection
   const pageIds = useMemo(() => rows.map((r) => r.id), [rows]);
-  const { selectedIds, pageState, togglePage, toggleSelect, clearSelection } = useTablePageSelection(pageIds);
+  const { selectedIds, pageState, togglePage, toggleSelect, clearSelection } = useTablePageSelection(
+    pageIds,
+    JSON.stringify([debouncedSearch, reason, plantId, clientId, from, to, chip]),
+  );
 
   useEffect(() => {
     setSelectionCache((prev) => {

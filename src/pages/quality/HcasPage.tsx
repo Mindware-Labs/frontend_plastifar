@@ -27,7 +27,10 @@ export function HcasPage() {
   const directory = useHcaDirectory();
   const { rows, data, error, listLoading, summarySheetId } = directory;
 
-  const { selectedIds, pageState, toggleSelect, togglePage, clearSelection } = useTablePageSelection(rows.map((r) => r.id));
+  const { selectedIds, pageState, toggleSelect, togglePage, clearSelection } = useTablePageSelection(
+    rows.map((r) => r.id),
+    JSON.stringify({ ...directory.filters, pageSize: null, sort: null }),
+  );
   const { cache, selectedItems } = useSelectedRows(rows, selectedIds);
   const bulk = useBulkExportActions(
     selectedItems,

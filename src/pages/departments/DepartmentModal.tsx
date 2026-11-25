@@ -175,7 +175,8 @@ export function DepartmentModal({ department, onClose, onSaved }: DepartmentModa
       isActive: values.isActive,
       type: values.type,
       defaultRoleId: values.defaultRoleId === NINGUNO ? null : Number(values.defaultRoleId),
-      mailboxId: null,
+      // El formulario no edita el buzón: se reenvía el que tiene para que guardar no lo quite.
+      mailboxId: department?.mailboxId ?? null,
       managerStaffId: values.managerStaffId === NINGUNO ? null : Number(values.managerStaffId),
     };
 

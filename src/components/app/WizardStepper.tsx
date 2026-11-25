@@ -16,6 +16,11 @@ interface WizardStepperProps<N extends number> {
   onSelect?: (step: N) => void;
   /** Ancho máximo y separación del encabezado; cada formulario conserva los suyos. */
   className?: string;
+  /**
+   * Con pocos pasos caben los títulos también en el móvil: se ven siempre y la
+   * pista desde `sm`. Por defecto título y pista aparecen desde `md`.
+   */
+  compactLabels?: boolean;
 }
 
 /** Pasos del asistente: el actual en rojo, los hechos en verde con su conector. */
@@ -24,6 +29,7 @@ export function WizardStepper<N extends number>({
   current,
   onSelect,
   className = "max-w-2xl gap-1",
+  compactLabels = false,
 }: WizardStepperProps<N>) {
   return (
     <ol className={`mx-auto flex w-full items-center select-none ${className}`} aria-label="Pasos del formulario">
@@ -45,7 +51,7 @@ export function WizardStepper<N extends number>({
             >
               {isCompleted ? <Check aria-hidden className="size-3.5 stroke-[2.5]" /> : item.id}
             </span>
-            <span className="hidden min-w-0 flex-col text-left md:flex">
+            <span className={`min-w-0 flex-col text-left ${compactLabels ? "flex" : "hidden md:flex"}`}>
               <span
                 className={`truncate font-heading text-[12px] font-semibold transition-colors ${
                   isCurrent ? "text-ink" : isCompleted ? "text-zinc-700" : "text-faint"
@@ -53,7 +59,9 @@ export function WizardStepper<N extends number>({
               >
                 {item.label}
               </span>
-              <span className="truncate text-[10px] text-faint">{item.hint}</span>
+              <span className={`truncate text-[10px] text-faint ${compactLabels ? "hidden sm:inline" : ""}`}>
+                {item.hint}
+              </span>
             </span>
           </>
         );

@@ -73,7 +73,7 @@ export function WizardFooter({
         <EnterpriseFormSaveDraftButton visible={canSaveDraft} disabled={busy} onClick={onSaveDraft} />
         {step < stepCount ? (
           <SubmitValidationButton
-            key={`wizard-next-${step}`}
+            key="wizard-next"
             ready={ready}
             busy={busy}
             missingItems={missing}

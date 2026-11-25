@@ -21,6 +21,7 @@ export function DiscrepancyStepper({ step, hasTicket, hasLines, onSelect }: Step
       current={step}
       onSelect={onSelect}
       className="max-w-lg gap-2.5"
+      compactLabels
     />
   );
 }

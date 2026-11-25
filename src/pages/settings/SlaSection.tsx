@@ -92,7 +92,10 @@ export function SlaSection() {
   const isFiltering = debouncedSearch !== "" || chip !== "todas" || priority !== "todas" || typeFilter !== "todas";
 
   const pageIds = useMemo(() => rows.map((row) => row.id), [rows]);
-  const { selectedIds, pageState, togglePage, toggleSelect, clearSelection } = useTablePageSelection(pageIds);
+  const { selectedIds, pageState, togglePage, toggleSelect, clearSelection } = useTablePageSelection(
+    pageIds,
+    JSON.stringify([debouncedSearch, chip, priority, typeFilter]),
+  );
   const tableBusy = busyId !== null || bulkBusy;
 
   // El aviso en línea cubre la carga inicial; el toast solo avisa cuando

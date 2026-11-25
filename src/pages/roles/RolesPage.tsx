@@ -75,7 +75,7 @@ export function RolesPage() {
     [rows],
   );
   const { selectedIds, pageState, togglePage, toggleSelect, clearSelection } =
-    useTablePageSelection(selectablePageIds);
+    useTablePageSelection(selectablePageIds, JSON.stringify([search, filter]));
 
   const {
     busyId,

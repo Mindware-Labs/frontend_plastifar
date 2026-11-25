@@ -31,8 +31,16 @@ const RECENT = 5;
 
 const dateFormat = new Intl.DateTimeFormat("es-DO", { day: "numeric", month: "short", year: "numeric" });
 
-function shortDate(iso: string | null) {
-  return iso ? dateFormat.format(new Date(iso)) : "—";
+/**
+ * Un día del calendario (`YYYY-MM-DD`, o la medianoche UTC con que se guarda la
+ * detección de la HCA) se lee como día local: con `new Date("2026-11-25")` salía
+ * el 24 en RD y en Guatemala. Un instante (alta, última actualización) sí se
+ * convierte a la hora local.
+ */
+function shortDate(value: string | null, dayOnly: boolean) {
+  if (!value) return "—";
+  const parsed = dayOnly ? new Date(`${value.slice(0, 10)}T00:00:00`) : new Date(value);
+  return Number.isNaN(parsed.getTime()) ? "—" : dateFormat.format(parsed);
 }
 
 interface ActivityRow {
@@ -41,6 +49,8 @@ interface ActivityRow {
   reference: string;
   title: string;
   date: string | null;
+  /** `date` es un día sin hora (fecha de la reclamación, de la solicitud, de la detección). */
+  dayOnly?: boolean;
   status: ReactNode;
   flag?: string;
 }
@@ -108,6 +118,7 @@ const MODULES: ActivityModule[] = [
           reference: c.ticketNumber,
           title: c.reasonOther?.trim() || c.reason,
           date: c.claimDate,
+          dayOnly: true,
           status: <ClaimStatusBadge status={c.status} />,
         })),
       };
@@ -156,6 +167,7 @@ const MODULES: ActivityModule[] = [
           reference: w.number,
           title: `${w.reason} · ${w.lineCount} ${w.lineCount === 1 ? "línea" : "líneas"}`,
           date: w.requestDate,
+          dayOnly: true,
           status: <WithdrawalStatusBadge status={w.status} />,
         })),
       };
@@ -179,6 +191,7 @@ const MODULES: ActivityModule[] = [
           reference: s.number,
           title: s.description,
           date: s.detectedAt,
+          dayOnly: true,
           status: <HcaStatusBadge status={s.status} />,
         })),
       };
@@ -260,7 +273,7 @@ function ModuleCard({
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[12.5px] font-medium text-ink">{row.title}</span>
                     <span className="text-[11px] text-faint">
-                      {shortDate(row.date)}
+                      {shortDate(row.date, row.dayOnly ?? false)}
                       {row.flag && <span className="font-medium text-brand-red"> · {row.flag}</span>}
                     </span>
                   </span>

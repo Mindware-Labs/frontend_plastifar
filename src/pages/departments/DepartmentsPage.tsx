@@ -24,7 +24,10 @@ export function DepartmentsPage() {
 
   const directory = useDepartmentDirectory();
   const { data, rows, listLoading, pageSize, page, setPage, refresh } = directory;
-  const selection = useDepartmentSelection(rows);
+  const selection = useDepartmentSelection(
+    rows,
+    JSON.stringify([directory.search, directory.chip, directory.typeChip, directory.selectedSedeId]),
+  );
   const actions = useDepartmentActions({
     selectedIds: selection.selectedIds,
     clearSelection: selection.clearSelection,
