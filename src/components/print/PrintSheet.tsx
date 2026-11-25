@@ -4,6 +4,7 @@ import { ArrowLeft, FileDown, FileSpreadsheet, Printer } from "lucide-react";
 import { captureElementAsCanvas, LANDSCAPE_SHEET_PX, PORTRAIT_SHEET_PX } from "./printCapture";
 import { pickPageBreaks } from "./printPagination";
 import { Button } from "../ui/Button";
+import { isStaleBuildError, STALE_BUILD_MESSAGE } from "../../lib/staleBuild";
 
 type Orientation = "portrait" | "landscape";
 
@@ -175,7 +176,11 @@ export function PrintSheet({
       pdf.save(cleanFilename);
     } catch (err) {
       console.error("Fallo al exportar a PDF:", err);
-      setDownloadError(`No se pudo generar el PDF automáticamente${failureDetail(err)}. Puedes usar la opción Imprimir.`);
+      setDownloadError(
+        isStaleBuildError(err)
+          ? STALE_BUILD_MESSAGE
+          : `No se pudo generar el PDF automáticamente${failureDetail(err)}. Puedes usar la opción Imprimir.`,
+      );
     } finally {
       downloadingRef.current = false;
       setDownloading(false);
