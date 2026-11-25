@@ -50,14 +50,14 @@ export function HcaDocumentSheet({
     >
       <div className="font-['Trebuchet_MS',sans-serif] text-black">
         {/* CABECERA (A1:H5): Logotipo, Título HCA y Datos */}
-        <header className="avoid-break mb-1.5 grid grid-cols-[145px_100px_1fr_1fr] border-2 border-black">
+        <header className="avoid-break mb-1.5 grid grid-cols-[145px_100px_1fr_1fr] border-2 border-black @max-2xl:grid-cols-2">
           {/* A1:B5 Logotipo */}
-          <div className="flex items-center justify-center border-r-2 border-black p-2.5">
+          <div className="flex items-center justify-center border-r-2 border-black p-2.5 @max-2xl:border-b-2">
             <Logo height={32} />
           </div>
 
           {/* C1:C5 Título HCA */}
-          <div className="flex items-center justify-center border-r-2 border-black text-center font-bold text-[28px] tracking-widest">
+          <div className="flex items-center justify-center border-r-2 border-black text-center font-bold text-[28px] tracking-widest @max-2xl:border-r-0 @max-2xl:border-b-2">
             HCA
           </div>
 
@@ -142,7 +142,8 @@ export function HcaDocumentSheet({
           </div>
           <div className="flex flex-col">
             {/* Tabla de Acciones (filas del plan de acción) */}
-            <table className="w-full border-collapse border-b border-black">
+            <div className="@max-2xl:overflow-x-auto">
+            <table className="w-full border-collapse border-b border-black @max-2xl:min-w-[460px]">
               <thead>
                 <tr className="border-b border-black text-center text-[10.5px] font-bold uppercase">
                   <th className="w-7 border-r border-black py-1 text-center font-bold">#</th>
@@ -170,6 +171,7 @@ export function HcaDocumentSheet({
                 ))}
               </tbody>
             </table>
+            </div>
 
             {/* Verificación de eficacia */}
             <div className="border-b border-black py-1 px-2 text-center text-[10px] font-bold uppercase tracking-wider">
@@ -192,7 +194,7 @@ export function HcaDocumentSheet({
             <div className="border-b border-black py-1 px-2 text-center text-[10px] font-bold uppercase tracking-wider">
               Evidencias de la implementación de las acciones
             </div>
-            <div className="grid grid-cols-4 divide-x divide-black min-h-[50px] text-[10px]">
+            <div className="grid grid-cols-4 divide-x divide-black min-h-[50px] text-[10px] @max-2xl:grid-cols-2">
               {evidences.map((item, index) => (
                 <div key={item?.id ?? `vacia-${index}`} className="p-1.5 flex flex-col justify-between">
                   {item ? (
@@ -263,7 +265,7 @@ export function HcaDocumentSheet({
         </section>
 
         {/* CONTROL DOCUMENTAL EN EL PIE DE PÁGINA (PF-FOR-109) */}
-        <footer className="mt-3 grid grid-cols-3 border-t border-black pt-1.5 text-[10px] text-zinc-800 leading-normal">
+        <footer className="mt-3 grid grid-cols-3 border-t border-black pt-1.5 text-[10px] text-zinc-800 leading-normal @max-2xl:grid-cols-1 @max-2xl:gap-2">
           <div className="space-y-0.5">
             <p>
               <span className="font-semibold">Revisión:</span> {FORM_CONTROL.revision}
@@ -272,7 +274,7 @@ export function HcaDocumentSheet({
               <span className="font-semibold">Sustituye a:</span> {FORM_CONTROL.replaces}
             </p>
           </div>
-          <div className="space-y-0.5 text-center">
+          <div className="space-y-0.5 text-center @max-2xl:text-left">
             <p>
               <span className="font-semibold">Última revisión:</span> {FORM_CONTROL.lastRevision}
             </p>
@@ -280,7 +282,7 @@ export function HcaDocumentSheet({
               <span className="font-semibold">Emitido por:</span> {sheet.createdByName ?? sheet.responsibleName}
             </p>
           </div>
-          <div className="space-y-0.5 text-right">
+          <div className="space-y-0.5 text-right @max-2xl:text-left">
             <p>
               <span className="font-semibold">Fecha emisión:</span> {FORM_CONTROL.issuedOn}
             </p>

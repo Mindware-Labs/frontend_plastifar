@@ -63,7 +63,7 @@ export function WithdrawalDocumentSheet({
         </div>
 
         <div className="border-b border-black px-3 py-2.5">
-          <div className="grid grid-cols-[1fr_260px] items-start gap-6">
+          <div className="grid grid-cols-[1fr_260px] items-start gap-6 @max-2xl:grid-cols-1 @max-2xl:gap-3">
             <div className="space-y-2.5">
               <div className="flex items-end gap-3 pt-1">
                 <span className="shrink-0 font-bold">Nombre Empresa</span>
@@ -117,7 +117,8 @@ export function WithdrawalDocumentSheet({
 
         <div className="h-3 border-b border-black" />
 
-        <table className="w-full border-collapse">
+        <div className="@max-2xl:overflow-x-auto">
+        <table className="w-full border-collapse @max-2xl:min-w-[640px]">
           <thead>
             <tr>
               <th className={`${cell} w-[11%] border-t-0 border-l-0 font-normal`}>CÓDIGO</th>
@@ -145,9 +146,10 @@ export function WithdrawalDocumentSheet({
             })}
           </tbody>
         </table>
+        </div>
 
-        <div className="px-8 pt-8 pb-4">
-          <div className="grid grid-cols-3 gap-12 text-center">
+        <div className="px-8 pt-8 pb-4 @max-2xl:px-3 @max-2xl:pt-5">
+          <div className="grid grid-cols-3 gap-12 text-center @max-2xl:grid-cols-1 @max-2xl:gap-5">
             <div>
               <div className="min-h-[22px] border-b border-black px-2 pb-0.5 font-medium uppercase">
                 {/* Vendedor: se deja en blanco para firma manual. */}

@@ -3,7 +3,16 @@ import { formatDay } from "../../../../lib/dates";
 import { TaskScopeCodeKpi } from "../../../../lib/taskFormPresentation";
 import type { DiscrepancyDetail, LoadDiscrepancy } from "../../../../types/discrepancies";
 import { summaryKpiGridClass, type FormScope } from "../formScope";
-import { FormCodeMark, SectionTitle, SUMMARY_THEAD_CLASS, SummaryKpi, SummarySection, SummaryTextCard } from "./SummaryParts";
+import {
+  FormCodeMark,
+  SectionTitle,
+  SummaryCell,
+  SummaryKpi,
+  SummaryRow,
+  SummarySection,
+  SummaryTable,
+  SummaryTextCard,
+} from "./SummaryParts";
 
 interface DiscrepancySummaryProps {
   detail: DiscrepancyDetail;
@@ -58,62 +67,61 @@ function DiscrepancyLinesSection({ lines }: { lines: LoadDiscrepancy["lines"] })
       heading={<SectionTitle>Líneas en Discrepancia ({lines.length})</SectionTitle>}
       aside={<span className="text-[11px] text-zinc-500">Detalle de producto y balance de despacho</span>}
     >
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-xs">
-          <thead className={SUMMARY_THEAD_CLASS}>
-            <tr>
-              <th className="p-3">Factura</th>
-              <th className="p-3">Producto</th>
-              <th className="p-3">Problemática</th>
-              <th className="p-3">Despachador</th>
-              <th className="p-3">Apta N/C</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-zinc-100 text-zinc-700">
-            {lines.map((line) => (
-              <tr key={line.id} className="hover:bg-zinc-50/50 transition-colors">
-                <td className="p-3 font-mono font-medium text-zinc-800">{line.invoiceRef}</td>
-                <td className="p-3">
-                  <p className="font-semibold text-zinc-900">{line.productName}</p>
-                  {line.productCode && <span className="font-mono text-[10.5px] text-zinc-400">{line.productCode}</span>}
-                </td>
-                <td className="p-3">
-                  {line.shortageQuantity > 0 ? (
-                    <span className="inline-flex items-center gap-1 rounded-md bg-rose-50 border border-rose-200/80 px-2.5 py-0.5 text-xs font-semibold text-brand-red">
-                      <MinusCircle className="size-3" />
-                      Faltante: {line.shortageQuantity} und
-                    </span>
-                  ) : line.surplusQuantity > 0 ? (
-                    <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-                      <PlusCircle className="size-3" />
-                      Sobrante: {line.surplusQuantity} und
-                    </span>
-                  ) : (
-                    <span className="text-zinc-400 text-xs">Sin diferencia</span>
-                  )}
-                </td>
-                <td className="p-3 text-zinc-700">
-                  <p className="font-medium text-zinc-800">{line.dispatcherName}</p>
-                  {line.supervisorName && <span className="text-[10.5px] text-zinc-400">Sup: {line.supervisorName}</span>}
-                </td>
-                <td className="p-3">
-                  {line.qualifiesForCreditNote === true ? (
-                    <span className="inline-flex items-center rounded-md bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 text-[10.5px] font-bold uppercase text-emerald-700">
-                      Apta N/C
-                    </span>
-                  ) : line.qualifiesForCreditNote === false ? (
-                    <span className="inline-flex items-center rounded-md bg-zinc-100 px-2 py-0.5 text-[10.5px] text-zinc-600">
-                      No apta
-                    </span>
-                  ) : (
-                    <span className="text-zinc-400">—</span>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <SummaryTable
+        head={
+          <tr>
+            <th className="p-3">Factura</th>
+            <th className="p-3">Producto</th>
+            <th className="p-3">Problemática</th>
+            <th className="p-3">Despachador</th>
+            <th className="p-3">Apta N/C</th>
+          </tr>
+        }
+      >
+        {lines.map((line) => (
+          <SummaryRow key={line.id}>
+            <SummaryCell label="Factura" className="font-mono font-medium text-zinc-800">
+              {line.invoiceRef}
+            </SummaryCell>
+            <SummaryCell label="Producto" primary>
+              <p className="font-semibold text-zinc-900">{line.productName}</p>
+              {line.productCode && <span className="font-mono text-[10.5px] text-zinc-400">{line.productCode}</span>}
+            </SummaryCell>
+            <SummaryCell label="Problemática">
+              {line.shortageQuantity > 0 ? (
+                <span className="inline-flex items-center gap-1 rounded-md bg-rose-50 border border-rose-200/80 px-2.5 py-0.5 text-xs font-semibold text-brand-red">
+                  <MinusCircle className="size-3" />
+                  Faltante: {line.shortageQuantity} und
+                </span>
+              ) : line.surplusQuantity > 0 ? (
+                <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                  <PlusCircle className="size-3" />
+                  Sobrante: {line.surplusQuantity} und
+                </span>
+              ) : (
+                <span className="text-zinc-400 text-xs">Sin diferencia</span>
+              )}
+            </SummaryCell>
+            <SummaryCell label="Despachador" className="text-zinc-700">
+              <p className="font-medium text-zinc-800">{line.dispatcherName}</p>
+              {line.supervisorName && <span className="text-[10.5px] text-zinc-400">Sup: {line.supervisorName}</span>}
+            </SummaryCell>
+            <SummaryCell label="Apta N/C">
+              {line.qualifiesForCreditNote === true ? (
+                <span className="inline-flex items-center rounded-md bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 text-[10.5px] font-bold uppercase text-emerald-700">
+                  Apta N/C
+                </span>
+              ) : line.qualifiesForCreditNote === false ? (
+                <span className="inline-flex items-center rounded-md bg-zinc-100 px-2 py-0.5 text-[10.5px] text-zinc-600">
+                  No apta
+                </span>
+              ) : (
+                <span className="text-zinc-400">—</span>
+              )}
+            </SummaryCell>
+          </SummaryRow>
+        ))}
+      </SummaryTable>
     </SummarySection>
   );
 }

@@ -51,10 +51,10 @@ export function DiscrepancyDocumentSheet({
       filename={`${DISCREPANCY_FORM_CONTROL.code}_${discrepancy.number}.pdf`}
       onExportExcel={() => exportDiscrepancyToExcel(discrepancy)}
     >
-      <header className="avoid-break mb-2 grid grid-cols-[auto_1fr_auto] items-center gap-4 border-2 border-black px-3 py-2">
+      <header className="avoid-break mb-2 grid grid-cols-[auto_1fr_auto] items-center gap-4 border-2 border-black px-3 py-2 @max-2xl:grid-cols-[auto_1fr] @max-2xl:gap-2">
         <Logo height={26} />
         <h1 className="text-center text-[13px] font-bold uppercase">{DISCREPANCY_FORM_CONTROL.title}</h1>
-        <dl className="grid grid-cols-[auto_auto] gap-x-2 text-[9px]">
+        <dl className="grid grid-cols-[auto_auto] gap-x-2 text-[9px] @max-2xl:col-span-2">
           <dt className="font-semibold">Código Documento:</dt>
           <dd>{DISCREPANCY_FORM_CONTROL.code}</dd>
           <dt className="font-semibold">Fecha de Emisión:</dt>
@@ -82,7 +82,8 @@ export function DiscrepancyDocumentSheet({
         </span>
       </p>
 
-      <table className="discrepancy-lines-table avoid-break mb-2 w-full max-w-full border-collapse table-fixed text-[9px]">
+      <div className="@max-2xl:overflow-x-auto">
+      <table className="discrepancy-lines-table avoid-break mb-2 w-full max-w-full border-collapse table-fixed text-[9px] @max-2xl:min-w-[760px]">
         <colgroup>
           <col style={{ width: "7%" }} />
           <col style={{ width: "12%" }} />
@@ -149,8 +150,9 @@ export function DiscrepancyDocumentSheet({
           ))}
         </tbody>
       </table>
+      </div>
 
-      <section className="avoid-break mb-2 grid grid-cols-[1fr_1.4fr] gap-3 text-[10px]">
+      <section className="avoid-break mb-2 grid grid-cols-[1fr_1.4fr] gap-3 text-[10px] @max-2xl:grid-cols-1">
         <div className="flex flex-col gap-2.5">
           <div className="border-b border-black pb-1">
             <span className="font-semibold">Realizado por: </span>
@@ -175,7 +177,8 @@ export function DiscrepancyDocumentSheet({
         </div>
       </section>
 
-      <table className="avoid-break w-full border-collapse table-fixed text-[9px]">
+      <div className="@max-2xl:overflow-x-auto">
+      <table className="avoid-break w-full border-collapse table-fixed text-[9px] @max-2xl:min-w-[420px]">
         <colgroup>
           <col style={{ width: "4%" }} />
           <col style={{ width: "80%" }} />
@@ -214,6 +217,7 @@ export function DiscrepancyDocumentSheet({
           ))}
         </tbody>
       </table>
+      </div>
     </PrintSheet>
   );
 }

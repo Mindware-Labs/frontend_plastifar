@@ -59,3 +59,47 @@ export function SummarySection({ heading, aside, shadow = true, headerClassName,
 }
 
 export const SUMMARY_THEAD_CLASS = "border-b border-zinc-200/80 bg-zinc-50/80 text-[10.5px] font-bold uppercase text-zinc-500";
+
+/** Tabla de resumen: en teléfono cada fila pasa a tarjeta y cada celda lleva la etiqueta de su columna delante. */
+export function SummaryTable({ head, children }: { head: ReactNode; children: ReactNode }) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-left text-xs max-sm:block">
+        <thead className={`${SUMMARY_THEAD_CLASS} max-sm:hidden`}>{head}</thead>
+        <tbody className="divide-y divide-zinc-100 text-zinc-700 max-sm:block">{children}</tbody>
+      </table>
+    </div>
+  );
+}
+
+export function SummaryRow({ children, className = "" }: { children: ReactNode; className?: string }) {
+  return (
+    <tr
+      className={`transition-colors hover:bg-zinc-50/50 max-sm:flex max-sm:flex-col max-sm:gap-1.5 max-sm:px-3.5 max-sm:py-3 ${className}`.trim()}
+    >
+      {children}
+    </tr>
+  );
+}
+
+interface SummaryCellProps {
+  /** Etiqueta de la columna: se muestra delante del valor en teléfono. */
+  label: string;
+  /** Celda principal (nombre del producto, acción…): en teléfono va primero y sin etiqueta. */
+  primary?: boolean;
+  right?: boolean;
+  className?: string;
+  children: ReactNode;
+}
+
+export function SummaryCell({ label, primary = false, right = false, className = "", children }: SummaryCellProps) {
+  const phoneLayout = primary
+    ? "max-sm:order-first max-sm:block max-sm:p-0"
+    : "max-sm:flex max-sm:items-baseline max-sm:justify-between max-sm:gap-4 max-sm:p-0 max-sm:before:shrink-0 max-sm:before:text-[10px] max-sm:before:font-bold max-sm:before:uppercase max-sm:before:tracking-wider max-sm:before:text-zinc-400 max-sm:before:content-[attr(data-label)]";
+
+  return (
+    <td data-label={label} className={`p-3 ${right ? "text-right" : ""} ${phoneLayout} ${className}`.replace(/\s+/g, " ").trim()}>
+      <div className={primary ? "" : "max-sm:min-w-0 max-sm:text-right"}>{children}</div>
+    </td>
+  );
+}

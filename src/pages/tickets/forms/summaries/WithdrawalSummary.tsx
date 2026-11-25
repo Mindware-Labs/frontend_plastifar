@@ -4,7 +4,7 @@ import { TaskScopeCodeKpi } from "../../../../lib/taskFormPresentation";
 import type { MerchandiseWithdrawal } from "../../../../types/withdrawals";
 import { WithdrawalStatusBadge } from "../../../withdrawals/WithdrawalStatusBadge";
 import { summaryKpiGridClass, type FormScope } from "../formScope";
-import { SectionTitle, SUMMARY_THEAD_CLASS, SummaryKpi, SummarySection } from "./SummaryParts";
+import { SectionTitle, SummaryCell, SummaryKpi, SummaryRow, SummarySection, SummaryTable } from "./SummaryParts";
 
 interface WithdrawalSummaryProps {
   withdrawal: MerchandiseWithdrawal;
@@ -53,44 +53,47 @@ export function WithdrawalSummary({ withdrawal: w, scope }: WithdrawalSummaryPro
         heading={<SectionTitle>Productos a retirar ({w.lines.length})</SectionTitle>}
         aside={<span className="text-[11px] text-zinc-500">Renglones de la solicitud PF-FOR-068</span>}
       >
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className={SUMMARY_THEAD_CLASS}>
-              <tr>
-                <th className="p-3">Código</th>
-                <th className="p-3">Descripción</th>
-                <th className="p-3 text-right">Cant.</th>
-                <th className="p-3">Unid / Empaque</th>
-                <th className="p-3 text-right">P. Unit.</th>
-                <th className="p-3 text-right">Valor</th>
-                {withdrawn && <th className="p-3 text-right">Retirado</th>}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-100 text-zinc-700">
-              {w.lines.map((l) => (
-                <tr key={l.id} className="transition-colors hover:bg-zinc-50/50">
-                  <td className="p-3 font-mono text-[11px] font-semibold text-zinc-600">{l.productCode}</td>
-                  <td className="p-3 font-semibold text-zinc-900">{l.productName}</td>
-                  <td className="p-3 text-right font-medium tabular-nums">
-                    {l.quantity} <span className="text-zinc-500">{l.quantityUnit}</span>
-                  </td>
-                  <td className="p-3 font-mono text-[11px] text-zinc-600">{l.packDetail || "—"}</td>
-                  <td className="p-3 text-right tabular-nums">
-                    {l.unitPrice !== null ? formatAmount(l.unitPrice, currency) : "—"}
-                  </td>
-                  <td className="p-3 text-right font-semibold tabular-nums text-zinc-900">
-                    {l.lineValue !== null ? formatAmount(l.lineValue, currency) : "—"}
-                  </td>
-                  {withdrawn && (
-                    <td className="p-3 text-right tabular-nums">
-                      {l.withdrawnQuantity !== null ? `${l.withdrawnQuantity} ${l.quantityUnit}` : "—"}
-                    </td>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <SummaryTable
+          head={
+            <tr>
+              <th className="p-3">Código</th>
+              <th className="p-3">Descripción</th>
+              <th className="p-3 text-right">Cant.</th>
+              <th className="p-3">Unid / Empaque</th>
+              <th className="p-3 text-right">P. Unit.</th>
+              <th className="p-3 text-right">Valor</th>
+              {withdrawn && <th className="p-3 text-right">Retirado</th>}
+            </tr>
+          }
+        >
+          {w.lines.map((l) => (
+            <SummaryRow key={l.id}>
+              <SummaryCell label="Código" className="font-mono text-[11px] font-semibold text-zinc-600">
+                {l.productCode}
+              </SummaryCell>
+              <SummaryCell label="Descripción" primary className="font-semibold text-zinc-900">
+                {l.productName}
+              </SummaryCell>
+              <SummaryCell label="Cantidad" right className="font-medium tabular-nums">
+                {l.quantity} <span className="text-zinc-500">{l.quantityUnit}</span>
+              </SummaryCell>
+              <SummaryCell label="Unid / Empaque" className="font-mono text-[11px] text-zinc-600">
+                {l.packDetail || "—"}
+              </SummaryCell>
+              <SummaryCell label="P. Unit." right className="tabular-nums">
+                {l.unitPrice !== null ? formatAmount(l.unitPrice, currency) : "—"}
+              </SummaryCell>
+              <SummaryCell label="Valor" right className="font-semibold tabular-nums text-zinc-900">
+                {l.lineValue !== null ? formatAmount(l.lineValue, currency) : "—"}
+              </SummaryCell>
+              {withdrawn && (
+                <SummaryCell label="Retirado" right className="tabular-nums">
+                  {l.withdrawnQuantity !== null ? `${l.withdrawnQuantity} ${l.quantityUnit}` : "—"}
+                </SummaryCell>
+              )}
+            </SummaryRow>
+          ))}
+        </SummaryTable>
       </SummarySection>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">

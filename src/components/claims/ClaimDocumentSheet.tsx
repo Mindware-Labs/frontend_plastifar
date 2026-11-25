@@ -71,15 +71,15 @@ export function ClaimDocumentSheet({
       onExportExcel={() => exportClaimToExcel(claim)}
     >
       {/** Cabecera: A1:I1 y F3:F4 */}
-      <header className="avoid-break mb-2 grid grid-cols-[auto_1fr_auto] items-center gap-4 border-b-2 border-brand-red pb-2">
+      <header className="avoid-break mb-2 grid grid-cols-[auto_1fr_auto] items-center gap-4 border-b-2 border-brand-red pb-2 @max-2xl:grid-cols-[1fr_auto] @max-2xl:gap-x-3 @max-2xl:gap-y-2">
         <Logo height={28} />
-        <div className="text-center">
+        <div className="text-center @max-2xl:order-3 @max-2xl:col-span-2">
           <p className="text-[9px] font-semibold uppercase tracking-wide text-zinc-600">
             Plastifar · Sistema de gestión de calidad
           </p>
           <h1 className="text-[16px] font-bold uppercase text-brand-red">{CLAIM_FORM_CONTROL.title}</h1>
         </div>
-        <div className="text-right text-[10px]">
+        <div className="text-right text-[10px] @max-2xl:order-2">
           <p>
             <span className="font-semibold">Fecha de la Reclamación:</span> {formatDay(claim.claimDate)}
           </p>
@@ -92,11 +92,11 @@ export function ClaimDocumentSheet({
       {/** I. Información General: A5, A6:I7 */}
       <section className="avoid-break mb-2">
         <h2 className={sectionTitle}>I. Información General</h2>
-        <div className="grid grid-cols-3">
+        <div className="grid grid-cols-3 @max-2xl:grid-cols-1">
           <PrintCell label="Empresa:">{claim.clientName}</PrintCell>
           <PrintCell label="Contacto:">{claim.contactName ?? ""}</PrintCell>
           <PrintCell label="País:">{claim.country ?? ""}</PrintCell>
-          <PrintCell label="Teléfonos:" className="col-span-3">
+          <PrintCell label="Teléfonos:" className="col-span-3 @max-2xl:col-span-1">
             {[claim.contactPhone, claim.clientPhone].filter(Boolean).join(" · ")}
           </PrintCell>
         </div>
@@ -105,8 +105,8 @@ export function ClaimDocumentSheet({
       {/** II. Información General sobre la Reclamación: A9, A10:H38 */}
       <section className="avoid-break mb-2">
         <h2 className={sectionTitle}>II. Información General sobre la Reclamación:</h2>
-        <div className="grid grid-cols-2 border border-black">
-          <div className="border-r border-black p-1.5">
+        <div className="grid grid-cols-2 border border-black @max-2xl:grid-cols-1">
+          <div className="border-r border-black p-1.5 @max-2xl:border-r-0 @max-2xl:border-b">
             <p className="font-semibold">Planta Involucrada:</p>
             <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5">
               {plants.map((plant) => (
@@ -127,9 +127,9 @@ export function ClaimDocumentSheet({
               </p>
             )}
           </div>
-          <div className="col-span-2 border-t border-black p-1.5">
+          <div className="col-span-2 border-t border-black p-1.5 @max-2xl:col-span-1">
             <span className="font-semibold">Área Afectada: </span>
-            <span className="ml-2 inline-flex gap-4">
+            <span className="ml-2 inline-flex flex-wrap gap-x-4 gap-y-1">
               {CLAIM_AREAS.map((area) => (
                 <Box key={area} checked={affectedAreas.includes(area)} label={area} />
               ))}
@@ -137,13 +137,14 @@ export function ClaimDocumentSheet({
           </div>
         </div>
 
-        <div className="mt-1 grid grid-cols-3">
+        <div className="mt-1 grid grid-cols-3 @max-2xl:grid-cols-1">
           <PrintCell label="Fecha de Producción (# Lote):">{claim.productionLot ?? ""}</PrintCell>
           <PrintCell label="Factura:">{claim.invoiceRef ?? ""}</PrintCell>
           <PrintCell label="Número de PO:">{claim.poNumber ?? ""}</PrintCell>
         </div>
 
-        <table className="mt-1 w-full border-collapse">
+        <div className="mt-1 @max-2xl:overflow-x-auto">
+        <table className="w-full border-collapse @max-2xl:min-w-[520px]">
           <thead>
             <tr className="bg-zinc-100">
               <th className="border border-black px-1 py-0.5 text-left">Producto/s</th>
@@ -167,12 +168,13 @@ export function ClaimDocumentSheet({
             ))}
           </tbody>
         </table>
+        </div>
 
-        <div className="mt-1 grid grid-cols-2">
+        <div className="mt-1 grid grid-cols-2 @max-2xl:grid-cols-1">
           <PrintCell label="Cantidad de Unidades a Retornar:">{formatQuantity(claim.unitsToReturn)}</PrintCell>
           <div className="border border-black px-1.5 py-1">
             <span className="font-semibold">Defecto Identificado Durante: </span>
-            <span className="ml-2 inline-flex gap-4">
+            <span className="ml-2 inline-flex flex-wrap gap-x-4 gap-y-1">
               {CLAIM_DEFECT_MOMENTS.map((moment) => (
                 <Box key={moment} checked={claim.defectFoundDuring === moment} label={`${moment}:`} />
               ))}
@@ -181,7 +183,8 @@ export function ClaimDocumentSheet({
         </div>
 
         {/** A34:H37: Facturados / Recibidos / Dif / Precio / Total */}
-        <table className="mt-1 w-full border-collapse">
+        <div className="mt-1 @max-2xl:overflow-x-auto">
+        <table className="w-full border-collapse @max-2xl:min-w-[520px]">
           <thead>
             <tr className="bg-zinc-100">
               <th className="border border-black px-1 py-0.5 text-left">Producto</th>
@@ -223,6 +226,7 @@ export function ClaimDocumentSheet({
             </tr>
           </tbody>
         </table>
+        </div>
       </section>
 
       {/** III. Descripción: A39, filas 40-43, A45 */}
@@ -233,7 +237,7 @@ export function ClaimDocumentSheet({
           <span className="font-semibold">Comentarios: </span>
           <span className="whitespace-pre-line">{claim.comments ?? ""}</span>
         </div>
-        <div className="mt-1 grid grid-cols-3">
+        <div className="mt-1 grid grid-cols-3 @max-2xl:grid-cols-1">
           <PrintCell label="Nombre de quién recibe esta Reclamación:">{claim.receivedByName}</PrintCell>
           <PrintCell label="Fecha:">{formatDay(claim.receivedAt)}</PrintCell>
           <PrintCell label="Firma:" />
@@ -257,7 +261,7 @@ export function ClaimDocumentSheet({
           </div>
           <div className="border-b border-black px-1.5 py-1">
             <span className="font-semibold">Se requiere acción correctiva: </span>
-            <span className="ml-2 inline-flex gap-4">
+            <span className="ml-2 inline-flex flex-wrap gap-x-4 gap-y-1">
               <Box checked={claim.requiresCorrectiveAction === true} label="Si" />
               <Box checked={claim.requiresCorrectiveAction === false} label="No" />
             </span>
@@ -271,12 +275,12 @@ export function ClaimDocumentSheet({
             <span className="font-semibold">Descripción de las acciones correctivas y/o preventivas tomadas: </span>
             <span className="whitespace-pre-line">{claim.correctiveActions ?? ""}</span>
           </div>
-          <div className="grid grid-cols-3 border-b border-black">
-            <div className="border-r border-black px-1.5 py-1">
+          <div className="grid grid-cols-3 border-b border-black @max-2xl:grid-cols-1">
+            <div className="border-r border-black px-1.5 py-1 @max-2xl:border-r-0 @max-2xl:border-b">
               <span className="font-semibold">Fecha de cierre de la reclamación: </span>
               {claim.closedAt ? formatDay(claim.closedAt.slice(0, 10)) : ""}
             </div>
-            <div className="border-r border-black px-1.5 py-1">
+            <div className="border-r border-black px-1.5 py-1 @max-2xl:border-r-0 @max-2xl:border-b">
               <span className="font-semibold">Tiempo de respuesta a la queja/reclamación: </span>
               {claim.responseDays !== null ? `${claim.responseDays} días` : ""}
             </div>

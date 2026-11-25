@@ -271,7 +271,7 @@ export function PrintSheet({
       `}</style>
 
       {/* Topbar ejecutiva oficial: contenida al 100% sin desbordes y con simetría visual */}
-      <header className="no-print print:hidden sticky top-0 z-30 flex h-14 w-full shrink-0 items-center justify-between border-b border-zinc-200/90 bg-white/95 px-4 sm:px-6 backdrop-blur-md shadow-2xs">
+      <header className="no-print print:hidden sticky top-0 z-30 flex h-14 w-full shrink-0 items-center justify-between border-b border-zinc-200/90 bg-white/95 px-3 sm:px-6 backdrop-blur-md shadow-2xs">
         {/* Lado izquierdo: Retorno + Divisor + Título del Formulario */}
         <div className="flex items-center gap-3 min-w-0">
           <button
@@ -279,15 +279,15 @@ export function PrintSheet({
             onClick={handleGoBack}
             title={backLabel}
             aria-label={backLabel}
-            className="inline-flex h-8.5 items-center gap-2 rounded-lg border border-zinc-200/90 bg-white px-3 text-xs font-semibold text-zinc-700 shadow-2xs transition-all hover:bg-zinc-50 hover:border-zinc-300 hover:text-zinc-900 active:scale-95 cursor-pointer shrink-0"
+            className="inline-flex h-8.5 items-center gap-2 rounded-lg border border-zinc-200/90 bg-white px-3 text-xs font-semibold text-zinc-700 shadow-2xs transition-all hover:bg-zinc-50 hover:border-zinc-300 hover:text-zinc-900 active:scale-95 cursor-pointer shrink-0 max-sm:w-9 max-sm:justify-center max-sm:px-0"
           >
             <ArrowLeft className="size-3.5 text-zinc-500" />
-            <span>{backLabel}</span>
+            <span className="max-sm:hidden">{backLabel}</span>
           </button>
 
           <div aria-hidden className="hidden sm:block h-4 w-px bg-zinc-200 shrink-0" />
 
-          <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0 max-sm:hidden">
             <h1 className="font-heading text-sm sm:text-base font-bold text-zinc-900 tracking-tight truncate">
               {displayTitle}
             </h1>
@@ -298,7 +298,7 @@ export function PrintSheet({
         </div>
 
         {/* Lado derecho: Acciones de Documento (Excel, PDF, Imprimir) */}
-        <div className="flex shrink-0 items-center gap-2 pl-3">
+        <div className="flex shrink-0 items-center gap-2 pl-3 max-sm:gap-1.5 max-sm:pl-0">
           {onExportExcel && (
             <Button
               type="button"
@@ -324,7 +324,8 @@ export function PrintSheet({
             title="Guardar como archivo PDF"
           >
             <FileDown className="size-3.5 text-zinc-500 shrink-0" />
-            <span>{downloading ? "Generando…" : "Descargar PDF"}</span>
+            <span className="max-sm:hidden">{downloading ? "Generando…" : "Descargar PDF"}</span>
+            <span className="sm:hidden">{downloading ? "…" : "PDF"}</span>
           </Button>
 
           <Button
@@ -342,7 +343,7 @@ export function PrintSheet({
       </header>
 
       {/* Espacio del lienzo de papel con sombra realista y centrado perfecto */}
-      <main className="flex-1 min-h-0 overflow-auto bg-zinc-100/70 py-8 sm:py-10 px-4 sm:px-6 print:block print:p-0 print:m-0 print:bg-white print:overflow-visible">
+      <main className="flex-1 min-h-0 overflow-auto bg-zinc-100/70 py-3 sm:py-10 px-2 sm:px-6 print:block print:p-0 print:m-0 print:bg-white print:overflow-visible">
         {downloadError && (
           <div className="no-print print:hidden mx-auto mb-4 max-w-2xl rounded-lg bg-rose-50 border border-rose-200 p-2.5 text-center text-[12px] font-medium text-rose-700">
             {downloadError}
@@ -351,7 +352,7 @@ export function PrintSheet({
         <div
           ref={sheetContentRef}
           data-print-sheet-canvas="true"
-          className={`mx-auto bg-white rounded-lg p-6 sm:p-10 shadow-[0_4px_24px_rgba(0,0,0,0.07),0_1px_4px_rgba(0,0,0,0.04)] ring-1 ring-zinc-900/[0.05] leading-snug text-black print:p-0 print:m-0 print:shadow-none print:ring-0 print:rounded-none print:min-w-0 print:w-full print:max-w-none ${layout.sheet}`}
+          className={`@container mx-auto bg-white rounded-lg p-3 sm:p-10 shadow-[0_4px_24px_rgba(0,0,0,0.07),0_1px_4px_rgba(0,0,0,0.04)] ring-1 ring-zinc-900/[0.05] leading-snug text-black print:p-0 print:m-0 print:shadow-none print:ring-0 print:rounded-none print:min-w-0 print:w-full print:max-w-none ${layout.sheet}`}
         >
           {children}
         </div>
