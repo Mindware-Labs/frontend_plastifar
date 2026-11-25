@@ -1,6 +1,8 @@
+import type { ReactNode } from "react";
+
 export interface SegmentedFilterItem<T extends string = string> {
   key: T;
-  label: string;
+  label: ReactNode;
   count?: number;
 }
 

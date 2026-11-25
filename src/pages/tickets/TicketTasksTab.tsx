@@ -67,9 +67,9 @@ export function TicketTasksTab({
 
   return (
     <div className="mt-3.5 space-y-3.5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        {/* En teléfonos el filtro se desplaza de lado en vez de partir las etiquetas. */}
-        <div className="no-scrollbar min-w-0 max-w-full overflow-x-auto">
+      <div className="flex items-center justify-between gap-2 sm:flex-wrap sm:gap-3">
+        {/* En teléfono el filtro y el alta comparten fila; si no cabe, el filtro se desplaza de lado. */}
+        <div className="no-scrollbar min-w-0 overflow-x-auto sm:max-w-full">
           <SegmentedFilter
             aria-label="Filtro de tareas"
             value={filter}
@@ -78,8 +78,26 @@ export function TicketTasksTab({
             items={[
               { key: "all", label: "Todas", count: counts.all },
               { key: "pending", label: "Pendientes", count: counts.pending },
-              { key: "completed", label: "Completadas", count: counts.completed },
-              { key: "mine", label: "Mis tareas", count: counts.mine },
+              {
+                key: "completed",
+                label: (
+                  <>
+                    <span className="sm:hidden">Hechas</span>
+                    <span className="max-sm:hidden">Completadas</span>
+                  </>
+                ),
+                count: counts.completed,
+              },
+              {
+                key: "mine",
+                label: (
+                  <>
+                    <span className="sm:hidden">Mías</span>
+                    <span className="max-sm:hidden">Mis tareas</span>
+                  </>
+                ),
+                count: counts.mine,
+              },
             ]}
           />
         </div>
@@ -90,10 +108,12 @@ export function TicketTasksTab({
             size="sm"
             onClick={() => setShowCreateModal(true)}
             disabled={isClosed}
-            title={isClosed ? "No se pueden crear tareas en un ticket cerrado." : undefined}
+            aria-label="Nueva tarea"
+            title={isClosed ? "No se pueden crear tareas en un ticket cerrado." : "Nueva tarea"}
+            className="shrink-0 max-sm:w-8 max-sm:px-0"
           >
             <Plus className="h-[14px] w-[14px]" />
-            Nueva tarea
+            <span className="max-sm:hidden">Nueva tarea</span>
           </Button>
         )}
       </div>

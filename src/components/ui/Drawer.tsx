@@ -3,6 +3,8 @@ import { useId, type ReactNode } from "react";
 import { createPortal } from "../../lib/portal";
 import { useDialogBehavior } from "../../hooks/useDialogBehavior";
 import { useDialogMotion } from "../../hooks/useDialogMotion";
+import { useIsMobile } from "../../hooks/useIsMobile";
+import { useVisibleViewport } from "../../hooks/useVisibleViewport";
 import { ScrollFadeArea } from "./ScrollFadeArea";
 
 export type DrawerSize = "sm" | "md" | "lg" | "xl";
@@ -57,6 +59,10 @@ export function Drawer({
   const { isExiting, requestClose, scrimRef, panelRef } = motion;
   const doRequestClose = externalRequestClose ?? requestClose;
 
+  // Teléfono: el telón mide solo lo visible (sin teclado) y el panel no queda detrás de él.
+  const phone = useIsMobile(639);
+  const viewport = useVisibleViewport();
+
   const titleId = useId();
   const descriptionId = useId();
 
@@ -66,6 +72,7 @@ export function Drawer({
     <div
       ref={scrimRef}
       inert={isExiting ? true : undefined}
+      style={phone ? { top: viewport.top, height: viewport.height || undefined } : undefined}
       className={`fixed inset-0 z-50 flex justify-end bg-ink/45 backdrop-blur-[2px] will-change-[opacity] ${
         isExiting ? "pointer-events-none" : ""
       }`}

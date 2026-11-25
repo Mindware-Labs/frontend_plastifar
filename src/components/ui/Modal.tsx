@@ -3,6 +3,8 @@ import { useId, type ReactNode } from "react";
 import { createPortal } from "../../lib/portal";
 import { useDialogBehavior } from "../../hooks/useDialogBehavior";
 import { useDialogMotion } from "../../hooks/useDialogMotion";
+import { useIsMobile } from "../../hooks/useIsMobile";
+import { useVisibleViewport } from "../../hooks/useVisibleViewport";
 import { ScrollFadeArea } from "./ScrollFadeArea";
 import { dialogHeaderShellMutedClass, dialogHeaderStackClass } from "./dialogHeaderStyles";
 
@@ -78,14 +80,20 @@ export function Modal({
 
   useDialogBehavior(panelRef, requestClose);
 
+  // Teléfono: el telón mide solo lo visible (sin teclado), así el diálogo se acomoda arriba del teclado y su cuerpo se desplaza.
+  const phone = useIsMobile(639);
+  const viewport = useVisibleViewport();
+  const showDescription = Boolean(description) && !(phone && viewport.keyboardOpen);
+
   const defaultFooterClass =
-    "flex shrink-0 items-center justify-end gap-2 border-t border-line bg-zinc-50/50 px-6 py-3.5";
+    "flex shrink-0 items-center justify-end gap-2 border-t border-line bg-zinc-50/50 px-6 py-3.5 max-sm:px-4 max-sm:py-3";
 
   return createPortal(
     <div
       ref={scrimRef}
       inert={isExiting ? true : undefined}
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 py-8 backdrop-blur-[2px] ${
+      style={phone ? { top: viewport.top, height: viewport.height || undefined } : undefined}
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 py-8 backdrop-blur-[2px] max-sm:px-3 max-sm:py-3 ${
         isExiting ? "pointer-events-none" : ""
       } ${scrimClassName ?? ""}`}
       onMouseDown={(event) => {
@@ -97,7 +105,7 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        aria-describedby={description ? descriptionId : undefined}
+        aria-describedby={showDescription ? descriptionId : undefined}
         className={`${
           isExiting ? "pointer-events-none" : ""
         } ${
@@ -105,7 +113,7 @@ export function Modal({
         } flex max-h-full w-full ${resolvedMaxWidth} flex-col overflow-hidden rounded-xl border border-zinc-200/90 bg-white shadow-[0_12px_36px_rgba(27,27,29,0.14)] transition-[max-width] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${touchFields ? "plf-touch-fields" : ""} ${panelClassName ?? ""}`}
       >
         {(typeof header === "function" ? header({ requestClose }) : header) ?? (
-          <div className={dialogHeaderShellMutedClass}>
+          <div className={`${dialogHeaderShellMutedClass} max-sm:px-4 max-sm:py-3`}>
             <div className={dialogHeaderStackClass}>
               {eyebrow && (
                 <p
@@ -122,7 +130,7 @@ export function Modal({
               >
                 {title}
               </h2>
-              {description && (
+              {showDescription && (
                 <div
                   key={typeof description === "string" ? description : undefined}
                   id={descriptionId}
@@ -148,7 +156,7 @@ export function Modal({
         {bodyClassName ? (
           <div className={bodyClassName}>{children}</div>
         ) : (
-          <ScrollFadeArea contentClassName="px-6 py-5">{children}</ScrollFadeArea>
+          <ScrollFadeArea contentClassName="px-6 py-5 max-sm:px-4 max-sm:py-4">{children}</ScrollFadeArea>
         )}
 
         {footer && (

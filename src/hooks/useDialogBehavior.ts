@@ -19,10 +19,12 @@ export function useDialogBehavior(panelRef: RefObject<HTMLElement | null>, onClo
     document.body.style.overflow = "hidden";
 
     // El foco entra al primer campo, no al aspa: se llega a escribir de inmediato.
+    // En táctil no: enfocar un campo levanta el teclado de golpe y tapa medio diálogo; se escribe al tocar el campo.
     const panel = panelRef.current;
-    const firstField = panel?.querySelector<HTMLElement>(
-      "input:not([type='hidden']):not([data-skip-autofocus]), select, textarea",
-    );
+    const touch = window.matchMedia("(pointer: coarse)").matches;
+    const firstField = touch
+      ? null
+      : panel?.querySelector<HTMLElement>("input:not([type='hidden']):not([data-skip-autofocus]), select, textarea");
     (firstField ?? panel?.querySelector<HTMLElement>("button"))?.focus({ preventScroll: true });
 
     function handleKeyDown(event: KeyboardEvent) {
