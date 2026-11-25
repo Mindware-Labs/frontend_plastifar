@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } 
 import { useDisclosureMotion } from "../../hooks/useDisclosureMotion";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { useIsMobile } from "../../hooks/useIsMobile";
-import { useKeyboardInset } from "../../hooks/useKeyboardInset";
+import { useVisibleViewport } from "../../hooks/useVisibleViewport";
 import { cannedApi } from "../../api/canned";
 import { createPortal } from "../../lib/portal";
 import type { CannedResponseResponse } from "../../types/api";
@@ -31,26 +31,28 @@ function CannedSheet({
   exiting: boolean;
   children: ReactNode;
 }) {
-  const keyboard = useKeyboardInset();
+  const viewport = useVisibleViewport();
 
   return createPortal(
     <>
       <div aria-hidden className={`fixed inset-0 z-[60] bg-black/30 ${exiting ? "pointer-events-none" : ""}`} />
+      {/* Capa del tamaño exacto de lo visible (sin teclado); la hoja se pega abajo dentro de ella. */}
       <div
-        ref={sheetRef}
-        role="dialog"
-        aria-label="Insertar plantilla"
-        aria-hidden={exiting}
-        style={{
-          bottom: keyboard + 8,
-          maxHeight: `min(75dvh, calc(100dvh - ${keyboard + 24}px))`,
-          transformOrigin: "50% 100%",
-        }}
-        className={`fixed inset-x-2 z-[61] flex flex-col overflow-hidden rounded-xl border border-zinc-200/90 bg-white shadow-[0_10px_28px_-6px_rgba(0,0,0,0.18),0_2px_8px_-2px_rgba(0,0,0,0.06)] ${
-          exiting ? "pointer-events-none" : ""
-        }`}
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-[61] flex items-end p-2"
+        style={{ top: viewport.top, height: viewport.height || undefined }}
       >
-        {children}
+        <div
+          ref={sheetRef}
+          role="dialog"
+          aria-label="Insertar plantilla"
+          aria-hidden={exiting}
+          style={{ transformOrigin: "50% 100%" }}
+          className={`flex max-h-[85%] w-full flex-col overflow-hidden rounded-xl border border-zinc-200/90 bg-white shadow-[0_10px_28px_-6px_rgba(0,0,0,0.18),0_2px_8px_-2px_rgba(0,0,0,0.06)] ${
+            exiting ? "pointer-events-none" : "pointer-events-auto"
+          }`}
+        >
+          {children}
+        </div>
       </div>
     </>,
     document.body,

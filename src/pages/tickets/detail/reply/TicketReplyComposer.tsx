@@ -5,7 +5,9 @@ import { AnimatedCheckIcon } from "../../../../components/ui/AnimatedCheckIcon";
 import { Button } from "../../../../components/ui/Button";
 import { dialogHeaderStackClass } from "../../../../components/ui/dialogHeaderStyles";
 import { LazyBlockEditor } from "../../../../components/ui/LazyBlockEditor";
-import { useKeyboardOverlap } from "../../../../hooks/useKeyboardInset";
+import { useIsMobile } from "../../../../hooks/useIsMobile";
+import { useVisibleViewport } from "../../../../hooks/useVisibleViewport";
+import { createPortal } from "../../../../lib/portal";
 import type { TicketDetailResponse } from "../../../../types/api";
 import { CannedPicker } from "../../../bandeja/CannedPicker";
 import { ComposerSendSuccessLayer } from "../../../bandeja/ComposerSendSuccessLayer";
@@ -38,15 +40,16 @@ interface TicketReplyComposerProps {
 /** Panel que ocupa la zona de conversación mientras se redacta la respuesta al cliente. */
 export function TicketReplyComposer({ ticket, reply, panelRef }: TicketReplyComposerProps) {
   const { composerExiting, successPayload } = reply;
-  // Con el teclado abierto el panel termina justo encima de él y el botón Enviar no queda tapado.
-  const overlap = useKeyboardOverlap(panelRef);
+  // Teléfono: el editor es una capa a pantalla completa que ocupa solo lo visible, así el teclado no la encoge ni la tapa.
+  const phone = useIsMobile(639);
+  const viewport = useVisibleViewport();
 
-  return (
+  const composer = (
     <div
       ref={panelRef}
       aria-hidden={composerExiting}
-      style={overlap > 0 ? { marginBottom: overlap + 8 } : undefined}
-      className={`relative mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col overflow-hidden rounded-xl border border-zinc-200/80 bg-white shadow-2xs ${
+      style={phone ? { top: viewport.top, height: viewport.height || undefined } : undefined}
+      className={`relative mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col overflow-hidden rounded-xl border border-zinc-200/80 bg-white shadow-2xs max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-40 max-sm:max-w-none max-sm:rounded-none max-sm:border-0 max-sm:shadow-none ${
         composerExiting ? "pointer-events-none" : ""
       }`}
       onKeyDown={(event) => {
@@ -148,6 +151,8 @@ export function TicketReplyComposer({ ticket, reply, panelRef }: TicketReplyComp
       )}
     </div>
   );
+
+  return phone ? createPortal(composer, document.body) : composer;
 }
 
 function ReplyAttachLabel({ showing, exiting }: { showing: boolean; exiting: boolean }) {
