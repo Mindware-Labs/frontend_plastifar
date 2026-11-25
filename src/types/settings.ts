@@ -210,7 +210,7 @@ export interface Mailbox {
   address: string;
   displayName: string;
   provider: MailboxProvider;
-  /** Departamento donde caen los tickets que este buzon origine. */
+  /** Departamento dueño de la dirección. */
   departmentId: number;
   /** Referencia al secreto en la configuracion protegida del servidor; nunca
    *  la contraseña en si. Una contraseña de correo en una columna es una fuga

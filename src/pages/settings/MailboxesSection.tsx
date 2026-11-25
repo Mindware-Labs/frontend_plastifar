@@ -1,12 +1,13 @@
-import { CheckCircle2, Inbox, Pencil, Plug, Plus, Power, XCircle } from "lucide-react";
+import { CheckCircle2, Inbox, Pencil, Plug, Plus, Power, Trash2, XCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { departmentsApi } from "../../api/departments";
 import { settingsApi } from "../../api/settings";
 import { ModuleHeader } from "../../components/app/ModuleHeader";
+import { EmptyResult } from "../../components/ui/EmptyResult";
 import { ErrorRetry } from "../../components/ui/ErrorRetry";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
-import { ConfirmDialog, type ConfirmDialogProps } from "../../components/ui/ConfirmDialog";
+import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { DataTable, HeadRow, Row, Td, Th } from "../../components/ui/DataTable";
 import { HeaderTag } from "../../components/ui/HeaderTag";
 import { ListEmptyState } from "../../components/ui/ListEmptyState";
@@ -25,6 +26,7 @@ import type { DepartmentResponse } from "../../types/api";
 import { providerLabel, type Mailbox } from "../../types/settings";
 import { freshCopy, useReferenceData } from "./catalogState";
 import { MailboxModal } from "./MailboxModal";
+import { useCatalogRowActions } from "./useCatalogRowActions";
 import { departmentPath } from "../../lib/departments";
 
 type ChipKey = "todos" | "activos" | "inactivos";
@@ -50,6 +52,11 @@ function TestingRing({ className = "" }: { className?: string }) {
   );
 }
 
+/**
+ * Registro de buzones por departamento. El correo de la bandeja entra y sale
+ * por Resend con la dirección de cada región; este registro todavía no enruta
+ * nada, por eso los textos no prometen que la bandeja dependa de él.
+ */
 export function MailboxesSection() {
   const { can } = usePermissions();
   const canWrite = can("settings.write");
@@ -57,14 +64,11 @@ export function MailboxesSection() {
   // volvia a disparar el efecto de abajo con el mismo resultado.
   const { done, failed } = useReceipts();
 
-  const [busyId, setBusyId] = useState<number | null>(null);
-
   const [search, setSearch] = useState("");
   const [chip, setChip] = useState<ChipKey>("todos");
   const [pageSize, setPageSize] = useState(10);
 
   const [modal, setModal] = useState<"nuevo" | Mailbox | null>(null);
-  const [confirmation, setConfirmation] = useState<Omit<ConfirmDialogProps, "onClose"> | null>(null);
   const [testingId, setTestingId] = useState<number | null>(null);
   const [testResult, setTestResult] = useState<{ id: number; result: TestResult } | null>(null);
 
@@ -103,10 +107,25 @@ export function MailboxesSection() {
     return departmentPath(departments, id) ?? "—";
   }
 
-  // Limpia el resultado de prueba al cambiar filtros o paginación.
+  // El resultado de una prueba nombra una fila: al cambiar la lista deja de aplicar.
   function changeCriteria(apply: () => void) {
     setTestResult(null);
     apply();
+  }
+
+  function selectChip(next: ChipKey) {
+    changeCriteria(() => {
+      setChip(next);
+      setPage(1);
+    });
+  }
+
+  function clearFilters() {
+    changeCriteria(() => {
+      setSearch("");
+      setChip("todos");
+      setPage(1);
+    });
   }
 
   useEffect(() => {
@@ -120,58 +139,78 @@ export function MailboxesSection() {
     return () => window.clearTimeout(timer);
   }, [testResult, done, failed]);
 
-  function askToggle(mailbox: Mailbox) {
-    setConfirmation({
-      tone: "warn",
-      icon: Power,
-      title: mailbox.isActive ? "Desactivar buzón" : "Reactivar buzón",
-      description: mailbox.isActive ? (
-        <>
-          <strong className="font-semibold text-ink">{mailbox.displayName}</strong> deja de
-          sincronizarse. Nada de lo ya recibido se pierde.
-        </>
-      ) : (
-        <>
-          <strong className="font-semibold text-ink">{mailbox.displayName}</strong> vuelve a
-          sincronizarse con {providerLabel(mailbox.provider)}.
-        </>
-      ),
-      confirmLabel: mailbox.isActive ? "Desactivar" : "Reactivar",
-      onConfirm: async () => {
-        setBusyId(mailbox.id);
+  const { busyId, confirmation, closeConfirmation, askToggle, askDelete } = useCatalogRowActions<Mailbox>({
+    refresh,
+    toggle: {
+      confirm: (mailbox) => ({
+        tone: "warn",
+        icon: Power,
+        title: mailbox.isActive ? "Desactivar buzón" : "Reactivar buzón",
+        description: mailbox.isActive ? (
+          <>
+            <strong className="font-semibold text-ink">{mailbox.displayName}</strong> queda inactivo y deja
+            de ofrecerse al elegir el buzón de un departamento.
+          </>
+        ) : (
+          <>
+            <strong className="font-semibold text-ink">{mailbox.displayName}</strong> vuelve a estar
+            disponible.
+          </>
+        ),
+        confirmLabel: mailbox.isActive ? "Desactivar" : "Reactivar",
+      }),
+      run: async (mailbox) => {
         setTestResult(null);
-        try {
-          const current = await freshCopy(settingsApi.mailboxes.get, mailbox);
-          // Sin secretRef el PUT borraría la referencia: se detiene si no está disponible.
-          if (current.secretRef === null) {
-            throw new Error("No se pudo leer la referencia al secreto de este buzón.");
-          }
-          await settingsApi.mailboxes.update(current.id, {
-            address: current.address,
-            displayName: current.displayName,
-            provider: current.provider,
-            departmentId: current.departmentId,
-            secretRef: current.secretRef,
-            isActive: !current.isActive,
-          });
-          done({
-            action: current.isActive ? "reactivar-buzon" : "desactivar-buzon",
-            title: current.isActive ? "Buzón desactivado" : "Buzón reactivado",
-            detail: current.displayName,
-          });
-          refresh();
-        } catch (err) {
-          failed({
-            action: "toggle-buzon",
-            title: mailbox.isActive ? "No se pudo desactivar el buzón" : "No se pudo reactivar el buzón",
-            detail: err instanceof Error ? err.message : undefined,
-          });
-        } finally {
-          setBusyId(null);
+        const current = await freshCopy(settingsApi.mailboxes.get, mailbox);
+        // Sin secretRef el PUT borraría la referencia: se detiene si no está disponible.
+        if (current.secretRef === null) {
+          throw new Error("No se pudo leer la referencia al secreto de este buzón.");
         }
+        await settingsApi.mailboxes.update(current.id, {
+          address: current.address,
+          displayName: current.displayName,
+          provider: current.provider,
+          departmentId: current.departmentId,
+          secretRef: current.secretRef,
+          isActive: !current.isActive,
+        });
+        return current;
       },
-    });
-  }
+      done: (current) => ({
+        action: current.isActive ? "desactivar-buzon" : "reactivar-buzon",
+        title: current.isActive ? "Buzón desactivado" : "Buzón reactivado",
+        detail: current.displayName,
+      }),
+      failed: (mailbox) => ({
+        action: "toggle-buzon",
+        title: mailbox.isActive ? "No se pudo desactivar el buzón" : "No se pudo reactivar el buzón",
+      }),
+    },
+    /* El servidor sabe si algún departamento lo usa: su 409 sube al recibo con
+       el motivo, y la salida es cambiarlo en esos departamentos o desactivarlo. */
+    remove: {
+      confirm: (mailbox) => ({
+        tone: "danger",
+        icon: Trash2,
+        title: "Eliminar buzón",
+        description: (
+          <>
+            <strong className="font-semibold text-ink">{mailbox.displayName}</strong> se borrará del
+            registro. Solo es posible si ningún departamento lo tiene asignado; si alguno lo tiene,
+            desactívalo en su lugar.
+          </>
+        ),
+        confirmLabel: "Eliminar",
+      }),
+      run: async (mailbox) => {
+        setTestResult(null);
+        await settingsApi.mailboxes.remove(mailbox.id);
+        return mailbox;
+      },
+      done: (mailbox) => ({ action: "eliminar-buzon", title: "Buzón eliminado", detail: mailbox.displayName }),
+      failed: () => ({ action: "eliminar-buzon", title: "No se pudo eliminar el buzón" }),
+    },
+  });
 
   async function handleTest(mailbox: Mailbox) {
     setTestingId(mailbox.id);
@@ -182,11 +221,16 @@ export function MailboxesSection() {
     } catch {
       setTestResult({
         id: mailbox.id,
-        result: { ok: false, message: "No se pudo probar la conexión: inténtalo de nuevo" },
+        result: { ok: false, message: "No se pudo probar el buzón: inténtalo de nuevo" },
       });
     } finally {
       setTestingId(null);
     }
+  }
+
+  function openNew() {
+    setTestResult(null);
+    setModal("nuevo");
   }
 
   return (
@@ -200,7 +244,7 @@ export function MailboxesSection() {
                 label={counts.all === 1 ? "buzón" : "buzones"}
                 count={counts.all}
                 active={chip === "todos"}
-                onClick={() => changeCriteria(() => { setChip("todos"); setPage(1); })}
+                onClick={() => selectChip("todos")}
                 tone="neutral"
                 title="Mostrar todos los buzones"
               />
@@ -209,7 +253,7 @@ export function MailboxesSection() {
                 label={counts.active === 1 ? "activo" : "activos"}
                 count={counts.active}
                 active={chip === "activos"}
-                onClick={() => changeCriteria(() => { setChip("activos"); setPage(1); })}
+                onClick={() => selectChip("activos")}
                 tone="emerald"
                 dot
                 title="Filtrar por buzones activos"
@@ -219,7 +263,7 @@ export function MailboxesSection() {
                 label={counts.inactive === 1 ? "inactivo" : "inactivos"}
                 count={counts.inactive}
                 active={chip === "inactivos"}
-                onClick={() => changeCriteria(() => { setChip("inactivos"); setPage(1); })}
+                onClick={() => selectChip("inactivos")}
                 tone="red"
                 dot
                 title="Filtrar por buzones inactivos"
@@ -228,17 +272,13 @@ export function MailboxesSection() {
           ) : (
             <span className="inline-flex items-center gap-1.5 text-[12px] text-faint">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-zinc-300" />
-              Cargando los buzones configurados…
+              Cargando los buzones registrados…
             </span>
           )
         }
         action={
           canWrite && (
-            <Button
-              size="sm"
-              onClick={() => setModal("nuevo")}
-              disabled={busyId !== null || testingId !== null}
-            >
+            <Button size="sm" onClick={openNew} disabled={busyId !== null || testingId !== null}>
               <Plus className="h-[15px] w-[15px]" />
               Nuevo buzón
             </Button>
@@ -248,14 +288,12 @@ export function MailboxesSection() {
 
       <ListPanel
         toolbar={
-          <>
-            <SearchInput
-              value={search}
-              onChange={(value) => changeCriteria(() => setSearch(value))}
-              placeholder="Buscar por correo o nombre…"
-              className="w-full sm:w-[260px]"
-            />
-          </>
+          <SearchInput
+            value={search}
+            onChange={(value) => changeCriteria(() => setSearch(value))}
+            placeholder="Buscar por correo o nombre…"
+            className="w-full sm:w-[260px]"
+          />
         }
         footer={
           data !== null &&
@@ -280,22 +318,25 @@ export function MailboxesSection() {
             <TableSkeleton rows={pageSize} columns={6} />
           )
         ) : rows.length === 0 ? (
-          <ListEmptyState
-            icon={Inbox}
-            isFiltered={isFiltering}
-            filteredTitle="Ningún buzón coincide con este filtro o búsqueda."
-            onClearFilters={() => changeCriteria(() => {
-              setSearch("");
-              setChip("todos");
-              setPage(1);
-            })}
-            emptyTitle="Todavía no hay ningún buzón configurado."
-            emptyDescription={
-              canWrite
-                ? "Conecta un buzón con «Nuevo buzón» (IMAP, Gmail u Office 365) para que la bandeja reciba correo."
-                : "Cuando un administrador configure buzones, el correo entrante aparecerá en la bandeja."
-            }
-          />
+          isFiltering ? (
+            <EmptyResult message="Ningún buzón coincide con este filtro o búsqueda." onClear={clearFilters} />
+          ) : (
+            <ListEmptyState
+              icon={Inbox}
+              isFiltered={false}
+              filteredTitle=""
+              emptyTitle="Todavía no hay ningún buzón registrado."
+              emptyDescription="Registra aquí las direcciones de correo de cada departamento. El correo de la bandeja entra y sale por la dirección de cada región."
+              action={
+                canWrite && (
+                  <Button size="sm" onClick={openNew}>
+                    <Plus className="h-[15px] w-[15px]" />
+                    Nuevo buzón
+                  </Button>
+                )
+              }
+            />
+          )
         ) : (
           <div className="plf-results-in">
             <DataTable>
@@ -306,7 +347,7 @@ export function MailboxesSection() {
                   <Th>Departamento</Th>
                   <Th>Última sincronización</Th>
                   <Th>Estado</Th>
-                  {canWrite && <Th className="w-24 text-right">Acciones</Th>}
+                  {canWrite && <Th className="w-32 text-right">Acciones</Th>}
                 </HeadRow>
               </thead>
 
@@ -324,10 +365,8 @@ export function MailboxesSection() {
                     <Td>
                       <Badge>{providerLabel(mailbox.provider)}</Badge>
                     </Td>
-                    <Td className="text-[12.5px] text-brand-gray">
-                      {departmentName(mailbox.departmentId)}
-                    </Td>
-                    <Td className="text-[12.5px] tabular-nums text-brand-gray">
+                    <Td className="text-[12.5px] text-subtle">{departmentName(mailbox.departmentId)}</Td>
+                    <Td className="text-[12.5px] tabular-nums text-subtle">
                       {mailbox.lastSyncedAt ? (
                         syncFormat.format(new Date(mailbox.lastSyncedAt))
                       ) : (
@@ -341,7 +380,7 @@ export function MailboxesSection() {
                       <Td>
                         <div className="flex items-center justify-end gap-1">
                           <RowAction
-                            label={`Probar conexión de ${mailbox.displayName}`}
+                            label={`Probar ${mailbox.displayName}`}
                             icon={
                               testingId === mailbox.id
                                 ? TestingRing
@@ -373,6 +412,13 @@ export function MailboxesSection() {
                             onClick={() => askToggle(mailbox)}
                             disabled={busyId === mailbox.id}
                           />
+                          <RowAction
+                            label={`Eliminar ${mailbox.displayName}`}
+                            icon={Trash2}
+                            danger
+                            onClick={() => askDelete(mailbox)}
+                            disabled={busyId === mailbox.id}
+                          />
                         </div>
                       </Td>
                     )}
@@ -401,7 +447,7 @@ export function MailboxesSection() {
         />
       )}
 
-      {confirmation && <ConfirmDialog {...confirmation} onClose={() => setConfirmation(null)} />}
+      {confirmation && <ConfirmDialog {...confirmation} onClose={closeConfirmation} />}
     </>
   );
 }

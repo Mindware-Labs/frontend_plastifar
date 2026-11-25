@@ -97,7 +97,7 @@ export function MailboxModal({ mailbox, departments, onClose, onSaved }: Mailbox
   return (
     <Modal
       title={isEdit ? "Editar buzón" : "Nuevo buzón"}
-      description="Solo la administración del buzón. La lectura del correo entrante llega con la ingesta por correo, todavía pendiente."
+      description="Registro de la dirección y del departamento al que pertenece. El correo de la bandeja entra y sale por la dirección de cada región."
       onClose={onClose}
       footer={
         <FormModalFooter
@@ -171,7 +171,7 @@ export function MailboxModal({ mailbox, departments, onClose, onSaved }: Mailbox
               options={departmentOptions(departments)}
               state={stateOf("departmentId")}
               error={errors.departmentId?.message}
-              hint="Los tickets que este buzón origine caen en la cola de este departamento."
+              hint="El departamento dueño de esta dirección."
             />
           )}
         />
@@ -189,7 +189,7 @@ export function MailboxModal({ mailbox, departments, onClose, onSaved }: Mailbox
         {isEdit && (
           <CheckboxField
             label="Activo"
-            description="Si se desmarca, este buzón deja de sincronizarse."
+            description="Si se desmarca, deja de ofrecerse al elegir el buzón de un departamento."
             {...register("isActive")}
           />
         )}
