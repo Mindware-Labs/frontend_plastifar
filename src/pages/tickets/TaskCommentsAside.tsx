@@ -156,7 +156,7 @@ export const TaskCommentsAside = forwardRef<TaskCommentsAsideHandle, TaskComment
       aria-label="Comentarios de la tarea"
       className={className}
     >
-      <div className="flex flex-col h-[520px] max-h-[calc(100vh-6rem)] overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-2xs lg:min-w-[360px]">
+      <div className="flex flex-col h-[520px] max-h-[calc(100dvh-6rem)] overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-2xs lg:min-w-[360px]">
         {/* Cabecera del panel lateral: Comentarios al extremo izquierdo, X al extremo derecho */}
         <div className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-zinc-100 px-3.5 bg-white">
           <div className="flex items-center gap-2 min-w-0">

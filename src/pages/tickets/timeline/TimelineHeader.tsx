@@ -1,5 +1,6 @@
 import { ArrowDown, ArrowUp, Check, Clock, Copy } from "lucide-react";
 import { useState } from "react";
+import { copyText } from "../../../lib/clipboard";
 import type { TicketDetailResponse } from "../../../types/api";
 import { PriorityCell, StatusCell } from "../ticketCells";
 import type { TimelineSortOrder } from "./timelineModel";
@@ -17,9 +18,11 @@ export function TimelineHeader({ titleId, ticket, total, internalNotes }: Timeli
 
   const copyTicketNumber = () => {
     if (!ticket.number) return;
-    void navigator.clipboard.writeText(ticket.number);
-    setCopiedNumber(true);
-    setTimeout(() => setCopiedNumber(false), 1600);
+    void copyText(ticket.number).then((done) => {
+      if (!done) return;
+      setCopiedNumber(true);
+      setTimeout(() => setCopiedNumber(false), 1600);
+    });
   };
 
   return (

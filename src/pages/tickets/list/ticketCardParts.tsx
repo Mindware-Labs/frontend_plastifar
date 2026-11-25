@@ -1,6 +1,7 @@
 import { Check, Clock, Lock, MapPin, Slash, type LucideIcon } from "lucide-react";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { Avatar } from "../../../components/ui/Avatar";
+import { copyText } from "../../../lib/clipboard";
 import type { TicketListItemResponse } from "../../../types/api";
 import { CHIP, TILE_TONE, normalize } from "./ticketCardModel";
 import { clientDotColor } from "./ticketListModel";
@@ -75,9 +76,11 @@ export function SelectChip({
       onDoubleClick={(event) => {
         // Los dos clics ya alternaron la selección dos veces: queda como estaba.
         event.stopPropagation();
-        void navigator.clipboard.writeText(number);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1400);
+        void copyText(number).then((done) => {
+          if (!done) return;
+          setCopied(true);
+          setTimeout(() => setCopied(false), 1400);
+        });
       }}
       className={`group/chip inline-flex ${
         large ? "h-7 px-2 text-[12px]" : "h-5 px-1.5 text-[11px]"

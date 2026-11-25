@@ -159,6 +159,7 @@ export function CreateTicketModal({
   return (
     <>
       <Modal
+        touchFields
         maxWidth="max-w-2xl"
         eyebrow={emailId ? "Bandeja · Nuevo ticket" : "Tickets · Alta manual"}
         title="Crear ticket"

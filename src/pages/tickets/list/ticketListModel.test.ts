@@ -5,6 +5,7 @@ import {
   cardDepartmentLabel,
   clientDotColor,
   pageSelectionState,
+  parseFilterKey,
   parseSortValue,
   togglePageSelection,
 } from "./ticketListModel.ts";
@@ -17,6 +18,15 @@ describe("parseSortValue", () => {
   it("rechaza direcciones desconocidas o valores vacíos", () => {
     assert.equal(parseSortValue("sla:arriba"), null);
     assert.equal(parseSortValue(""), null);
+  });
+});
+
+describe("parseFilterKey", () => {
+  it("acepta las vistas del tablero y descarta lo demás", () => {
+    assert.equal(parseFilterKey("vencidos"), "vencidos");
+    assert.equal(parseFilterKey("por-vencer"), "por-vencer");
+    assert.equal(parseFilterKey("cualquier-cosa"), null);
+    assert.equal(parseFilterKey(null), null);
   });
 });
 

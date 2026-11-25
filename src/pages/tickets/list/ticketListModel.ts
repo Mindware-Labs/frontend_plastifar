@@ -39,6 +39,13 @@ export function parseSortValue(value: string): TicketSort | null {
   return key && (dir === "asc" || dir === "desc") ? { key, dir } : null;
 }
 
+const FILTER_KEYS: readonly TicketFilterKey[] = ["todos", "abiertos", "por-vencer", "vencidos", "espera", "cerrados"];
+
+/** Vista de estado que pide la URL (`?estado=`, p. ej. desde el tablero); null si no es una de las vistas. */
+export function parseFilterKey(value: string | null): TicketFilterKey | null {
+  return FILTER_KEYS.find((key) => key === value) ?? null;
+}
+
 const CLIENT_COLORS = [
   "bg-sky-400",
   "bg-teal-400",

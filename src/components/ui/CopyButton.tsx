@@ -1,5 +1,6 @@
 import { Check, Copy } from "lucide-react";
 import { useState } from "react";
+import { copyText } from "../../lib/clipboard";
 
 const baseClass =
   "inline-flex h-5 w-5 items-center justify-center rounded hover:text-zinc-700 hover:bg-zinc-100 transition-colors";
@@ -18,15 +19,19 @@ export function CopyButton({ text, label = "Copiar", toneClassName = "text-faint
   const [copied, setCopied] = useState(false);
   const toned = `${baseClass} ${toneClassName}`;
 
+  const copy = async () => {
+    if (!(await copyText(text))) return;
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+
   return (
     <button
       type="button"
       title={label}
       onClick={(e) => {
         e.stopPropagation();
-        void navigator.clipboard.writeText(text);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1500);
+        void copy();
       }}
       className={className ? `${toned} ${className}` : toned}
     >

@@ -56,7 +56,8 @@ export function useTicketTasks({ ticketId, latestAddedComment, onTasksCountChang
 
   async function createTask(formData: FormData) {
     const created = await ticketsApi.createTask(ticketId, formData);
-    const data = await ticketsApi.getTasks(ticketId);
+    // Si la relectura falla la tarea ya existe: se agrega a la lista en lugar de avisar de un error que invita a duplicarla.
+    const data = (await ticketsApi.getTasks(ticketId).catch(() => null)) ?? [...tasks, created];
     setTasks(data);
     onTasksCountChanged?.(data.length);
     receipts.done({ action: "crear-tarea", title: "Tarea creada", detail: created.title });
@@ -94,11 +95,9 @@ export function useTicketTasks({ ticketId, latestAddedComment, onTasksCountChang
 
   async function deleteTask(task: TicketTaskResponse) {
     await ticketsApi.deleteTask(ticketId, task.id);
-    setTasks((prev) => {
-      const next = prev.filter((t) => t.id !== task.id);
-      onTasksCountChanged?.(next.length);
-      return next;
-    });
+    const next = tasks.filter((t) => t.id !== task.id);
+    setTasks(next);
+    onTasksCountChanged?.(next.length);
     receipts.done({ action: "eliminar-tarea", title: "Tarea eliminada", detail: task.title });
     onActivity?.();
   }

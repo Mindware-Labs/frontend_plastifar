@@ -131,7 +131,8 @@ export function TicketDetailPage() {
   const closeDialog = () => setDialog(null);
   const sla = formatSlaRemaining(ticket.resolutionDueAt, Boolean(ticket.pausedAt), ticket.status, ticket.closedAt);
   const flags = getTicketStatusFlags(ticket.status);
-  const canChangeStatus = getAvailableTransitions(ticket.status).length > 0 && permissions.canUpdateStatus;
+  const hasTransitions = getAvailableTransitions(ticket.status).length > 0;
+  const canChangeStatus = hasTransitions && permissions.canUpdateStatus;
   const departmentLabel = departmentPath(departmentTree ?? [], ticket.departmentId) ?? ticket.departmentName;
   const isFormsTab = activeTab === "formularios" || activeTab === "reclamacion";
   const composerMounted = reply.composerMounted;
@@ -168,6 +169,7 @@ export function TicketDetailPage() {
               onSelectTab={selectTab}
               onShowTimeline={() => setShowTimeline(true)}
               onUpdateStatus={canChangeStatus ? () => setDialog("status") : undefined}
+              terminal={!hasTransitions}
             />
           )}
 

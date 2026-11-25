@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { EnterpriseFormDraftResumeModal } from "../../components/app/EnterpriseFormDraftResumeModal";
 import { MODULE_HEADER_CONTENT_BAND_CLASS } from "../../components/app/ModuleHeader";
 import { Alert } from "../../components/ui/Alert";
+import { Button } from "../../components/ui/Button";
 import { TicketFormsSkeleton } from "../../components/ui/Skeleton";
 import { ENTERPRISE_FORM_PICKER_META, type EnterpriseFormPickerKey } from "../../lib/enterpriseFormDrafts";
 import type { TicketDetailResponse } from "../../types/api";
@@ -74,7 +75,7 @@ export function TicketFormsTab({
     setEditor(newFormEditor(FORM_TYPE_BY_PICKER[pickerKey], newFormContext));
   const openExistingForm = (form: RegisteredFormItem) => setEditor(existingFormEditor(form));
 
-  // El orden importa: `?openForm=` se consume antes de que la selección lea `?form=`.
+  // `?openForm=<formato>` abre uno nuevo; `?openForm=1` junto a `?form=` abre uno registrado.
   useNewFormUrlCommand(openNewForm);
   const drafts = useEnterpriseFormDrafts(ticket.id);
   const forms = useTicketForms({ ticketId: ticket.id, read, scopeKind: scope.kind, onHasFormsChanged });
@@ -123,8 +124,13 @@ export function TicketFormsTab({
 
   if (forms.error) {
     return (
-      <div className="mt-4">
-        <Alert variant="error">{forms.error}</Alert>
+      <div className="mt-4 flex flex-col items-start gap-3">
+        <Alert variant="error" className="w-full">
+          {forms.error}
+        </Alert>
+        <Button type="button" variant="secondary" size="sm" onClick={() => void forms.reload()}>
+          Reintentar
+        </Button>
       </div>
     );
   }

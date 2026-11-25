@@ -23,7 +23,9 @@ export function TicketQuickMetrics({ ticket, sla, onAssign }: TicketQuickMetrics
         <div className="mt-1 flex items-baseline gap-2">
           <span className="font-heading text-[15px] font-bold text-zinc-900 truncate">{ticket.status}</span>
           {ticket.pausedAt ? (
-            <span className="text-[11px] font-medium text-amber-600 truncate">Pausa ({ticket.pausedMinutes}m)</span>
+            <span className="truncate text-[11px] font-medium text-amber-600" title={`En pausa desde ${formatDateTime(ticket.pausedAt)}`}>
+              En pausa
+            </span>
           ) : ticket.verdictName ? (
             <span className="text-[11px] font-medium text-emerald-700 truncate" title={ticket.verdictName}>
               {ticket.verdictName}

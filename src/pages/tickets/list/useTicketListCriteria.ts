@@ -1,20 +1,37 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useDebouncedValue } from "../../../hooks/useDebouncedValue";
 import type { TicketQuery } from "../../../types/api";
 import type { TicketFilterOption } from "../TicketFilterDropdown";
 import type { TicketOriginFilter } from "../ticketLegacy";
-import { parseSortValue, type TicketFilterKey, type TicketSort } from "./ticketListModel";
+import { parseFilterKey, parseSortValue, type TicketFilterKey, type TicketSort } from "./ticketListModel";
 
 /** Búsqueda, vista de estado, departamento, prioridad, motivo, orden y tamaño de página de la lista. */
 export function useTicketListCriteria(origin: TicketOriginFilter, departmentOptions: TicketFilterOption[]) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const estadoParam = searchParams.get("estado");
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<TicketFilterKey>("todos");
+  const [filter, setFilter] = useState<TicketFilterKey>(() => parseFilterKey(estadoParam) ?? "todos");
   const [departmentId, setDepartmentId] = useState<number | "todos">("todos");
   const [priority, setPriority] = useState<string>("todas");
   const [topicId, setTopicId] = useState<number | "todos">("todos");
   const [sort, setSort] = useState<TicketSort>({ key: "actividad", dir: "desc" });
   const [pageSize, setPageSize] = useState(9);
   const debouncedSearch = useDebouncedValue(search).trim();
+
+  // `?estado=` llega del tablero: se aplica y se retira de la URL para que repetir el clic vuelva a aplicarlo.
+  const [seenEstado, setSeenEstado] = useState(estadoParam);
+  if (estadoParam !== seenEstado) {
+    setSeenEstado(estadoParam);
+    const view = parseFilterKey(estadoParam);
+    if (view) setFilter(view);
+  }
+  useEffect(() => {
+    if (estadoParam === null) return;
+    const next = new URLSearchParams(searchParams);
+    next.delete("estado");
+    setSearchParams(next, { replace: true });
+  }, [estadoParam, searchParams, setSearchParams]);
 
   // «Por vencer» ya no es vista aparte: mismo criterio que ordenar por SLA próximo a vencer.
   if (filter === "por-vencer") {

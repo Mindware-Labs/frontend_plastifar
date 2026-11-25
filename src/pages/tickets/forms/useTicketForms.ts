@@ -23,6 +23,12 @@ interface UseTicketFormsOptions {
   onHasFormsChanged?: (hasForms: boolean) => void;
 }
 
+/** Rechazo real (red o servidor); sin permiso, 403 y 404 se leen como «nada que mostrar». */
+function isLoadFailure(result: PromiseSettledResult<unknown>): boolean {
+  if (result.status !== "rejected" || result.reason === "no-permission") return false;
+  return !(result.reason instanceof ApiError && (result.reason.status === 403 || result.reason.status === 404));
+}
+
 /** Formularios registrados del ticket, planes de acción de sus HCA y líneas de producto para editarlas. */
 export function useTicketForms({ ticketId, read, scopeKind, onHasFormsChanged }: UseTicketFormsOptions) {
   const [loading, setLoading] = useState(true);
@@ -57,6 +63,8 @@ export function useTicketForms({ ticketId, read, scopeKind, onHasFormsChanged }:
         read.discrepancies ? discrepanciesApi.listByTicket(ticketId) : Promise.reject("no-permission"),
         read.quality ? qualityApi.sheets.listByTicket(ticketId) : Promise.reject("no-permission"),
       ]);
+      const failure = [claimRes, withRes, discRes, sheetRes].find(isLoadFailure);
+      if (failure?.status === "rejected") throw failure.reason;
       const next: TicketFormRecords = {
         claim: claimRes.status === "fulfilled" ? claimRes.value.claim : null,
         withdrawals: withRes.status === "fulfilled" ? withRes.value.map((d) => d.withdrawal) : [],

@@ -18,8 +18,10 @@ interface TicketDetailHeaderProps {
   forms: { visible: boolean; hasForms: boolean | null };
   onSelectTab: (tab: TicketDetailTab) => void;
   onShowTimeline: () => void;
-  /** Sin valor el ticket no admite más transiciones para esta persona y se muestra «Cierre definitivo». */
+  /** Sin valor no se ofrece actualizar: por permisos o porque el estado ya no admite transiciones. */
   onUpdateStatus?: () => void;
+  /** El estado ya no admite transiciones: en lugar del botón se muestra «Cierre definitivo». */
+  terminal: boolean;
 }
 
 interface TicketHeaderBadgesProps {
@@ -126,7 +128,7 @@ export function TicketDetailHeader(props: TicketDetailHeaderProps) {
                 </>
               )}
             </Button>
-          ) : (
+          ) : props.terminal ? (
             <span
               title="Cierre definitivo"
               className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-zinc-200/80 bg-zinc-50/80 px-2.5 py-1 text-[11.5px] font-semibold text-zinc-600 shadow-2xs sm:h-auto"
@@ -134,7 +136,7 @@ export function TicketDetailHeader(props: TicketDetailHeaderProps) {
               <Lock className="size-3 text-zinc-400" strokeWidth={2.25} />
               <span className="max-sm:hidden">Cierre definitivo</span>
             </span>
-          )}
+          ) : null}
         </div>
       }
     />
