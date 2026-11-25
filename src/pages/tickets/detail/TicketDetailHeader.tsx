@@ -87,6 +87,7 @@ export function TicketDetailHeader(props: TicketDetailHeaderProps) {
       badge={<TicketHeaderBadges ticket={ticket} flags={flags} readOnly={readOnly} className="max-sm:hidden" />}
       sections={phone ? buildPhoneSections(props) : buildSections(props)}
       stackBelowLg
+      navToggle
       fillTabsBelowLg={phone}
       tabsClassName={phone ? "!h-11" : undefined}
       action={

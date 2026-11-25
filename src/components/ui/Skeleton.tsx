@@ -265,7 +265,8 @@ export function TicketDetailSkeleton() {
       {/* 1. Header estructural idéntico a ModuleHeader para 0 saltos de layout */}
       <div className="shrink-0 border-b border-zinc-200/80 -mx-3 lg:-mx-4 px-3 lg:px-4 mb-3 py-2 lg:h-14 lg:py-0 flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-3 gap-y-2 lg:gap-x-4">
         <div className="flex min-w-0 flex-1 items-center gap-x-3 lg:flex-none">
-          {/* Botón volver */}
+          {/* Hamburguesa (bajo lg) y botón volver */}
+          <Skeleton className="-ml-1 -mr-0.5 size-8 shrink-0 rounded-full lg:hidden" />
           <div className="h-8 w-8 rounded-lg border border-zinc-200/90 bg-white shadow-2xs flex items-center justify-center p-2">
             <Skeleton className="h-3.5 w-3.5 rounded" />
           </div>
@@ -1182,7 +1183,7 @@ function sessionMainSkeleton(pathname: string) {
  */
 export function AppShellSessionSkeleton({ pathname = "/" }: { pathname?: string } = {}) {
   // La lista de tickets lleva la hamburguesa en su propia fila superior: no hay franja global.
-  const ownsNavToggle = /^\/tickets(\/historico)?\/?$/i.test(pathname);
+  const ownsNavToggle = /^\/tickets(\/(historico|\d+))?\/?$/i.test(pathname);
   return (
     <div
       className="flex h-dvh bg-canvas print:block print:h-auto"

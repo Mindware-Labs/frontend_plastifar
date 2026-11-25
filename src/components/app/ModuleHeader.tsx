@@ -5,6 +5,7 @@ import { SegmentedTabs, type SegmentedTabItem } from "../ui/SegmentedTabs";
 import { prefersReducedMotion } from "../../hooks/motion";
 import { useIsMobile } from "../../hooks/useIsMobile";
 import { isRegionScopedPath } from "../../lib/regionScopedPaths";
+import { HeaderNavToggle } from "./HeaderNavToggle";
 import { RegionTabs } from "./RegionTabs";
 
 const INLINE_LAYOUT = {
@@ -67,6 +68,8 @@ interface ModuleHeaderProps {
   fillTabsBelowLg?: boolean;
   /** Clases extra del riel de pestañas, p. ej. un alto mayor para etiquetas de dos líneas. */
   tabsClassName?: string;
+  /** Bajo lg la hamburguesa de la barra lateral va en esta cabecera y desaparece la franja superior global. */
+  navToggle?: boolean;
 }
 
 export function ModuleHeader({
@@ -80,6 +83,7 @@ export function ModuleHeader({
   stackBelowLg = false,
   fillTabsBelowLg = false,
   tabsClassName,
+  navToggle = false,
 }: ModuleHeaderProps) {
   const hasHeading = title !== undefined || summary !== undefined || backTo !== undefined;
   const location = useLocation();
@@ -145,6 +149,11 @@ export function ModuleHeader({
       <div className={layout.row}>
         {hasHeading ? (
           <div className={layout.heading}>
+            {navToggle && narrow && (
+              <div className="-ml-1 -mr-0.5 flex shrink-0">
+                <HeaderNavToggle />
+              </div>
+            )}
             {backTo ? (
               <Link
                 to={backTo}

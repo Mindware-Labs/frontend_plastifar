@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { ticketsApi } from "../../api/tickets";
+import { NavToggleClaim } from "../../components/app/HeaderNavToggle";
 import { ReturnToOriginBanner } from "../../components/app/ReturnToOriginBanner";
 import { TicketDetailSkeleton } from "../../components/ui/Skeleton";
 import { useDynamicBreadcrumb } from "../../context/useBreadcrumb";
@@ -115,7 +116,14 @@ export function TicketDetailPage() {
     if (index >= 0) setPreview({ attachments, index });
   };
 
-  if (loading) return <TicketDetailSkeleton />;
+  if (loading) {
+    return (
+      <>
+        <NavToggleClaim />
+        <TicketDetailSkeleton />
+      </>
+    );
+  }
   if (error || !ticket || !messages) return <TicketDetailError message={error} />;
 
   const closeDialog = () => setDialog(null);
