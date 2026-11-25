@@ -20,6 +20,12 @@ const layouts: Record<Orientation, { page: string; sheet: string; hint: string }
   },
 };
 
+/** Causa breve del fallo, para que el aviso diga qué pasó sin abrir la consola. */
+function failureDetail(err: unknown): string {
+  const text = err instanceof Error ? err.message : typeof err === "string" ? err : err instanceof Event ? `evento ${err.type}` : "";
+  return text ? ` (${text.slice(0, 160)})` : "";
+}
+
 /** Milímetros por px CSS a 96 dpi. */
 const MM_PER_CSS_PX = 25.4 / 96;
 /** Cuerpo mínimo legible en papel, en px CSS: el ajuste a una hoja nunca baja de aquí. */
@@ -169,7 +175,7 @@ export function PrintSheet({
       pdf.save(cleanFilename);
     } catch (err) {
       console.error("Fallo al exportar a PDF:", err);
-      setDownloadError("No se pudo generar el PDF automáticamente. Puedes usar la opción Imprimir.");
+      setDownloadError(`No se pudo generar el PDF automáticamente${failureDetail(err)}. Puedes usar la opción Imprimir.`);
     } finally {
       downloadingRef.current = false;
       setDownloading(false);
