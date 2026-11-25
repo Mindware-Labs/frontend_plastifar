@@ -23,34 +23,34 @@ export function PrintSheetSkeleton({
       className="flex h-full min-h-0 flex-1 flex-col overflow-hidden font-sans text-zinc-900 bg-zinc-100/70 animate-plf-fade"
     >
       {/* Topbar ejecutiva en estado Skeleton */}
-      <header className="sticky top-0 z-30 flex h-14 w-full shrink-0 items-center justify-between border-b border-zinc-200/90 bg-white/95 px-4 sm:px-6 backdrop-blur-md shadow-2xs">
+      <header className="sticky top-0 z-30 flex h-14 w-full shrink-0 items-center justify-between border-b border-zinc-200/90 bg-white/95 px-3 sm:px-6 backdrop-blur-md shadow-2xs">
         {/* Lado izquierdo: Botón volver + Título skeleton */}
         <div className="flex items-center gap-3 min-w-0">
-          <div className="inline-flex h-8.5 items-center gap-2 rounded-lg border border-zinc-200 bg-white px-3 text-xs font-semibold text-faint shadow-2xs">
+          <div className="inline-flex h-8.5 items-center gap-2 rounded-lg border border-zinc-200 bg-white px-3 text-xs font-semibold text-faint shadow-2xs max-sm:w-9 max-sm:justify-center max-sm:px-0">
             <ArrowLeft className="size-3.5 text-zinc-300" />
-            <span>{backLabel}</span>
+            <span className="max-sm:hidden">{backLabel}</span>
           </div>
 
           <div aria-hidden className="hidden sm:block h-4 w-px bg-zinc-200 shrink-0" />
 
-          <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0 max-sm:hidden">
             <Skeleton className="h-5 w-44 rounded-md" delay={0} />
             <Skeleton className="hidden sm:inline-block h-5 w-24 rounded-full" delay={40} />
           </div>
         </div>
 
         {/* Lado derecho: Botones de acciones con efecto de iluminación */}
-        <div className="flex shrink-0 items-center gap-2 pl-3">
-          <Skeleton className="h-8.5 w-24 rounded-lg" delay={60} />
-          <Skeleton className="h-8.5 w-28 rounded-lg" delay={100} />
-          <Skeleton className="h-8.5 w-22 rounded-lg" delay={140} />
+        <div className="flex shrink-0 items-center gap-2 pl-3 max-sm:gap-1.5 max-sm:pl-0">
+          <Skeleton className="h-8.5 w-24 rounded-lg max-sm:w-16" delay={60} />
+          <Skeleton className="h-8.5 w-28 rounded-lg max-sm:w-14" delay={100} />
+          <Skeleton className="h-8.5 w-22 rounded-lg max-sm:w-20" delay={140} />
         </div>
       </header>
 
       {/* Espacio del lienzo de papel con la hoja física skeleton */}
-      <main className="flex-1 min-h-0 overflow-auto py-8 sm:py-10 px-4 sm:px-6 bg-zinc-100/70">
+      <main className="flex-1 min-h-0 overflow-auto py-3 sm:py-10 px-2 sm:px-6 bg-zinc-100/70">
         <div
-          className={`mx-auto bg-white rounded-lg p-6 sm:p-10 shadow-[0_4px_24px_rgba(0,0,0,0.07),0_1px_4px_rgba(0,0,0,0.04)] ring-1 ring-zinc-900/[0.05] ${sheetWidthClass}`}
+          className={`mx-auto bg-white rounded-lg p-3 sm:p-10 shadow-[0_4px_24px_rgba(0,0,0,0.07),0_1px_4px_rgba(0,0,0,0.04)] ring-1 ring-zinc-900/[0.05] ${sheetWidthClass}`}
         >
           {/* Cabecera del formulario oficial */}
           <div className="border-b-2 border-brand-red/30 pb-3 flex items-center justify-between gap-4">

@@ -56,8 +56,8 @@ export function WithdrawalLinesSpreadsheet({
   return (
     <div className="flex w-full flex-col gap-3">
       <div className="overflow-hidden rounded-xl border border-line bg-white shadow-2xs">
-        <DataTable fixed bare className="overflow-x-auto">
-          <colgroup>
+        <DataTable fixed bare className="overflow-x-auto" tableClassName="max-sm:block">
+          <colgroup className="max-sm:hidden">
             <col className="w-10" />
             <col style={{ width: "42%" }} />
             <col style={{ width: QTY_COL_WIDTH, maxWidth: QTY_COL_WIDTH }} />
@@ -66,7 +66,7 @@ export function WithdrawalLinesSpreadsheet({
             <col className="w-[8.75rem]" />
             <col className="w-11" />
           </colgroup>
-          <thead>
+          <thead className="max-sm:hidden">
             <HeadRow>
               <Th className={`${HEAD_CELL} text-center`}>#</Th>
               <Th className={HEAD_CELL}>Producto</Th>
@@ -79,7 +79,7 @@ export function WithdrawalLinesSpreadsheet({
               <Th className="bg-zinc-50/90 sr-only">Acciones</Th>
             </HeadRow>
           </thead>
-          <tbody>
+          <tbody className="max-sm:block">
             {lines.map((line, index) => {
               const phase = phaseFor(line.key);
               return (
@@ -103,18 +103,18 @@ export function WithdrawalLinesSpreadsheet({
               );
             })}
           </tbody>
-          <tfoot>
-            <tr className="border-t border-line bg-zinc-50/80">
+          <tfoot className="max-sm:block">
+            <tr className="border-t border-line bg-zinc-50/80 max-sm:flex max-sm:items-center max-sm:justify-between max-sm:px-3 max-sm:py-2.5">
               <Td
                 colSpan={5}
-                className="border-r border-line-soft py-2.5 text-right font-heading text-[10px] font-bold uppercase tracking-[0.08em] text-faint"
+                className="border-r border-line-soft py-2.5 text-right font-heading text-[10px] font-bold uppercase tracking-[0.08em] text-faint max-sm:border-r-0 max-sm:p-0 max-sm:text-left"
               >
                 Total ({currency})
               </Td>
-              <Td className="border-r border-line-soft py-2.5 text-center font-semibold tabular-nums text-[13px] text-ink">
+              <Td className="border-r border-line-soft py-2.5 text-center font-semibold tabular-nums text-[13px] text-ink max-sm:border-r-0 max-sm:p-0">
                 {showLinesTotal(totalValue, lines) ? formatAmountOrPlain(totalValue, currency || null) : "—"}
               </Td>
-              <Td />
+              <Td className="max-sm:hidden" />
             </tr>
           </tfoot>
         </DataTable>

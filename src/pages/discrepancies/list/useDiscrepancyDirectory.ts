@@ -4,7 +4,9 @@ import { useDebouncedValue } from "../../../hooks/useDebouncedValue";
 import { useEnterpriseListReturnRestore } from "../../../hooks/useEnterpriseListReturnRestore";
 import { usePagedList } from "../../../hooks/usePagedList";
 import { useSort } from "../../../hooks/useSort";
+import { parseSortParam } from "../../../lib/sortValue";
 import {
+  DEFAULT_DISCREPANCY_SORT_VALUE,
   discrepancyCriteria,
   discrepancyNarrowCount,
   parseDiscrepancyListState,
@@ -54,6 +56,7 @@ export function useDiscrepancyDirectory() {
   });
 
   const narrowCount = discrepancyNarrowCount(filters);
+  const sortValue = `${sort.key}:${sort.dir}`;
 
   /** Quita los filtros del panel y la búsqueda; el estado de la cabecera se conserva. */
   const clearFilters = () => {
@@ -83,6 +86,20 @@ export function useDiscrepancyDirectory() {
     counts: data?.counts,
     narrowCount,
     unfiltered: chip === "todas" && narrowCount === 0 && !debouncedSearch,
+    sortValue,
+    changeSort: (value: string) => {
+      const next = parseSortParam<DiscrepancySortKey>(value);
+      if (next) setSort(next);
+    },
+    /** Filtros del panel del teléfono activos: los de la barra y un orden distinto del inicial. */
+    sheetActiveCount: narrowCount + (sortValue !== DEFAULT_DISCREPANCY_SORT_VALUE ? 1 : 0),
+    clearSheetFilters: () => {
+      setClientId("todos");
+      setFrom("");
+      setTo("");
+      setPage(1);
+      setSort({ key: "fecha", dir: "desc" });
+    },
     summaryId,
     setSummaryId,
     listEnterMotion,

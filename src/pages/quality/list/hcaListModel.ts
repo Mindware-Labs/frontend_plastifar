@@ -1,4 +1,5 @@
 import type { HeaderTagTone } from "../../../components/ui/HeaderTag";
+import type { ListSortOption } from "../../../components/ui/ListSortMenu";
 import type { HcaQuery, HcaStatus, SheetCounts } from "../../../types/quality";
 
 export type HcaSortKey = "fecha" | "numero" | "cliente";
@@ -18,6 +19,16 @@ export const HCA_CHIPS: {
   { key: "En ejecución", singular: "en ejecución", plural: "en ejecución", countKey: "inExecution", tone: "amber" },
   { key: "En verificación", singular: "en verificación", plural: "en verificación", countKey: "inVerification", tone: "amber" },
   { key: "Cerrada", singular: "cerrada", plural: "cerradas", countKey: "closed", tone: "emerald" },
+];
+
+/** Orden con el que arranca la lista; el panel de filtros del teléfono lo cuenta como activo si cambia. */
+export const DEFAULT_HCA_SORT_VALUE = "fecha:desc";
+
+export const HCA_SORT_OPTIONS: ListSortOption[] = [
+  { value: "fecha:desc", label: "Fecha (recientes)" },
+  { value: "fecha:asc", label: "Fecha (antiguas)" },
+  { value: "numero:desc", label: "Código (recientes)" },
+  { value: "cliente:asc", label: "Cliente (A–Z)" },
 ];
 
 export interface HcaFilters {

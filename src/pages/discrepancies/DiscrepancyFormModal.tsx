@@ -322,7 +322,7 @@ export function DiscrepancyFormModal({
 
   if (inline) {
     return (
-      <div ref={panelRef} className="rounded-xl border border-line bg-white shadow-2xs overflow-hidden">
+      <div ref={panelRef} className="plf-touch-fields rounded-xl border border-line bg-white shadow-2xs overflow-hidden">
         <DiscrepancyInlineHeader
           step={step}
           title={title ?? "Investigación de Discrepancia de Cargas"}

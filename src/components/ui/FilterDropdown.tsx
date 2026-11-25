@@ -310,6 +310,8 @@ export interface LookupFilterDropdownProps {
   defaultIcon?: ReactNode;
   "aria-label"?: string;
   className?: string;
+  /** Ocupa todo el ancho de su contenedor, con un alto táctil (paneles de filtros en móvil). */
+  block?: boolean;
 }
 
 /**
@@ -328,6 +330,7 @@ export function LookupFilterDropdown({
   defaultIcon,
   "aria-label": ariaLabel,
   className = "",
+  block = false,
 }: LookupFilterDropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [anchor, setAnchor] = useState<Anchor | null>(null);
@@ -476,7 +479,7 @@ export function LookupFilterDropdown({
   const displayLabel = currentLabel ?? placeholder;
 
   return (
-    <div className={`relative shrink-0 ${className}`}>
+    <div className={`relative ${block ? "w-full" : "shrink-0"} ${className}`}>
       <button
         ref={triggerRef}
         type="button"
@@ -486,12 +489,12 @@ export function LookupFilterDropdown({
         aria-controls={mounted ? panelId : undefined}
         aria-label={ariaLabel ?? displayLabel}
         data-open={isOpen}
-        className={triggerClasses(isOpen)}
+        className={triggerClasses(isOpen, block)}
       >
         <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center text-zinc-500 group-hover:text-zinc-800">
           {defaultIcon}
         </span>
-        <span className="max-w-[220px] truncate whitespace-nowrap">{displayLabel}</span>
+        <span className={`truncate whitespace-nowrap ${block ? "min-w-0 flex-1 text-left" : "max-w-[220px]"}`}>{displayLabel}</span>
         <ChevronDown
           aria-hidden
           className={`h-3 w-3 shrink-0 text-zinc-400 transition-transform duration-280 ease-plf-spring motion-reduce:transition-none ${
@@ -540,7 +543,9 @@ export function LookupFilterDropdown({
                 onChange={(event) => setTerm(event.target.value)}
                 placeholder={searchPlaceholder}
                 aria-label={searchPlaceholder}
-                className="h-7 w-full rounded-md border border-transparent bg-zinc-50/80 pl-7 pr-2 text-[12.5px] text-zinc-800 outline-none placeholder:text-faint focus:border-zinc-200 focus:bg-white"
+                className={`h-7 w-full rounded-md border border-transparent bg-zinc-50/80 pl-7 pr-2 text-[12.5px] text-zinc-800 outline-none placeholder:text-faint focus:border-zinc-200 focus:bg-white ${
+                  block ? "max-sm:h-10 max-sm:text-base" : ""
+                }`}
               />
             </div>
 
@@ -641,6 +646,8 @@ export interface DateRangeFilterDropdownProps {
   title?: string;
   "aria-label"?: string;
   className?: string;
+  /** Ocupa todo el ancho de su contenedor, con un alto táctil (paneles de filtros en móvil). */
+  block?: boolean;
 }
 
 /**
@@ -655,6 +662,7 @@ export function DateRangeFilterDropdown({
   title = "Filtrar por fecha",
   "aria-label": ariaLabel,
   className = "",
+  block = false,
 }: DateRangeFilterDropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [anchor, setAnchor] = useState<Anchor | null>(null);
@@ -728,7 +736,7 @@ export function DateRangeFilterDropdown({
   }, [isOpen, closeDropdown, panelRef]);
 
   return (
-    <div className={`relative shrink-0 ${className}`}>
+    <div className={`relative ${block ? "w-full" : "shrink-0"} ${className}`}>
       <button
         ref={triggerRef}
         type="button"
@@ -738,12 +746,12 @@ export function DateRangeFilterDropdown({
         aria-controls={mounted ? panelId : undefined}
         aria-label={ariaLabel ?? displayLabel}
         data-open={isOpen}
-        className={triggerClasses(isOpen)}
+        className={triggerClasses(isOpen, block)}
       >
         <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center text-zinc-500 group-hover:text-zinc-800">
           <Calendar className="h-3.5 w-3.5" />
         </span>
-        <span className="max-w-[220px] truncate whitespace-nowrap">{displayLabel}</span>
+        <span className={`truncate whitespace-nowrap ${block ? "min-w-0 flex-1 text-left" : "max-w-[220px]"}`}>{displayLabel}</span>
         <ChevronDown
           aria-hidden
           className={`h-3 w-3 shrink-0 text-zinc-400 transition-transform duration-280 ease-plf-spring motion-reduce:transition-none ${

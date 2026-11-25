@@ -6,10 +6,12 @@ interface HcaStatusSummaryProps {
   counts: SheetCounts | undefined;
   chip: HcaChipKey;
   onSelectChip: (chip: HcaChipKey) => void;
+  /** Etiquetas altas para el dedo (teléfono). */
+  touch?: boolean;
 }
 
 /** Totales de HCA por estado en la cabecera; cada uno filtra la lista. */
-export function HcaStatusSummary({ counts, chip, onSelectChip }: HcaStatusSummaryProps) {
+export function HcaStatusSummary({ counts, chip, onSelectChip, touch = false }: HcaStatusSummaryProps) {
   const tags = counts
     ? HCA_CHIPS.map((c) => {
         const count = counts[c.countKey];
@@ -24,5 +26,5 @@ export function HcaStatusSummary({ counts, chip, onSelectChip }: HcaStatusSummar
       })
     : null;
 
-  return <StatusTagSummary tags={tags} active={chip} onSelect={onSelectChip} loadingLabel="Cargando las HCA…" />;
+  return <StatusTagSummary tags={tags} active={chip} onSelect={onSelectChip} loadingLabel="Cargando las HCA…" touch={touch} />;
 }

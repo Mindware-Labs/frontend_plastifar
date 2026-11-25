@@ -59,7 +59,7 @@ export function WizardFooter({
   return (
     <>
       {status}
-      <div className="ml-auto flex shrink-0 items-center gap-2">
+      <div className="ml-auto flex shrink-0 items-center gap-2 max-sm:w-full max-sm:flex-wrap max-sm:justify-end">
         {step > 1 ? (
           <Button key="wizard-prev" type="button" variant="secondary" size="sm" onClick={onPrevious} disabled={navigationDisabled}>
             <ChevronLeft className="size-3.5 shrink-0" />

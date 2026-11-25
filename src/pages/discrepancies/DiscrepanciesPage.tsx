@@ -2,6 +2,9 @@ import { FileSpreadsheet, FileText, ShieldAlert } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { ModuleHeader } from "../../components/app/ModuleHeader";
 import { StatusTagSummary } from "../../components/app/StatusTagSummary";
+import { PhoneCardList } from "../../components/phone-list/PhoneCardList";
+import { PhoneListControls } from "../../components/phone-list/PhoneListControls";
+import { PhoneListShell } from "../../components/phone-list/PhoneListShell";
 import { ErrorRetry } from "../../components/ui/ErrorRetry";
 import { ListEmptyState } from "../../components/ui/ListEmptyState";
 import { ListPanel } from "../../components/ui/ListPanel";
@@ -9,20 +12,24 @@ import { Pagination } from "../../components/ui/Pagination";
 import { TableSkeleton } from "../../components/ui/Skeleton";
 import { TableSelectionBar } from "../../components/ui/TableSelectionBar";
 import { useBulkExportActions } from "../../hooks/useBulkExportActions";
+import { useIsMobile } from "../../hooks/useIsMobile";
 import { useSelectedRows } from "../../hooks/useSelectedRows";
 import { useTablePageSelection } from "../../hooks/useTablePageSelection";
 import { captureListScrollY } from "../../lib/enterpriseListReturn";
 import { exportDiscrepanciesListToExcel, exportDiscrepanciesListToPdf } from "../../lib/discrepancyListExport";
 import { discrepancyStatusChipTone } from "./DiscrepancyStatusBadge";
 import { DiscrepancySummaryDrawer } from "./DiscrepancySummaryDrawer";
+import { DiscrepancyCard } from "./list/DiscrepancyCard";
+import { DiscrepancyFiltersSheet } from "./list/DiscrepancyFiltersSheet";
 import { DiscrepancyListToolbar } from "./list/DiscrepancyListToolbar";
 import { DISCREPANCY_CHIPS, discrepancyExportDetail, discrepancyReturnSnapshot } from "./list/discrepancyListModel";
 import { DiscrepancyTable } from "./list/DiscrepancyTable";
 import { useDiscrepancyDirectory } from "./list/useDiscrepancyDirectory";
 
-/** RF-D9: listado paginado con selección múltiple, exportación y resumen en drawer. */
+/** RF-D9: listado paginado con selección múltiple, exportación y resumen en drawer; en teléfono, tarjetas. */
 export function DiscrepanciesPage() {
   const navigate = useNavigate();
+  const phone = useIsMobile(639);
   const directory = useDiscrepancyDirectory();
   const { rows, data, error, listLoading, summaryId, counts } = directory;
 
@@ -76,29 +83,98 @@ export function DiscrepanciesPage() {
       })
     : null;
 
-  return (
-    <div
-      className={`flex h-full min-h-0 flex-col ${
-        directory.listEnterMotion === "back" ? "animate-plf-side-panel-back motion-reduce:animate-none" : ""
-      }`}
-    >
-      <ModuleHeader
-        title="Discrepancias"
-        summary={
-          <StatusTagSummary
-            tags={tags}
-            active={directory.filters.chip}
-            onSelect={directory.selectChip}
-            loadingLabel="Cargando las investigaciones de discrepancia…"
-          />
-        }
-      />
+  // En teléfono las etiquetas salen de la cabecera y bajan, altas para el dedo, sobre la lista.
+  const summary = (
+    <StatusTagSummary
+      tags={tags}
+      active={directory.filters.chip}
+      onSelect={directory.selectChip}
+      loadingLabel="Cargando las investigaciones de discrepancia…"
+      touch={phone}
+    />
+  );
+  const header = <ModuleHeader title="Discrepancias" summary={phone ? undefined : summary} />;
+  const notices = error && (
+    <ErrorRetry className="mb-3" onRetry={directory.refresh}>
+      {error}
+    </ErrorRetry>
+  );
+  const drawer = summaryId !== null && (
+    <DiscrepancySummaryDrawer
+      discrepancyId={summaryId}
+      getReturnSnapshot={getReturnSnapshot}
+      onClose={() => directory.setSummaryId(null)}
+    />
+  );
+  const enterMotion = directory.listEnterMotion === "back" ? "animate-plf-side-panel-back motion-reduce:animate-none" : "";
 
-      {error && (
-        <ErrorRetry className="mb-3" onRetry={directory.refresh}>
-          {error}
-        </ErrorRetry>
-      )}
+  if (phone) {
+    return (
+      <>
+        <PhoneListShell
+          className={enterMotion}
+          controls={
+            <PhoneListControls
+              search={directory.filters.search}
+              onSearch={directory.setSearch}
+              placeholder="Buscar investigaciones…"
+              activeFilters={directory.sheetActiveCount}
+              renderFilters={(close) => <DiscrepancyFiltersSheet directory={directory} onClose={close} />}
+              selection={{
+                count: selectedIds.size,
+                pageState,
+                busy: bulk.busy,
+                onTogglePage: togglePage,
+                onClear: clearSelection,
+                actions: bulk.actions,
+              }}
+            />
+          }
+          header={header}
+          summary={summary}
+          notices={notices}
+        >
+          <PhoneCardList
+            rows={rows}
+            data={data}
+            loading={listLoading}
+            hasError={error !== null}
+            pageSize={directory.filters.pageSize}
+            skeletonLabel="Cargando investigaciones"
+            hasCriteria={!directory.unfiltered}
+            onClearCriteria={directory.clearFilters}
+            empty={{
+              icon: ShieldAlert,
+              filteredTitle: "Ninguna investigación coincide con este filtro o búsqueda.",
+              emptyTitle: "Todavía no hay investigaciones registradas.",
+              emptyDescription: "Se registran desde el ticket: abre el ticket y entra a la pestaña «Discrepancia de carga».",
+            }}
+            noun="investigaciones"
+            nounSingular="investigación"
+            onPageChange={directory.setPage}
+            onPageSizeChange={directory.setPageSize}
+            renderCard={(item) => (
+              <DiscrepancyCard
+                key={item.id}
+                item={item}
+                checked={selectedIds.has(item.id)}
+                onToggleSelect={toggleSelect}
+                onOpenSummary={directory.setSummaryId}
+                onOpenDocument={(id) => navigate(`/discrepancias/${id}`)}
+              />
+            )}
+          />
+        </PhoneListShell>
+        {drawer}
+      </>
+    );
+  }
+
+  return (
+    <div className={`flex h-full min-h-0 flex-col ${enterMotion}`}>
+      {header}
+
+      {notices}
 
       <ListPanel
         toolbar={
@@ -156,13 +232,7 @@ export function DiscrepanciesPage() {
         )}
       </ListPanel>
 
-      {summaryId !== null && (
-        <DiscrepancySummaryDrawer
-          discrepancyId={summaryId}
-          getReturnSnapshot={getReturnSnapshot}
-          onClose={() => directory.setSummaryId(null)}
-        />
-      )}
+      {drawer}
     </div>
   );
 }

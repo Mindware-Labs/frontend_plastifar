@@ -1,4 +1,5 @@
 import type { WithdrawalCounts, WithdrawalQuery } from "../../../api/withdrawals";
+import type { ListSortOption } from "../../../components/ui/ListSortMenu";
 import { WITHDRAWAL_REASONS, type WithdrawalStatus } from "../../../types/withdrawals.ts";
 
 export type WithdrawalChipKey = "todas" | WithdrawalStatus;
@@ -23,6 +24,17 @@ export const WITHDRAWAL_CHIPS: {
 ];
 
 export const REASON_OPTIONS = [{ value: "", label: "Todos los motivos" }, ...WITHDRAWAL_REASONS.map((value) => ({ value, label: value }))];
+
+/** Orden con el que arranca la lista; el panel de filtros del teléfono lo cuenta como activo si cambia. */
+export const DEFAULT_WITHDRAWAL_SORT_VALUE = "fecha:desc";
+
+export const WITHDRAWAL_SORT_OPTIONS: ListSortOption[] = [
+  { value: "fecha:desc", label: "Fecha (recientes)" },
+  { value: "fecha:asc", label: "Fecha (antiguas)" },
+  { value: "valor:desc", label: "Mayor valor" },
+  { value: "numero:desc", label: "Número (recientes)" },
+  { value: "cliente:asc", label: "Cliente (A–Z)" },
+];
 
 export interface WithdrawalFilters {
   search: string;

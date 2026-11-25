@@ -275,7 +275,7 @@ export function HcaFormModal({
 
   if (inline) {
     return (
-      <div ref={panelRef} className="rounded-xl border border-line bg-white shadow-2xs overflow-hidden">
+      <div ref={panelRef} className="plf-touch-fields rounded-xl border border-line bg-white shadow-2xs overflow-hidden">
         <HcaInlineHeader
           stepHint={HCA_STEP_LABELS[step].hint}
           title={title ?? "Hecho, Causa y Acción (HCA)"}

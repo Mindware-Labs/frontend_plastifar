@@ -71,18 +71,19 @@ export function WithdrawalLineRow({
       <tr
         ref={rowRef}
         aria-hidden={exiting || undefined}
-        className={`group border-b border-line-soft transition-colors duration-150 last:border-0 hover:bg-fill/80 motion-reduce:transition-none ${
+        className={`group border-b border-line-soft transition-colors duration-150 last:border-0 hover:bg-fill/80 motion-reduce:transition-none max-sm:relative max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-2 max-sm:gap-y-2.5 max-sm:px-3 max-sm:py-3 ${
           phase === "in" && !highlighted ? "animate-plf-apple-row-wash" : ""
         } ${highlighted ? "bg-brand-red/[0.03]" : ""} ${exiting ? "pointer-events-none" : ""}`}
       >
         <RowMotionCell
           phase={phase}
           innerClassName="py-2"
-          className="border-r border-line-soft bg-zinc-50/40 text-center font-heading text-[11px] font-bold tabular-nums text-faint"
+          className="border-r border-line-soft bg-zinc-50/40 text-center font-heading text-[11px] font-bold tabular-nums text-faint max-sm:col-span-2 max-sm:border-r-0 max-sm:bg-transparent max-sm:p-0 max-sm:text-left max-sm:uppercase max-sm:tracking-[0.08em]"
         >
+          <span className="sm:hidden">Renglón </span>
           <span className={bumped ? "inline-block animate-plf-header-fade" : "inline-block"}>{row}</span>
         </RowMotionCell>
-        <RowMotionCell phase={phase} innerClassName="py-1.5" className="max-w-0 border-r border-line-soft">
+        <RowMotionCell label="Producto" phase={phase} innerClassName="py-1.5" className="max-w-0 border-r border-line-soft max-sm:col-span-2 max-sm:max-w-none max-sm:border-r-0 max-sm:p-0">
           <LookupSelect
             id={`${baseId}-product-${line.key}`}
             size="sm"
@@ -107,12 +108,13 @@ export function WithdrawalLineRow({
           ) : null}
         </RowMotionCell>
         <RowMotionCell
+          label="Cantidad"
           phase={phase}
           style={QTY_COL_TIGHT_STYLE}
           innerClassName="py-1.5"
-          className="border-r border-line-soft !px-0 text-center"
+          className="border-r border-line-soft !px-0 text-center max-sm:!w-auto max-sm:!max-w-none max-sm:border-r-0 max-sm:text-left"
         >
-          <div className="mx-auto flex items-center justify-center gap-1" style={{ width: QTY_COL_WIDTH }}>
+          <div className="mx-auto flex items-center justify-center gap-1 max-sm:mx-0 max-sm:!w-full max-sm:justify-start" style={{ width: QTY_COL_WIDTH }}>
             <input
               type="text"
               inputMode="decimal"
@@ -126,7 +128,7 @@ export function WithdrawalLineRow({
                 if (next !== null) onPatch({ quantity: next });
               }}
               style={{ width: QTY_NUM_WIDTH }}
-              className={`${cellInputClass(Boolean(errors.quantity), true, true)} shrink-0`}
+              className={`${cellInputClass(Boolean(errors.quantity), true, true)} shrink-0 max-sm:!h-10 max-sm:!w-20`}
             />
             <input
               type="text"
@@ -138,11 +140,11 @@ export function WithdrawalLineRow({
               value={line.quantityUnit}
               onChange={(e) => onPatch({ quantityUnit: normalizeUnit(e.target.value) })}
               style={{ width: QTY_SUFFIX_WIDTH }}
-              className={`${cellInputClass(Boolean(errors.quantityUnit), true, true)} shrink-0 uppercase`}
+              className={`${cellInputClass(Boolean(errors.quantityUnit), true, true)} shrink-0 uppercase max-sm:!h-10 max-sm:!w-16`}
             />
           </div>
         </RowMotionCell>
-        <RowMotionCell phase={phase} innerClassName="py-1.5" className="border-r border-line-soft px-1.5 text-center">
+        <RowMotionCell label="Empaque" phase={phase} innerClassName="py-1.5" className="border-r border-line-soft px-1.5 text-center max-sm:border-r-0 max-sm:p-0 max-sm:text-left">
           <input
             type="text"
             maxLength={MAX_PACK_DETAIL_CHARS}
@@ -152,10 +154,10 @@ export function WithdrawalLineRow({
             aria-describedby={errorId("packDetail")}
             value={line.packDetail}
             onChange={(e) => onPatch({ packDetail: e.target.value.toUpperCase() })}
-            className={`${cellInputClass(Boolean(errors.packDetail), true, true)} w-full uppercase font-mono`}
+            className={`${cellInputClass(Boolean(errors.packDetail), true, true)} w-full uppercase font-mono max-sm:!h-10`}
           />
         </RowMotionCell>
-        <RowMotionCell phase={phase} innerClassName="py-1.5" className="border-r border-line-soft px-1 text-center">
+        <RowMotionCell label="Precio unitario" phase={phase} innerClassName="py-1.5" className="border-r border-line-soft px-1 text-center max-sm:border-r-0 max-sm:p-0 max-sm:text-left">
           <input
             type="text"
             inputMode="decimal"
@@ -165,15 +167,15 @@ export function WithdrawalLineRow({
             aria-describedby={errorId("unitPrice")}
             value={line.unitPrice}
             onChange={(e) => onPatch({ unitPrice: clampUnitPrice(e.target.value) })}
-            className={`${cellInputClass(Boolean(errors.unitPrice), true, true)} w-full`}
+            className={`${cellInputClass(Boolean(errors.unitPrice), true, true)} w-full max-sm:!h-10`}
           />
         </RowMotionCell>
-        <RowMotionCell phase={phase} innerClassName="py-1.5" className="border-r border-line-soft text-center">
-          <span className="block px-1 font-medium tabular-nums text-[12px] text-ink">
+        <RowMotionCell label="Valor" phase={phase} innerClassName="py-1.5" className="border-r border-line-soft text-center max-sm:border-r-0 max-sm:p-0 max-sm:text-left">
+          <span className="block px-1 font-medium tabular-nums text-[12px] text-ink max-sm:px-0 max-sm:pt-2 max-sm:text-[14px] max-sm:font-semibold">
             {lineValue === null ? "—" : formatAmountOrPlain(lineValue, currency || null)}
           </span>
         </RowMotionCell>
-        <RowMotionCell phase={phase} innerClassName="py-1.5" className="text-center">
+        <RowMotionCell phase={phase} innerClassName="py-1.5" className="text-center max-sm:absolute max-sm:right-1 max-sm:top-1.5 max-sm:p-0">
           <button
             type="button"
             title={`Quitar fila ${row}`}
@@ -187,9 +189,9 @@ export function WithdrawalLineRow({
         </RowMotionCell>
       </tr>
       {cellErrors.length > 0 && !exiting ? (
-        <tr className="border-b border-line-soft bg-brand-red/[0.02]">
-          <td aria-hidden className="border-r border-line-soft bg-zinc-50/40" />
-          <td colSpan={6} className="px-2 pb-2 pt-1">
+        <tr className="border-b border-line-soft bg-brand-red/[0.02] max-sm:block">
+          <td aria-hidden className="border-r border-line-soft bg-zinc-50/40 max-sm:hidden" />
+          <td colSpan={6} className="px-2 pb-2 pt-1 max-sm:block max-sm:px-3">
             <ul className="flex flex-wrap gap-x-4 gap-y-0.5 text-[10.5px] font-medium leading-snug text-brand-red">
               {cellErrors.map(([field, label]) => (
                 <li key={field} id={errorId(field)}>

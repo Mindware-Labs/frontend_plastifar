@@ -1,4 +1,5 @@
 import type { DiscrepancyListResponse, DiscrepancyQuery } from "../../../api/discrepancies";
+import type { ListSortOption } from "../../../components/ui/ListSortMenu";
 import type { DiscrepancyStatus } from "../../../types/discrepancies";
 
 export type DiscrepancyChipKey = "todas" | DiscrepancyStatus | "hallazgo";
@@ -19,6 +20,17 @@ export const DISCREPANCY_CHIPS: {
   { key: "Aprobada", status: "Aprobada", countKey: "approved", singular: "aprobada", plural: "aprobadas", title: "Filtrar por investigaciones aprobadas" },
   { key: "Devuelta", status: "Devuelta", countKey: "returned", singular: "devuelta", plural: "devueltas", title: "Filtrar por investigaciones devueltas" },
   { key: "hallazgo", status: "hallazgo", countKey: "withFinding", singular: "hallazgo de seguridad", plural: "hallazgo de seguridad", title: "Filtrar por discrepancias con hallazgo de seguridad" },
+];
+
+/** Orden con el que arranca la lista; el panel de filtros del teléfono lo cuenta como activo si cambia. */
+export const DEFAULT_DISCREPANCY_SORT_VALUE = "fecha:desc";
+
+export const DISCREPANCY_SORT_OPTIONS: ListSortOption[] = [
+  { value: "fecha:desc", label: "Fecha (recientes)" },
+  { value: "fecha:asc", label: "Fecha (antiguas)" },
+  { value: "numero:desc", label: "Número (recientes)" },
+  { value: "ticket:desc", label: "Ticket (recientes)" },
+  { value: "cliente:asc", label: "Cliente (A–Z)" },
 ];
 
 export interface DiscrepancyFilters {

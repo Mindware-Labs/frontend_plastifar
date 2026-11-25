@@ -27,8 +27,8 @@ export function SecurityStep({ checks, anyPositive, onToggle, onMarkAllNegative 
       </div>
 
       <div className="overflow-hidden rounded-xl border border-line bg-white shadow-2xs">
-        <table className="w-full text-left border-collapse">
-          <thead>
+        <table className="w-full text-left border-collapse max-sm:block">
+          <thead className="max-sm:hidden">
             <tr className="border-b border-line bg-zinc-50/90 text-[11px] font-heading font-bold uppercase tracking-wider text-faint select-none">
               <th className="py-2.5 pl-3 pr-2 w-10 text-center whitespace-nowrap">#</th>
               <th className="py-2.5 px-3 whitespace-nowrap">Puntos de seguridad a evaluar</th>
@@ -42,7 +42,7 @@ export function SecurityStep({ checks, anyPositive, onToggle, onMarkAllNegative 
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-line-soft text-[12.5px]">
+          <tbody className="divide-y divide-line-soft text-[12.5px] max-sm:block">
             {SECURITY_ITEMS.map((item) => (
               <SecurityCheckRow
                 key={item.itemNumber}
@@ -74,18 +74,18 @@ function SecurityCheckRow({ itemNumber, text, value, anyPositive, onToggle }: Se
 
   return (
     <tr
-      className={`transition-colors ${
+      className={`transition-colors max-sm:flex max-sm:flex-wrap max-sm:items-start max-sm:px-3 max-sm:py-3 ${
         value === "Positivo" && !isNotification ? "bg-rose-50/50 hover:bg-rose-50/80" : "hover:bg-zinc-50/70"
       } ${disabled ? "opacity-45" : ""}`}
     >
       <td
         id={`security-num-${itemNumber}`}
         aria-label={`Punto ${itemNumber}`}
-        className="py-2.5 pl-3 pr-2 text-center font-mono text-[11px] font-semibold text-faint"
+        className="py-2.5 pl-3 pr-2 text-center font-mono text-[11px] font-semibold text-faint max-sm:w-8 max-sm:shrink-0 max-sm:p-0 max-sm:pt-0.5 max-sm:text-left"
       >
         {itemNumber}
       </td>
-      <td className="py-2.5 px-3 leading-relaxed text-ink">
+      <td className="py-2.5 px-3 leading-relaxed text-ink max-sm:min-w-0 max-sm:flex-1 max-sm:p-0">
         <p id={`security-item-${itemNumber}`}>{text}</p>
         {disabled && (
           <span className="mt-0.5 inline-block text-[11px] text-faint italic">
@@ -94,7 +94,7 @@ function SecurityCheckRow({ itemNumber, text, value, anyPositive, onToggle }: Se
         )}
       </td>
       {/* Grupo de radio: Positivo y Negativo comparten foco y se recorren con flechas, como un radio nativo. */}
-      <td colSpan={2} className="py-2 px-2">
+      <td colSpan={2} className="py-2 px-2 max-sm:basis-full max-sm:p-0 max-sm:pl-8 max-sm:pt-2.5">
         <div
           role="radiogroup"
           aria-labelledby={`security-num-${itemNumber} security-item-${itemNumber}`}

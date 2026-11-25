@@ -14,6 +14,10 @@ import { fetchAllPages } from "../../api/paging";
 import { settingsApi } from "../../api/settings";
 import { ticketTopicsApi } from "../../api/ticketTopics";
 import { ModuleHeader } from "../../components/app/ModuleHeader";
+import { StatusTagSummary } from "../../components/app/StatusTagSummary";
+import { PhoneCardList } from "../../components/phone-list/PhoneCardList";
+import { PhoneListControls } from "../../components/phone-list/PhoneListControls";
+import { PhoneListShell } from "../../components/phone-list/PhoneListShell";
 import { DataTable, HeadRow, Row, Td, Th } from "../../components/ui/DataTable";
 import { ErrorRetry } from "../../components/ui/ErrorRetry";
 import {
@@ -22,7 +26,6 @@ import {
   FilterDropdown,
   LookupFilterDropdown,
 } from "../../components/ui/FilterDropdown";
-import { HeaderTag } from "../../components/ui/HeaderTag";
 import { ListPanel } from "../../components/ui/ListPanel";
 import { Pagination } from "../../components/ui/Pagination";
 import { RowAction } from "../../components/ui/RowAction";
@@ -34,6 +37,7 @@ import { TableSelectionBar, type TableSelectionAction } from "../../components/u
 import { Tooltip } from "../../components/ui/Tooltip";
 import { useReceipts } from "../../context/useReceipts";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
+import { useIsMobile } from "../../hooks/useIsMobile";
 import { usePagedList } from "../../hooks/usePagedList";
 import { useSort } from "../../hooks/useSort";
 import { useTablePageSelection } from "../../hooks/useTablePageSelection";
@@ -42,15 +46,18 @@ import { captureListScrollY } from "../../lib/enterpriseListReturn";
 import { exportClaimsListToExcel, exportClaimsListToPdf } from "../../lib/claimExcelExport";
 import { formatDay } from "../../lib/dates";
 import { resolveClientLabel, searchClients } from "../../lib/lookups";
+import { parseSortParam } from "../../lib/sortValue";
 import { formatAmount } from "../../lib/numbers";
 import type { TicketTopicResponse } from "../../types/api";
 import { topicRequiresOther, type ClaimStatus, type ClaimSummary } from "../../types/claims";
 import type { Plant } from "../../types/settings";
 import { ClaimStatusBadge } from "./ClaimStatusBadge";
 import { ClaimSummaryDrawer } from "./ClaimSummaryDrawer";
+import { ClaimCard } from "./list/ClaimCard";
+import { ClaimFiltersSheet, type ClaimFiltersState } from "./list/ClaimFiltersSheet";
+import { DEFAULT_CLAIM_SORT_VALUE, type ClaimSortKey } from "./list/claimListModel";
 
 type ChipKey = "todas" | ClaimStatus;
-type SortKey = "fecha" | "cliente" | "total" | "ticket";
 
 const CHIPS: { key: ChipKey; label: string; status?: string; countKey: "all" | "registered" | "inTreatment" | "closed" }[] = [
   { key: "todas", label: "Todas", countKey: "all" },
@@ -62,6 +69,7 @@ const CHIPS: { key: ChipKey; label: string; status?: string; countKey: "all" | "
 export function ClaimsPage() {
   const navigate = useNavigate();
   const receipts = useReceipts();
+  const phone = useIsMobile(639);
   const [plants, setPlants] = useState<Plant[]>([]);
   const [topics, setTopics] = useState<TicketTopicResponse[]>([]);
 
@@ -72,7 +80,7 @@ export function ClaimsPage() {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [chip, setChip] = useState<ChipKey>("todas");
-  const { sort, sortOf, setSort } = useSort<SortKey>("fecha", "desc");
+  const { sort, sortOf, setSort } = useSort<ClaimSortKey>("fecha", "desc");
   const [pageSize, setPageSize] = useState(10);
 
   // Resumen modal/drawer
@@ -152,7 +160,7 @@ export function ClaimsPage() {
       if (typeof state.chip === "string") setChip(state.chip as ChipKey);
       if (typeof state.pageSize === "number") setPageSize(state.pageSize);
       if (typeof state.sortKey === "string" && (state.sortDir === "asc" || state.sortDir === "desc")) {
-        setSort({ key: state.sortKey as SortKey, dir: state.sortDir });
+        setSort({ key: state.sortKey as ClaimSortKey, dir: state.sortDir });
       }
     },
     [setSort],
@@ -289,67 +297,163 @@ export function ClaimsPage() {
     },
   ];
 
-  return (
-    <div
-      className={`flex h-full min-h-0 flex-col ${
-        listEnterMotion === "back" ? "animate-plf-side-panel-back motion-reduce:animate-none" : ""
-      }`}
-    >
-      <ModuleHeader
-        title="Reclamaciones"
-        summary={
-          counts ? (
-            <div className="flex flex-wrap items-center gap-1.5 tabular-nums">
-              <HeaderTag
-                label={counts.all === 1 ? "reclamación" : "reclamaciones"}
-                count={counts.all}
-                active={chip === "todas"}
-                onClick={() => {
-                  setChip("todas");
-                  setPage(1);
-                }}
-                tone="neutral"
-                title="Mostrar todas las reclamaciones"
-              />
-              <span aria-hidden className="text-zinc-300">·</span>
-              <HeaderTag
-                label={counts.registered === 1 ? "registrada" : "registradas"}
-                count={counts.registered}
-                active={chip === "Registrada"}
-                onClick={() => {
-                  setChip("Registrada");
-                  setPage(1);
-                }}
-                tone="blue"
-                dot
-                title="Filtrar por reclamaciones registradas"
-              />
-              <span aria-hidden className="text-zinc-300">·</span>
-              <HeaderTag
-                label={counts.closed === 1 ? "cerrada" : "cerradas"}
-                count={counts.closed}
-                active={chip === "Cerrada"}
-                onClick={() => {
-                  setChip("Cerrada");
-                  setPage(1);
-                }}
-                tone="emerald"
-                dot
-                title="Filtrar por reclamaciones cerradas"
-              />
-            </div>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 text-[12px] text-zinc-400">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-zinc-300" />
-              Cargando las reclamaciones de clientes…
-            </span>
-          )
-        }
-      />
+  const tags = counts
+    ? [
+        {
+          key: "todas" as const,
+          label: counts.all === 1 ? "reclamación" : "reclamaciones",
+          count: counts.all,
+          tone: "neutral" as const,
+          title: "Mostrar todas las reclamaciones",
+        },
+        {
+          key: "Registrada" as const,
+          label: counts.registered === 1 ? "registrada" : "registradas",
+          count: counts.registered,
+          tone: "blue" as const,
+          dot: true,
+          title: "Filtrar por reclamaciones registradas",
+        },
+        {
+          key: "Cerrada" as const,
+          label: counts.closed === 1 ? "cerrada" : "cerradas",
+          count: counts.closed,
+          tone: "emerald" as const,
+          dot: true,
+          title: "Filtrar por reclamaciones cerradas",
+        },
+      ]
+    : null;
 
-      {error && (
-        <ErrorRetry className="mb-3" onRetry={refresh}>{error}</ErrorRetry>
-      )}
+  // En teléfono las etiquetas salen de la cabecera y bajan, altas para el dedo, sobre la lista.
+  const summary = (
+    <StatusTagSummary
+      tags={tags}
+      active={chip}
+      onSelect={(next: ChipKey) => {
+        setChip(next);
+        setPage(1);
+      }}
+      loadingLabel="Cargando las reclamaciones de clientes…"
+      loadingTextClass="text-zinc-400"
+      touch={phone}
+    />
+  );
+  const header = <ModuleHeader title="Reclamaciones" summary={phone ? undefined : summary} />;
+  const notices = error && (
+    <ErrorRetry className="mb-3" onRetry={refresh}>
+      {error}
+    </ErrorRetry>
+  );
+  const drawer = summaryClaimId !== null && (
+    <ClaimSummaryDrawer
+      claimId={summaryClaimId}
+      getReturnSnapshot={getReturnSnapshot}
+      onClose={() => setSummaryClaimId(null)}
+    />
+  );
+  const enterMotion = listEnterMotion === "back" ? "animate-plf-side-panel-back motion-reduce:animate-none" : "";
+
+  if (phone) {
+    const sortValue = `${sort.key}:${sort.dir}`;
+    const sheetActiveCount = filtrosPuestos + (sortValue !== DEFAULT_CLAIM_SORT_VALUE ? 1 : 0);
+    const filtersState: ClaimFiltersState = {
+      reason,
+      setReason,
+      plantId,
+      setPlantId,
+      clientId,
+      setClientId,
+      from,
+      setFrom,
+      to,
+      setTo,
+      sortValue,
+      onSortChange: (value) => {
+        const next = parseSortParam<ClaimSortKey>(value);
+        if (next) setSort(next);
+      },
+      pageSize,
+      setPageSize,
+      activeCount: sheetActiveCount,
+      onClear: () => {
+        clearNarrowFilters();
+        setSort({ key: "fecha", dir: "desc" });
+      },
+      total: data?.total,
+      topics,
+      plants,
+    };
+
+    return (
+      <>
+        <PhoneListShell
+          className={enterMotion}
+          controls={
+            <PhoneListControls
+              search={search}
+              onSearch={setSearch}
+              placeholder="Buscar reclamaciones…"
+              activeFilters={sheetActiveCount}
+              renderFilters={(close) => <ClaimFiltersSheet filters={filtersState} onClose={close} />}
+              selection={{
+                count: selectedIds.size,
+                pageState,
+                busy: bulkBusy,
+                onTogglePage: togglePage,
+                onClear: clearSelection,
+                actions: bulkActions,
+              }}
+            />
+          }
+          header={header}
+          summary={summary}
+          notices={notices}
+        >
+          <PhoneCardList
+            rows={rows}
+            data={data}
+            loading={listLoading}
+            hasError={error !== null}
+            pageSize={pageSize}
+            skeletonLabel="Cargando reclamaciones"
+            hasCriteria={!unfiltered}
+            onClearCriteria={() => {
+              setSearch("");
+              clearNarrowFilters();
+            }}
+            empty={{
+              icon: ClipboardList,
+              filteredTitle: "Ninguna reclamación coincide con este filtro o búsqueda.",
+              emptyTitle: "Todavía no hay reclamaciones registradas.",
+              emptyDescription: "Se registran desde el ticket: abre el ticket de la reclamación y entra a su pestaña «Reclamación».",
+            }}
+            noun="reclamaciones"
+            nounSingular="reclamación"
+            onPageChange={setPage}
+            onPageSizeChange={setPageSize}
+            renderCard={(claim) => (
+              <ClaimCard
+                key={claim.id}
+                claim={claim}
+                checked={selectedIds.has(claim.id)}
+                onToggleSelect={toggleSelect}
+                onOpenSummary={setSummaryClaimId}
+                onOpenDocument={(id) => navigate(`/reclamaciones/${id}`)}
+              />
+            )}
+          />
+        </PhoneListShell>
+        {drawer}
+      </>
+    );
+  }
+
+  return (
+    <div className={`flex h-full min-h-0 flex-col ${enterMotion}`}>
+      {header}
+
+      {notices}
 
       <ListPanel
         toolbar={
@@ -565,14 +669,7 @@ export function ClaimsPage() {
         )}
       </ListPanel>
 
-      {/** Drawer con el Resumen Ejecutivo al hacer clic */}
-      {summaryClaimId !== null && (
-        <ClaimSummaryDrawer
-          claimId={summaryClaimId}
-          getReturnSnapshot={getReturnSnapshot}
-          onClose={() => setSummaryClaimId(null)}
-        />
-      )}
+      {drawer}
     </div>
   );
 }

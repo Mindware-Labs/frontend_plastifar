@@ -10,6 +10,7 @@ import { Link } from "react-router-dom";
 import { formatDay } from "../../lib/dates";
 import { isHcaOverdue, isPlanItemOverdue } from "../../lib/quality";
 import type { ActionPlanItem, CorrectiveActionSheet } from "../../types/quality";
+import { SummaryCell, SummaryRow, SummaryTable } from "../tickets/forms/summaries/SummaryParts";
 import { HcaStatusBadge, PlanItemStatusBadge } from "./StatusBadges";
 
 interface HcaExecutiveSummaryProps {
@@ -165,33 +166,44 @@ export function HcaExecutiveSummary({
             <ShieldCheck className="h-4 w-4 text-faint" />
             <h4 className={sectionTitleClass}>Plan de Acción ({planItems.length})</h4>
           </div>
-          <div className="overflow-x-auto rounded-lg border border-line">
-            <table className="w-full text-left text-[11.5px] border-collapse">
-              <thead>
-                <tr className="bg-zinc-50/80 border-b border-line text-faint uppercase text-[10px] font-semibold">
+          <div className="overflow-hidden rounded-lg border border-line">
+            <SummaryTable
+              tableClassName="text-[11.5px] border-collapse"
+              theadClassName="bg-zinc-50/80 border-b border-line text-faint uppercase text-[10px] font-semibold"
+              tbodyClassName="divide-y divide-line-soft"
+              head={
+                <tr>
                   <th className="py-2 px-2.5">Acción</th>
                   <th className="py-2 px-2.5">Responsable</th>
                   <th className="py-2 px-2.5">Fecha</th>
                   <th className="py-2 px-2.5">Estado</th>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-line-soft">
-                {planItems.map((item) => (
-                  <tr key={item.id}>
-                    <td className="py-2 px-2.5 font-medium text-ink max-w-[220px] truncate">
-                      {item.description}
-                    </td>
-                    <td className="py-2 px-2.5 text-subtle truncate max-w-[130px]">{item.responsibleName}</td>
-                    <td className="py-2 px-2.5 whitespace-nowrap tabular-nums text-subtle">
-                      {formatDay(item.dueDate)}
-                    </td>
-                    <td className="py-2 px-2.5">
-                      <PlanItemStatusBadge status={item.status} overdue={isPlanItemOverdue(item)} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+              }
+            >
+              {planItems.map((item) => (
+                <SummaryRow key={item.id}>
+                  <SummaryCell
+                    label="Acción"
+                    primary
+                    className="py-2 px-2.5 font-medium text-ink max-w-[220px] truncate max-sm:max-w-none max-sm:overflow-visible max-sm:whitespace-normal"
+                  >
+                    {item.description}
+                  </SummaryCell>
+                  <SummaryCell
+                    label="Responsable"
+                    className="py-2 px-2.5 text-subtle truncate max-w-[130px] max-sm:max-w-none max-sm:whitespace-normal"
+                  >
+                    {item.responsibleName}
+                  </SummaryCell>
+                  <SummaryCell label="Fecha" className="py-2 px-2.5 whitespace-nowrap tabular-nums text-subtle">
+                    {formatDay(item.dueDate)}
+                  </SummaryCell>
+                  <SummaryCell label="Estado" className="py-2 px-2.5">
+                    <PlanItemStatusBadge status={item.status} overdue={isPlanItemOverdue(item)} />
+                  </SummaryCell>
+                </SummaryRow>
+              ))}
+            </SummaryTable>
           </div>
         </div>
       )}

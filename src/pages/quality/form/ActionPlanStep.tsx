@@ -33,15 +33,15 @@ export function ActionPlanStep({ control, register, errors, plan, loadingExtras 
       {loadingExtras && <p className="text-xs text-faint text-center">Cargando plan de acción…</p>}
       <HcaFormBlock label="Plan de acción">
         <div className="-mx-1 w-full overflow-x-auto sm:-mx-0">
-          <table className="w-full min-w-0 table-fixed border-collapse text-[13px]">
-            <colgroup>
+          <table className="w-full min-w-0 table-fixed border-collapse text-[13px] max-sm:block">
+            <colgroup className="max-sm:hidden">
               <col className="w-9" />
               <col />
               <col className="w-[17rem]" />
               <col className="w-[11rem]" />
               <col className="w-9" />
             </colgroup>
-            <thead>
+            <thead className="max-sm:hidden">
               <tr className="border-b border-line bg-zinc-50/70">
                 <th className="py-2 pl-2 text-center font-heading text-[10px] font-bold uppercase tracking-[0.08em] text-faint">
                   #
@@ -52,23 +52,24 @@ export function ActionPlanStep({ control, register, errors, plan, loadingExtras 
                 <th className="border-l border-line" aria-hidden />
               </tr>
             </thead>
-            <tbody>
+            <tbody className="max-sm:block">
               {plan.fields.map((planField, index) => {
                 const rowErrors = errors.planItems?.[index];
                 const phase = plan.motion.phaseFor(planField.id);
                 const descriptionError = rowErrors?.description?.message;
                 return (
-                  <tr key={planField.id} className="border-b border-line-soft transition-colors hover:bg-zinc-50/40">
+                  <tr key={planField.id} className="border-b border-line-soft transition-colors hover:bg-zinc-50/40 max-sm:relative max-sm:flex max-sm:flex-col max-sm:gap-1 max-sm:px-1 max-sm:py-3">
                     <PlanMotionCell
                       phase={phase}
-                      innerClassName="py-2.5 pl-2 flex items-center justify-center min-h-[38px]"
-                      className="align-middle text-center"
+                      innerClassName="py-2.5 pl-2 flex items-center justify-center min-h-[38px] max-sm:min-h-0 max-sm:justify-start max-sm:py-0"
+                      className="align-middle text-center max-sm:block max-sm:text-left"
                     >
-                      <span className="font-heading text-[11.5px] font-normal tabular-nums leading-none text-faint">
+                      <span className="font-heading text-[11.5px] font-normal tabular-nums leading-none text-faint max-sm:font-bold max-sm:uppercase max-sm:tracking-[0.08em]">
+                        <span className="sm:hidden">Acción </span>
                         {index + 1}
                       </span>
                     </PlanMotionCell>
-                    <PlanMotionCell phase={phase} innerClassName="px-2 py-1.5" className="align-top border-l border-line-soft">
+                    <PlanMotionCell label="Qué" phase={phase} innerClassName="px-2 py-1.5" className="align-top border-l border-line-soft">
                       <div className={HCA_TABLE_FIELD}>
                         <AutoGrowTextarea
                           rows={1}
@@ -77,7 +78,7 @@ export function ActionPlanStep({ control, register, errors, plan, loadingExtras 
                           className={`w-full rounded-md border bg-white px-2.5 py-2 text-[13px] leading-relaxed text-ink outline-none transition-colors placeholder:text-faint ${
                             descriptionError
                               ? "border-brand-red bg-brand-red/[0.02] focus:ring-2 focus:ring-brand-red/10"
-                              : "border-transparent hover:border-line focus:border-brand-red/40 focus:ring-2 focus:ring-brand-red/10"
+                              : "border-transparent hover:border-line focus:border-brand-red/40 focus:ring-2 focus:ring-brand-red/10 max-sm:border-line"
                           } ${TEXTAREA_AUTO_GROW_CLASS}`}
                           registration={register(`planItems.${index}.description`)}
                           minHeight={HCA_LINE_MIN_PX}
@@ -88,7 +89,7 @@ export function ActionPlanStep({ control, register, errors, plan, loadingExtras 
                         ) : null}
                       </div>
                     </PlanMotionCell>
-                    <PlanMotionCell phase={phase} innerClassName="px-1 py-1.5" className="align-top border-l border-line-soft">
+                    <PlanMotionCell label="Quién" phase={phase} innerClassName="px-1 py-1.5" className="align-top border-l border-line-soft">
                       <span id={`hca-plan-who-label-${index}`} className="sr-only">
                         Quién · acción {index + 1}
                       </span>
@@ -119,7 +120,7 @@ export function ActionPlanStep({ control, register, errors, plan, loadingExtras 
                         manualError={rowErrors?.responsibleManualName?.message}
                       />
                     </PlanMotionCell>
-                    <PlanMotionCell phase={phase} innerClassName="px-1 py-1.5" className="align-top border-l border-line-soft">
+                    <PlanMotionCell label="Cuándo" phase={phase} innerClassName="px-1 py-1.5" className="align-top border-l border-line-soft">
                       <div className={`${HCA_TABLE_FIELD} w-full min-w-0`}>
                         <Controller
                           name={`planItems.${index}.dueDate`}
@@ -141,7 +142,7 @@ export function ActionPlanStep({ control, register, errors, plan, loadingExtras 
                     <PlanMotionCell
                       phase={phase}
                       innerClassName="px-1 py-1.5 flex items-center justify-center min-h-[38px]"
-                      className="align-middle border-l border-line-soft text-center"
+                      className="align-middle border-l border-line-soft text-center max-sm:absolute max-sm:right-0 max-sm:top-1 max-sm:!w-auto max-sm:border-l-0"
                     >
                       {rowCount > 1 ? (
                         <button
@@ -202,13 +203,15 @@ export function ActionPlanStep({ control, register, errors, plan, loadingExtras 
 
 interface PlanMotionCellProps {
   phase: AppleListPhase;
+  /** Rótulo del campo: en teléfono, donde no hay cabecera de columna, va sobre el valor. */
+  label?: string;
   className?: string;
   innerClassName?: string;
   children: ReactNode;
 }
 
 /** Celda que se pliega y despliega con la fila; las celdas de tabla no aceptan la animación directamente. */
-function PlanMotionCell({ phase, className = "", innerClassName = "", children }: PlanMotionCellProps) {
+function PlanMotionCell({ phase, label, className = "", innerClassName = "", children }: PlanMotionCellProps) {
   const collapsed = phase === "from" || phase === "hold" || phase === "out" || phase === "arm";
   const ready = phase === "hold" || phase === "in" || phase === "arm" || phase === "out";
   const motion = phase === "out" || phase === "arm" ? "out" : phase === "idle" ? "idle" : "in";
@@ -221,7 +224,14 @@ function PlanMotionCell({ phase, className = "", innerClassName = "", children }
           ? "opacity-0"
           : "";
   return (
-    <td className={`!py-0 ${className}`}>
+    <td
+      data-label={label}
+      className={`!py-0 max-sm:block max-sm:w-full max-sm:border-l-0 max-sm:px-0 ${
+        label
+          ? "max-sm:before:block max-sm:before:pb-0.5 max-sm:before:pl-2 max-sm:before:font-heading max-sm:before:text-[10px] max-sm:before:font-bold max-sm:before:uppercase max-sm:before:tracking-[0.08em] max-sm:before:text-faint max-sm:before:content-[attr(data-label)]"
+          : ""
+      } ${className}`}
+    >
       <div
         className="plf-composer-row-shell"
         data-collapsed={collapsed ? "true" : "false"}

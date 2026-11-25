@@ -61,12 +61,28 @@ export function SummarySection({ heading, aside, shadow = true, headerClassName,
 export const SUMMARY_THEAD_CLASS = "border-b border-zinc-200/80 bg-zinc-50/80 text-[10.5px] font-bold uppercase text-zinc-500";
 
 /** Tabla de resumen: en teléfono cada fila pasa a tarjeta y cada celda lleva la etiqueta de su columna delante. */
-export function SummaryTable({ head, children }: { head: ReactNode; children: ReactNode }) {
+export function SummaryTable({
+  head,
+  children,
+  foot,
+  tableClassName = "text-xs",
+  theadClassName = SUMMARY_THEAD_CLASS,
+  tbodyClassName = "divide-y divide-zinc-100 text-zinc-700",
+}: {
+  head: ReactNode;
+  children: ReactNode;
+  /** Fila de totales al pie; en teléfono queda como un renglón más. */
+  foot?: ReactNode;
+  tableClassName?: string;
+  theadClassName?: string;
+  tbodyClassName?: string;
+}) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-left text-xs max-sm:block">
-        <thead className={`${SUMMARY_THEAD_CLASS} max-sm:hidden`}>{head}</thead>
-        <tbody className="divide-y divide-zinc-100 text-zinc-700 max-sm:block">{children}</tbody>
+      <table className={`w-full text-left ${tableClassName} max-sm:block`}>
+        <thead className={`${theadClassName} max-sm:hidden`}>{head}</thead>
+        <tbody className={`${tbodyClassName} max-sm:block`}>{children}</tbody>
+        {foot && <tfoot className="max-sm:block">{foot}</tfoot>}
       </table>
     </div>
   );

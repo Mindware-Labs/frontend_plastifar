@@ -44,7 +44,7 @@ export function DiscrepancyInlineHeader({ step, title, showCase, caseCode, clien
         </div>
 
         {showCase && (
-          <div className="shrink-0 flex items-center gap-2 rounded-lg border border-line bg-zinc-50/70 px-3 py-1.5 text-xs text-zinc-700 shadow-2xs">
+          <div className="hidden shrink-0 items-center gap-2 rounded-lg border border-line bg-zinc-50/70 px-3 py-1.5 text-xs text-zinc-700 shadow-2xs sm:flex">
             <span className="font-heading font-semibold text-faint text-xs">Caso:</span>
             <span className="font-mono text-xs font-bold text-ink">{caseCode}</span>
             {clientName && (

@@ -4,6 +4,7 @@ import { formatDay, formatInstant } from "../../lib/dates";
 import { NOTIFICATION_ITEM } from "../../lib/discrepancies";
 import { formatQuantity } from "../../lib/numbers";
 import type { LoadDiscrepancy } from "../../types/discrepancies";
+import { SummaryCell, SummaryRow, SummaryTable } from "../tickets/forms/summaries/SummaryParts";
 import { DiscrepancyStatusBadge, SecurityFindingBadge } from "./DiscrepancyStatusBadge";
 
 interface DiscrepancyExecutiveSummaryProps {
@@ -110,35 +111,36 @@ export function DiscrepancyExecutiveSummary({
             <Package className="h-4 w-4 text-faint" />
             <h4 className={sectionTitleClass}>Líneas de discrepancia ({discrepancy.lines.length})</h4>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-line bg-zinc-50/80 text-[10.5px] font-semibold text-subtle">
-                <tr>
-                  <th className="p-3">Producto</th>
-                  <th className="p-3">Factura</th>
-                  <th className="p-3 text-right">Sobrante</th>
-                  <th className="p-3 text-right">Faltante</th>
-                  <th className="p-3">Despachador</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line-soft text-zinc-700">
-                {discrepancy.lines.map((line) => (
-                  <tr key={line.id}>
-                    <td className="p-3">
-                      <p className="font-semibold text-ink">{line.productName}</p>
-                      {line.productCode && (
-                        <span className="font-mono text-[10.5px] text-faint">{line.productCode}</span>
-                      )}
-                    </td>
-                    <td className="p-3">{line.invoiceRef || "—"}</td>
-                    <td className="p-3 text-right tabular-nums">{formatQuantity(line.surplusQuantity)}</td>
-                    <td className="p-3 text-right tabular-nums">{formatQuantity(line.shortageQuantity)}</td>
-                    <td className="p-3">{line.dispatcherName || "—"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <SummaryTable
+            theadClassName="border-b border-line bg-zinc-50/80 text-[10.5px] font-semibold text-subtle"
+            tbodyClassName="divide-y divide-line-soft text-zinc-700"
+            head={
+              <tr>
+                <th className="p-3">Producto</th>
+                <th className="p-3">Factura</th>
+                <th className="p-3 text-right">Sobrante</th>
+                <th className="p-3 text-right">Faltante</th>
+                <th className="p-3">Despachador</th>
+              </tr>
+            }
+          >
+            {discrepancy.lines.map((line) => (
+              <SummaryRow key={line.id}>
+                <SummaryCell label="Producto" primary>
+                  <p className="font-semibold text-ink">{line.productName}</p>
+                  {line.productCode && <span className="font-mono text-[10.5px] text-faint">{line.productCode}</span>}
+                </SummaryCell>
+                <SummaryCell label="Factura">{line.invoiceRef || "—"}</SummaryCell>
+                <SummaryCell label="Sobrante" right className="tabular-nums">
+                  {formatQuantity(line.surplusQuantity)}
+                </SummaryCell>
+                <SummaryCell label="Faltante" right className="tabular-nums">
+                  {formatQuantity(line.shortageQuantity)}
+                </SummaryCell>
+                <SummaryCell label="Despachador">{line.dispatcherName || "—"}</SummaryCell>
+              </SummaryRow>
+            ))}
+          </SummaryTable>
         </div>
       )}
     </div>

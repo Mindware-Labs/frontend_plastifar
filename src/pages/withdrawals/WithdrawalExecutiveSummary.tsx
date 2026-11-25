@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { formatDay, formatInstant } from "../../lib/dates";
 import { formatAmount, formatPrice, formatQuantity } from "../../lib/numbers";
 import type { MerchandiseWithdrawal } from "../../types/withdrawals";
+import { SummaryCell, SummaryRow, SummaryTable } from "../tickets/forms/summaries/SummaryParts";
 import { WithdrawalStatusBadge } from "./WithdrawalStatusBadge";
 
 interface WithdrawalExecutiveSummaryProps {
@@ -100,41 +101,40 @@ export function WithdrawalExecutiveSummary({ withdrawal }: WithdrawalExecutiveSu
             <Package className="h-4 w-4 text-faint" />
             <h4 className={sectionTitleClass}>Productos ({withdrawal.lines.length})</h4>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-line bg-zinc-50/80 text-[10.5px] font-semibold text-subtle">
-                <tr>
-                  <th className="p-3">Producto</th>
-                  <th className="p-3 text-right">Cantidad</th>
-                  <th className="p-3 text-right">Retirada</th>
-                  <th className="p-3 text-right">Precio</th>
-                  <th className="p-3 text-right">Valor</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line-soft text-zinc-700">
-                {withdrawal.lines.map((line) => (
-                  <tr key={line.id}>
-                    <td className="p-3">
-                      <p className="font-semibold text-ink">{line.productName}</p>
-                      {line.productCode && (
-                        <span className="font-mono text-[10.5px] text-faint">{line.productCode}</span>
-                      )}
-                    </td>
-                    <td className="p-3 text-right tabular-nums">
-                      {formatQuantity(line.quantity)} {line.quantityUnit}
-                    </td>
-                    <td className="p-3 text-right tabular-nums">{formatQuantity(line.withdrawnQuantity)}</td>
-                    <td className="p-3 text-right tabular-nums">{formatPrice(line.unitPrice)}</td>
-                    <td className="p-3 text-right font-semibold tabular-nums">
-                      {withdrawal.currency && line.lineValue !== null
-                        ? formatAmount(line.lineValue, withdrawal.currency)
-                        : "—"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <SummaryTable
+            theadClassName="border-b border-line bg-zinc-50/80 text-[10.5px] font-semibold text-subtle"
+            tbodyClassName="divide-y divide-line-soft text-zinc-700"
+            head={
+              <tr>
+                <th className="p-3">Producto</th>
+                <th className="p-3 text-right">Cantidad</th>
+                <th className="p-3 text-right">Retirada</th>
+                <th className="p-3 text-right">Precio</th>
+                <th className="p-3 text-right">Valor</th>
+              </tr>
+            }
+          >
+            {withdrawal.lines.map((line) => (
+              <SummaryRow key={line.id}>
+                <SummaryCell label="Producto" primary>
+                  <p className="font-semibold text-ink">{line.productName}</p>
+                  {line.productCode && <span className="font-mono text-[10.5px] text-faint">{line.productCode}</span>}
+                </SummaryCell>
+                <SummaryCell label="Cantidad" right className="tabular-nums">
+                  {formatQuantity(line.quantity)} {line.quantityUnit}
+                </SummaryCell>
+                <SummaryCell label="Retirada" right className="tabular-nums">
+                  {formatQuantity(line.withdrawnQuantity)}
+                </SummaryCell>
+                <SummaryCell label="Precio" right className="tabular-nums">
+                  {formatPrice(line.unitPrice)}
+                </SummaryCell>
+                <SummaryCell label="Valor" right className="font-semibold tabular-nums">
+                  {withdrawal.currency && line.lineValue !== null ? formatAmount(line.lineValue, withdrawal.currency) : "—"}
+                </SummaryCell>
+              </SummaryRow>
+            ))}
+          </SummaryTable>
         </div>
       )}
 

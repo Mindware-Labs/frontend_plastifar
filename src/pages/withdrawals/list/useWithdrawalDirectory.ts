@@ -4,7 +4,9 @@ import { useDebouncedValue } from "../../../hooks/useDebouncedValue";
 import { useEnterpriseListReturnRestore } from "../../../hooks/useEnterpriseListReturnRestore";
 import { usePagedList } from "../../../hooks/usePagedList";
 import { useSort } from "../../../hooks/useSort";
+import { parseSortParam } from "../../../lib/sortValue";
 import {
+  DEFAULT_WITHDRAWAL_SORT_VALUE,
   parseWithdrawalListState,
   withdrawalCriteria,
   withdrawalNarrowCount,
@@ -58,6 +60,7 @@ export function useWithdrawalDirectory() {
   });
 
   const narrowCount = withdrawalNarrowCount(filters);
+  const sortValue = `${sort.key}:${sort.dir}`;
 
   /** Quita los filtros del panel y la búsqueda; el estado de la cabecera se conserva. */
   const clearFilters = () => {
@@ -91,6 +94,22 @@ export function useWithdrawalDirectory() {
     counts: data?.counts,
     narrowCount,
     unfiltered: chip === "todas" && narrowCount === 0 && !debouncedSearch,
+    sortValue,
+    changeSort: (value: string) => {
+      const next = parseSortParam<WithdrawalSortKey>(value);
+      if (next) setSort(next);
+    },
+    /** Filtros del panel del teléfono activos: los de la barra y un orden distinto del inicial. */
+    sheetActiveCount: narrowCount + (sortValue !== DEFAULT_WITHDRAWAL_SORT_VALUE ? 1 : 0),
+    clearSheetFilters: () => {
+      setClientId("");
+      setSellerId("");
+      setReason("");
+      setFrom("");
+      setTo("");
+      setPage(1);
+      setSort({ key: "fecha", dir: "desc" });
+    },
     summaryId,
     setSummaryId,
     listEnterMotion,

@@ -19,7 +19,7 @@ export function WithdrawalInlineFrame({ panelRef, wide, title, onBack, stepper, 
   return (
     <div
       ref={panelRef}
-      className={`mx-auto overflow-hidden rounded-xl border border-line bg-white shadow-2xs ${
+      className={`plf-touch-fields mx-auto overflow-hidden rounded-xl border border-line bg-white shadow-2xs ${
         wide ? "w-full max-w-[min(96vw,88rem)]" : "max-w-4xl"
       }`}
     >

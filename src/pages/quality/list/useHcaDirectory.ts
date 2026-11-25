@@ -4,8 +4,10 @@ import { useDebouncedValue } from "../../../hooks/useDebouncedValue";
 import { useEnterpriseListReturnRestore } from "../../../hooks/useEnterpriseListReturnRestore";
 import { usePagedList } from "../../../hooks/usePagedList";
 import { useSort } from "../../../hooks/useSort";
+import { parseSortParam } from "../../../lib/sortValue";
 import type { HcaQuery, SheetListResponse } from "../../../types/quality";
 import {
+  DEFAULT_HCA_SORT_VALUE,
   hcaCriteria,
   narrowFiltersCount,
   parseHcaListState,
@@ -58,6 +60,7 @@ export function useHcaDirectory() {
   });
 
   const narrowCount = narrowFiltersCount(filters);
+  const sortValue = `${sort.key}:${sort.dir}`;
 
   const clearNarrowFilters = () => {
     setClientId("todos");
@@ -87,6 +90,17 @@ export function useHcaDirectory() {
     counts: data?.counts,
     narrowCount,
     unfiltered: chip === "todas" && narrowCount === 0 && !debouncedSearch,
+    sortValue,
+    changeSort: (value: string) => {
+      const next = parseSortParam<HcaSortKey>(value);
+      if (next) setSort(next);
+    },
+    /** Filtros del panel del teléfono activos: los de la barra y un orden distinto del inicial. */
+    sheetActiveCount: narrowCount + (sortValue !== DEFAULT_HCA_SORT_VALUE ? 1 : 0),
+    clearSheetFilters: () => {
+      clearNarrowFilters();
+      setSort({ key: "fecha", dir: "desc" });
+    },
     summarySheetId,
     setSummarySheetId,
     listEnterMotion,

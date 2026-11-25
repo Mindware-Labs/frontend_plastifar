@@ -74,13 +74,16 @@ export function EnterpriseSummaryDrawer<T>({
           <Button
             size="sm"
             variant="secondary"
+            aria-label="Imprimir"
+            title="Imprimir"
+            className="max-sm:w-9 max-sm:px-0"
             onClick={() => {
               onClose();
               navigate(printPath);
             }}
           >
-            <Printer className="mr-1 h-3.5 w-3.5" />
-            Imprimir
+            <Printer className="h-3.5 w-3.5 sm:mr-1" />
+            <span className="max-sm:hidden">Imprimir</span>
           </Button>
           <div className="flex items-center gap-2">
             <Button size="sm" variant="secondary" onClick={requestClose}>

@@ -15,7 +15,8 @@ export function EnterpriseFormSaveDraftButton({
   if (!visible) return null;
   return (
     <Button type="button" variant="secondary" size="sm" onClick={onClick} disabled={disabled}>
-      Guardar borrador
+      <span className="max-sm:hidden">Guardar borrador</span>
+      <span className="sm:hidden">Borrador</span>
     </Button>
   );
 }

@@ -315,7 +315,7 @@ export function ClaimFormModal({
 
   if (inline) {
     return (
-      <div ref={panelRef} className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xs">
+      <div ref={panelRef} className="plf-touch-fields overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xs">
         <ClaimInlineHeader
           stepHint={CLAIM_STEP_LABELS[step].hint}
           title={isEdit ? `Editar reclamación · ${ticketNumber}` : "Reclamación de clientes"}

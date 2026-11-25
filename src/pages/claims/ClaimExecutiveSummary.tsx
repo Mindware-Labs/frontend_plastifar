@@ -14,6 +14,7 @@ import { isTaskCaseReference } from "../../lib/formCaseReference";
 import { formatAmount, formatPrice, formatQuantity } from "../../lib/numbers";
 import { getClaimQualitySectionLabel } from "../../lib/claimQualitySection";
 import { topicRequiresOther, type ClaimClosureCondition, type CustomerClaim } from "../../types/claims";
+import { SummaryCell, SummaryRow, SummaryTable } from "../tickets/forms/summaries/SummaryParts";
 import { ClaimStatusBadge } from "./ClaimStatusBadge";
 
 interface ClaimExecutiveSummaryProps {
@@ -219,54 +220,65 @@ export function ClaimExecutiveSummary({
           <span className="text-[11px] text-zinc-500">Cantidades, defectos y montos por línea</span>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="border-b border-zinc-200/80 bg-zinc-50/80 text-[10.5px] font-semibold text-zinc-600">
-              <tr>
-                <th className="p-3 font-semibold">Producto</th>
-                <th className="p-3 text-right font-semibold">Compradas</th>
-                <th className="p-3 text-right font-semibold">Defectuosas</th>
-                <th className="p-3 text-right font-semibold">Facturado</th>
-                <th className="p-3 text-right font-semibold">Recibido</th>
-                <th className="p-3 text-right font-semibold">Dif.</th>
-                <th className="p-3 text-right font-semibold">Precio</th>
-                <th className="p-3 text-right font-semibold">Total</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-100 text-zinc-700">
-              {claim.lines.map((line) => (
-                <tr key={line.id} className="transition-colors hover:bg-zinc-50/60">
-                  <td className="p-3">
-                    <p className="font-semibold text-zinc-900">{line.productName}</p>
-                    {line.productCode && (
-                      <span className="font-mono text-[10.5px] text-zinc-400">{line.productCode}</span>
-                    )}
-                  </td>
-                  <td className="p-3 text-right tabular-nums">{formatQuantity(line.unitsPurchased)}</td>
-                  <td className="p-3 text-right font-medium text-brand-red tabular-nums">{formatQuantity(line.defectiveQuantity)}</td>
-                  <td className="p-3 text-right tabular-nums">{formatQuantity(line.invoicedQuantity)}</td>
-                  <td className="p-3 text-right tabular-nums">{formatQuantity(line.receivedQuantity)}</td>
-                  <td className={`p-3 text-right tabular-nums ${line.difference < 0 ? "font-semibold text-amber-700" : ""}`}>
-                    {formatQuantity(line.difference)}
-                  </td>
-                  <td className="p-3 text-right tabular-nums text-zinc-600">{formatPrice(line.unitPrice)}</td>
-                  <td className="p-3 text-right font-semibold tabular-nums text-zinc-900">
-                    {claim.currency ? formatAmount(line.lineTotal, claim.currency) : formatQuantity(line.lineTotal)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-            <tfoot className="border-t border-zinc-200 bg-zinc-50/60 font-semibold text-zinc-900">
-              <tr>
-                <td className="p-3">Total Reclamación</td>
-                <td colSpan={6} />
-                <td className="p-3 text-right font-bold text-brand-red tabular-nums text-[13px]">
-                  {claim.currency ? formatAmount(claim.totalAmount, claim.currency) : formatQuantity(claim.totalAmount)}
-                </td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
+        <SummaryTable
+          theadClassName="border-b border-zinc-200/80 bg-zinc-50/80 text-[10.5px] font-semibold text-zinc-600"
+          tbodyClassName="divide-y divide-zinc-100 text-zinc-700"
+          head={
+            <tr>
+              <th className="p-3 font-semibold">Producto</th>
+              <th className="p-3 text-right font-semibold">Compradas</th>
+              <th className="p-3 text-right font-semibold">Defectuosas</th>
+              <th className="p-3 text-right font-semibold">Facturado</th>
+              <th className="p-3 text-right font-semibold">Recibido</th>
+              <th className="p-3 text-right font-semibold">Dif.</th>
+              <th className="p-3 text-right font-semibold">Precio</th>
+              <th className="p-3 text-right font-semibold">Total</th>
+            </tr>
+          }
+          foot={
+            <tr className="border-t border-zinc-200 bg-zinc-50/60 font-semibold text-zinc-900 max-sm:flex max-sm:items-center max-sm:justify-between max-sm:px-3.5 max-sm:py-3">
+              <td className="p-3 max-sm:p-0">Total Reclamación</td>
+              <td colSpan={6} className="max-sm:hidden" />
+              <td className="p-3 text-right font-bold text-brand-red tabular-nums text-[13px] max-sm:p-0">
+                {claim.currency ? formatAmount(claim.totalAmount, claim.currency) : formatQuantity(claim.totalAmount)}
+              </td>
+            </tr>
+          }
+        >
+          {claim.lines.map((line) => (
+            <SummaryRow key={line.id}>
+              <SummaryCell label="Producto" primary>
+                <p className="font-semibold text-zinc-900">{line.productName}</p>
+                {line.productCode && <span className="font-mono text-[10.5px] text-zinc-400">{line.productCode}</span>}
+              </SummaryCell>
+              <SummaryCell label="Compradas" right className="tabular-nums">
+                {formatQuantity(line.unitsPurchased)}
+              </SummaryCell>
+              <SummaryCell label="Defectuosas" right className="font-medium text-brand-red tabular-nums">
+                {formatQuantity(line.defectiveQuantity)}
+              </SummaryCell>
+              <SummaryCell label="Facturado" right className="tabular-nums">
+                {formatQuantity(line.invoicedQuantity)}
+              </SummaryCell>
+              <SummaryCell label="Recibido" right className="tabular-nums">
+                {formatQuantity(line.receivedQuantity)}
+              </SummaryCell>
+              <SummaryCell
+                label="Dif."
+                right
+                className={`tabular-nums ${line.difference < 0 ? "font-semibold text-amber-700" : ""}`}
+              >
+                {formatQuantity(line.difference)}
+              </SummaryCell>
+              <SummaryCell label="Precio" right className="tabular-nums text-zinc-600">
+                {formatPrice(line.unitPrice)}
+              </SummaryCell>
+              <SummaryCell label="Total" right className="font-semibold tabular-nums text-zinc-900">
+                {claim.currency ? formatAmount(line.lineTotal, claim.currency) : formatQuantity(line.lineTotal)}
+              </SummaryCell>
+            </SummaryRow>
+          ))}
+        </SummaryTable>
       </div>
 
       {/** 6. Section IV: Quality Treatment */}
