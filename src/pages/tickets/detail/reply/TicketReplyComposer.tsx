@@ -5,7 +5,7 @@ import { AnimatedCheckIcon } from "../../../../components/ui/AnimatedCheckIcon";
 import { Button } from "../../../../components/ui/Button";
 import { dialogHeaderStackClass } from "../../../../components/ui/dialogHeaderStyles";
 import { LazyBlockEditor } from "../../../../components/ui/LazyBlockEditor";
-import { useKeyboardInset } from "../../../../hooks/useKeyboardInset";
+import { useKeyboardOverlap } from "../../../../hooks/useKeyboardInset";
 import type { TicketDetailResponse } from "../../../../types/api";
 import { CannedPicker } from "../../../bandeja/CannedPicker";
 import { ComposerSendSuccessLayer } from "../../../bandeja/ComposerSendSuccessLayer";
@@ -17,15 +17,15 @@ const SEND_SHORTCUT =
   typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘ + Enter" : "Ctrl + Enter";
 
 const attachLabelClass =
-  "inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-200/80 bg-white px-2.5 " +
+  "inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-200/80 bg-white px-2.5 max-sm:size-8 max-sm:justify-center max-sm:px-0 " +
   "text-[11.5px] font-medium text-zinc-600 shadow-2xs transition-all duration-300 hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900 active:scale-95";
 
 const attachSuccessLabelClass =
-  "inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 " +
+  "inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 max-sm:h-8 max-sm:px-2 " +
   "text-[11.5px] font-semibold text-emerald-700 shadow-2xs ring-2 ring-emerald-200/70 transition-all duration-300 active:scale-95";
 
 const attachExitingLabelClass =
-  "inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50/40 px-2.5 " +
+  "inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50/40 px-2.5 max-sm:h-8 max-sm:px-2 " +
   "text-[11.5px] font-medium text-emerald-600 shadow-2xs ring-1 ring-emerald-100/50 transition-all duration-300 active:scale-95";
 
 interface TicketReplyComposerProps {
@@ -39,13 +39,13 @@ interface TicketReplyComposerProps {
 export function TicketReplyComposer({ ticket, reply, panelRef }: TicketReplyComposerProps) {
   const { composerExiting, successPayload } = reply;
   // Con el teclado abierto el panel termina justo encima de él y el botón Enviar no queda tapado.
-  const keyboard = useKeyboardInset();
+  const overlap = useKeyboardOverlap(panelRef);
 
   return (
     <div
       ref={panelRef}
       aria-hidden={composerExiting}
-      style={keyboard > 0 ? { marginBottom: keyboard } : undefined}
+      style={overlap > 0 ? { marginBottom: overlap + 8 } : undefined}
       className={`relative mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col overflow-hidden rounded-xl border border-zinc-200/80 bg-white shadow-2xs ${
         composerExiting ? "pointer-events-none" : ""
       }`}
@@ -69,15 +69,16 @@ export function TicketReplyComposer({ ticket, reply, panelRef }: TicketReplyComp
         />
       ) : (
         <>
-          <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-5 py-3.5">
+          <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-4 py-2.5 sm:px-5 sm:py-3.5">
             <div className={dialogHeaderStackClass}>
-              <p className="font-heading text-[11px] font-semibold tracking-[0.02em] tabular-nums text-subtle">
+              <p className="font-heading text-[11px] font-semibold tracking-[0.02em] tabular-nums text-subtle max-sm:hidden">
                 {ticket.number}
               </p>
               <h2 className="truncate font-heading text-[17px] font-bold tracking-[-0.01em] text-ink">
                 Re: {ticket.subject}
               </h2>
               <p className="truncate text-[12px] text-subtle">
+                <span className="font-heading tabular-nums sm:hidden">{ticket.number} · </span>
                 Para <span className="font-medium text-ink">{reply.recipientEmail}</span>
               </p>
             </div>
@@ -101,7 +102,7 @@ export function TicketReplyComposer({ ticket, reply, panelRef }: TicketReplyComp
             />
           </div>
 
-          <div className="shrink-0 space-y-2.5 border-t border-line bg-canvas/40 px-5 py-3">
+          <div className="shrink-0 space-y-2.5 border-t border-line bg-canvas/40 px-4 py-2.5 sm:px-5 sm:py-3">
             <TicketPendingFileList
               files={reply.attachments}
               onChange={reply.setAttachments}
@@ -121,16 +122,16 @@ export function TicketReplyComposer({ ticket, reply, panelRef }: TicketReplyComp
                 }}
               />
               <ReplyAttachLabel showing={reply.attachFeedback.isShowing} exiting={reply.attachFeedback.isExiting} />
-              <CannedPicker onPick={reply.insertCanned} variableContext={reply.cannedVariableContext} />
+              <CannedPicker onPick={reply.insertCanned} variableContext={reply.cannedVariableContext} iconOnlyOnPhone />
               <span className="hidden text-[11px] text-faint sm:inline">{SEND_SHORTCUT} para enviar</span>
 
-              <div className="ml-auto flex shrink-0 items-center gap-2 max-sm:w-full">
-                <Button type="button" variant="secondary" disabled={reply.sending} onClick={reply.close} className="max-sm:flex-1">
+              <div className="ml-auto flex shrink-0 items-center gap-2">
+                {/* En teléfono la X de arriba ya cierra el editor: una fila basta y sobra sitio para escribir. */}
+                <Button type="button" variant="secondary" disabled={reply.sending} onClick={reply.close} className="max-sm:hidden">
                   Cancelar
                 </Button>
                 <Button
                   type="button"
-                  className="max-sm:flex-1"
                   isLoading={reply.sending}
                   disabled={(!reply.ready && !reply.sendError) || reply.celebrating}
                   tone={reply.sendError ? "ink" : "primary"}
@@ -163,7 +164,7 @@ function ReplyAttachLabel({ showing, exiting }: { showing: boolean; exiting: boo
       ) : (
         <>
           <Paperclip className="h-3.5 w-3.5" />
-          Adjuntar
+          <span className="max-sm:sr-only">Adjuntar</span>
         </>
       )}
     </label>

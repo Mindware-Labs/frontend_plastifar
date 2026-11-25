@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { ticketsApi } from "../../api/tickets";
 import { NavToggleClaim } from "../../components/app/HeaderNavToggle";
 import { ReturnToOriginBanner } from "../../components/app/ReturnToOriginBanner";
+import { useIsMobile } from "../../hooks/useIsMobile";
 import { TicketDetailSkeleton } from "../../components/ui/Skeleton";
 import { useDynamicBreadcrumb } from "../../context/useBreadcrumb";
 import { departmentPath } from "../../lib/departments";
@@ -54,6 +55,7 @@ export function TicketDetailPage() {
   const { id } = useParams<{ id: string }>();
   const ticketId = parseTicketDetailId(id);
   const enterMotion = useTicketEnterMotion();
+  const phone = useIsMobile(639);
   const { ticket, loading, error, refreshTicket, tasksCount, setTasksCount, openTasksCount } =
     useTicketDetailData(ticketId);
   const permissions = useTicketPermissions(ticket);
@@ -147,22 +149,27 @@ export function TicketDetailPage() {
         </div>
       ) : (
         <>
-          <TicketDetailHeader
-            ticket={ticket}
-            flags={flags}
-            readOnly={permissions.readOnly}
-            activeTab={activeTab}
-            counts={{
-              conversation: messages.clientThread.length,
-              tasks: tasksCount,
-              notes: messages.internalNotes.length,
-              timeline: timeline.length,
-            }}
-            forms={{ visible: permissions.canReadForms, hasForms }}
-            onSelectTab={selectTab}
-            onShowTimeline={() => setShowTimeline(true)}
-            onUpdateStatus={canChangeStatus ? () => setDialog("status") : undefined}
-          />
+          {/* En teléfono, mientras se redacta la respuesta, el editor usa toda la pantalla: sin cabecera ni pestañas. */}
+          {phone && composerMounted ? (
+            <NavToggleClaim />
+          ) : (
+            <TicketDetailHeader
+              ticket={ticket}
+              flags={flags}
+              readOnly={permissions.readOnly}
+              activeTab={activeTab}
+              counts={{
+                conversation: messages.clientThread.length,
+                tasks: tasksCount,
+                notes: messages.internalNotes.length,
+                timeline: timeline.length,
+              }}
+              forms={{ visible: permissions.canReadForms, hasForms }}
+              onSelectTab={selectTab}
+              onShowTimeline={() => setShowTimeline(true)}
+              onUpdateStatus={canChangeStatus ? () => setDialog("status") : undefined}
+            />
+          )}
 
           {/* Al responder, el compositor ocupa todo el contenedor sin dejar ver el asunto ni las pestañas. */}
           <div

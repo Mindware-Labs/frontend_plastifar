@@ -17,6 +17,8 @@ interface CannedPickerProps {
   /** Texto elegido y asunto sugerido opcional: quien lo recibe lo inserta en el editor. */
   onPick: (body: string, suggestedSubject?: string) => void;
   variableContext?: CannedVariableContext;
+  /** En teléfono el botón muestra solo el icono, para ganar sitio en filas de acciones apretadas. */
+  iconOnlyOnPhone?: boolean;
 }
 
 /** Teléfono: hoja anclada abajo y dentro de la pantalla (sube con el teclado), porque el panel de 380 px se recortaba. */
@@ -56,7 +58,7 @@ function CannedSheet({
 }
 
 /** Botón «Insertar plantilla» del editor: lista con filtro y orden por uso. */
-export function CannedPicker({ onPick, variableContext }: CannedPickerProps) {
+export function CannedPicker({ onPick, variableContext, iconOnlyOnPhone = false }: CannedPickerProps) {
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<CannedResponseResponse[] | null>(null);
   const [filter, setFilter] = useState("");
@@ -202,7 +204,8 @@ export function CannedPicker({ onPick, variableContext }: CannedPickerProps) {
         </div>
       )}
 
-      <div className={`space-y-0.5 overflow-y-auto p-1.5 ${phone ? "min-h-0 flex-1" : "max-h-72"}`}>
+      {/* En teléfono caben unas 4 plantillas a la vista; si hay más, la lista se desplaza. */}
+      <div className={`space-y-0.5 overflow-y-auto p-1.5 ${phone ? "max-h-[15.5rem] min-h-0 flex-1" : "max-h-72"}`}>
         {items === null ? (
           <p className="px-3 py-4 text-center text-[12px] text-zinc-400">Cargando plantillas…</p>
         ) : visible.length === 0 ? (
@@ -269,13 +272,17 @@ export function CannedPicker({ onPick, variableContext }: CannedPickerProps) {
           setOriginX((triggerRef.current?.offsetWidth ?? 0) / 2);
           setOpen((current) => !current);
         }}
-        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white
-          px-2.5 text-[12px] font-medium text-zinc-700 shadow-2xs outline-none
+        aria-label="Insertar plantilla"
+        title="Insertar plantilla"
+        className={`inline-flex h-8 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white
+          text-[12px] font-medium text-zinc-700 shadow-2xs outline-none
           transition-all hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900
-          active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-zinc-400/20 cursor-pointer"
+          active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-zinc-400/20 cursor-pointer ${
+            phone && iconOnlyOnPhone ? "w-8 justify-center px-0" : "px-2.5"
+          }`}
       >
         <MessageSquareText className="h-3.5 w-3.5 text-zinc-500" />
-        Insertar plantilla
+        {!(phone && iconOnlyOnPhone) && "Insertar plantilla"}
       </button>
 
       {mounted && phone && (
