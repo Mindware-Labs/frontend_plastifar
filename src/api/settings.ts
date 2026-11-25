@@ -3,7 +3,6 @@ import type {
 
   
   Holiday,
-  Mailbox,
   Plant,
   PlantCountry,
   Product,
@@ -175,20 +174,5 @@ export const settingsApi = {
       remove: (teamId: number, staffId: number) =>
         apiRequest<void>(`/api/settings/teams/${teamId}/members/${staffId}`, { method: "DELETE" }),
     },
-  },
-
-
-
-  mailboxes: {
-    list: (query: CatalogQuery) =>
-      apiRequest<ListResponse<Mailbox>>(`/api/settings/mailboxes${toQuery({ ...query })}`),
-    get: (id: number) => apiRequest<Mailbox>(`/api/settings/mailboxes/${id}`),
-    create: (data: Omit<Mailbox, "id" | "lastSyncedAt">) =>
-      apiRequest<Mailbox>("/api/settings/mailboxes", { method: "POST", body: JSON.stringify(data) }),
-    update: (id: number, data: Omit<Mailbox, "id" | "lastSyncedAt">) =>
-      apiRequest<Mailbox>(`/api/settings/mailboxes/${id}`, { method: "PUT", body: JSON.stringify(data) }),
-    remove: (id: number) => apiRequest<void>(`/api/settings/mailboxes/${id}`, { method: "DELETE" }),
-    test: (id: number) =>
-      apiRequest<{ ok: boolean; message: string }>(`/api/settings/mailboxes/${id}/test`, { method: "POST" }),
   },
 };

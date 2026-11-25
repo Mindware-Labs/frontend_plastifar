@@ -6,7 +6,7 @@ import { ListEmptyState } from "../../components/ui/ListEmptyState";
 import { EmptyResult } from "../../components/ui/EmptyResult";
 import { ErrorRetry } from "../../components/ui/ErrorRetry";
 import { Button } from "../../components/ui/Button";
-import { ConfirmDialog, type ConfirmDialogProps } from "../../components/ui/ConfirmDialog";
+import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { DataTable, HeadRow, Row, Td, Th } from "../../components/ui/DataTable";
 import { ClearFiltersButton } from "../../components/ui/FilterDropdown";
 import { HeaderTag } from "../../components/ui/HeaderTag";
@@ -24,6 +24,7 @@ import { usePermissions } from "../../hooks/usePermissions";
 import type { Team } from "../../types/settings";
 import { freshCopy } from "./catalogState";
 import { TeamModal } from "./TeamModal";
+import { useCatalogRowActions } from "./useCatalogRowActions";
 
 type ChipKey = "todos" | "activos" | "inactivos";
 
@@ -31,7 +32,6 @@ export function TeamsSection() {
   const { can } = usePermissions();
   const canWrite = can("settings.write");
 
-  const [busyId, setBusyId] = useState<number | null>(null);
   const receipts = useReceipts();
 
   const [search, setSearch] = useState("");
@@ -42,7 +42,6 @@ export function TeamsSection() {
   const [pageSize, setPageSize] = useState(10);
 
   const [modal, setModal] = useState<"nuevo" | Team | null>(null);
-  const [confirmation, setConfirmation] = useState<Omit<ConfirmDialogProps, "onClose"> | null>(null);
 
   const debouncedSearch = useDebouncedValue(search).trim();
 
@@ -69,83 +68,68 @@ export function TeamsSection() {
   const counts = data?.counts;
   const isFiltering = debouncedSearch !== "" || chip !== "todos" || onlyWithoutMembers;
 
-  /* El servidor es quien sabe si el equipo conserva integrantes: su 409 sube al
-     dialogo con el motivo, y las salidas que ofrece son quitarlos o desactivarlo. */
-  function askDelete(team: Team) {
-    setConfirmation({
-      tone: "danger",
-      icon: Trash2,
-      title: "Eliminar equipo",
-      description: (
-        <>
-          <strong className="font-semibold text-ink">{team.name}</strong> se borrará del catálogo.
-          Solo es posible si no tiene integrantes; si los tiene, quítalos antes o desactívalo en su
-          lugar.
-        </>
-      ),
-      confirmLabel: "Eliminar",
-      onConfirm: async () => {
-        setBusyId(team.id);
-        try {
-          await settingsApi.teams.remove(team.id);
-          receipts.done({ action: "eliminar-equipo", title: "Equipo eliminado", detail: team.name });
-          refresh();
-        } catch (err) {
-          receipts.failed({
-            action: "eliminar-equipo",
-            title: "No se pudo eliminar el equipo",
-            detail: err instanceof Error ? err.message : undefined,
-          });
-        } finally {
-          setBusyId(null);
-        }
+  const { busyId, confirmation, closeConfirmation, askToggle, askDelete } = useCatalogRowActions<Team>({
+    refresh,
+    toggle: {
+      confirm: (team) => ({
+        tone: "warn",
+        icon: Power,
+        title: team.isActive ? "Desactivar equipo" : "Reactivar equipo",
+        description: team.isActive ? (
+          <>
+            <strong className="font-semibold text-ink">{team.name}</strong> dejará de ofrecerse donde
+            se elija un equipo. Conserva a sus integrantes.
+          </>
+        ) : (
+          <>
+            <strong className="font-semibold text-ink">{team.name}</strong> vuelve a estar disponible.
+          </>
+        ),
+        confirmLabel: team.isActive ? "Desactivar" : "Reactivar",
+      }),
+      run: async (team) => {
+        const current = await freshCopy(settingsApi.teams.get, team);
+        await settingsApi.teams.update(current.id, {
+          name: current.name,
+          plantId: current.plantId,
+          isActive: !current.isActive,
+        });
+        return current;
       },
-    });
-  }
-
-  function askToggle(team: Team) {
-    setConfirmation({
-      tone: "warn",
-      icon: Power,
-      title: team.isActive ? "Desactivar equipo" : "Reactivar equipo",
-      description: team.isActive ? (
-        <>
-          <strong className="font-semibold text-ink">{team.name}</strong> dejará de ofrecerse donde
-          se elija un equipo. Conserva a sus integrantes.
-        </>
-      ) : (
-        <>
-          <strong className="font-semibold text-ink">{team.name}</strong> vuelve a estar disponible.
-        </>
-      ),
-      confirmLabel: team.isActive ? "Desactivar" : "Reactivar",
-      onConfirm: async () => {
-        setBusyId(team.id);
-        try {
-          const current = await freshCopy(settingsApi.teams.get, team);
-          await settingsApi.teams.update(current.id, {
-            name: current.name,
-            plantId: current.plantId,
-            isActive: !current.isActive,
-          });
-          receipts.done({
-            action: current.isActive ? "reactivar-equipo" : "desactivar-equipo",
-            title: current.isActive ? "Equipo desactivado" : "Equipo reactivado",
-            detail: current.name,
-          });
-          refresh();
-        } catch (err) {
-          receipts.failed({
-            action: "toggle-equipo",
-            title: team.isActive ? "No se pudo desactivar el equipo" : "No se pudo reactivar el equipo",
-            detail: err instanceof Error ? err.message : undefined,
-          });
-        } finally {
-          setBusyId(null);
-        }
+      done: (current) => ({
+        action: current.isActive ? "reactivar-equipo" : "desactivar-equipo",
+        title: current.isActive ? "Equipo desactivado" : "Equipo reactivado",
+        detail: current.name,
+      }),
+      failed: (team) => ({
+        action: "toggle-equipo",
+        title: team.isActive ? "No se pudo desactivar el equipo" : "No se pudo reactivar el equipo",
+      }),
+    },
+    /* El servidor es quien sabe si el equipo conserva integrantes: su 409 sube al
+       dialogo con el motivo, y las salidas que ofrece son quitarlos o desactivarlo. */
+    remove: {
+      confirm: (team) => ({
+        tone: "danger",
+        icon: Trash2,
+        title: "Eliminar equipo",
+        description: (
+          <>
+            <strong className="font-semibold text-ink">{team.name}</strong> se borrará del catálogo.
+            Solo es posible si no tiene integrantes; si los tiene, quítalos antes o desactívalo en su
+            lugar.
+          </>
+        ),
+        confirmLabel: "Eliminar",
+      }),
+      run: async (team) => {
+        await settingsApi.teams.remove(team.id);
+        return team;
       },
-    });
-  }
+      done: (team) => ({ action: "eliminar-equipo", title: "Equipo eliminado", detail: team.name }),
+      failed: () => ({ action: "eliminar-equipo", title: "No se pudo eliminar el equipo" }),
+    },
+  });
 
   return (
     <>
@@ -364,7 +348,7 @@ export function TeamsSection() {
         />
       )}
 
-      {confirmation && <ConfirmDialog {...confirmation} onClose={() => setConfirmation(null)} />}
+      {confirmation && <ConfirmDialog {...confirmation} onClose={closeConfirmation} />}
     </>
   );
 }

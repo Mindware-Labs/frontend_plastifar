@@ -1,7 +1,7 @@
 // Piezas de estado compartidas por los catalogos de Configuracion.
 //
-// Viven aparte de catalogSection.tsx porque mezclar hooks y componentes en un
-// mismo modulo rompe el refresco rapido de Vite.
+// Aqui solo van hooks y funciones, sin componentes: mezclarlos en un mismo
+// modulo rompe el refresco rapido de Vite.
 
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";

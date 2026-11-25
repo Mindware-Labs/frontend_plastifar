@@ -1,4 +1,5 @@
 // Cálculo y texto de la solicitud de retiro de mercancía (PF-FOR-068), espejo de WithdrawalRules.
+import type { WithdrawalStatus } from "../types/withdrawals";
 
 /** Tope de cantidad solicitada, cantidad retirada y precio unitario por línea. */
 export const MAX_LINE_INPUT = 1_000_000_000;
@@ -50,6 +51,12 @@ export function splitIsoDate(isoDateString: string | null | undefined): {
 } {
   const [year = "", month = "", day = ""] = (isoDateString ?? "").slice(0, 10).split("-");
   return { day, month, year };
+}
+
+/** Normaliza la presentación del estado inicial: "Solicitado" se muestra como "Registrado" ya que el formulario está completo/registrado. */
+export function normalizeWithdrawalStatus(status: WithdrawalStatus | string): string {
+  if (status === "Solicitado") return "Registrado";
+  return status;
 }
 
 /** Control documental del pie del PF-FOR-068, tal como está en la plantilla. */

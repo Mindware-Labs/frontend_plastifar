@@ -2,7 +2,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { qualityApi } from "../../api/quality";
 import { ModuleHeader } from "../../components/app/ModuleHeader";
 import { HcaDocumentSheet } from "../../components/quality/HcaDocumentSheet";
-import { PrintSheetSkeleton } from "../../components/print/PrintSheet";
+import { PrintSheetSkeleton } from "../../components/print/PrintSheetSkeleton";
 import { ErrorRetry } from "../../components/ui/ErrorRetry";
 import { useDynamicBreadcrumb } from "../../context/useBreadcrumb";
 import { useDetail } from "../../hooks/useDetail";

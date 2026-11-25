@@ -1,7 +1,7 @@
 // Formato y fechas del modulo de Calidad, sin React dentro. Las reglas de
 // negocio (condiciones de cierre, separacion entre quien pide y quien aprueba
 // un credito) las resuelve el servidor; este archivo ya no las duplica.
-import type { ActionPlanItem, CorrectiveActionSheet } from "../types/quality";
+import type { ActionPlanItem, CorrectiveActionSheet, HcaStatus } from "../types/quality";
 
 /**
  * República Dominicana es UTC−4 todo el año: no hay horario de verano desde
@@ -25,6 +25,11 @@ const DOMINICAN_OFFSET_MS = -4 * 60 * 60 * 1000;
  */
 export function today(): string {
   return new Date(Date.now() + DOMINICAN_OFFSET_MS).toISOString().slice(0, 10);
+}
+
+/** «Abierta» se guarda así, pero en pantalla la hoja recién creada se lee «Registrada». */
+export function normalizeHcaStatus(status: HcaStatus | string): string {
+  return status === "Abierta" ? "Registrada" : status;
 }
 
 /** Dias que faltan para una fecha comprometida. Negativo si ya paso. */

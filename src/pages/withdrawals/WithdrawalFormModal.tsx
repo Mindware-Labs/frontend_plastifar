@@ -44,6 +44,9 @@ import { useCurrentRegion } from "../../hooks/useCurrentRegion";
 /** El campo que se enfoca existe solo cuando su paso está montado: se espera a que entre. */
 const FOCUS_AFTER_STEP_MS = 60;
 
+/** Sin productos del ticket: constante para no estrenar un arreglo en cada render. */
+const NO_TICKET_PRODUCTS: TicketProductResponse[] = [];
+
 interface Props {
   /** Si viene de la ficha del ticket, el ticket queda fijo; desde el listado de retiros el u... */
   ticketId?: number;
@@ -72,7 +75,7 @@ export function WithdrawalFormModal({
   ticketId: fixedTicketId,
   ticketNumber: fixedTicketNumber,
   ticketClientName: fixedClientName,
-  ticketProducts = [],
+  ticketProducts = NO_TICKET_PRODUCTS,
   initialLines,
   withdrawal,
   ticketStatus,

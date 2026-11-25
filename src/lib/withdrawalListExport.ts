@@ -1,9 +1,9 @@
 import type { WithdrawalSummary } from "../types/withdrawals";
-import { normalizeWithdrawalStatus } from "../pages/withdrawals/WithdrawalStatusBadge";
 import { formatDay } from "./dates";
 import { formatAmountOrPlain } from "./numbers";
+import { datedFilenameStem } from "./exportFilename";
 import { exportPlastifarListToExcel, exportPlastifarListToPdf, type PlastifarListReportOptions } from "./plastifarListReport";
-import { WITHDRAWAL_FORM_CONTROL } from "./withdrawals";
+import { normalizeWithdrawalStatus, WITHDRAWAL_FORM_CONTROL } from "./withdrawals";
 
 const HEADERS = [
   "Número",
@@ -19,10 +19,6 @@ const HEADERS = [
 
 const COL_WEIGHTS = [22, 22, 34, 18, 26, 28, 12, 22, 22];
 const AMOUNT_COL = 7;
-
-function filenameStem(): string {
-  return `Retiros_Plastifar_${new Date().toISOString().slice(0, 10).replace(/-/g, "")}`;
-}
 
 function rowValues(item: WithdrawalSummary): string[] {
   return [
@@ -43,7 +39,7 @@ function options(): PlastifarListReportOptions<WithdrawalSummary> {
     reportTitle: "REPORTE DE SOLICITUDES DE RETIRO DE MERCANCÍA",
     formCode: WITHDRAWAL_FORM_CONTROL.code,
     formRevision: WITHDRAWAL_FORM_CONTROL.revision,
-    filenameStem: filenameStem(),
+    filenameStem: datedFilenameStem("Retiros_Plastifar"),
     worksheetName: "Retiros",
     listBandTitle: "Listado de solicitudes",
     headers: HEADERS,

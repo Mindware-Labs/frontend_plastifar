@@ -7,7 +7,7 @@ import { EmptyResult } from "../../components/ui/EmptyResult";
 import { ErrorRetry } from "../../components/ui/ErrorRetry";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
-import { ConfirmDialog, type ConfirmDialogProps } from "../../components/ui/ConfirmDialog";
+import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { DataTable, HeadRow, Row, Td, Th } from "../../components/ui/DataTable";
 import { ClearFiltersButton, FilterDropdown } from "../../components/ui/FilterDropdown";
 import { HeaderTag } from "../../components/ui/HeaderTag";
@@ -25,6 +25,7 @@ import { usePermissions } from "../../hooks/usePermissions";
 import { PLANT_COUNTRIES, type Plant, type PlantCountry } from "../../types/settings";
 import { freshCopy } from "./catalogState";
 import { PlantModal } from "./PlantModal";
+import { useCatalogRowActions } from "./useCatalogRowActions";
 
 type ChipKey = "todas" | "activas" | "inactivas";
 
@@ -36,7 +37,6 @@ export function PlantsSection() {
   const { can } = usePermissions();
   const canWrite = can("settings.write");
 
-  const [busyId, setBusyId] = useState<number | null>(null);
   const receipts = useReceipts();
 
   const [search, setSearch] = useState("");
@@ -48,7 +48,6 @@ export function PlantsSection() {
   const [pageSize, setPageSize] = useState(10);
 
   const [modal, setModal] = useState<"nueva" | Plant | null>(null);
-  const [confirmation, setConfirmation] = useState<Omit<ConfirmDialogProps, "onClose"> | null>(null);
 
   const debouncedSearch = useDebouncedValue(search).trim();
 
@@ -77,84 +76,69 @@ export function PlantsSection() {
   const isFiltering =
     debouncedSearch !== "" || chip !== "todas" || country !== "todos" || onlyWithoutManager;
 
-  /* El servidor es quien sabe si algun equipo o producto la usa: su 409 sube al
-     dialogo con el motivo, y la salida que ofrece es desactivarla. */
-  function askDelete(plant: Plant) {
-    setConfirmation({
-      tone: "danger",
-      icon: Trash2,
-      title: "Eliminar planta",
-      description: (
-        <>
-          <strong className="font-semibold text-ink">{plant.name}</strong> se borrará del catálogo.
-          Solo es posible si ningún equipo ni producto la usa; si alguno lo hace, desactívala en su
-          lugar.
-        </>
-      ),
-      confirmLabel: "Eliminar",
-      onConfirm: async () => {
-        setBusyId(plant.id);
-        try {
-          await settingsApi.plants.remove(plant.id);
-          receipts.done({ action: "eliminar-planta", title: "Planta eliminada", detail: plant.name });
-          refresh();
-        } catch (err) {
-          receipts.failed({
-            action: "eliminar-planta",
-            title: "No se pudo eliminar la planta",
-            detail: err instanceof Error ? err.message : undefined,
-          });
-        } finally {
-          setBusyId(null);
-        }
+  const { busyId, confirmation, closeConfirmation, askToggle, askDelete } = useCatalogRowActions<Plant>({
+    refresh,
+    toggle: {
+      confirm: (plant) => ({
+        tone: "warn",
+        icon: Power,
+        title: plant.isActive ? "Desactivar planta" : "Reactivar planta",
+        description: plant.isActive ? (
+          <>
+            <strong className="font-semibold text-ink">{plant.name}</strong> dejará de ofrecerse donde
+            se elija una planta. Lo que ya la referencia la conserva.
+          </>
+        ) : (
+          <>
+            <strong className="font-semibold text-ink">{plant.name}</strong> vuelve a estar disponible.
+          </>
+        ),
+        confirmLabel: plant.isActive ? "Desactivar" : "Reactivar",
+      }),
+      run: async (plant) => {
+        const current = await freshCopy(settingsApi.plants.get, plant);
+        await settingsApi.plants.update(current.id, {
+          name: current.name,
+          country: current.country,
+          managerStaffId: current.managerStaffId,
+          isActive: !current.isActive,
+        });
+        return current;
       },
-    });
-  }
-
-  function askToggle(plant: Plant) {
-    setConfirmation({
-      tone: "warn",
-      icon: Power,
-      title: plant.isActive ? "Desactivar planta" : "Reactivar planta",
-      description: plant.isActive ? (
-        <>
-          <strong className="font-semibold text-ink">{plant.name}</strong> dejará de ofrecerse donde
-          se elija una planta. Lo que ya la referencia la conserva.
-        </>
-      ) : (
-        <>
-          <strong className="font-semibold text-ink">{plant.name}</strong> vuelve a estar disponible.
-        </>
-      ),
-      confirmLabel: plant.isActive ? "Desactivar" : "Reactivar",
-      onConfirm: async () => {
-        setBusyId(plant.id);
-        try {
-          const current = await freshCopy(settingsApi.plants.get, plant);
-          await settingsApi.plants.update(current.id, {
-            name: current.name,
-            country: current.country,
-            managerStaffId: current.managerStaffId,
-            isActive: !current.isActive,
-          });
-          receipts.done({
-            action: current.isActive ? "reactivar-planta" : "desactivar-planta",
-            title: current.isActive ? "Planta desactivada" : "Planta reactivada",
-            detail: current.name,
-          });
-          refresh();
-        } catch (err) {
-          receipts.failed({
-            action: "toggle-planta",
-            title: plant.isActive ? "No se pudo desactivar la planta" : "No se pudo reactivar la planta",
-            detail: err instanceof Error ? err.message : undefined,
-          });
-        } finally {
-          setBusyId(null);
-        }
+      done: (current) => ({
+        action: current.isActive ? "reactivar-planta" : "desactivar-planta",
+        title: current.isActive ? "Planta desactivada" : "Planta reactivada",
+        detail: current.name,
+      }),
+      failed: (plant) => ({
+        action: "toggle-planta",
+        title: plant.isActive ? "No se pudo desactivar la planta" : "No se pudo reactivar la planta",
+      }),
+    },
+    /* El servidor es quien sabe si algun equipo o producto la usa: su 409 sube al
+       dialogo con el motivo, y la salida que ofrece es desactivarla. */
+    remove: {
+      confirm: (plant) => ({
+        tone: "danger",
+        icon: Trash2,
+        title: "Eliminar planta",
+        description: (
+          <>
+            <strong className="font-semibold text-ink">{plant.name}</strong> se borrará del catálogo.
+            Solo es posible si ningún equipo ni producto la usa; si alguno lo hace, desactívala en su
+            lugar.
+          </>
+        ),
+        confirmLabel: "Eliminar",
+      }),
+      run: async (plant) => {
+        await settingsApi.plants.remove(plant.id);
+        return plant;
       },
-    });
-  }
+      done: (plant) => ({ action: "eliminar-planta", title: "Planta eliminada", detail: plant.name }),
+      failed: () => ({ action: "eliminar-planta", title: "No se pudo eliminar la planta" }),
+    },
+  });
 
   return (
     <>
@@ -393,7 +377,7 @@ export function PlantsSection() {
         />
       )}
 
-      {confirmation && <ConfirmDialog {...confirmation} onClose={() => setConfirmation(null)} />}
+      {confirmation && <ConfirmDialog {...confirmation} onClose={closeConfirmation} />}
     </>
   );
 }

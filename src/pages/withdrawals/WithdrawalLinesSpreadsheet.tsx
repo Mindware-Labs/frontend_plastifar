@@ -29,13 +29,16 @@ interface WithdrawalLinesSpreadsheetProps {
   onRemoveLine: (key: number) => void;
 }
 
+/** Sin productos del ticket: constante para que los useMemo no se recalculen en cada render. */
+const NO_TICKET_PRODUCTS: TicketProductResponse[] = [];
+
 const HEAD_CELL = "border-r border-line-soft bg-zinc-50/90";
 
 /** Renglones PF-FOR-068 en planilla: producto, cantidad con unidad, empaque, precio y valor, con el total al pie. */
 export function WithdrawalLinesSpreadsheet({
   lines,
   currency,
-  ticketProducts = [],
+  ticketProducts = NO_TICKET_PRODUCTS,
   linesError,
   byLine,
   totalValue,

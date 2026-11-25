@@ -3,14 +3,14 @@ import { useState } from "react";
 import { settingsApi } from "../../api/settings";
 import { catalogs, fetchCatalog } from "../../lib/catalogQueries";
 import { ModuleHeader } from "../../components/app/ModuleHeader";
+import { StatusTagSummary } from "../../components/app/StatusTagSummary";
 import { ListEmptyState } from "../../components/ui/ListEmptyState";
 import { EmptyResult } from "../../components/ui/EmptyResult";
 import { ErrorRetry } from "../../components/ui/ErrorRetry";
 import { Button } from "../../components/ui/Button";
-import { ConfirmDialog, type ConfirmDialogProps } from "../../components/ui/ConfirmDialog";
+import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { DataTable, HeadRow, Row, Td, Th } from "../../components/ui/DataTable";
 import { ClearFiltersButton, FilterDropdown } from "../../components/ui/FilterDropdown";
-import { HeaderTag } from "../../components/ui/HeaderTag";
 import { ListPanel } from "../../components/ui/ListPanel";
 import { Pagination } from "../../components/ui/Pagination";
 import { RowAction } from "../../components/ui/RowAction";
@@ -32,6 +32,7 @@ import {
 import { freshCopy, useReferenceData } from "./catalogState";
 import { ProductImportModal } from "./ProductImportModal";
 import { ProductModal } from "./ProductModal";
+import { useCatalogRowActions } from "./useCatalogRowActions";
 
 type ChipKey = "todos" | "activos" | "inactivos";
 
@@ -51,7 +52,6 @@ export function ProductsSection() {
   const { can } = usePermissions();
   const canWrite = can("settings.write");
 
-  const [busyId, setBusyId] = useState<number | null>(null);
   const receipts = useReceipts();
 
   const [search, setSearch] = useState("");
@@ -62,7 +62,6 @@ export function ProductsSection() {
 
   const [modal, setModal] = useState<"nuevo" | Product | null>(null);
   const [isImporting, setIsImporting] = useState(false);
-  const [confirmation, setConfirmation] = useState<Omit<ConfirmDialogProps, "onClose"> | null>(null);
 
   const debouncedSearch = useDebouncedValue(search).trim();
 
@@ -116,142 +115,122 @@ export function ProductsSection() {
   const isFiltering =
     debouncedSearch !== "" || chip !== "todos" || plantId !== TODOS || productLineId !== TODOS;
 
-  function askToggle(product: Product) {
-    setConfirmation({
-      tone: "warn",
-      icon: Power,
-      title: product.isActive ? "Desactivar producto" : "Reactivar producto",
-      description: product.isActive ? (
-        <>
-          <strong className="font-semibold text-ink">{product.name}</strong> dejará de ofrecerse en
-          formularios nuevos. Los que ya lo nombran conservan su código y su descripción.
-        </>
-      ) : (
-        <>
-          <strong className="font-semibold text-ink">{product.name}</strong> vuelve a estar disponible.
-        </>
-      ),
-      confirmLabel: product.isActive ? "Desactivar" : "Reactivar",
-      onConfirm: async () => {
-        setBusyId(product.id);
-        try {
-          const current = await freshCopy(settingsApi.products.get, product);
-          await settingsApi.products.update(current.id, {
-            code: current.code,
-            name: current.name,
-            // Sin estos dos el servidor los vaciaría al cambiar el estado.
-            codePfi: current.codePfi,
-            nameEn: current.nameEn,
-            productLineId: current.productLineId,
-            plantId: current.plantId,
-            isActive: !current.isActive,
-          });
-          receipts.done({
-            action: current.isActive ? "reactivar-producto" : "desactivar-producto",
-            title: current.isActive ? "Producto desactivado" : "Producto reactivado",
-            detail: `${current.code} · ${current.name}`,
-          });
-          refresh();
-        } catch (err) {
-          receipts.failed({
-            action: "toggle-producto",
-            title: product.isActive ? "No se pudo desactivar el producto" : "No se pudo reactivar el producto",
-            detail: err instanceof Error ? err.message : undefined,
-          });
-        } finally {
-          setBusyId(null);
-        }
+  const { busyId, confirmation, closeConfirmation, askToggle, askDelete } = useCatalogRowActions<Product>({
+    refresh,
+    toggle: {
+      confirm: (product) => ({
+        tone: "warn",
+        icon: Power,
+        title: product.isActive ? "Desactivar producto" : "Reactivar producto",
+        description: product.isActive ? (
+          <>
+            <strong className="font-semibold text-ink">{product.name}</strong> dejará de ofrecerse en
+            formularios nuevos. Los que ya lo nombran conservan su código y su descripción.
+          </>
+        ) : (
+          <>
+            <strong className="font-semibold text-ink">{product.name}</strong> vuelve a estar disponible.
+          </>
+        ),
+        confirmLabel: product.isActive ? "Desactivar" : "Reactivar",
+      }),
+      run: async (product) => {
+        const current = await freshCopy(settingsApi.products.get, product);
+        await settingsApi.products.update(current.id, {
+          code: current.code,
+          name: current.name,
+          // Sin estos dos el servidor los vaciaría al cambiar el estado.
+          codePfi: current.codePfi,
+          nameEn: current.nameEn,
+          productLineId: current.productLineId,
+          plantId: current.plantId,
+          isActive: !current.isActive,
+        });
+        return current;
       },
-    });
-  }
-
-  /* El servidor es quien sabe si algun formulario ya nombra el producto: su 409
-     sube al dialogo con el motivo, y la salida que ofrece es desactivarlo. */
-  function askDelete(product: Product) {
-    setConfirmation({
-      tone: "danger",
-      icon: Trash2,
-      title: "Eliminar producto",
-      description: (
-        <>
-          <strong className="font-semibold text-ink">
-            {product.code} · {product.name}
-          </strong>{" "}
-          se borrará del catálogo. Solo es posible si ningún formulario lo nombra; si alguno lo hace,
-          desactívalo en su lugar.
-        </>
-      ),
-      confirmLabel: "Eliminar",
-      onConfirm: async () => {
-        setBusyId(product.id);
-        try {
-          await settingsApi.products.remove(product.id);
-          receipts.done({ action: "eliminar-producto", title: "Producto eliminado", detail: `${product.code} · ${product.name}` });
-          refresh();
-        } catch (err) {
-          receipts.failed({
-            action: "eliminar-producto",
-            title: "No se pudo eliminar el producto",
-            detail: err instanceof Error ? err.message : undefined,
-          });
-        } finally {
-          setBusyId(null);
-        }
+      done: (current) => ({
+        action: current.isActive ? "reactivar-producto" : "desactivar-producto",
+        title: current.isActive ? "Producto desactivado" : "Producto reactivado",
+        detail: `${current.code} · ${current.name}`,
+      }),
+      failed: (product) => ({
+        action: "toggle-producto",
+        title: product.isActive ? "No se pudo desactivar el producto" : "No se pudo reactivar el producto",
+      }),
+    },
+    /* El servidor es quien sabe si algun formulario ya nombra el producto: su 409
+       sube al dialogo con el motivo, y la salida que ofrece es desactivarlo. */
+    remove: {
+      confirm: (product) => ({
+        tone: "danger",
+        icon: Trash2,
+        title: "Eliminar producto",
+        description: (
+          <>
+            <strong className="font-semibold text-ink">
+              {product.code} · {product.name}
+            </strong>{" "}
+            se borrará del catálogo. Solo es posible si ningún formulario lo nombra; si alguno lo hace,
+            desactívalo en su lugar.
+          </>
+        ),
+        confirmLabel: "Eliminar",
+      }),
+      run: async (product) => {
+        await settingsApi.products.remove(product.id);
+        return product;
       },
-    });
-  }
+      done: (product) => ({
+        action: "eliminar-producto",
+        title: "Producto eliminado",
+        detail: `${product.code} · ${product.name}`,
+      }),
+      failed: () => ({ action: "eliminar-producto", title: "No se pudo eliminar el producto" }),
+    },
+  });
 
   return (
     <>
       <ModuleHeader
         title="Productos"
         summary={
-          counts ? (
-            <div className="flex flex-wrap items-center gap-1.5 tabular-nums">
-              <HeaderTag
-                label={counts.all === 1 ? "producto" : "productos"}
-                count={counts.all}
-                active={chip === "todos"}
-                onClick={() => {
-                  setChip("todos");
-                  setPage(1);
-                }}
-                tone="neutral"
-                title="Mostrar todos los productos"
-              />
-              <span aria-hidden className="text-zinc-300">·</span>
-              <HeaderTag
-                label={counts.active === 1 ? "activo" : "activos"}
-                count={counts.active}
-                active={chip === "activos"}
-                onClick={() => {
-                  setChip("activos");
-                  setPage(1);
-                }}
-                tone="emerald"
-                dot
-                title="Filtrar por productos activos"
-              />
-              <span aria-hidden className="text-zinc-300">·</span>
-              <HeaderTag
-                label={counts.inactive === 1 ? "inactivo" : "inactivos"}
-                count={counts.inactive}
-                active={chip === "inactivos"}
-                onClick={() => {
-                  setChip("inactivos");
-                  setPage(1);
-                }}
-                tone="red"
-                dot
-                title="Filtrar por productos inactivos"
-              />
-            </div>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 text-[12px] text-faint">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-zinc-300" />
-              Cargando el catálogo de productos…
-            </span>
-          )
+          <StatusTagSummary
+            tags={
+              counts
+                ? [
+                    {
+                      key: "todos",
+                      label: counts.all === 1 ? "producto" : "productos",
+                      count: counts.all,
+                      tone: "neutral",
+                      title: "Mostrar todos los productos",
+                    },
+                    {
+                      key: "activos",
+                      label: counts.active === 1 ? "activo" : "activos",
+                      count: counts.active,
+                      tone: "emerald",
+                      dot: true,
+                      title: "Filtrar por productos activos",
+                    },
+                    {
+                      key: "inactivos",
+                      label: counts.inactive === 1 ? "inactivo" : "inactivos",
+                      count: counts.inactive,
+                      tone: "red",
+                      dot: true,
+                      title: "Filtrar por productos inactivos",
+                    },
+                  ]
+                : null
+            }
+            active={chip}
+            onSelect={(key) => {
+              setChip(key);
+              setPage(1);
+            }}
+            loadingLabel="Cargando el catálogo de productos…"
+          />
         }
         action={
           canWrite && (
@@ -482,7 +461,7 @@ export function ProductsSection() {
         <ProductImportModal onClose={() => setIsImporting(false)} onImported={refresh} />
       )}
 
-      {confirmation && <ConfirmDialog {...confirmation} onClose={() => setConfirmation(null)} />}
+      {confirmation && <ConfirmDialog {...confirmation} onClose={closeConfirmation} />}
     </>
   );
 }

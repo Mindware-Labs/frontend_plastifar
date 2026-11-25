@@ -9,6 +9,7 @@ import {
   Slash,
 } from "lucide-react";
 import { IconBadge, type StatusStyle, type StatusStyles } from "../../components/ui/StatusBadge";
+import { normalizeHcaStatus } from "../../lib/quality";
 import type { HcaStatus, PlanItemStatus } from "../../types/quality";
 
 /**
@@ -35,11 +36,6 @@ const planStyles: StatusStyles<PlanItemStatus> = {
 /** Vencida no es un estado del dato: se superpone al estado mientras siga abierto. */
 const overdueStyle: StatusStyle = { tone: "warn", icon: AlertTriangle };
 
-/** «Abierta» se guarda así, pero en pantalla la hoja recién creada se lee «Registrada». */
-function hcaLabel(status: HcaStatus): string {
-  return status === "Abierta" ? "Registrada" : status;
-}
-
 function OverdueAwareBadge({
   style,
   label,
@@ -63,7 +59,7 @@ export function HcaStatusBadge({ status, overdue = false }: { status: HcaStatus;
   return (
     <OverdueAwareBadge
       style={hcaStyles[status]}
-      label={hcaLabel(status)}
+      label={normalizeHcaStatus(status)}
       overdue={overdue && status !== "Cerrada"}
     />
   );

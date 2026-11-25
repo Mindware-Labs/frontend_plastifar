@@ -1,59 +1,45 @@
-import {
-  Ban,
-  Building,
-  CheckCircle2,
-  Pencil,
-  Plus,
-  Power,
-  Trash2,
-  MapPin,
-} from "lucide-react";
+import { Ban, CheckCircle2, MapPin, Plus, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
-import { ApiError } from "../../api/client";
 import { sedesApi } from "../../api/sedes";
 import { ModuleHeader } from "../../components/app/ModuleHeader";
 import { ListEmptyState } from "../../components/ui/ListEmptyState";
 import { EmptyResult } from "../../components/ui/EmptyResult";
 import { ErrorRetry } from "../../components/ui/ErrorRetry";
-import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
-import { ConfirmDialog, type ConfirmDialogProps } from "../../components/ui/ConfirmDialog";
-import { DataTable, HeadRow, Row, Td, Th } from "../../components/ui/DataTable";
+import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { ClearFiltersButton } from "../../components/ui/FilterDropdown";
 import { HeaderTag } from "../../components/ui/HeaderTag";
 import { ListPanel } from "../../components/ui/ListPanel";
 import { Pagination } from "../../components/ui/Pagination";
-import { RowAction } from "../../components/ui/RowAction";
 import { SearchInput } from "../../components/ui/SearchInput";
-import { SelectBox } from "../../components/ui/SelectBox";
 import { TableSkeleton } from "../../components/ui/Skeleton";
-import { StatusDot } from "../../components/ui/StatusDot";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
-import { useActionErrorReceipt, useLoadErrorReceipt } from "../../hooks/useNoticeReceipts";
+import { useLoadErrorReceipt } from "../../hooks/useNoticeReceipts";
 import { useReceipts } from "../../context/useReceipts";
 import { usePagedList } from "../../hooks/usePagedList";
 import { usePermissions } from "../../hooks/usePermissions";
 import { useTablePageSelection } from "../../hooks/useTablePageSelection";
 import type { Sede, SedeQuery } from "../../types/sedes";
 import { SedeModal } from "./SedeModal";
+import { SedesTable } from "./list/SedesTable";
+import { useSedeActions } from "./list/useSedeActions";
 
 type ChipKey = "todos" | "activos" | "inactivos";
 type PagedSedeQuery = SedeQuery & { page: number };
+
+/** Lista vacía estable: un arreglo nuevo por render rompería el useMemo de pageIds. */
+const NO_SEDES: Sede[] = [];
 
 export function SedesPage() {
   const { can } = usePermissions();
   const canWrite = can("settings.write");
 
-  const [busyId, setBusyId] = useState<number | null>(null);
-  const [bulkBusy, setBulkBusy] = useState(false);
-  const [actionError, setActionError] = useState<string | null>(null);
   const receipts = useReceipts();
   const [search, setSearch] = useState("");
   const [chip, setChip] = useState<ChipKey>("todos");
   const [pageSize, setPageSize] = useState(15);
 
   const [modal, setModal] = useState<"nuevo" | Sede | null>(null);
-  const [confirmation, setConfirmation] = useState<Omit<ConfirmDialogProps, "onClose"> | null>(null);
 
   const debouncedSearch = useDebouncedValue(search).trim();
 
@@ -75,10 +61,9 @@ export function SedesPage() {
   // El aviso en línea cubre la carga inicial; el toast solo avisa cuando
   // la tabla sigue mostrando datos previos y el aviso no se ve.
   useLoadErrorReceipt(data === null || isStale ? null : error, "sedes-list", refresh);
-  useActionErrorReceipt(actionError, "sedes-action");
 
   const listLoading = data === null || isStale;
-  const rows = isStale ? [] : (data?.items ?? []);
+  const rows = isStale || !data ? NO_SEDES : data.items;
   const counts = data?.counts;
   const isFiltering = debouncedSearch !== "" || chip !== "todos";
 
@@ -86,159 +71,8 @@ export function SedesPage() {
   const { selectedIds, pageState, togglePage, toggleSelect, clearSelection } =
     useTablePageSelection(pageIds);
 
-  async function runBulk(action: "activate" | "deactivate" | "delete") {
-    if (selectedIds.size === 0) return;
-    setBulkBusy(true);
-    setActionError(null);
-    try {
-      const result = await sedesApi.bulk({
-        ids: Array.from(selectedIds),
-        action,
-      });
-      if (result.updatedCount < result.totalRequested) {
-        const skipped = result.totalRequested - result.updatedCount;
-        setActionError(
-          action === "delete"
-            ? `Se eliminaron ${result.updatedCount} de ${result.totalRequested}. ${skipped} tienen departamentos asignados.`
-            : `Se actualizaron ${result.updatedCount} de ${result.totalRequested} sedes.`,
-        );
-      } else {
-        const titles = { activate: "Sedes activadas", deactivate: "Sedes desactivadas", delete: "Sedes eliminadas" };
-        receipts.done({
-          action: `${action}-sedes-lote`,
-          title: titles[action],
-          detail: `${result.updatedCount} ${result.updatedCount === 1 ? "sede" : "sedes"}`,
-        });
-      }
-      clearSelection();
-      refresh();
-    } catch (err) {
-      setActionError(err instanceof ApiError ? err.message : "No se pudo completar la acción en lote");
-    } finally {
-      setBulkBusy(false);
-    }
-  }
-
-  function askBulkActivate() {
-    setConfirmation({
-      tone: "warn",
-      icon: CheckCircle2,
-      title: `Reactivar ${selectedIds.size} sedes`,
-      description: "Volverán a ofrecerse al asignar sede a un departamento.",
-      confirmLabel: "Reactivar",
-      onConfirm: () => runBulk("activate"),
-    });
-  }
-
-  function askBulkDeactivate() {
-    setConfirmation({
-      tone: "warn",
-      icon: Ban,
-      title: `Desactivar ${selectedIds.size} sedes`,
-      description: "Dejarán de ofrecerse en selectores; los departamentos que ya las usan las conservan.",
-      confirmLabel: "Desactivar",
-      onConfirm: () => runBulk("deactivate"),
-    });
-  }
-
-  function askBulkDelete() {
-    setConfirmation({
-      tone: "danger",
-      icon: Trash2,
-      title: `Eliminar ${selectedIds.size} sedes`,
-      description:
-        "Solo se borran las que no tienen departamentos. Las demás se omitirán; desactívalas si no las necesitas.",
-      confirmLabel: "Eliminar",
-      onConfirm: () => runBulk("delete"),
-    });
-  }
-
-  function askToggle(sede: Sede) {
-    const willDeactivate = sede.isActive;
-    setConfirmation({
-      tone: "warn",
-      icon: willDeactivate ? Ban : CheckCircle2,
-      title: willDeactivate ? "Desactivar sede" : "Reactivar sede",
-      description: willDeactivate ? (
-        <>
-          <strong className="font-semibold text-ink">{sede.name}</strong> dejará de ofrecerse al
-          asignar sede a un departamento.{" "}
-          {sede.departmentCount > 0 ? (
-            <>
-              {sede.departmentCount}{" "}
-              {sede.departmentCount === 1
-                ? "departamento la conserva asignada."
-                : "departamentos la conservan asignada."}
-            </>
-          ) : (
-            <>No hay ningún departamento asignado a ella.</>
-          )}
-        </>
-      ) : (
-        <>
-          <strong className="font-semibold text-ink">{sede.name}</strong> vuelve a estar disponible
-          para asociarle departamentos.
-        </>
-      ),
-      confirmLabel: willDeactivate ? "Desactivar" : "Reactivar",
-      onConfirm: async () => {
-        setBusyId(sede.id);
-        try {
-          const current = await sedesApi.get(sede.id);
-          await sedesApi.update(current.id, {
-            name: current.name,
-            address: current.address,
-            isActive: !current.isActive,
-          });
-          receipts.done({
-            action: current.isActive ? "reactivar-sede" : "desactivar-sede",
-            title: current.isActive ? "Sede desactivada" : "Sede reactivada",
-            detail: current.name,
-          });
-          refresh();
-        } catch (err) {
-          receipts.failed({
-            action: "toggle-sede",
-            title: "No se pudo cambiar el estado de la sede",
-            detail: err instanceof Error ? err.message : undefined,
-          });
-        } finally {
-          setBusyId(null);
-        }
-      },
-    });
-  }
-
-  function askDelete(sede: Sede) {
-    setConfirmation({
-      tone: "danger",
-      icon: Trash2,
-      title: "Eliminar sede",
-      description: (
-        <>
-          <strong className="font-semibold text-ink">{sede.name}</strong> se eliminará de forma
-          permanente.
-        </>
-      ),
-      confirmLabel: "Eliminar",
-      onConfirm: async () => {
-        setBusyId(sede.id);
-        try {
-          await sedesApi.remove(sede.id);
-          receipts.done({ action: "eliminar-sede", title: "Sede eliminada", detail: sede.name });
-          refresh();
-        } catch (err) {
-          receipts.failed({
-            action: "eliminar-sede",
-            title: "No se pudo eliminar la sede",
-            detail: err instanceof Error ? err.message : undefined,
-          });
-        } finally {
-          setBusyId(null);
-        }
-      },
-    });
-  }
+  const actions = useSedeActions({ selectedIds, clearSelection, refresh });
+  const { busyId, bulkBusy } = actions;
 
   return (
     <div className="flex h-full flex-col">
@@ -328,19 +162,19 @@ export function SedesPage() {
                       key: "activate",
                       label: "Reactivar",
                       icon: <CheckCircle2 aria-hidden className="h-3.5 w-3.5 text-emerald-600" />,
-                      onClick: askBulkActivate,
+                      onClick: actions.askBulkActivate,
                     },
                     {
                       key: "deactivate",
                       label: "Desactivar",
                       icon: <Ban aria-hidden className="h-3.5 w-3.5 text-amber-600" />,
-                      onClick: askBulkDeactivate,
+                      onClick: actions.askBulkDeactivate,
                     },
                     {
                       key: "delete",
                       label: "Eliminar",
                       icon: <Trash2 aria-hidden className="h-3.5 w-3.5 text-brand-red" />,
-                      onClick: askBulkDelete,
+                      onClick: actions.askBulkDelete,
                     },
                   ],
                 }
@@ -394,114 +228,19 @@ export function SedesPage() {
               />
             )
           ) : (
-            <div className="plf-results-in">
-              <DataTable>
-              <thead>
-                <HeadRow>
-                  {canWrite && (
-                    <Th className="w-10 text-center">
-                      <div className="flex items-center justify-center">
-                        <SelectBox
-                          checked={pageState}
-                          onToggle={togglePage}
-                          label={
-                            pageState === true
-                              ? "Quitar la selección de esta página"
-                              : "Seleccionar toda la página"
-                          }
-                        />
-                      </div>
-                    </Th>
-                  )}
-                  <Th>Nombre de la sede</Th>
-                  <Th>Dirección / Ubicación</Th>
-                  <Th className="w-36 text-center">Departamentos</Th>
-                  <Th className="w-24">Estado</Th>
-                  {canWrite && <Th className="w-24 text-right">Acciones</Th>}
-                </HeadRow>
-              </thead>
-              <tbody>
-                {rows.map((sede) => {
-                  const checked = selectedIds.has(sede.id);
-                  return (
-                  <Row key={sede.id} busy={busyId === sede.id || bulkBusy} data-checked={checked}>
-                    {canWrite && (
-                      <Td className="w-10 text-center">
-                        <div className="flex items-center justify-center">
-                          <SelectBox
-                            checked={checked}
-                            onToggle={() => toggleSelect(sede.id)}
-                            label={`Seleccionar ${sede.name}`}
-                          />
-                        </div>
-                      </Td>
-                    )}
-                    {/* 1. NOMBRE */}
-                    <Td>
-                      <div className="flex items-center gap-2.5">
-                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-line bg-zinc-50 text-subtle">
-                          <Building className="h-3.5 w-3.5" />
-                        </div>
-                        <span className="font-medium text-[13px] text-ink">{sede.name}</span>
-                      </div>
-                    </Td>
-
-                    {/* 2. DIRECCIÓN */}
-                    <Td>
-                      {sede.address ? (
-                        <span className="text-[12.5px] text-zinc-700">{sede.address}</span>
-                      ) : (
-                        <span className="text-[12px] text-faint">Sin dirección registrada</span>
-                      )}
-                    </Td>
-
-                    {/* 3. DEPARTAMENTOS ASOCIADOS */}
-                    <Td className="text-center">
-                      <Badge tone={sede.departmentCount > 0 ? "slate" : "neutral"}>
-                        {sede.departmentCount}{" "}
-                        {sede.departmentCount === 1 ? "departamento" : "departamentos"}
-                      </Badge>
-                    </Td>
-
-                    {/* 4. ESTADO */}
-                    <Td>
-                      <StatusDot active={sede.isActive} />
-                    </Td>
-
-                    {/* 5. ACCIONES */}
-                    {canWrite && (
-                      <Td>
-                        <div className="flex items-center justify-end gap-1">
-                          <RowAction
-                            label={`Editar ${sede.name}`}
-                            icon={Pencil}
-                            onClick={() => setModal(sede)}
-                            disabled={busyId === sede.id}
-                          />
-                          <RowAction
-                            label={sede.isActive ? `Desactivar ${sede.name}` : `Reactivar ${sede.name}`}
-                            icon={Power}
-                            onClick={() => askToggle(sede)}
-                            disabled={busyId === sede.id}
-                          />
-                          {sede.departmentCount === 0 && (
-                            <RowAction
-                              label={`Eliminar ${sede.name}`}
-                              icon={Trash2}
-                              danger
-                              onClick={() => askDelete(sede)}
-                              disabled={busyId === sede.id}
-                            />
-                          )}
-                        </div>
-                      </Td>
-                    )}
-                  </Row>
-                );
-                })}
-              </tbody>
-            </DataTable>
-            </div>
+            <SedesTable
+              rows={rows}
+              canWrite={canWrite}
+              pageState={pageState}
+              selectedIds={selectedIds}
+              busyId={busyId}
+              bulkBusy={bulkBusy}
+              onTogglePage={togglePage}
+              onToggleSelect={toggleSelect}
+              onEdit={setModal}
+              onToggle={actions.askToggle}
+              onDelete={actions.askDelete}
+            />
           )}
         </ListPanel>
       </div>
@@ -522,7 +261,7 @@ export function SedesPage() {
         />
       )}
 
-      {confirmation && <ConfirmDialog {...confirmation} onClose={() => setConfirmation(null)} />}
+      {actions.confirmation && <ConfirmDialog {...actions.confirmation} onClose={actions.closeConfirmation} />}
     </div>
   );
 }

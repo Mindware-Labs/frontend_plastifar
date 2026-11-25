@@ -9,7 +9,7 @@ import {
   Ticket as TicketIcon,
   Workflow,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { EmptyResult } from "../../components/ui/EmptyResult";
 import { Link } from "react-router-dom";
 import { staffApi } from "../../api/staff";
@@ -20,6 +20,8 @@ import { SearchInput } from "../../components/ui/SearchInput";
 import { SegmentedFilter } from "../../components/ui/SegmentedFilter";
 import { ServerPagination } from "../../components/ui/ServerPagination";
 import { Skeleton } from "../../components/ui/Skeleton";
+import { useDebouncedValue } from "../../hooks/useDebouncedValue";
+import { usePagedList } from "../../hooks/usePagedList";
 import { formatDateTime } from "../../lib/format";
 import type { StaffActivityItem, StaffActivityResponse } from "../../types/api";
 
@@ -29,6 +31,13 @@ interface StaffActivityTabProps {
 }
 
 type ActivityCategory = "all" | "tickets" | "tasks" | "forms" | "system" | "access";
+
+interface ActivityQuery {
+  page: number;
+  pageSize: number;
+  category?: string;
+  search?: string;
+}
 
 function getActivityIcon(item: StaffActivityItem) {
   if (item.category === "tickets") {
@@ -78,49 +87,24 @@ function getActivityBadgeTone(category: string): "neutral" | "slate" | "green" |
 }
 
 export function StaffActivityTab({ staffId, staffName }: StaffActivityTabProps) {
-  const [data, setData] = useState<StaffActivityResponse | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [category, setCategory] = useState<ActivityCategory>("all");
   const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
+  // La búsqueda se pide tras una breve pausa; cambiar cualquier criterio vuelve a la página 1.
+  const debouncedSearch = useDebouncedValue(search, 280).trim();
 
-  function loadActivity() {
-    setLoading(true);
-    setError(null);
-    staffApi
-      .getActivity(staffId, {
-        page,
-        pageSize,
-        category: category === "all" ? undefined : category,
-        search: search.trim() || undefined,
-      })
-      .then((res) => {
-        setData(res);
-      })
-      .catch((err) => {
-        setError(err instanceof Error ? err.message : "No se pudo cargar el historial de actividad.");
-      })
-      .finally(() => {
-        setLoading(false);
-      });
-  }
-
-  useEffect(() => {
-    loadActivity();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [staffId, page, pageSize, category]);
-
-  // Si cambia la búsqueda, reinicia a página 1 tras una breve pausa
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setPage(1);
-      loadActivity();
-    }, 280);
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search]);
+  const { data, isStale, error, setPage, refresh } = usePagedList<ActivityQuery, StaffActivityResponse>({
+    queryKey: ["staff-activity", staffId],
+    fetch: (query) => staffApi.getActivity(staffId, query),
+    criteria: {
+      pageSize,
+      category: category === "all" ? undefined : category,
+      search: debouncedSearch || undefined,
+    },
+    fallbackError: "No se pudo cargar el historial de actividad.",
+  });
+  // Con error se deja de cargar y queda la última respuesta buena, como antes.
+  const loading = error === null && (data === null || isStale);
 
   const counts = data?.counts ?? { all: 0, tickets: 0, tasks: 0, forms: 0, system: 0, access: 0 };
 
@@ -141,10 +125,7 @@ export function StaffActivityTab({ staffId, staffName }: StaffActivityTabProps) 
         <SegmentedFilter<ActivityCategory>
           items={filterItems}
           value={category}
-          onChange={(newCat) => {
-            setCategory(newCat);
-            setPage(1);
-          }}
+          onChange={setCategory}
           aria-label="Filtrar por categoría de actividad"
         />
 
@@ -158,7 +139,7 @@ export function StaffActivityTab({ staffId, staffName }: StaffActivityTabProps) 
       </div>
 
       {error !== null && (
-        <ErrorRetry onRetry={loadActivity}>{error}</ErrorRetry>
+        <ErrorRetry onRetry={refresh}>{error}</ErrorRetry>
       )}
 
       {/* Contenedor principal de actividad */}
@@ -292,10 +273,7 @@ export function StaffActivityTab({ staffId, staffName }: StaffActivityTabProps) 
             <ServerPagination
               data={data}
               onPageChange={setPage}
-              onPageSizeChange={(newSize) => {
-                setPageSize(newSize);
-                setPage(1);
-              }}
+              onPageSizeChange={setPageSize}
               noun="actividades"
               nounSingular="actividad"
               loading={loading}

@@ -4,6 +4,7 @@ import { CLAIM_FORM_CONTROL } from "./claims";
 import { formatDay } from "./dates";
 import { downloadWorkbook } from "./hcaExcelExport";
 import { formatAmountOrPlain, formatQuantity } from "./numbers";
+import { datedFilenameStem } from "./exportFilename";
 import { exportPlastifarListToExcel, exportPlastifarListToPdf, type PlastifarListReportOptions } from "./plastifarListReport";
 
 const CLAIM_LIST_REPORT_TITLE = "REPORTE DE RECLAMACIONES DE CLIENTES";
@@ -39,16 +40,12 @@ function claimListRowValues(c: ClaimSummary): string[] {
   ];
 }
 
-function claimsListFilenameStem(): string {
-  return `Reclamaciones_Plastifar_${new Date().toISOString().slice(0, 10).replace(/-/g, "")}`;
-}
-
 function claimListOptions(): PlastifarListReportOptions<ClaimSummary> {
   return {
     reportTitle: CLAIM_LIST_REPORT_TITLE,
     formCode: CLAIM_FORM_CONTROL.code,
     formRevision: CLAIM_FORM_CONTROL.revision,
-    filenameStem: claimsListFilenameStem(),
+    filenameStem: datedFilenameStem("Reclamaciones_Plastifar"),
     worksheetName: "Reclamaciones",
     listBandTitle: "Listado de reclamaciones",
     headers: CLAIM_LIST_HEADERS,

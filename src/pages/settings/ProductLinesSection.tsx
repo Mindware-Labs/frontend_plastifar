@@ -2,14 +2,14 @@ import { Ban, CheckCircle2, Pencil, Plus, Layers } from "lucide-react";
 import { useState } from "react";
 import { settingsApi } from "../../api/settings";
 import { ModuleHeader } from "../../components/app/ModuleHeader";
+import { StatusTagSummary } from "../../components/app/StatusTagSummary";
 import { ListEmptyState } from "../../components/ui/ListEmptyState";
 import { EmptyResult } from "../../components/ui/EmptyResult";
 import { ErrorRetry } from "../../components/ui/ErrorRetry";
 import { Button } from "../../components/ui/Button";
-import { ConfirmDialog, type ConfirmDialogProps } from "../../components/ui/ConfirmDialog";
+import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { DataTable, HeadRow, Row, Td, Th } from "../../components/ui/DataTable";
 import { ClearFiltersButton } from "../../components/ui/FilterDropdown";
-import { HeaderTag } from "../../components/ui/HeaderTag";
 import { ListPanel } from "../../components/ui/ListPanel";
 import { RowAction } from "../../components/ui/RowAction";
 import { SearchInput } from "../../components/ui/SearchInput";
@@ -24,6 +24,7 @@ import { usePermissions } from "../../hooks/usePermissions";
 import type { ProductLine } from "../../types/settings";
 import { freshCopy } from "./catalogState";
 import { ProductLineModal } from "./ProductLineModal";
+import { useCatalogRowActions } from "./useCatalogRowActions";
 
 type ChipKey = "todas" | "activas" | "inactivas";
 
@@ -32,14 +33,11 @@ export function ProductLinesSection() {
   const canWrite = can("settings.write");
   const receipts = useReceipts();
 
-  const [busyId, setBusyId] = useState<number | null>(null);
-
   const [search, setSearch] = useState("");
   const [chip, setChip] = useState<ChipKey>("todas");
   const [pageSize, setPageSize] = useState(10);
 
   const [modal, setModal] = useState<"nueva" | ProductLine | null>(null);
-  const [confirmation, setConfirmation] = useState<Omit<ConfirmDialogProps, "onClose"> | null>(null);
 
   const debouncedSearch = useDebouncedValue(search).trim();
 
@@ -74,104 +72,95 @@ export function ProductLinesSection() {
    * dialogo. Adelantarla aqui exigia contar sobre lo cargado, y lo cargado es
    * una pagina.
    */
-  function askToggle(line: ProductLine) {
-    const willDeactivate = line.isActive;
-    setConfirmation({
-      tone: "warn",
-      icon: willDeactivate ? Ban : CheckCircle2,
-      title: willDeactivate ? "Desactivar línea" : "Reactivar línea",
-      description: willDeactivate ? (
-        <>
-          <strong className="font-semibold text-ink">{line.name}</strong> dejará de ofrecerse al
-          abrir un ticket o una HCA. El historial que ya la referencia se conserva.
-        </>
-      ) : (
-        <>
-          <strong className="font-semibold text-ink">{line.name}</strong> vuelve a estar disponible
-          en tickets y hojas de corrección.
-        </>
-      ),
-      confirmLabel: willDeactivate ? "Desactivar" : "Reactivar",
-      onConfirm: async () => {
-        setBusyId(line.id);
-        try {
-          const current = await freshCopy(settingsApi.productLines.get, line);
-          const nextActive = !current.isActive;
-          await settingsApi.productLines.update(current.id, {
-            code: current.code,
-            name: current.name,
-            isActive: nextActive,
-          });
-          receipts.done({
-            action: nextActive ? "reactivar-linea" : "desactivar-linea",
-            title: nextActive ? "Línea reactivada" : "Línea desactivada",
-            detail: `${current.name} (${current.code})`,
-          });
-          refresh();
-        } catch (err) {
-          receipts.failed({
-            action: "toggle-linea",
-            title: willDeactivate ? "No se pudo desactivar la línea" : "No se pudo reactivar la línea",
-            detail: err instanceof Error ? err.message : undefined,
-          });
-        } finally {
-          setBusyId(null);
-        }
+  const { busyId, confirmation, closeConfirmation, askToggle } = useCatalogRowActions<ProductLine>({
+    refresh,
+    toggle: {
+      confirm: (line) => {
+        const willDeactivate = line.isActive;
+        return {
+          tone: "warn",
+          icon: willDeactivate ? Ban : CheckCircle2,
+          title: willDeactivate ? "Desactivar línea" : "Reactivar línea",
+          description: willDeactivate ? (
+            <>
+              <strong className="font-semibold text-ink">{line.name}</strong> dejará de ofrecerse al
+              abrir un ticket o una HCA. El historial que ya la referencia se conserva.
+            </>
+          ) : (
+            <>
+              <strong className="font-semibold text-ink">{line.name}</strong> vuelve a estar disponible
+              en tickets y hojas de corrección.
+            </>
+          ),
+          confirmLabel: willDeactivate ? "Desactivar" : "Reactivar",
+        };
       },
-    });
-  }
+      run: async (line) => {
+        const current = await freshCopy(settingsApi.productLines.get, line);
+        await settingsApi.productLines.update(current.id, {
+          code: current.code,
+          name: current.name,
+          isActive: !current.isActive,
+        });
+        return current;
+      },
+      done: (current) => {
+        const nextActive = !current.isActive;
+        return {
+          action: nextActive ? "reactivar-linea" : "desactivar-linea",
+          title: nextActive ? "Línea reactivada" : "Línea desactivada",
+          detail: `${current.name} (${current.code})`,
+        };
+      },
+      failed: (line) => ({
+        action: "toggle-linea",
+        title: line.isActive ? "No se pudo desactivar la línea" : "No se pudo reactivar la línea",
+      }),
+    },
+  });
 
   return (
     <>
       <ModuleHeader
         title="Líneas de productos"
         summary={
-          counts ? (
-            <div className="flex flex-wrap items-center gap-1.5 tabular-nums">
-              <HeaderTag
-                label={counts.all === 1 ? "línea" : "líneas"}
-                count={counts.all}
-                active={chip === "todas"}
-                onClick={() => {
-                  setChip("todas");
-                  setPage(1);
-                }}
-                tone="neutral"
-                title="Mostrar todas las líneas de producto"
-              />
-              <span aria-hidden className="text-zinc-300">·</span>
-              <HeaderTag
-                label={counts.active === 1 ? "activa" : "activas"}
-                count={counts.active}
-                active={chip === "activas"}
-                onClick={() => {
-                  setChip("activas");
-                  setPage(1);
-                }}
-                tone="emerald"
-                dot
-                title="Filtrar por líneas activas"
-              />
-              <span aria-hidden className="text-zinc-300">·</span>
-              <HeaderTag
-                label={counts.inactive === 1 ? "inactiva" : "inactivas"}
-                count={counts.inactive}
-                active={chip === "inactivas"}
-                onClick={() => {
-                  setChip("inactivas");
-                  setPage(1);
-                }}
-                tone="red"
-                dot
-                title="Filtrar por líneas inactivas"
-              />
-            </div>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 text-[12px] text-faint">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-zinc-300" />
-              Cargando las líneas de producto…
-            </span>
-          )
+          <StatusTagSummary
+            tags={
+              counts
+                ? [
+                    {
+                      key: "todas",
+                      label: counts.all === 1 ? "línea" : "líneas",
+                      count: counts.all,
+                      tone: "neutral",
+                      title: "Mostrar todas las líneas de producto",
+                    },
+                    {
+                      key: "activas",
+                      label: counts.active === 1 ? "activa" : "activas",
+                      count: counts.active,
+                      tone: "emerald",
+                      dot: true,
+                      title: "Filtrar por líneas activas",
+                    },
+                    {
+                      key: "inactivas",
+                      label: counts.inactive === 1 ? "inactiva" : "inactivas",
+                      count: counts.inactive,
+                      tone: "red",
+                      dot: true,
+                      title: "Filtrar por líneas inactivas",
+                    },
+                  ]
+                : null
+            }
+            active={chip}
+            onSelect={(key) => {
+              setChip(key);
+              setPage(1);
+            }}
+            loadingLabel="Cargando las líneas de producto…"
+          />
         }
         action={
           canWrite && (
@@ -308,7 +297,7 @@ export function ProductLinesSection() {
         />
       )}
 
-      {confirmation && <ConfirmDialog {...confirmation} onClose={() => setConfirmation(null)} />}
+      {confirmation && <ConfirmDialog {...confirmation} onClose={closeConfirmation} />}
     </>
   );
 }

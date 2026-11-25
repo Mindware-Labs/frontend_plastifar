@@ -1,12 +1,10 @@
 import { Ban, Check, CheckCircle2, PackageCheck, X } from "lucide-react";
 import { chipToneOf, StatusBadge, type StatusStyles } from "../../components/ui/StatusBadge";
+import { normalizeWithdrawalStatus } from "../../lib/withdrawals";
 import type { WithdrawalStatus } from "../../types/withdrawals";
 
-/** Normaliza la presentación del estado inicial: "Solicitado" se muestra como "Registrado" ya que el formulario está completo/registrado. */
-export function normalizeWithdrawalStatus(status: WithdrawalStatus | string): string {
-  if (status === "Solicitado") return "Registrado";
-  return status;
-}
+// Vive en lib para que las exportaciones lo usen sin importar una pagina.
+export { normalizeWithdrawalStatus };
 
 const styles: StatusStyles<string> = {
   Registrado: { tone: "neutral", icon: CheckCircle2 },

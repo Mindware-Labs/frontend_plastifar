@@ -2,7 +2,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { discrepanciesApi } from "../../api/discrepancies";
 import { ModuleHeader } from "../../components/app/ModuleHeader";
 import { DiscrepancyDocumentSheet } from "../../components/discrepancies/DiscrepancyDocumentSheet";
-import { PrintSheetSkeleton } from "../../components/print/PrintSheet";
+import { PrintSheetSkeleton } from "../../components/print/PrintSheetSkeleton";
 import { ErrorRetry } from "../../components/ui/ErrorRetry";
 import { useDynamicBreadcrumb } from "../../context/useBreadcrumb";
 import { useDetail } from "../../hooks/useDetail";

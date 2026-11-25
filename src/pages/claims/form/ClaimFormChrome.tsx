@@ -1,9 +1,7 @@
-import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { EnterpriseFormCloseTicketModal } from "../../../components/app/EnterpriseFormCloseTicketModal";
 import { EnterpriseFormCompleteTaskModal } from "../../../components/app/EnterpriseFormCompleteTaskModal";
-import { EnterpriseFormSaveDraftButton } from "../../../components/app/EnterpriseFormSaveDraftButton";
-import { SubmitValidationButton } from "../../../components/app/SubmitValidationButton";
-import { Button } from "../../../components/ui/Button";
+import { WizardFooter } from "../../../components/app/WizardFooter";
 import { CLAIM_FORM_CONTROL } from "../../../lib/claims";
 import type { ValidationItem } from "../../../lib/validationItems";
 import type { ClaimDetail } from "../../../types/claims";
@@ -28,66 +26,42 @@ interface ClaimFormFooterProps {
 /** Pie del asistente: paso actual o atajo a la izquierda; atrás/cancelar, borrador y avanzar o registrar a la derecha. */
 export function ClaimFormFooter(props: ClaimFormFooterProps) {
   const { step } = props;
-  const ready = props.missing.length === 0;
 
   return (
-    <>
-      {step === 5 ? (
-        <span className="hidden select-none items-center gap-1 text-[11px] text-zinc-400 sm:inline-flex">
-          <kbd className={KBD_CLASS}>Ctrl</kbd>
-          <span>+</span>
-          <kbd className={KBD_CLASS}>Enter</kbd>
-          <span className="ml-0.5">para guardar</span>
-        </span>
-      ) : (
-        <span className="text-[11.5px] text-zinc-400 select-none">Paso {step} de 5</span>
-      )}
-
-      <div className="ml-auto flex items-center gap-2">
-        {step > 1 ? (
-          <Button type="button" variant="secondary" size="sm" onClick={props.onPrevious}>
-            <ChevronLeft className="h-3.5 w-3.5" />
-            <span>Anterior</span>
-          </Button>
+    <WizardFooter
+      step={step}
+      stepCount={5}
+      status={
+        step === 5 ? (
+          <span className="hidden select-none items-center gap-1 text-[11px] text-zinc-400 sm:inline-flex">
+            <kbd className={KBD_CLASS}>Ctrl</kbd>
+            <span>+</span>
+            <kbd className={KBD_CLASS}>Enter</kbd>
+            <span className="ml-0.5">para guardar</span>
+          </span>
         ) : (
-          <Button type="button" variant="secondary" size="sm" onClick={props.onCancel}>
-            Cancelar
-          </Button>
-        )}
-        <EnterpriseFormSaveDraftButton visible={props.canSaveDraft} disabled={props.isSubmitting} onClick={props.onSaveDraft} />
-        {step < 5 ? (
-          <SubmitValidationButton
-            key={`claim-next-${step}`}
-            ready={ready}
-            busy={props.isSubmitting}
-            missingItems={props.missing}
-            onSubmit={props.onNext}
-            onInvalidClick={props.onRevalidate}
-            onFocusField={props.onFocusField}
-            blockTitle="No se puede continuar"
-            hintText="Para avanzar al siguiente paso, completa lo siguiente:"
-            shortcutLabel={null}
-          >
-            <span>Siguiente paso</span>
-            <ChevronRight className="h-3.5 w-3.5" />
-          </SubmitValidationButton>
-        ) : (
-          <SubmitValidationButton
-            formId="claim-form"
-            ready={ready}
-            busy={props.isSubmitting}
-            missingItems={props.missing}
-            onInvalidClick={props.onRevalidate}
-            onFocusField={props.onFocusField}
-            blockTitle="No se puede registrar"
-            hintText="Para registrar la reclamación, completa lo siguiente:"
-            shortcutLabel="Ctrl + ↵"
-          >
-            {props.isEdit ? "Guardar cambios" : "Registrar reclamación"}
-          </SubmitValidationButton>
-        )}
-      </div>
-    </>
+          <span className="text-[11.5px] text-zinc-400 select-none">Paso {step} de 5</span>
+        )
+      }
+      busy={props.isSubmitting}
+      canSaveDraft={props.canSaveDraft}
+      missing={props.missing}
+      onPrevious={props.onPrevious}
+      onCancel={props.onCancel}
+      onSaveDraft={props.onSaveDraft}
+      onNext={props.onNext}
+      onInvalidNext={props.onRevalidate}
+      onFocusField={props.onFocusField}
+      nextHintText="Para avanzar al siguiente paso, completa lo siguiente:"
+      submit={{
+        label: props.isEdit ? "Guardar cambios" : "Registrar reclamación",
+        blockTitle: "No se puede registrar",
+        hintText: "Para registrar la reclamación, completa lo siguiente:",
+        formId: "claim-form",
+        onInvalidClick: props.onRevalidate,
+        shortcutLabel: "Ctrl + ↵",
+      }}
+    />
   );
 }
 

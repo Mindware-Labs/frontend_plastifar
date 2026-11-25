@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { jsPDF } from "jspdf";
 import { ArrowLeft, FileDown, FileSpreadsheet, Printer } from "lucide-react";
 import { captureElementAsCanvas, LANDSCAPE_SHEET_PX, PORTRAIT_SHEET_PX } from "./printCapture";
 import { pickPageBreaks } from "./printPagination";
 import { Button } from "../ui/Button";
-import { PrintSheetSkeleton } from "./PrintSheetSkeleton";
 
 type Orientation = "portrait" | "landscape";
 
@@ -83,6 +81,8 @@ export function PrintSheet({
       const bodyPx = parseFloat(getComputedStyle(element).fontSize) || 11;
       const { canvas, blocks } = await captureElementAsCanvas(element, orientation);
 
+      // jspdf se carga solo al descargar, fuera de la carga inicial.
+      const { jsPDF } = await import("jspdf");
       const pdf = new jsPDF({
         orientation,
         unit: "mm",
@@ -359,8 +359,6 @@ export function PrintSheet({
     </div>
   );
 }
-
-export { PrintSheetSkeleton };
 
 /** Celda con etiqueta en negrita, como las del formulario en papel. */
 export function PrintCell({ label, children, className = "" }: { label: string; children?: ReactNode; className?: string }) {
