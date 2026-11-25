@@ -1,12 +1,12 @@
-import { CornerUpLeft, Forward, StickyNote, X } from "lucide-react";
+import { Plus, StickyNote, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { emailsApi } from "../../../api/emails";
 import { useReceipts } from "../../../context/useReceipts";
 import { autoResizeTextarea } from "../../../lib/autoResizeTextarea";
 import type { EmailNoteResponse } from "../../../types/api";
 import { useNoteDraft } from "../notes/useNoteDraft";
-import { COMPOSER_OPENER_CLASS } from "./detailStyles";
 import type { ComposerMode } from "./replyComposerRules";
+import { ComposerOpeners } from "./ThreadHistory";
 
 const NOTE_MAX_LENGTH = 4000;
 /** Desde aquí se muestra el contador de caracteres. */
@@ -30,7 +30,7 @@ interface PhoneConversationActionsProps {
 }
 
 /**
- * Pie de la conversación en teléfono: Responder, Reenviar y Nota en una sola fila; al tocar Nota la fila
+ * Pie de la conversación en teléfono: «Agregar nota interna» sobre los botones Responder y Reenviar; al tocarlo el pie
  * se convierte en un formulario compacto que sube con el teclado, sin ocupar sitio junto al cuerpo del correo.
  */
 export function PhoneConversationActions({
@@ -130,41 +130,23 @@ export function PhoneConversationActions({
   }
 
   return (
-    <div className="flex items-stretch gap-2">
-      {canReply && !outbound && (
-        <button
-          type="button"
-          onClick={() => onOpenComposer("reply")}
-          title={`Responder a ${senderLabel}`}
-          className={`${COMPOSER_OPENER_CLASS} !w-auto flex-1 basis-0`}
-        >
-          <CornerUpLeft className="size-3.5 shrink-0 text-zinc-400" />
-          Responder
-        </button>
-      )}
-      {canReply && (
-        <button
-          type="button"
-          onClick={() => onOpenComposer("forward")}
-          title="Reenviar este correo a otra dirección"
-          className={`${COMPOSER_OPENER_CLASS} !w-auto flex-1 basis-0`}
-        >
-          <Forward className="size-3.5 shrink-0 text-zinc-400" />
-          Reenviar
-        </button>
-      )}
+    <div className="flex flex-col gap-2">
       {canNote && (
         <button
           type="button"
           onClick={() => setNoting(true)}
           aria-label="Agregar nota interna"
           title="Agregar nota interna: solo la ve tu equipo"
-          className="flex h-11 min-w-0 flex-1 basis-0 cursor-pointer items-center justify-center gap-2 rounded-lg border border-amber-200/80 bg-amber-50/70 px-3.5 text-[13.5px] font-medium text-amber-950 shadow-2xs outline-none transition-all active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-amber-400/30"
+          className="flex h-11 w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-lg border border-amber-200/80 bg-amber-50/70 px-3 text-left shadow-2xs outline-none transition-all active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-amber-400/30"
         >
-          <StickyNote className="size-3.5 shrink-0 text-amber-700" />
-          Nota
+          <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-md bg-amber-100/90 text-amber-700">
+            <StickyNote className="size-4" />
+          </span>
+          <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold text-amber-950">Agregar nota interna</span>
+          <Plus aria-hidden className="size-4.5 shrink-0 text-amber-700" />
         </button>
       )}
+      {canReply && <ComposerOpeners outbound={outbound} senderLabel={senderLabel} onOpen={onOpenComposer} />}
     </div>
   );
 }
