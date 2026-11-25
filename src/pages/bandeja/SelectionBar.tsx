@@ -14,7 +14,7 @@ import { SelectBox } from "../../components/ui/SelectBox";
 import type { EmailBulkAction } from "../../types/api";
 import type { FolderKey } from "./inbox/inboxModel";
 
-interface Tool {
+export interface Tool {
   action: EmailBulkAction;
   label: string;
   icon: ComponentType<{ className?: string }>;
@@ -76,6 +76,15 @@ const MANAGE_ACTIONS = new Set<EmailBulkAction>([
   "restore",
 ]);
 
+/** Acciones masivas de la carpeta, según lo que el usuario puede hacer. */
+export function selectionToolsFor(folder: Exclude<FolderKey, "sent">, canManage: boolean, canDelete: boolean): Tool[] {
+  return [...READ_TOOLS, ...MOVE_TOOLS[folder]].filter((tool) => {
+    if (tool.action === "delete") return canDelete;
+    if (MANAGE_ACTIONS.has(tool.action)) return canManage;
+    return true;
+  });
+}
+
 export function SelectionBar({
   folder,
   canManage,
@@ -88,11 +97,7 @@ export function SelectionBar({
   onClear,
   onAction,
 }: SelectionBarProps) {
-  const tools = [...READ_TOOLS, ...MOVE_TOOLS[folder]].filter((tool) => {
-    if (tool.action === "delete") return canDelete;
-    if (MANAGE_ACTIONS.has(tool.action)) return canManage;
-    return true;
-  });
+  const tools = selectionToolsFor(folder, canManage, canDelete);
 
   return (
     <div

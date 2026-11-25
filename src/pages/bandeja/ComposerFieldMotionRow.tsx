@@ -13,7 +13,7 @@ export function ComposerFieldMotionRow({ open, phase, children }: ComposerFieldM
 
   return (
     <AppleMotionBlock phase={phase} rowPreset="composer" className="shrink-0">
-      <div className="flex shrink-0 items-center gap-3 border-b border-zinc-100 px-4 py-1.5 transition-colors focus-within:bg-zinc-50/50">
+      <div className="flex shrink-0 items-center gap-3 border-b border-zinc-100 px-4 py-1.5 transition-colors focus-within:bg-zinc-50/50 max-sm:min-h-12 max-sm:py-1">
         {children}
       </div>
     </AppleMotionBlock>

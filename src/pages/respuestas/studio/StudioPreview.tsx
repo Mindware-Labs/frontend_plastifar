@@ -31,7 +31,7 @@ export function StudioPreview({
   onBackToCompose,
 }: StudioPreviewProps) {
   return (
-    <div className="flex flex-1 flex-col bg-zinc-50/60 px-6 pt-4 pb-6">
+    <div className="flex flex-1 flex-col bg-zinc-50/60 px-6 pt-4 pb-6 max-sm:px-4">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
@@ -52,7 +52,7 @@ export function StudioPreview({
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <div className="inline-flex h-7 items-center gap-0.5 rounded-lg border border-zinc-200 bg-white p-0.5">
             <button
               type="button"
@@ -93,14 +93,14 @@ export function StudioPreview({
       {/* Tarjeta de correo recibido */}
       <div className="flex flex-1 flex-col overflow-hidden rounded-xl border border-zinc-200/80 bg-white shadow-2xs">
         {/* Header del correo cliente */}
-        <div className="border-b border-zinc-100 bg-white p-5">
+        <div className="border-b border-zinc-100 bg-white p-5 max-sm:p-4">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-start gap-3">
               <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-red font-heading text-[14px] font-bold text-white shadow-2xs">
                 PF
               </div>
               <div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-x-2">
                   <span className="font-heading text-[14px] font-bold text-ink">
                     {sampleContext.agentName ?? "Soporte Plastifar"}
                   </span>
@@ -142,7 +142,7 @@ export function StudioPreview({
         </div>
 
         {/* Cuerpo de la plantilla */}
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="flex-1 overflow-y-auto p-6 max-sm:p-4">
           {body.trim() ? (
             <div className="max-w-2xl space-y-4 font-sans text-[13.5px] leading-[1.75] text-ink">
               {splitBodyParagraphs(body).map((para, i) => (
@@ -166,7 +166,7 @@ export function StudioPreview({
         </div>
 
         {/* Banner inferior de la vista previa */}
-        <div className="flex items-center justify-between border-t border-zinc-100 bg-zinc-50/80 px-4 py-2.5 text-[11.5px] text-subtle">
+        <div className="flex items-center justify-between gap-x-4 border-t border-zinc-100 bg-zinc-50/80 px-4 py-2.5 text-[11.5px] text-subtle max-sm:flex-col max-sm:items-start max-sm:gap-1">
           <span className="font-medium text-ink">Variables inteligentes activas</span>
           <span>
             Al usar la plantilla en un correo, las variables se sustituyen por los datos reales del destinatario

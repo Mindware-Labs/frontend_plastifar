@@ -6,6 +6,7 @@ import { Alert } from "../../components/ui/Alert";
 import { MailReadingPaneSkeleton } from "../../components/ui/Skeleton";
 import { useAuth } from "../../context/useAuth";
 import { useReceipts } from "../../context/useReceipts";
+import { useIsMobile } from "../../hooks/useIsMobile";
 import { usePermissions } from "../../hooks/usePermissions";
 import type { EmailAttachmentResponse, EmailNoteResponse } from "../../types/api";
 import { AttachmentPreviewModal } from "./AttachmentPreviewModal";
@@ -19,9 +20,10 @@ import {
   DangerousAttachmentDialog,
   DeleteForeverDialog,
 } from "./detail/EmailDetailDialogs";
-import { EmailDetailToolbar } from "./detail/EmailDetailToolbar";
+import { EmailDetailToolbar, type EmailDetailToolbarProps } from "./detail/EmailDetailToolbar";
 import { EmailHeader } from "./detail/EmailHeader";
 import { EmailReplyComposer } from "./detail/EmailReplyComposer";
+import { PhoneConversationStrip, PhoneEmailTopBar } from "./detail/PhoneEmailTopBar";
 import { ComposerOpeners, ThreadHistory } from "./detail/ThreadHistory";
 import { ThreadMessageView } from "./detail/ThreadMessageView";
 import { useComposingPresence } from "./detail/useComposingPresence";
@@ -56,6 +58,7 @@ interface EmailDetailPaneProps {
 /** Panel de lectura de un correo: compone barra, cabecera, cuerpo, hilo y compositor desde `./detail`. El cuerpo externo siempre va por EmailBodyFrame, nunca inyectado. */
 export function EmailDetailPane({ emailId, starred: starredProp, onTicketCreated, onMoved, onSent, onStarred, onClose }: EmailDetailPaneProps) {
   const navigate = useNavigate();
+  const phone = useIsMobile(639);
   const receipts = useReceipts();
   const { user } = useAuth();
   const permissions = usePermissions();
@@ -114,115 +117,111 @@ export function EmailDetailPane({ emailId, starred: starredProp, onTicketCreated
   const openMessage = (email.thread ?? []).find((message) => message.id === thread.openMessageId) ?? null;
   const successPayload = composer.successPayload;
 
-  return (
-    <div className="relative flex h-full w-full flex-1 min-h-0 flex-col overflow-hidden bg-white">
-      {composer.sensitiveDialog}
-      {successPayload && (
-        <ComposerSendSuccessLayer
-          kind={successPayload.kind}
-          title={successPayload.title}
-          detail={successPayload.detail}
-          subject={successPayload.subject}
-          attachmentsCount={successPayload.attachmentsCount}
-          exiting={composer.successExiting}
-          fillPanel
-        />
-      )}
+  const toolbarProps: EmailDetailToolbarProps = {
+    email,
+    isStarred: starredProp ?? email.starred,
+    permissions: { manage: canMailManage, delete: canMailDelete, seeLinkedTasks: canSeeLinkedTasks, createTask: canCreateTask },
+    actions: { moving: actions.moving, starring: actions.starring, exporting: actions.exporting },
+    onToggleStar: () => void actions.toggleStar(),
+    onMove: (kind) => void actions.move(kind),
+    onDeleteForever: () => setConfirmingDelete(true),
+    onAssigned: (staffId, name) => setEmail({ ...email, assignedStaffId: staffId, assignedStaffName: name }),
+    onNoteAdded: handleNoteAdded,
+    ticket: {
+      justCreated: justCreatedTicketId !== null && justCreatedTicketId === email.ticketId,
+      creating: creatingTicket,
+      onSettled: () => setJustCreatedTicketId(null),
+      onCreate: () => setCreatingTicket(true),
+    },
+    tasks: {
+      items: detail.linkedTasks,
+      justCreatedId: justCreatedTaskId,
+      creating: creatingTask,
+      onSettled: () => setJustCreatedTaskId(null),
+      onCreate: () => setCreatingTask(true),
+    },
+    exportMenu: {
+      notesCount: detail.notesCount,
+      open: exportOpen,
+      onOpenChange: setExportOpen,
+      onExport: (includeNotes) => void actions.exportConversation(includeNotes),
+    },
+    onClose,
+  };
 
-      <EmailDetailToolbar
-        email={email}
-        isStarred={starredProp ?? email.starred}
-        permissions={{ manage: canMailManage, delete: canMailDelete, seeLinkedTasks: canSeeLinkedTasks, createTask: canCreateTask }}
-        actions={{ moving: actions.moving, starring: actions.starring, exporting: actions.exporting }}
-        onToggleStar={() => void actions.toggleStar()}
-        onMove={(kind) => void actions.move(kind)}
-        onDeleteForever={() => setConfirmingDelete(true)}
-        onAssigned={(staffId, name) => setEmail({ ...email, assignedStaffId: staffId, assignedStaffName: name })}
-        onNoteAdded={handleNoteAdded}
-        ticket={{
-          justCreated: justCreatedTicketId !== null && justCreatedTicketId === email.ticketId,
-          creating: creatingTicket,
-          onSettled: () => setJustCreatedTicketId(null),
-          onCreate: () => setCreatingTicket(true),
-        }}
-        tasks={{
-          items: detail.linkedTasks,
-          justCreatedId: justCreatedTaskId,
-          creating: creatingTask,
-          onSettled: () => setJustCreatedTaskId(null),
-          onCreate: () => setCreatingTask(true),
-        }}
-        exportMenu={{
-          notesCount: detail.notesCount,
-          open: exportOpen,
-          onOpenChange: setExportOpen,
-          onExport: (includeNotes) => void actions.exportConversation(includeNotes),
-        }}
-        onClose={onClose}
-      />
+  const header = (
+    <EmailHeader
+      email={email}
+      displayName={displayName}
+      notesRef={conversationNotesRef}
+      onNotesCountChange={detail.setNotesCount}
+      composers={composers}
+    />
+  );
 
-      <Separator className="bg-zinc-100" />
-      <EmailHeader
-        email={email}
-        displayName={displayName}
-        notesRef={conversationNotesRef}
-        onNotesCountChange={detail.setNotesCount}
-        composers={composers}
-      />
-      <Separator className="bg-zinc-100" />
+  const successLayer = successPayload && (
+    <ComposerSendSuccessLayer
+      kind={successPayload.kind}
+      title={successPayload.title}
+      detail={successPayload.detail}
+      subject={successPayload.subject}
+      attachmentsCount={successPayload.attachmentsCount}
+      exiting={composer.successExiting}
+      fillPanel
+    />
+  );
 
-      {/* Columna: los avisos ocupan lo suyo y el cuerpo se queda con el resto, sin desbordar sobre el pie. */}
-      <div className={`relative flex min-h-0 flex-1 flex-col ${composer.detailReveal ? "animate-plf-receipt-in" : ""}`}>
-        {composer.panelMounted && !successPayload && (
-          <EmailReplyComposer
-            composer={composer}
-            recipients={recipients}
-            inputRefs={recipientInputRefs}
-            panelRef={setPanelNode}
-            email={email}
-            replyAll={email.otherRecipients ?? []}
-          />
-        )}
+  const replyComposer = composer.panelMounted && !successPayload && (
+    <EmailReplyComposer
+      composer={composer}
+      recipients={recipients}
+      inputRefs={recipientInputRefs}
+      panelRef={setPanelNode}
+      email={email}
+      replyAll={email.otherRecipients ?? []}
+    />
+  );
 
-        {openMessage && (
-          <ThreadMessageView
-            key={openMessage.id}
-            message={openMessage}
-            fetchedBody={thread.bodies[openMessage.id]}
-            ticketId={email.ticketId}
-            canRetrySend={canMailSend}
-            retrying={actions.retrying}
-            onRetrySend={(messageId) => void actions.retry(messageId)}
-            onRetryBody={thread.retryBody}
-            onOpenAttachment={(attachments, index) => openAttachment({ emailId: openMessage.id, attachments, index })}
-            onClose={thread.closeMessage}
-          />
-        )}
+  const threadMessage = openMessage && (
+    <ThreadMessageView
+      key={openMessage.id}
+      message={openMessage}
+      fetchedBody={thread.bodies[openMessage.id]}
+      ticketId={email.ticketId}
+      canRetrySend={canMailSend}
+      retrying={actions.retrying}
+      onRetrySend={(messageId) => void actions.retry(messageId)}
+      onRetryBody={thread.retryBody}
+      onOpenAttachment={(attachments, index) => openAttachment({ emailId: openMessage.id, attachments, index })}
+      onClose={thread.closeMessage}
+    />
+  );
 
-        <EmailBody email={email} frameInert={exportOpen} />
-        <EmailAttachmentList
-          attachments={email.attachments}
-          onOpen={(index) => openAttachment({ emailId: email.id, attachments: email.attachments, index })}
-        />
+  const attachmentList = (
+    <EmailAttachmentList
+      attachments={email.attachments}
+      onOpen={(index) => openAttachment({ emailId: email.id, attachments: email.attachments, index })}
+    />
+  );
 
-        {canMailManage && <AddNotePanel emailId={email.id} onNoteAdded={handleNoteAdded} />}
+  const notePanel = canMailManage && <AddNotePanel emailId={email.id} onNoteAdded={handleNoteAdded} />;
 
-        <Separator className="bg-zinc-100" />
+  const history = (
+    <ThreadHistory
+      messages={others}
+      openMessageId={thread.openMessageId}
+      expanded={thread.historyExpanded}
+      onToggleExpanded={thread.toggleHistory}
+      onToggleMessage={thread.toggleMessage}
+    />
+  );
 
-        <div className="shrink-0 px-4 py-2">
-          <ThreadHistory
-            messages={others}
-            openMessageId={thread.openMessageId}
-            expanded={thread.historyExpanded}
-            onToggleExpanded={thread.toggleHistory}
-            onToggleMessage={thread.toggleMessage}
-          />
-          {canMailSend && (
-            <ComposerOpeners outbound={email.direction === "Outbound"} senderLabel={displayName} onOpen={composer.open} />
-          )}
-        </div>
-      </div>
+  const openers = canMailSend && (
+    <ComposerOpeners outbound={email.direction === "Outbound"} senderLabel={displayName} onOpen={composer.open} />
+  );
 
+  const overlays = (
+    <>
       {confirmingDelete && (
         <DeleteForeverDialog
           displayName={displayName}
@@ -284,6 +283,71 @@ export function EmailDetailPane({ emailId, starred: starredProp, onTicketCreated
           }}
         />
       )}
+    </>
+  );
+
+  // Teléfono: una sola columna que se desplaza, con la barra arriba y Responder/Reenviar siempre a la vista abajo.
+  if (phone) {
+    return (
+      <div className="relative flex h-full w-full flex-1 min-h-0 flex-col overflow-hidden bg-white">
+        {composer.sensitiveDialog}
+        {successLayer}
+
+        <PhoneEmailTopBar {...toolbarProps} />
+
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          {header}
+          <PhoneConversationStrip {...toolbarProps} />
+          <EmailBody email={email} frameInert={exportOpen} fit />
+          {attachmentList}
+          {notePanel}
+          <Separator className="bg-zinc-100" />
+          <div className="px-4 py-2">{history}</div>
+        </div>
+
+        {openers && (
+          <div className="shrink-0 border-t border-line bg-white px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))]">
+            {openers}
+          </div>
+        )}
+
+        {threadMessage}
+        {replyComposer}
+        {overlays}
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative flex h-full w-full flex-1 min-h-0 flex-col overflow-hidden bg-white">
+      {composer.sensitiveDialog}
+      {successLayer}
+
+      <EmailDetailToolbar {...toolbarProps} />
+
+      <Separator className="bg-zinc-100" />
+      {header}
+      <Separator className="bg-zinc-100" />
+
+      {/* Columna: los avisos ocupan lo suyo y el cuerpo se queda con el resto, sin desbordar sobre el pie. */}
+      <div className={`relative flex min-h-0 flex-1 flex-col ${composer.detailReveal ? "animate-plf-receipt-in" : ""}`}>
+        {replyComposer}
+        {threadMessage}
+
+        <EmailBody email={email} frameInert={exportOpen} />
+        {attachmentList}
+
+        {notePanel}
+
+        <Separator className="bg-zinc-100" />
+
+        <div className="shrink-0 px-4 py-2">
+          {history}
+          {openers}
+        </div>
+      </div>
+
+      {overlays}
     </div>
   );
 }

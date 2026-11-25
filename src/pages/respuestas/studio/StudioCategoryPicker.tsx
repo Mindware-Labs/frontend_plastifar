@@ -20,7 +20,7 @@ export function StudioCategoryPicker({
   onCreateCategory,
 }: StudioCategoryPickerProps) {
   return (
-    <div className="border-b border-line px-6 py-3.5">
+    <div className="border-b border-line px-6 py-3.5 max-sm:px-4">
       <div className="flex items-center justify-between">
         <label className="flex items-center gap-2 font-heading text-[10.5px] font-bold uppercase tracking-[0.08em] text-ink">
           <span
@@ -35,7 +35,7 @@ export function StudioCategoryPicker({
         <button
           type="button"
           onClick={onCreateCategory}
-          className="inline-flex items-center gap-1 text-[11px] font-medium text-brand-red hover:underline cursor-pointer"
+          className="inline-flex items-center gap-1 text-[11px] font-medium text-brand-red hover:underline cursor-pointer max-sm:-mr-2 max-sm:min-h-9 max-sm:px-2 max-sm:text-[12.5px]"
         >
           <Plus className="h-3 w-3" />
           <span>Nueva categoría</span>
@@ -46,7 +46,7 @@ export function StudioCategoryPicker({
         <button
           type="button"
           onClick={onSelectGeneral}
-          className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[12px] font-medium transition-all cursor-pointer ${
+          className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[12px] font-medium transition-all cursor-pointer max-sm:py-2 max-sm:text-[13px] ${
             selectedCategoryId === null && categoryName === "General"
               ? "border-zinc-300 bg-zinc-100 text-zinc-800 ring-1.5 ring-brand-red/30 shadow-2xs font-semibold"
               : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:bg-zinc-50"
@@ -65,7 +65,7 @@ export function StudioCategoryPicker({
               key={cat.id}
               type="button"
               onClick={() => onSelectCategory(cat)}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[12px] font-medium transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[12px] font-medium transition-all cursor-pointer max-sm:py-2 max-sm:text-[13px] ${
                 isSelected
                   ? `${style.badge} ring-1.5 ring-brand-red/30 shadow-2xs font-semibold`
                   : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:bg-zinc-50"

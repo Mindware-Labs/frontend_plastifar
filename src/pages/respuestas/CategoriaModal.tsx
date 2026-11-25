@@ -100,6 +100,7 @@ export function CategoriaModal({ category, onClose, onSaved }: CategoriaModalPro
       eyebrow="Correo · Plantillas"
       description="Organiza las plantillas de correo en categorías operativas."
       maxWidth="max-w-xl"
+      touchFields
       onClose={onClose}
       isExiting={isExiting}
       onRequestClose={requestClose}
@@ -148,7 +149,7 @@ export function CategoriaModal({ category, onClose, onSaved }: CategoriaModalPro
             <Palette className="h-3.5 w-3.5 text-zinc-400" />
             <span>Color del distintivo</span>
           </label>
-          <div className="grid grid-cols-6 gap-1.5 pt-0.5">
+          <div className="grid grid-cols-3 gap-1.5 pt-0.5 sm:grid-cols-6">
             {PRESET_COLORS.map((c) => {
               const isSelected = color === c.value;
               return (
@@ -157,7 +158,7 @@ export function CategoriaModal({ category, onClose, onSaved }: CategoriaModalPro
                   type="button"
                   onClick={() => setColor(c.value)}
                   title={c.label}
-                  className={`flex w-full min-w-0 items-center justify-center gap-1 rounded-lg border px-1 py-1.5 text-[11px] font-medium transition-all cursor-pointer whitespace-nowrap ${
+                  className={`flex w-full min-w-0 items-center justify-center gap-1 rounded-lg border px-1 py-1.5 text-[11px] font-medium transition-all cursor-pointer whitespace-nowrap max-sm:py-2.5 max-sm:text-[12.5px] ${
                     isSelected
                       ? `${c.bg} ${c.text} border-zinc-400/80 ring-2 ring-brand-red/20 shadow-2xs font-semibold`
                       : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:bg-zinc-50"

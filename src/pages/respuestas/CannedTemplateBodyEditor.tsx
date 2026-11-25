@@ -219,7 +219,7 @@ export const CannedTemplateBodyEditor = forwardRef<
 
           syncFromDom(true);
         }}
-        className={`block w-full min-h-[160px] whitespace-pre-wrap break-words border-0 bg-transparent p-0 font-sans text-[13px] leading-[1.7] text-ink shadow-none outline-none focus:ring-0 ${
+        className={`block w-full min-h-[160px] whitespace-pre-wrap break-words border-0 bg-transparent p-0 font-sans text-[13px] max-sm:text-[16px] leading-[1.7] text-ink shadow-none outline-none focus:ring-0 ${
           isEmpty ? "absolute inset-x-3.5 top-2.5" : ""
         }`}
       />

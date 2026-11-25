@@ -81,7 +81,7 @@ export function AddNotePanel({ emailId, onNoteAdded }: AddNotePanelProps) {
           <span className="text-[12px] font-medium">{open ? "Cerrar nota interna" : "Agregar nota interna…"}</span>
         </div>
         <span className="text-[11px] font-medium text-zinc-400 group-hover:text-zinc-600 transition-colors">
-          {open ? "Ocultar" : "Ctrl+Enter"}
+          {open ? "Ocultar" : <span className="max-sm:hidden">Ctrl+Enter</span>}
         </span>
       </button>
 

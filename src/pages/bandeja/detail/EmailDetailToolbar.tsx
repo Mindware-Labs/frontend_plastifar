@@ -14,7 +14,7 @@ import { ExportConversationMenu } from "./ExportConversationMenu";
 import { TicketsOriginPopover } from "./TicketsOriginPopover";
 import { MOVES, type MoveKind } from "./useEmailActions";
 
-interface EmailDetailToolbarProps {
+export interface EmailDetailToolbarProps {
   email: EmailDetailResponse;
   isStarred: boolean;
   permissions: { manage: boolean; delete: boolean; seeLinkedTasks: boolean; createTask: boolean };

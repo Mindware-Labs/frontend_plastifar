@@ -10,6 +10,8 @@ interface EmailBodyFrameProps {
   fit?: boolean;
   /** Pliega el historial citado detrás de «Mostrar texto citado». */
   foldQuotes?: boolean;
+  /** Con `fit`: si el contenido es más ancho que el marco (boletines de 600 px en un teléfono), se escala para verlo entero. */
+  fitWidth?: boolean;
 }
 
 const SANITIZE_OPTIONS = {
@@ -39,6 +41,30 @@ function buildDocument(clean: string): string {
   );
 }
 
+/**
+ * Escala el cuerpo para que quepa en el ancho del marco y devuelve el factor aplicado (1 si ya cabía).
+ * El ancho natural se mide una sola vez y se guarda: al escalar, el propio cuerpo cambia de tamaño y no puede medirse de nuevo.
+ */
+function fitBodyToFrameWidth(frame: HTMLIFrameElement, doc: Document): number {
+  const body = doc.body;
+  const frameWidth = frame.clientWidth;
+  if (frameWidth <= 0) return 1;
+
+  let natural = Number(body.dataset.plfNaturalWidth) || 0;
+  if (natural === 0) {
+    const measured = Math.max(doc.documentElement.scrollWidth, body.scrollWidth);
+    if (measured <= frameWidth + 1) return 1;
+    natural = measured;
+    body.dataset.plfNaturalWidth = String(natural);
+    body.style.width = `${natural}px`;
+    body.style.transformOrigin = "0 0";
+  }
+
+  const scale = Math.min(1, frameWidth / natural);
+  body.style.transform = scale < 1 ? `scale(${scale})` : "";
+  return scale;
+}
+
 /** Fallback en caso de que el iframe tarde en cargar o falle la medición */
 function estimateInitialHeight(clean: string): number {
   const text = clean.replace(/<[^>]*>/g, "").trim();
@@ -50,9 +76,10 @@ function estimateInitialHeight(clean: string): number {
 }
 
 /** Marco aislado con CSP y sandbox para renderizado seguro de HTML externo. */
-export function EmailBodyFrame({ html, title, className = "", fit = false, foldQuotes = true }: EmailBodyFrameProps) {
+export function EmailBodyFrame({ html, title, className = "", fit = false, foldQuotes = true, fitWidth = false }: EmailBodyFrameProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const resizeObserverRef = useRef<ResizeObserver | null>(null);
+  const scaleRef = useRef(1);
   const clean = useMemo(() => {
     const sanitized = DOMPurify.sanitize(html, SANITIZE_OPTIONS);
     return foldQuotes ? foldHtmlQuotes(sanitized) : sanitized;
@@ -77,8 +104,10 @@ export function EmailBodyFrame({ html, title, className = "", fit = false, foldQ
       const doc = iframeRef.current.contentDocument || iframeRef.current.contentWindow?.document;
       if (!doc || !doc.body) return;
 
+      if (fitWidth) scaleRef.current = fitBodyToFrameWidth(iframeRef.current, doc);
+
       // Se mide el body y no el documento: el documento nunca baja de la altura del marco y no dejaría encoger al plegar.
-      const actualHeight = Math.max(doc.body.scrollHeight, doc.body.offsetHeight);
+      const actualHeight = Math.ceil(Math.max(doc.body.scrollHeight, doc.body.offsetHeight) * scaleRef.current);
 
       if (actualHeight > 0) {
         setMeasuredHeight(actualHeight);
@@ -86,7 +115,7 @@ export function EmailBodyFrame({ html, title, className = "", fit = false, foldQ
     } catch {
       // Si por política del navegador no se puede acceder al contentDocument, queda con la estimación.
     }
-  }, [fit]);
+  }, [fit, fitWidth]);
 
   useEffect(() => {
     if (!fit) return;
@@ -114,6 +143,15 @@ export function EmailBodyFrame({ html, title, className = "", fit = false, foldQ
   }, [fit, measureHeight]);
 
   useEffect(() => () => resizeObserverRef.current?.disconnect(), []);
+
+  // Girar el teléfono cambia el ancho del marco: el escalado se recalcula.
+  useEffect(() => {
+    const frame = iframeRef.current;
+    if (!fit || !fitWidth || !frame) return;
+    const observer = new ResizeObserver(() => measureHeight());
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, [fit, fitWidth, measureHeight]);
 
   return (
     <iframe

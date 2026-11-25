@@ -41,7 +41,7 @@ export function ThreadHistory({ messages, openMessageId, expanded, onToggleExpan
       <div
         className={`space-y-0.5 pr-0.5 ${
           expanded ? "max-h-64 overflow-y-auto" : view.collapsible ? "" : "max-h-40 overflow-y-auto"
-        }`}
+        } max-sm:max-h-none max-sm:overflow-visible`}
       >
         {view.visible.map((message) => (
           <ThreadHistoryRow
@@ -67,7 +67,7 @@ function ThreadHistoryRow({ message, open, onClick }: { message: EmailThreadMess
       type="button"
       onClick={onClick}
       data-open={open}
-      className="group flex w-full items-center gap-2 rounded-lg px-2.5 py-1 text-left outline-none transition-all hover:bg-zinc-100/70 focus-visible:ring-2 focus-visible:ring-zinc-400/20 data-[open=true]:bg-zinc-100/90 cursor-pointer"
+      className="group flex w-full items-center gap-2 rounded-lg px-2.5 py-1 text-left outline-none transition-all hover:bg-zinc-100/70 focus-visible:ring-2 focus-visible:ring-zinc-400/20 data-[open=true]:bg-zinc-100/90 cursor-pointer max-sm:flex-wrap max-sm:gap-y-0.5 max-sm:py-2"
     >
       <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-medium text-zinc-500">
         <BadgeIcon className="size-3 text-zinc-400 group-hover:text-zinc-600 transition-colors" />
@@ -84,10 +84,10 @@ function ThreadHistoryRow({ message, open, onClick }: { message: EmailThreadMess
       )}
 
       <span className="shrink-0 text-zinc-300">·</span>
-      <span className="shrink-0 max-w-[130px] sm:max-w-[170px] truncate text-[11.5px] font-medium text-zinc-800">{contactName}</span>
+      <span className="shrink-0 max-w-[130px] sm:max-w-[170px] truncate text-[11.5px] font-medium text-zinc-800 max-sm:min-w-0 max-sm:max-w-none max-sm:shrink max-sm:flex-1 max-sm:text-[12.5px]">{contactName}</span>
       {authorNote && <span className="hidden md:inline shrink-0 text-[10.5px] text-zinc-400">({authorNote})</span>}
-      <span className="shrink-0 text-zinc-300">·</span>
-      <span className="min-w-0 flex-1 truncate text-[11.5px] text-zinc-500">{cleanSnippet(message.bodyText, message.subject)}</span>
+      <span className="shrink-0 text-zinc-300 max-sm:hidden">·</span>
+      <span className="min-w-0 flex-1 truncate text-[11.5px] text-zinc-500 max-sm:order-last max-sm:basis-full max-sm:whitespace-normal max-sm:line-clamp-2 max-sm:text-[12px]">{cleanSnippet(message.bodyText, message.subject)}</span>
 
       {message.deliveryStatus && tone && (
         <span className={`shrink-0 text-[10.5px] font-medium ${tone}`}>{DELIVERY_LABELS[message.deliveryStatus]}</span>

@@ -113,10 +113,10 @@ export function CannedPreviewDrawer({
         } ${isExiting ? "pointer-events-none" : ""}`}
       >
         {/* Cabecera del Drawer */}
-        <div className={dialogHeaderShellClass}>
+        <div className={`${dialogHeaderShellClass} max-sm:px-4 max-sm:py-3.5`}>
           <div className={dialogHeaderStackClass}>
-            <div className="flex items-center gap-2">
-              <span className="font-heading text-[10px] font-bold uppercase tracking-[0.1em] text-zinc-400">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="whitespace-nowrap font-heading text-[10px] font-bold uppercase tracking-[0.1em] text-zinc-400">
                 Correo · Detalle de plantilla
               </span>
               <span
@@ -127,7 +127,7 @@ export function CannedPreviewDrawer({
               </span>
             </div>
 
-            <h2 id={titleId} className="font-heading text-[17px] font-bold tracking-[-0.01em] text-ink truncate">
+            <h2 id={titleId} className="font-heading text-[17px] font-bold tracking-[-0.01em] text-ink truncate max-sm:whitespace-normal max-sm:break-words">
               {cleanTitle}
             </h2>
           </div>
@@ -139,7 +139,7 @@ export function CannedPreviewDrawer({
               onClick={() => setIsMaximized((prev) => !prev)}
               aria-label={isMaximized ? "Restaurar tamaño normal" : "Maximizar a pantalla completa"}
               title={isMaximized ? "Restaurar ancho" : "Pantalla completa"}
-              className="flex h-7 w-7 items-center justify-center rounded-lg text-subtle outline-none transition-colors hover:bg-fill hover:text-ink focus-visible:ring-2 focus-visible:ring-brand-red/25"
+              className="flex h-7 w-7 items-center justify-center rounded-lg text-subtle outline-none transition-colors hover:bg-fill hover:text-ink focus-visible:ring-2 focus-visible:ring-brand-red/25 max-sm:hidden"
             >
               {isMaximized ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
             </button>
@@ -150,7 +150,7 @@ export function CannedPreviewDrawer({
               onClick={requestClose}
               aria-label="Cerrar vista previa"
               title="Cerrar (Esc)"
-              className="-mr-1.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-subtle outline-none transition-colors hover:bg-fill hover:text-ink focus-visible:ring-2 focus-visible:ring-brand-red/25"
+              className="-mr-1.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-subtle outline-none transition-colors hover:bg-fill hover:text-ink focus-visible:ring-2 focus-visible:ring-brand-red/25 max-sm:-mr-2.5 max-sm:-mt-1 max-sm:size-10"
             >
               <X className="h-4 w-4" />
             </button>
@@ -158,7 +158,7 @@ export function CannedPreviewDrawer({
         </div>
 
         {/* Metadatos de la plantilla */}
-        <div className="border-b border-line bg-zinc-50/60 px-6 py-2.5">
+        <div className="border-b border-line bg-zinc-50/60 px-6 py-2.5 max-sm:px-4">
           <div className="flex flex-wrap items-center justify-between gap-y-2 gap-x-4 text-[11.5px] text-zinc-600">
             <div className="flex flex-wrap items-center gap-4">
               <span className="inline-flex items-center gap-1.5">
@@ -180,17 +180,17 @@ export function CannedPreviewDrawer({
         </div>
 
         {/* Cuerpo / Previsualización tipo correo */}
-        <ScrollFadeArea className="flex-1 bg-zinc-50/40" contentClassName="flex flex-col p-6">
+        <ScrollFadeArea className="flex-1 bg-zinc-50/40" contentClassName="flex flex-col p-6 max-sm:p-3">
           <div className="flex flex-1 flex-col overflow-hidden rounded-xl border border-zinc-200/80 bg-white shadow-2xs">
             {/* Cabecera del correo simulado */}
-            <div className="border-b border-zinc-100 bg-white p-5">
+            <div className="border-b border-zinc-100 bg-white p-5 max-sm:p-4">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-start gap-3">
                   <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-red font-heading text-[14px] font-bold text-white shadow-2xs">
                     PF
                   </div>
                   <div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-x-2">
                       <span className="font-heading text-[14px] font-bold text-ink">
                         Soporte Plastifar
                       </span>
@@ -207,7 +207,7 @@ export function CannedPreviewDrawer({
 
               {/* Asunto sugerido */}
               <div className="mt-4 border-t border-zinc-100 pt-3">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <span className="font-heading text-[10px] font-bold uppercase tracking-[0.08em] text-zinc-400">
                     Asunto {suggestedSubject ? "(Sugerido)" : ""}
                   </span>
@@ -224,7 +224,7 @@ export function CannedPreviewDrawer({
             </div>
 
             {/* Texto de la respuesta */}
-            <ScrollFadeArea className="flex-1" contentClassName="p-6">
+            <ScrollFadeArea className="flex-1" contentClassName="p-6 max-sm:p-4">
               {cleanBody.trim() ? (
                 <div className="max-w-2xl space-y-4 font-sans text-[13.5px] leading-[1.75] text-ink">
                   {cleanBody.split(/\n{2,}/).map((para, i) => (
@@ -242,7 +242,7 @@ export function CannedPreviewDrawer({
             </ScrollFadeArea>
 
             {/* Pie informativo */}
-            <div className="flex items-center justify-between border-t border-zinc-100 bg-zinc-50/80 px-4 py-2.5 text-[11.5px] text-subtle">
+            <div className="flex items-center justify-between border-t border-zinc-100 bg-zinc-50/80 px-4 py-2.5 text-[11.5px] text-subtle max-sm:hidden">
               <span>Plantilla reutilizable · Puede modificarse en el editor tras insertarse</span>
               <button
                 type="button"
@@ -257,19 +257,19 @@ export function CannedPreviewDrawer({
         </ScrollFadeArea>
 
         {/* Barra inferior de acciones */}
-        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-line bg-white px-6 py-3.5">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-line bg-white px-6 py-3.5 max-sm:flex-wrap max-sm:gap-2 max-sm:px-4 max-sm:pb-[calc(0.875rem+env(safe-area-inset-bottom))]">
           <Button
             type="button"
             variant="secondary"
             size="sm"
             onClick={handleCopy}
-            className={`gap-1.5 transition-colors ${copied ? "!border-emerald-500 !text-emerald-700 bg-emerald-50/50" : ""}`}
+            className={`gap-1.5 transition-colors max-sm:h-10 max-sm:w-full ${copied ? "!border-emerald-500 !text-emerald-700 bg-emerald-50/50" : ""}`}
           >
             {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
             <span>{copied ? "Texto copiado" : "Copiar al portapapeles"}</span>
           </Button>
 
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-2 max-sm:ml-0 max-sm:w-full max-sm:[&>*]:flex-1">
             <Button
               type="button"
               variant="secondary"
@@ -278,7 +278,7 @@ export function CannedPreviewDrawer({
                 requestClose();
                 onDuplicate();
               }}
-              className="gap-1.5"
+              className="gap-1.5 max-sm:h-10"
             >
               <CopyPlus className="h-3.5 w-3.5 text-zinc-600" />
               <span>Duplicar</span>
@@ -294,7 +294,7 @@ export function CannedPreviewDrawer({
                     requestClose();
                     onEdit();
                   }}
-                  className="gap-1.5"
+                  className="gap-1.5 max-sm:h-10"
                 >
                   <Pencil className="h-3.5 w-3.5 text-zinc-600" />
                   <span>Editar</span>
@@ -308,7 +308,7 @@ export function CannedPreviewDrawer({
                     requestClose();
                     onDelete();
                   }}
-                  className="gap-1.5 text-red-600 hover:bg-red-50 hover:text-red-700"
+                  className="gap-1.5 text-red-600 hover:bg-red-50 hover:text-red-700 max-sm:h-10"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   <span>Eliminar</span>

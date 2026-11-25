@@ -18,8 +18,8 @@ interface StudioBodyFieldProps {
 
 export function StudioBodyField({ body, onChange, stats, editorRef, onInsertVariable }: StudioBodyFieldProps) {
   return (
-    <div className="flex flex-1 flex-col px-6 py-3.5">
-      <div className="flex items-center justify-between pb-2">
+    <div className="flex flex-1 flex-col px-6 py-3.5 max-sm:px-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pb-2">
         <span className="flex items-center gap-2 font-heading text-[10.5px] font-bold uppercase tracking-[0.08em] text-ink">
           <span
             aria-hidden
@@ -31,7 +31,7 @@ export function StudioBodyField({ body, onChange, stats, editorRef, onInsertVari
             Cuerpo del correo <span className="text-brand-red">*</span>
           </span>
         </span>
-        <div className="flex items-center gap-2 font-heading text-[10.5px] font-bold tabular-nums text-zinc-400">
+        <div className="flex items-center gap-2 whitespace-nowrap font-heading text-[10.5px] font-bold tabular-nums text-zinc-400">
           <span>
             {stats.words} {stats.words === 1 ? "palabra" : "palabras"}
           </span>

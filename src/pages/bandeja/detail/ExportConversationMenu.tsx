@@ -11,10 +11,12 @@ interface ExportConversationMenuProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onExport: (includeNotes: boolean) => void;
+  /** Clases extra del botón, p. ej. un tamaño táctil en teléfono. */
+  buttonClassName?: string;
 }
 
 /** Exportar la conversación a PDF; si hay notas internas, se elige si incluirlas. */
-export function ExportConversationMenu({ notesCount, exporting, open, onOpenChange, onExport }: ExportConversationMenuProps) {
+export function ExportConversationMenu({ notesCount, exporting, open, onOpenChange, onExport, buttonClassName = "" }: ExportConversationMenuProps) {
   // Se cierra al hacer clic fuera o con Escape, también sobre el iframe del cuerpo.
   useEffect(() => {
     if (!open) return;
@@ -48,7 +50,7 @@ export function ExportConversationMenu({ notesCount, exporting, open, onOpenChan
           <Button
             variant="ghost"
             size="icon"
-            className={TOOL_BUTTON_CLASS}
+            className={`${TOOL_BUTTON_CLASS} ${buttonClassName}`}
             disabled={exporting}
             onClick={() => exportWith(false)}
             aria-label="Exportar conversación (PDF)"
@@ -69,7 +71,7 @@ export function ExportConversationMenu({ notesCount, exporting, open, onOpenChan
             <Button
               variant="ghost"
               size="icon"
-              className={TOOL_BUTTON_CLASS}
+              className={`${TOOL_BUTTON_CLASS} ${buttonClassName}`}
               disabled={exporting}
               aria-label="Exportar conversación (PDF)"
             >

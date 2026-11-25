@@ -22,7 +22,8 @@ interface PhoneCatalogCardProps {
   meta: ReactNode;
 }
 
-function CardAction({
+/** Botón de acción de una tarjeta: cuadrado de 36 px con borde, pensado para el dedo. */
+export function CardAction({
   label,
   icon: Icon,
   onClick,
@@ -50,6 +51,32 @@ function CardAction({
       }`}
     >
       <Icon className="size-4" />
+    </button>
+  );
+}
+
+/** Casilla de selección de una tarjeta: se ve de 24 px pero su zona táctil es de 40. */
+export function CardCheckbox({ checked, label, onToggle }: { checked: boolean; label: string; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={(event) => {
+        event.stopPropagation();
+        onToggle();
+      }}
+      className="-m-2 flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-brand-red/25 active:scale-95"
+    >
+      <span
+        aria-hidden
+        className={`flex size-6 items-center justify-center rounded-[7px] border transition-colors ${
+          checked ? "border-brand-red bg-brand-red text-white" : "border-zinc-300 bg-white text-transparent"
+        }`}
+      >
+        <Check className="size-4" strokeWidth={2.75} />
+      </span>
     </button>
   );
 }
@@ -95,28 +122,7 @@ export function PhoneCatalogCard({
       } ${busy ? "pointer-events-none opacity-60" : ""}`}
     >
       <header className="flex items-start gap-3">
-        {isAdmin && (
-          <button
-            type="button"
-            role="checkbox"
-            aria-checked={checked}
-            aria-label={`Seleccionar ${name}`}
-            onClick={(event) => {
-              event.stopPropagation();
-              onToggleSelect();
-            }}
-            className="-m-2 flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-brand-red/25 active:scale-95"
-          >
-            <span
-              aria-hidden
-              className={`flex size-6 items-center justify-center rounded-[7px] border transition-colors ${
-                checked ? "border-brand-red bg-brand-red text-white" : "border-zinc-300 bg-white text-transparent"
-              }`}
-            >
-              <Check className="size-4" strokeWidth={2.75} />
-            </span>
-          </button>
-        )}
+        {isAdmin && <CardCheckbox checked={checked} label={`Seleccionar ${name}`} onToggle={onToggleSelect} />}
         <h3
           title={name}
           className="mt-[3px] min-w-0 flex-1 break-words text-[14.5px] font-bold leading-[1.3] tracking-[-0.01em] text-ink"

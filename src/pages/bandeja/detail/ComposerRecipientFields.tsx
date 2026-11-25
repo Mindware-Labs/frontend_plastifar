@@ -31,7 +31,7 @@ export function ComposerRecipientFields({
 }: ComposerRecipientFieldsProps) {
   return (
     <>
-      <div className="flex shrink-0 items-center gap-3 border-b border-zinc-100 px-4 py-1.5 transition-colors focus-within:bg-zinc-50/50">
+      <div className="flex shrink-0 items-center gap-3 border-b border-zinc-100 px-4 py-1.5 transition-colors focus-within:bg-zinc-50/50 max-sm:min-h-12 max-sm:flex-wrap max-sm:py-1">
         <span className={fieldLabelClass}>Para</span>
         {editableTo ? (
           <RecipientInput
@@ -43,28 +43,31 @@ export function ComposerRecipientFields({
             autoFocus
           />
         ) : (
-          <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium text-zinc-900">{replyTo}</span>
+          <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium text-zinc-900 max-sm:text-[14px]">{replyTo}</span>
         )}
-        {!editableTo && !recipients.ccOpen && replyAll.length > 0 && (
-          <button
-            type="button"
-            onClick={() => recipients.copyEveryone(replyAll)}
-            title="Copiar a todos los de la conversación"
-            className={fieldToggleClass}
-          >
-            Todos
-          </button>
-        )}
-        {!recipients.ccOpen && (
-          <button type="button" onClick={recipients.openCc} title="Agregar copia" className={fieldToggleClass}>
-            CC
-          </button>
-        )}
-        {!recipients.bccOpen && (
-          <button type="button" onClick={recipients.openBcc} title="Agregar copia oculta" className={fieldToggleClass}>
-            CCO
-          </button>
-        )}
+        {/* En teléfono las copias bajan a su propia línea: el destinatario se ve entero, no cortado. */}
+        <div className="contents max-sm:flex max-sm:basis-full max-sm:items-center max-sm:gap-2 max-sm:pb-1.5 max-sm:pl-[3.75rem] max-sm:empty:hidden">
+          {!editableTo && !recipients.ccOpen && replyAll.length > 0 && (
+            <button
+              type="button"
+              onClick={() => recipients.copyEveryone(replyAll)}
+              title="Copiar a todos los de la conversación"
+              className={fieldToggleClass}
+            >
+              Todos
+            </button>
+          )}
+          {!recipients.ccOpen && (
+            <button type="button" onClick={recipients.openCc} title="Agregar copia" className={fieldToggleClass}>
+              CC
+            </button>
+          )}
+          {!recipients.bccOpen && (
+            <button type="button" onClick={recipients.openBcc} title="Agregar copia oculta" className={fieldToggleClass}>
+              CCO
+            </button>
+          )}
+        </div>
       </div>
 
       <ComposerFieldMotionRow open={recipients.ccOpen} phase={recipients.ccPhase}>
@@ -83,7 +86,7 @@ export function ComposerRecipientFields({
           title="Quitar la copia"
           className={fieldCloseClass}
         >
-          <X className="h-3 w-3" />
+          <X className="h-3 w-3 max-sm:size-4" />
         </button>
       </ComposerFieldMotionRow>
 
@@ -103,7 +106,7 @@ export function ComposerRecipientFields({
           title="Quitar la copia oculta"
           className={fieldCloseClass}
         >
-          <X className="h-3 w-3" />
+          <X className="h-3 w-3 max-sm:size-4" />
         </button>
       </ComposerFieldMotionRow>
     </>

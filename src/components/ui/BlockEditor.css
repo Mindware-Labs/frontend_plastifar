@@ -126,3 +126,11 @@
   background: var(--color-fill);
   color: var(--color-ink);
 }
+
+/* Teléfono: con 16 px iOS no hace zoom al enfocar el editor del correo. */
+@media (max-width: 639px) {
+  .plf-mail-sheet .plf-editor .bn-editor,
+  .plf-mail-sheet .plf-editor .bn-block-content[data-content-type="paragraph"] p {
+    font-size: 16px;
+  }
+}

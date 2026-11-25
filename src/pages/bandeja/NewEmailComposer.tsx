@@ -47,7 +47,7 @@ export function NewEmailComposer({ onSent, onCancel, panelExiting = false }: New
         />
       ) : (
         <>
-          <div className="flex shrink-0 items-center gap-2 border-b border-zinc-100 bg-zinc-50/40 px-4 py-2">
+          <div className="flex shrink-0 items-center gap-2 border-b border-zinc-100 bg-zinc-50/40 px-4 py-2 max-sm:py-1.5">
             <PenLine className="h-3.5 w-3.5 shrink-0 text-brand-red" />
             <span className="text-[12.5px] font-semibold text-zinc-900">Correo nuevo</span>
             <button
@@ -55,15 +55,15 @@ export function NewEmailComposer({ onSent, onCancel, panelExiting = false }: New
               onClick={onCancel}
               aria-label="Descartar el correo"
               title="Descartar el correo"
-              className="ml-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-zinc-400 outline-none transition-colors hover:bg-zinc-100 hover:text-zinc-700 focus-visible:ring-2 focus-visible:ring-zinc-400/20 cursor-pointer"
+              className="ml-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-zinc-400 outline-none transition-colors hover:bg-zinc-100 hover:text-zinc-700 focus-visible:ring-2 focus-visible:ring-zinc-400/20 cursor-pointer max-sm:-mr-2 max-sm:size-11 max-sm:rounded-full"
             >
-              <X className="h-3.5 w-3.5" />
+              <X className="h-3.5 w-3.5 max-sm:size-5" />
             </button>
           </div>
 
           <ComposerRecipientFields recipients={recipients} inputRefs={inputRefs} editableTo />
 
-          <div className="flex shrink-0 items-center gap-3 border-b border-zinc-100 px-4 py-1.5 transition-colors focus-within:bg-zinc-50/50">
+          <div className="flex shrink-0 items-center gap-3 border-b border-zinc-100 px-4 py-1.5 transition-colors focus-within:bg-zinc-50/50 max-sm:min-h-12 max-sm:py-1">
             <span className={fieldLabelClass}>Asunto</span>
             <input
               ref={subjectRef}
@@ -98,17 +98,18 @@ export function NewEmailComposer({ onSent, onCancel, panelExiting = false }: New
             </div>
           )}
 
-          <div className="flex shrink-0 items-center gap-2 border-t border-zinc-100 px-4 py-2.5 bg-zinc-50/30">
+          <div className="flex shrink-0 items-center gap-2 border-t border-zinc-100 px-4 py-2.5 bg-zinc-50/30 max-sm:gap-2.5 max-sm:pb-[calc(0.625rem+env(safe-area-inset-bottom))]">
             <ComposerAttachButton
               justAttached={attachments.justAttached}
               exiting={attachments.attachedExiting}
               onFiles={attachments.add}
             />
-            <CannedPicker onPick={content.insertCanned} variableContext={content.cannedContext} />
-            <span className="truncate text-[11px] font-medium text-zinc-400">Sale de la casilla de soporte.</span>
+            <CannedPicker onPick={content.insertCanned} variableContext={content.cannedContext} iconOnlyOnPhone />
+            <span className="truncate text-[11px] font-medium text-zinc-400 max-sm:hidden">Sale de la casilla de soporte.</span>
 
             <div className="ml-auto flex shrink-0 gap-2">
-              <PfButton variant="ghost" size="sm" className="h-8 px-3" onClick={onCancel}>
+              {/* En teléfono la X de arriba ya descarta el correo. */}
+              <PfButton variant="ghost" size="sm" className="h-8 px-3 max-sm:hidden" onClick={onCancel}>
                 Descartar
               </PfButton>
               <SendValidationButton

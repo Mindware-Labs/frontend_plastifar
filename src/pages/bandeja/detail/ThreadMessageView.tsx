@@ -1,4 +1,5 @@
 import { Paperclip, RotateCcw, X } from "lucide-react";
+import { useIsMobile } from "../../../hooks/useIsMobile";
 import { Alert } from "../../../components/ui/Alert";
 import { Button as PfButton } from "../../../components/ui/Button";
 import { EmailBodyFrame } from "../../../components/ui/EmailBodyFrame";
@@ -33,6 +34,7 @@ export function ThreadMessageView({
   onOpenAttachment,
   onClose,
 }: ThreadMessageViewProps) {
+  const phone = useIsMobile(639);
   const badge = getThreadMessageBadge(message);
   const body = openMessageContent(message, fetchedBody);
   const originNote = ticketsNote(message);
@@ -47,8 +49,8 @@ export function ThreadMessageView({
           {badge.label}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate font-heading text-[13.5px] font-bold tracking-[-0.01em] text-ink">{message.subject}</p>
-          <p className="mt-0.5 truncate text-[11px] text-subtle">
+          <p className="truncate font-heading text-[13.5px] font-bold tracking-[-0.01em] text-ink max-sm:whitespace-normal max-sm:break-words">{message.subject}</p>
+          <p className="mt-0.5 truncate text-[11px] text-subtle max-sm:whitespace-normal max-sm:break-words">
             <span className="font-semibold text-brand-gray">
               {message.direction === "Outbound" ? message.authorName : "Del cliente"}
             </span>
@@ -57,18 +59,19 @@ export function ThreadMessageView({
             {" · Para: "}
             {message.toEmails.join(", ")}
             {(message.bccEmails ?? []).length > 0 && ` · CCO: ${message.bccEmails.join(", ")}`}
+            <span className="sm:hidden"> · {formatDateTime(message.createdAt)}</span>
           </p>
         </div>
         {originNote && <TicketsOriginPopover note={originNote} ticketId={ticketId} />}
-        <span className="shrink-0 whitespace-nowrap text-[11px] font-medium text-faint">{formatDateTime(message.createdAt)}</span>
+        <span className="shrink-0 whitespace-nowrap text-[11px] font-medium text-faint max-sm:hidden">{formatDateTime(message.createdAt)}</span>
         <button
           type="button"
           onClick={onClose}
           aria-label="Volver al correo"
           title="Volver al correo"
-          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-edge text-brand-gray outline-none transition-colors hover:bg-fill hover:text-ink focus-visible:ring-3 focus-visible:ring-brand-red/20"
+          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-edge text-brand-gray outline-none transition-colors hover:bg-fill hover:text-ink focus-visible:ring-3 focus-visible:ring-brand-red/20 max-sm:-mr-2 max-sm:-mt-1.5 max-sm:size-10 max-sm:rounded-full"
         >
-          <X className="h-3.5 w-3.5" />
+          <X className="h-3.5 w-3.5 max-sm:size-5" />
         </button>
       </div>
 
@@ -116,7 +119,13 @@ export function ThreadMessageView({
           <div className="whitespace-pre-wrap text-[13px] leading-relaxed text-ink">{message.bodyText}</div>
         </ScrollFadeArea>
       ) : body.html ? (
-        <EmailBodyFrame key={message.id} html={body.html} title={`Correo de ${message.fromEmail}`} className="min-h-0 flex-1" />
+        phone ? (
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+            <EmailBodyFrame key={message.id} html={body.html} title={`Correo de ${message.fromEmail}`} fit fitWidth />
+          </div>
+        ) : (
+          <EmailBodyFrame key={message.id} html={body.html} title={`Correo de ${message.fromEmail}`} className="min-h-0 flex-1" />
+        )
       ) : (
         <ScrollFadeArea className="flex-1" contentClassName="whitespace-pre-wrap px-4 py-3 text-[13px] leading-relaxed text-ink">
           {body.text}

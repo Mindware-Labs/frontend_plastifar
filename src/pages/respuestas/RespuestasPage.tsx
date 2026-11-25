@@ -2,7 +2,10 @@ import { MessageSquareText, Plus, Tag, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { cannedApi, cannedCategoriesApi } from "../../api/canned";
 import { ModuleHeader } from "../../components/app/ModuleHeader";
-import { SEGMENTED_TAB_COUNT_BADGE_CLASS } from "../../components/ui/SegmentedTabs";
+import { PhoneCardList } from "../../components/phone-list/PhoneCardList";
+import { PhoneListControls } from "../../components/phone-list/PhoneListControls";
+import { PhoneListShell } from "../../components/phone-list/PhoneListShell";
+import { SEGMENTED_TAB_COUNT_BADGE_CLASS, SegmentedTabs } from "../../components/ui/SegmentedTabs";
 import { useLoadErrorReceipt } from "../../hooks/useNoticeReceipts";
 import { Button } from "../../components/ui/Button";
 import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
@@ -14,6 +17,7 @@ import { SearchInput } from "../../components/ui/SearchInput";
 import { TableSkeleton } from "../../components/ui/Skeleton";
 import { useAuth } from "../../context/useAuth";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
+import { useIsMobile } from "../../hooks/useIsMobile";
 import { usePagedList } from "../../hooks/usePagedList";
 import { usePermissions } from "../../hooks/usePermissions";
 import type { CannedResponseResponse, CategoriaResponseItem } from "../../types/api";
@@ -21,6 +25,8 @@ import { parseCanned } from "./cannedHelpers";
 import { CannedPreviewDrawer } from "./CannedPreviewDrawer";
 import { CannedResponseStudio } from "./CannedResponseStudio";
 import { CategoriasTab } from "./CategoriasTab";
+import { TemplateCard } from "./list/TemplateCard";
+import { TemplateFiltersSheet } from "./list/TemplateFiltersSheet";
 import { TemplateTable } from "./list/TemplateTable";
 import { buildCategoryOptions, parseTemplateRows } from "./list/templateListModel";
 import { useTemplateDeletion } from "./list/useTemplateDeletion";
@@ -28,6 +34,7 @@ import { useTemplateSelection } from "./list/useTemplateSelection";
 
 /** Plantillas de correo y categorías con selección múltiple y gestión en lote. */
 export function RespuestasPage() {
+  const phone = useIsMobile(639);
   const { user } = useAuth();
   const { can, isAdmin, supervisorView } = usePermissions();
   const canMailSend = can("mail.send");
@@ -119,6 +126,194 @@ export function RespuestasPage() {
   }
 
   const hasActiveFilters = Boolean(search || selectedCategory !== "all");
+
+  const overlays = (
+    <>
+      {confirmation && <ConfirmDialog {...confirmation} onClose={() => setConfirmation(null)} />}
+
+      {/* Drawer de Previsualización Rápida */}
+      {previewItem && (
+        <CannedPreviewDrawer
+          item={previewItem}
+          canManage={canManage(previewItem)}
+          onClose={() => setPreviewItem(null)}
+          onEdit={() => {
+            const it = previewItem;
+            setPreviewItem(null);
+            setStudioState({ mode: "editar", item: it });
+          }}
+          onDuplicate={() => {
+            const it = previewItem;
+            setPreviewItem(null);
+            handleDuplicate(it);
+          }}
+          onDelete={() => {
+            const it = previewItem;
+            setPreviewItem(null);
+            askDelete(it);
+          }}
+        />
+      )}
+
+      {/* Estudio de Creación / Edición / Duplicado */}
+      {studioState !== null && (
+        <CannedResponseStudio
+          item={studioState.mode === "editar" ? studioState.item : undefined}
+          initialData={studioState.mode === "duplicar" ? studioState.initialData : undefined}
+          onClose={() => setStudioState(null)}
+          onSaved={() => {
+            reloadAll();
+            setStudioState(null);
+          }}
+        />
+      )}
+    </>
+  );
+
+  // Teléfono: plantillas y categorías se alternan con un control a todo el ancho bajo el título.
+  const phoneTabs = (
+    <SegmentedTabs
+      size="md"
+      fullWidth
+      ariaLabel="Secciones de plantillas"
+      activeKey={activeTab}
+      items={[
+        {
+          key: "plantillas",
+          label: (
+            <span className="flex items-center gap-1.5">
+              <MessageSquareText className="h-3.5 w-3.5" />
+              <span>Plantillas</span>
+              {data !== null && <span className={SEGMENTED_TAB_COUNT_BADGE_CLASS}>{data.total}</span>}
+            </span>
+          ),
+          onClick: () => setActiveTab("plantillas"),
+        },
+        {
+          key: "categorias",
+          label: (
+            <span className="flex items-center gap-1.5">
+              <Tag className="h-3.5 w-3.5" />
+              <span>Categorías</span>
+              {categories !== null && <span className={SEGMENTED_TAB_COUNT_BADGE_CLASS}>{categories.length}</span>}
+            </span>
+          ),
+          onClick: () => setActiveTab("categorias"),
+        },
+      ]}
+    />
+  );
+  const phoneHeader = <ModuleHeader title="Plantillas de correo" />;
+
+  if (phone) {
+    return (
+      <>
+        {activeTab === "categorias" ? (
+          <CategoriasTab
+            onCategoriesChanged={reloadAll}
+            pendingNew={pendingNewCategory}
+            onPendingNewConsumed={() => setPendingNewCategory(false)}
+            phoneHeader={phoneHeader}
+            phoneTabs={phoneTabs}
+          />
+        ) : (
+          <PhoneListShell
+            controls={
+              <PhoneListControls
+                search={search}
+                onSearch={setSearch}
+                placeholder="Buscar plantillas…"
+                activeFilters={selectedCategory !== "all" ? 1 : 0}
+                renderFilters={(close) => (
+                  <TemplateFiltersSheet
+                    categoryOptions={categoryOptions}
+                    selectedCategory={selectedCategory}
+                    onCategoryChange={setSelectedCategory}
+                    pageSize={pageSize}
+                    onPageSizeChange={setPageSize}
+                    total={data?.total}
+                    onClose={close}
+                  />
+                )}
+                selection={{
+                  count: canMailSend ? selectedIds.length : 0,
+                  pageState,
+                  busy: false,
+                  onTogglePage: toggleAllOnPage,
+                  onClear: () => setSelectedIds([]),
+                  actions: [
+                    {
+                      key: "bulk-delete",
+                      label: "Eliminar seleccionadas",
+                      icon: <Trash2 aria-hidden className="h-3.5 w-3.5 text-brand-red" />,
+                      onClick: askBulkDelete,
+                    },
+                  ],
+                }}
+                trailing={
+                  canMailSend ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => setStudioState({ mode: "nueva" })}
+                      aria-label="Nueva plantilla"
+                      title="Nueva plantilla"
+                      className="!h-10 w-10 shrink-0 !px-0"
+                    >
+                      <Plus className="size-5" strokeWidth={2.5} />
+                    </Button>
+                  ) : null
+                }
+              />
+            }
+            header={phoneHeader}
+            summary={phoneTabs}
+          >
+            <PhoneCardList
+              rows={rows}
+              data={data}
+              loading={listLoading}
+              hasError={error !== null}
+              pageSize={pageSize}
+              skeletonLabel="Cargando plantillas"
+              hasCriteria={hasActiveFilters}
+              onClearCriteria={() => {
+                setSearch("");
+                setSelectedCategory("all");
+              }}
+              empty={{
+                icon: MessageSquareText,
+                filteredTitle: "Ninguna plantilla coincide con los filtros aplicados.",
+                emptyTitle: "Todavía no hay plantillas de correo.",
+                emptyDescription:
+                  "Crea la primera con «Nueva plantilla» y úsala al redactar desde la bandeja con «Insertar plantilla».",
+              }}
+              noun="plantillas"
+              nounSingular="plantilla"
+              onPageChange={setPage}
+              onPageSizeChange={setPageSize}
+              renderCard={(item) => (
+                <TemplateCard
+                  key={item.id}
+                  item={item}
+                  categories={categories}
+                  canMailSend={canMailSend}
+                  manageable={canManage(item)}
+                  checked={selectedIds.includes(item.id)}
+                  busy={busyId === item.id}
+                  onToggleSelect={toggleSelection}
+                  onPreview={setPreviewItem}
+                  onEdit={(it) => setStudioState({ mode: "editar", item: it })}
+                  onDelete={askDelete}
+                />
+              )}
+            />
+          </PhoneListShell>
+        )}
+        {overlays}
+      </>
+    );
+  }
 
   return (
     <div className="flex h-full flex-col">
@@ -290,44 +485,7 @@ export function RespuestasPage() {
         </div>
       </div>
 
-      {confirmation && <ConfirmDialog {...confirmation} onClose={() => setConfirmation(null)} />}
-
-      {/* Drawer de Previsualización Rápida */}
-      {previewItem && (
-        <CannedPreviewDrawer
-          item={previewItem}
-          canManage={canManage(previewItem)}
-          onClose={() => setPreviewItem(null)}
-          onEdit={() => {
-            const it = previewItem;
-            setPreviewItem(null);
-            setStudioState({ mode: "editar", item: it });
-          }}
-          onDuplicate={() => {
-            const it = previewItem;
-            setPreviewItem(null);
-            handleDuplicate(it);
-          }}
-          onDelete={() => {
-            const it = previewItem;
-            setPreviewItem(null);
-            askDelete(it);
-          }}
-        />
-      )}
-
-      {/* Estudio de Creación / Edición / Duplicado */}
-      {studioState !== null && (
-        <CannedResponseStudio
-          item={studioState.mode === "editar" ? studioState.item : undefined}
-          initialData={studioState.mode === "duplicar" ? studioState.initialData : undefined}
-          onClose={() => setStudioState(null)}
-          onSaved={() => {
-            reloadAll();
-            setStudioState(null);
-          }}
-        />
-      )}
+      {overlays}
     </div>
   );
 }

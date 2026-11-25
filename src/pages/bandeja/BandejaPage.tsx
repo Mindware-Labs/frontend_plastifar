@@ -1,29 +1,45 @@
+import { PenLine, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { emailsApi } from "../../api/emails";
 import { ModuleHeader } from "../../components/app/ModuleHeader";
+import { PhoneListControls } from "../../components/phone-list/PhoneListControls";
+import { PhoneListShell } from "../../components/phone-list/PhoneListShell";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "../../components/shadcn/resizable";
 import { TooltipProvider } from "../../components/shadcn/tooltip";
+import { Button } from "../../components/ui/Button";
 import { ConfirmDialog, type ConfirmDialogProps } from "../../components/ui/ConfirmDialog";
 import { Pagination } from "../../components/ui/Pagination";
+import type { TableSelectionAction } from "../../components/ui/TableSelectionBar";
 import { useEmailCounts } from "../../context/useEmailCounts";
+import { useIsMobile } from "../../hooks/useIsMobile";
 import { usePermissions } from "../../hooks/usePermissions";
 import { useSidePanelMotion } from "../../hooks/useSidePanelMotion";
 import type { EmailSummaryResponse } from "../../types/api";
+import { EmailDetailPane } from "./EmailDetailPane";
+import { countActive } from "./filterCriteria";
+import { InboxAlertsButton } from "./inbox/InboxAlertsButton";
 import { InboxConversationList } from "./inbox/InboxConversationList";
 import { InboxFilterBar } from "./inbox/InboxFilterBar";
+import { InboxFiltersSheet } from "./inbox/InboxFiltersSheet";
 import { InboxHeaderActions } from "./inbox/InboxHeaderActions";
 import { InboxHeaderSummary } from "./inbox/InboxHeaderSummary";
 import { InboxListToolbar } from "./inbox/InboxListToolbar";
 import { InboxLoadingLayout } from "./inbox/InboxLoadingLayout";
 import { FOLDER_META, type FolderKey } from "./inbox/inboxModel";
 import { InboxReadingPane } from "./inbox/InboxReadingPane";
+import { PhoneInboxTabs } from "./inbox/PhoneInboxTabs";
+import { PhoneMailList } from "./inbox/PhoneMailList";
 import { useBulkActions } from "./inbox/useBulkActions";
 import { useEmptyPaneReveal } from "./inbox/useEmptyPaneReveal";
 import { useInboxList } from "./inbox/useInboxList";
 import { useInboxSelection } from "./inbox/useInboxSelection";
 import { useSelectedEmail } from "./inbox/useSelectedEmail";
 import { useSelectionTransition } from "../../hooks/useSelectionTransition";
+import { usePhoneBackLayer } from "./inbox/usePhoneBackLayer";
 import { useStarOverrides } from "./inbox/useStarOverrides";
+import { MailPhoneLayer } from "./MailPhoneLayer";
+import { NewEmailComposer } from "./NewEmailComposer";
+import { selectionToolsFor } from "./SelectionBar";
 
 interface BandejaPageProps {
   folder: FolderKey;
@@ -31,6 +47,7 @@ interface BandejaPageProps {
 
 /** Bandeja de correo: lista de la carpeta con filtros y acciones masivas, y el panel de lectura o redacción. */
 export function BandejaPage({ folder }: BandejaPageProps) {
+  const phone = useIsMobile(639);
   const { can } = usePermissions();
   const canMailSend = can("mail.send");
   const canMailManage = can("mail.manage");
@@ -94,6 +111,176 @@ export function BandejaPage({ folder }: BandejaPageProps) {
         .then(() => refresh())
         .catch(() => undefined);
     }
+  }
+
+  // En teléfono la conversación y el redactor son capas a pantalla completa: «atrás» las cierra en vez de salir de Bandeja.
+  usePhoneBackLayer({
+    enabled: phone,
+    open: composing || selectedId !== null,
+    onDismiss: () => {
+      setSelectedId(null);
+      setComposing(false);
+    },
+  });
+
+  if (phone) {
+    const bulkActions: TableSelectionAction[] = selectable
+      ? selectionToolsFor(folder as Exclude<FolderKey, "sent">, canMailManage, canMailDelete).map((tool) => ({
+          key: tool.action,
+          label: tool.label,
+          icon: <tool.icon className={`h-3.5 w-3.5 ${tool.destructive ? "text-brand-red" : ""}`} />,
+          onClick: () => bulk.handleBulk(tool.action),
+        }))
+      : [];
+    const folderTotal = counts?.[folder]?.total ?? data?.total ?? 0;
+    const folderUnread = counts?.[folder]?.unread ?? 0;
+
+    return (
+      <TooltipProvider>
+        <div className="relative flex h-full flex-col">
+          <PhoneListShell
+            controls={
+              <PhoneListControls
+                search={list.search}
+                onSearch={list.setSearch}
+                placeholder="Buscar correos…"
+                activeFilters={countActive(list.filters)}
+                renderFilters={(close) => (
+                  <InboxFiltersSheet
+                    folderTitle={meta.title}
+                    filters={list.filters}
+                    onFiltersChange={list.setFilters}
+                    pageSize={list.pageSize}
+                    onPageSizeChange={list.setPageSize}
+                    total={data?.total}
+                    onClose={close}
+                  />
+                )}
+                selection={{
+                  count: isSelecting ? selection.checked.size : 0,
+                  pageState: selection.pageState,
+                  busy: bulk.busy,
+                  onTogglePage: selection.togglePage,
+                  onClear: selection.clearChecked,
+                  actions: bulkActions,
+                }}
+                trailing={
+                  canMailSend ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={startCompose}
+                      aria-label="Redactar un correo"
+                      title="Redactar un correo"
+                      className="!h-10 w-10 shrink-0 !px-0"
+                    >
+                      <PenLine className="size-[18px]" strokeWidth={2.25} />
+                    </Button>
+                  ) : null
+                }
+              />
+            }
+            header={
+              <ModuleHeader
+                title={meta.title}
+                summary={
+                  <span className="text-[12px] tabular-nums text-zinc-500">
+                    {data === null
+                      ? "Cargando correos…"
+                      : folderUnread > 0
+                        ? `${folderUnread} sin leer`
+                        : `${folderTotal} ${folderTotal === 1 ? "conversación" : "conversaciones"}`}
+                  </span>
+                }
+                action={<InboxAlertsButton />}
+              />
+            }
+            summary={
+              folder !== "sent" && data ? (
+                <PhoneInboxTabs
+                  ticketFilter={ticketFilter}
+                  onSelect={setTicketFilter}
+                  counts={data.counts}
+                  assignedUnseen={counts?.assignedUnseen}
+                />
+              ) : undefined
+            }
+            notices={
+              folder === "trash" && canMailDelete && trashTotal > 0 ? (
+                <button
+                  type="button"
+                  onClick={bulk.confirmEmptyTrash}
+                  disabled={bulk.busy}
+                  className="mb-3 flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-zinc-200 bg-white text-[13px] font-medium text-brand-red shadow-2xs outline-none transition-colors hover:bg-red-50 focus-visible:ring-2 focus-visible:ring-brand-red/25 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <Trash2 className="size-4" />
+                  Vaciar la papelera
+                </button>
+              ) : undefined
+            }
+          >
+            <PhoneMailList
+              loading={list.listLoading}
+              pageSize={list.pageSize}
+              rows={rows}
+              data={data}
+              page={list.page}
+              unfiltered={list.unfiltered}
+              emptyText={meta.emptyText}
+              onClearFilters={list.clearSearch}
+              starOverrides={stars.starOverrides}
+              starPendingIds={stars.starPendingIds}
+              checked={selection.checked}
+              selectable={selectable}
+              onOpen={handleOpen}
+              onToggle={selection.toggleChecked}
+              onToggleStar={canMailManage ? stars.toggleStar : undefined}
+              onPageChange={list.setPage}
+              onPageSizeChange={list.setPageSize}
+            />
+          </PhoneListShell>
+
+          {composeMounted ? (
+            <MailPhoneLayer label="Correo nuevo" animateIn={false} ref={composePanelRef}>
+              <NewEmailComposer
+                panelExiting={composeExiting}
+                onSent={() => {
+                  snapCompose();
+                  setSelectedId(null);
+                  setComposing(false);
+                  refresh();
+                }}
+                onCancel={() => setComposing(false)}
+              />
+            </MailPhoneLayer>
+          ) : selectedId !== null ? (
+            <MailPhoneLayer key={`detail-${selectedId}`} label="Conversación">
+              <EmailDetailPane
+                emailId={selectedId}
+                starred={stars.starOverrides[selectedId]}
+                onTicketCreated={refresh}
+                onMoved={() => {
+                  setSelectedId(null);
+                  refresh();
+                }}
+                onSent={() => {
+                  setSelectedId(null);
+                  refresh();
+                }}
+                onStarred={(starred) => {
+                  stars.overrideStar(selectedId, starred);
+                  if (folder === "starred" && !starred) setSelectedId(null);
+                  refresh();
+                }}
+                onClose={() => setSelectedId(null)}
+              />
+            </MailPhoneLayer>
+          ) : null}
+        </div>
+
+        {confirmation && <ConfirmDialog {...confirmation} onClose={() => setConfirmation(null)} />}
+      </TooltipProvider>
+    );
   }
 
   return (

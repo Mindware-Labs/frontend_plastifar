@@ -10,10 +10,12 @@ interface EmailBodyProps {
   email: EmailDetailResponse;
   /** Con el menú de exportar abierto el iframe no captura clics, para que cerrarlo funcione al pulsar encima. */
   frameInert: boolean;
+  /** Teléfono: el cuerpo mide lo que su contenido (escalado al ancho) y desplaza la columna entera, en vez de tener scroll propio. */
+  fit?: boolean;
 }
 
 /** Aviso de suplantación y cuerpo del correo: HTML aislado en iframe, texto plano o aviso de vacío. */
-export function EmailBody({ email, frameInert }: EmailBodyProps) {
+export function EmailBody({ email, frameInert, fit = false }: EmailBodyProps) {
   return (
     <>
       {email.direction === "Inbound" && email.authFailed && (
@@ -27,12 +29,20 @@ export function EmailBody({ email, frameInert }: EmailBodyProps) {
           key={email.id}
           html={email.bodyHtml}
           title="Cuerpo del correo"
-          className={`min-h-0 flex-1 ${frameInert ? "pointer-events-none" : ""}`}
+          fit={fit}
+          fitWidth={fit}
+          className={`${fit ? "" : "min-h-0 flex-1"} ${frameInert ? "pointer-events-none" : ""}`}
         />
       ) : email.bodyText ? (
-        <pre className="min-h-0 flex-1 overflow-y-auto whitespace-pre-wrap p-4 text-[13px] leading-relaxed text-ink">{email.bodyText}</pre>
+        <pre
+          className={`whitespace-pre-wrap break-words p-4 font-sans text-[13px] leading-relaxed text-ink ${
+            fit ? "max-sm:text-[14px]" : "min-h-0 flex-1 overflow-y-auto"
+          }`}
+        >
+          {email.bodyText}
+        </pre>
       ) : (
-        <p className="min-h-0 flex-1 p-4 text-[13px] text-subtle">Este correo no tiene contenido.</p>
+        <p className={`p-4 text-[13px] text-subtle ${fit ? "" : "min-h-0 flex-1"}`}>Este correo no tiene contenido.</p>
       )}
     </>
   );

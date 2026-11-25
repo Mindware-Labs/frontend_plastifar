@@ -4,7 +4,7 @@ export const TOOL_BUTTON_CLASS =
   "focus-visible:ring-brand-red/20 focus-visible:border-brand-red/30";
 
 export const COMPOSER_OPENER_CLASS =
-  "group flex h-9 w-full min-w-0 items-center justify-center gap-2 rounded-lg border border-zinc-200 " +
+  "group flex h-9 w-full min-w-0 items-center justify-center gap-2 rounded-lg border border-zinc-200 max-sm:h-11 max-sm:text-[13.5px] " +
   "bg-white px-3.5 text-[12.5px] font-medium text-zinc-700 shadow-2xs outline-none " +
   "transition-all hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900 active:scale-[0.99] " +
   "focus-visible:border-zinc-400 focus-visible:ring-2 focus-visible:ring-zinc-400/20 cursor-pointer";

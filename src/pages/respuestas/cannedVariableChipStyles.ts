@@ -10,5 +10,5 @@ export const CANNED_VAR_CHIP_REMOVE =
   "ml-0.5 inline-flex size-3.5 shrink-0 cursor-pointer items-center justify-center rounded text-brand-red/60 transition-colors hover:bg-brand-red/15 hover:text-brand-red";
 
 export const CANNED_VAR_CHIP_PICKER =
-  "inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-zinc-200/90 bg-white px-2.5 py-1 font-sans text-[11.5px] font-medium text-zinc-700 shadow-2xs transition-all hover:border-brand-red/35 hover:bg-brand-red/[0.04] hover:text-brand-red focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red/25 active:scale-[0.99]";
+  "inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-zinc-200/90 bg-white px-2.5 py-1 max-sm:py-2 font-sans text-[11.5px] font-medium text-zinc-700 shadow-2xs transition-all hover:border-brand-red/35 hover:bg-brand-red/[0.04] hover:text-brand-red focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red/25 active:scale-[0.99]";
 

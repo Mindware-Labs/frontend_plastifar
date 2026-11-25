@@ -44,7 +44,7 @@ export function EmailReplyComposer({ composer, recipients, inputRefs, panelRef, 
         attachments.add(Array.from(event.dataTransfer.files));
       }}
     >
-      <div className="flex shrink-0 items-center gap-2 border-b border-zinc-100 bg-zinc-50/40 px-4 py-2">
+      <div className="flex shrink-0 items-center gap-2 border-b border-zinc-100 bg-zinc-50/40 px-4 py-2 max-sm:py-1.5">
         {isForward ? (
           <Forward className="h-3.5 w-3.5 shrink-0 text-brand-red" />
         ) : (
@@ -57,9 +57,9 @@ export function EmailReplyComposer({ composer, recipients, inputRefs, panelRef, 
           onClick={composer.close}
           aria-label="Cerrar el editor"
           title="Cerrar el editor"
-          className="ml-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-zinc-400 outline-none transition-colors hover:bg-zinc-100 hover:text-zinc-700 focus-visible:ring-2 focus-visible:ring-zinc-400/20 cursor-pointer"
+          className="ml-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-zinc-400 outline-none transition-colors hover:bg-zinc-100 hover:text-zinc-700 focus-visible:ring-2 focus-visible:ring-zinc-400/20 cursor-pointer max-sm:-mr-2 max-sm:size-11 max-sm:rounded-full"
         >
-          <X className="h-3.5 w-3.5" />
+          <X className="h-3.5 w-3.5 max-sm:size-5" />
         </button>
       </div>
 
@@ -72,12 +72,12 @@ export function EmailReplyComposer({ composer, recipients, inputRefs, panelRef, 
       />
 
       {isForward && email.attachments.length > 0 && (
-        <label className="flex shrink-0 cursor-pointer items-center gap-2 border-b border-zinc-100 bg-zinc-50/40 px-4 py-1.5 text-[12px] font-medium text-zinc-700">
+        <label className="flex shrink-0 cursor-pointer items-center gap-2 border-b border-zinc-100 bg-zinc-50/40 px-4 py-1.5 text-[12px] font-medium text-zinc-700 max-sm:min-h-12 max-sm:gap-3 max-sm:text-[13.5px]">
           <input
             type="checkbox"
             checked={composer.includeAttachments}
             onChange={(event) => composer.setIncludeAttachments(event.target.checked)}
-            className="h-3.5 w-3.5 accent-brand-red rounded"
+            className="h-3.5 w-3.5 accent-brand-red rounded max-sm:size-5"
           />
           Incluir {email.attachments.length === 1 ? "el adjunto original" : `los ${email.attachments.length} adjuntos originales`}
         </label>
@@ -106,15 +106,16 @@ export function EmailReplyComposer({ composer, recipients, inputRefs, panelRef, 
       )}
 
       <ComposerInset />
-      <div className="flex shrink-0 items-center gap-2 border-t border-zinc-100 px-4 py-2.5 bg-zinc-50/30">
+      <div className="flex shrink-0 items-center gap-2 border-t border-zinc-100 px-4 py-2.5 bg-zinc-50/30 max-sm:gap-2.5 max-sm:pb-[calc(0.625rem+env(safe-area-inset-bottom))]">
         <ComposerAttachButton justAttached={attachments.justAttached} exiting={attachments.attachedExiting} onFiles={attachments.add} />
-        <CannedPicker onPick={content.insertCanned} variableContext={content.cannedContext} />
-        <span className="truncate text-[11px] font-medium text-zinc-400">
+        <CannedPicker onPick={content.insertCanned} variableContext={content.cannedContext} iconOnlyOnPhone />
+        <span className="truncate text-[11px] font-medium text-zinc-400 max-sm:hidden">
           Hasta {MAX_FILES} archivos, 10 MB · también puedes soltarlos aquí
         </span>
 
         <div className="ml-auto flex shrink-0 gap-2">
-          <PfButton variant="ghost" size="sm" className="h-8 px-3" onClick={composer.close}>
+          {/* En teléfono la X de arriba ya cierra el editor: una sola fila basta y sobra sitio para escribir. */}
+          <PfButton variant="ghost" size="sm" className="h-8 px-3 max-sm:hidden" onClick={composer.close}>
             Cancelar
           </PfButton>
           <SendValidationButton

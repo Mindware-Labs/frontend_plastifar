@@ -11,7 +11,8 @@ export function CannedVariableChips({ onInsert }: { onInsert: (token: string) =>
           <span>VARIABLES INTELIGENTES</span>
         </span>
         <span className="text-[11px] text-zinc-400">
-          Haz clic para insertar en la posición del cursor
+          <span className="max-sm:hidden">Haz clic para insertar en la posición del cursor</span>
+          <span className="sm:hidden">Toca para insertar en el cursor</span>
         </span>
       </div>
       <div className="flex flex-wrap items-center gap-1.5">

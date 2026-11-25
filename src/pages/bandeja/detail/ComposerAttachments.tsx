@@ -37,9 +37,9 @@ export function ComposerFileList({ files, onRemove, variant = "reply" }: Compose
             type="button"
             onClick={() => onRemove(position)}
             aria-label={`Quitar ${file.name}`}
-            className={`text-zinc-400 transition-colors hover:text-brand-red${isReply ? " ml-0.5" : ""} cursor-pointer`}
+            className={`text-zinc-400 transition-colors hover:text-brand-red${isReply ? " ml-0.5" : ""} cursor-pointer max-sm:-m-2 max-sm:p-2`}
           >
-            <X className="h-3 w-3" />
+            <X className="h-3 w-3 max-sm:size-3.5" />
           </button>
         </span>
       ))}
@@ -61,7 +61,9 @@ export function ComposerAttachButton({ justAttached, exiting, onFiles }: AttachB
       <button
         type="button"
         onClick={() => inputRef.current?.click()}
-        className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[12px] font-medium shadow-2xs outline-none transition-all duration-300 cursor-pointer ${
+        aria-label="Adjuntar archivos"
+        title="Adjuntar archivos"
+        className={`inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-[12px] font-medium shadow-2xs outline-none transition-all duration-300 cursor-pointer max-sm:size-8 max-sm:justify-center max-sm:px-0 ${
           justAttached
             ? exiting
               ? "border-emerald-200 bg-emerald-50/40 text-emerald-600 ring-1 ring-emerald-100/50"
@@ -74,12 +76,12 @@ export function ComposerAttachButton({ justAttached, exiting, onFiles }: AttachB
             <span className="flex size-3.5 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 animate-plf-check-breathe">
               <AnimatedCheckIcon size={11} strokeWidth={3} />
             </span>
-            <span>¡Adjuntado!</span>
+            <span className="max-sm:sr-only">¡Adjuntado!</span>
           </span>
         ) : (
           <>
             <Paperclip className="h-3.5 w-3.5 text-zinc-500" />
-            Adjuntar
+            <span className="max-sm:sr-only">Adjuntar</span>
           </>
         )}
       </button>

@@ -3,6 +3,8 @@ import { createPortal } from "../../lib/portal";
 import { FormErrorNotice } from "../../components/ui/FormErrorNotice";
 import { useAuth } from "../../context/useAuth";
 import { useDialogMotion } from "../../hooks/useDialogMotion";
+import { useIsMobile } from "../../hooks/useIsMobile";
+import { useVisibleViewport } from "../../hooks/useVisibleViewport";
 import { buildCannedVariableContext } from "../../lib/cannedVariables";
 import type { CannedResponseResponse } from "../../types/api";
 import { parseCanned } from "./cannedHelpers";
@@ -34,6 +36,9 @@ export function CannedResponseStudio({ item, initialData, onClose, onSaved }: Ca
   const isEdit = item !== undefined;
   const { user } = useAuth();
   const { isExiting, requestClose, scrimRef, panelRef } = useDialogMotion(onClose, { variant: "drawer" });
+  // Teléfono: la capa mide solo lo visible (sin teclado), así el pie con Guardar nunca queda tapado.
+  const phone = useIsMobile(639);
+  const viewport = useVisibleViewport();
 
   const rawInit = useMemo(() => {
     const rawTitle = item?.title ?? initialData?.title ?? "";
@@ -95,6 +100,7 @@ export function CannedResponseStudio({ item, initialData, onClose, onSaved }: Ca
     <div
       ref={scrimRef}
       inert={isExiting ? true : undefined}
+      style={phone ? { top: viewport.top, height: viewport.height || undefined } : undefined}
       className={`fixed inset-0 z-50 flex justify-end bg-ink/45 backdrop-blur-[2px] transition-opacity ${
         isExiting ? "pointer-events-none" : ""
       }`}
@@ -107,7 +113,7 @@ export function CannedResponseStudio({ item, initialData, onClose, onSaved }: Ca
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`relative flex h-full flex-col bg-white shadow-[0_4px_32px_rgba(27,27,29,0.22)] transition-all duration-200 ease-out ${
+        className={`plf-touch-fields relative flex h-full flex-col bg-white shadow-[0_4px_32px_rgba(27,27,29,0.22)] transition-all duration-200 ease-out ${
           isMaximized ? "w-full" : "w-full sm:w-[680px] md:w-[740px] lg:w-[820px]"
         } ${isExiting ? "pointer-events-none" : ""}`}
       >
@@ -125,7 +131,7 @@ export function CannedResponseStudio({ item, initialData, onClose, onSaved }: Ca
         {/* Cuerpo del Sheet */}
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
           {formError && (
-            <div className="px-6 pt-3.5">
+            <div className="px-6 pt-3.5 max-sm:px-4">
               <FormErrorNotice message={formError} />
             </div>
           )}

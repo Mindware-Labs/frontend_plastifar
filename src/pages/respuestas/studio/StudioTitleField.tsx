@@ -11,7 +11,7 @@ interface StudioTitleFieldProps {
 
 export function StudioTitleField({ title, onChange, inputRef, autoFocus }: StudioTitleFieldProps) {
   return (
-    <div className="border-b border-line px-6 py-3.5">
+    <div className="border-b border-line px-6 py-3.5 max-sm:px-4">
       <div className="flex items-center justify-between">
         <label
           htmlFor="canned-title"

@@ -64,7 +64,7 @@ export function InboxAlertsButton() {
 /** Llamada de atención bajo la campana mientras el usuario nunca abrió la configuración. */
 function AlertsNudge({ onConfigure }: { onConfigure: () => void }) {
   return (
-    <div className="group absolute right-0 top-full mt-2.5 z-30 w-72 rounded-xl border border-brand-red/25 bg-white shadow-[0_10px_28px_rgba(228,0,43,0.14)] animate-in fade-in slide-in-from-top-2 duration-200 hover:border-brand-red/40 transition-all">
+    <div className="group absolute right-0 top-full mt-2.5 z-30 w-72 max-sm:z-10 rounded-xl border border-brand-red/25 bg-white shadow-[0_10px_28px_rgba(228,0,43,0.14)] animate-in fade-in slide-in-from-top-2 duration-200 hover:border-brand-red/40 transition-all">
       <div className="absolute -top-1.5 right-3 size-3 rotate-45 border-t border-l border-brand-red/25 bg-white" />
 
       {/* Boton de verdad: se llega con Tab y se activa con Enter, no solo con el raton. */}

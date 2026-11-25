@@ -1,11 +1,16 @@
 import {
   MessageSquareText,
   Pencil,
+  Plus,
   Tag,
   Trash2,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { cannedCategoriesApi } from "../../api/canned";
+import { PhoneCardList } from "../../components/phone-list/PhoneCardList";
+import { PhoneListControls } from "../../components/phone-list/PhoneListControls";
+import { PhoneListShell } from "../../components/phone-list/PhoneListShell";
+import { Button } from "../../components/ui/Button";
 import { ConfirmDialog, type ConfirmDialogProps } from "../../components/ui/ConfirmDialog";
 import { DataTable, HeadRow, Row, Td, Th } from "../../components/ui/DataTable";
 import { ClearFiltersButton } from "../../components/ui/FilterDropdown";
@@ -17,6 +22,7 @@ import { SearchInput } from "../../components/ui/SearchInput";
 import { SelectBox } from "../../components/ui/SelectBox";
 import { TableSkeleton } from "../../components/ui/Skeleton";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
+import { useIsMobile } from "../../hooks/useIsMobile";
 import { usePagedList } from "../../hooks/usePagedList";
 import { usePermissions } from "../../hooks/usePermissions";
 import { formatDateTime } from "../../lib/format";
@@ -25,19 +31,26 @@ import { useLoadErrorReceipt } from "../../hooks/useNoticeReceipts";
 import type { CategoriaResponseItem } from "../../types/api";
 import { getCategoryBadgeClasses } from "./cannedHelpers";
 import { CategoriaModal } from "./CategoriaModal";
+import { CategoryCard } from "./CategoryCard";
 
 interface CategoriasTabProps {
   onCategoriesChanged?: () => void;
   /** Abre el modal de nueva categoría (acción en ModuleHeader). */
   pendingNew?: boolean;
   onPendingNewConsumed?: () => void;
+  /** Teléfono: el título y el control de secciones que pinta la página, porque aquí la lista lleva su propia cabecera. */
+  phoneHeader?: ReactNode;
+  phoneTabs?: ReactNode;
 }
 
 export function CategoriasTab({
   onCategoriesChanged,
   pendingNew,
   onPendingNewConsumed,
+  phoneHeader,
+  phoneTabs,
 }: CategoriasTabProps) {
+  const phone = useIsMobile(639);
   const { can } = usePermissions();
   const canMailSend = can("mail.send");
   const receipts = useReceipts();
@@ -173,6 +186,101 @@ export function CategoriasTab({
         reload();
       },
     });
+  }
+
+  const overlays = (
+    <>
+      {confirmation && <ConfirmDialog {...confirmation} onClose={() => setConfirmation(null)} />}
+
+      {modal !== null && (
+        <CategoriaModal
+          category={modal === "nueva" ? undefined : modal}
+          onClose={() => setModal(null)}
+          onSaved={reload}
+        />
+      )}
+    </>
+  );
+
+  if (phone) {
+    return (
+      <>
+        <PhoneListShell
+          controls={
+            <PhoneListControls
+              search={search}
+              onSearch={setSearch}
+              placeholder="Buscar categorías…"
+              selection={{
+                count: canMailSend ? selectedIds.length : 0,
+                pageState,
+                busy: false,
+                onTogglePage: toggleAllOnPage,
+                onClear: () => setSelectedIds([]),
+                actions: [
+                  {
+                    key: "bulk-delete",
+                    label: "Eliminar seleccionadas",
+                    icon: <Trash2 aria-hidden className="h-3.5 w-3.5 text-brand-red" />,
+                    onClick: askBulkDelete,
+                  },
+                ],
+              }}
+              trailing={
+                canMailSend ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => setModal("nueva")}
+                    aria-label="Nueva categoría"
+                    title="Nueva categoría"
+                    className="!h-10 w-10 shrink-0 !px-0"
+                  >
+                    <Plus className="size-5" strokeWidth={2.5} />
+                  </Button>
+                ) : null
+              }
+            />
+          }
+          header={phoneHeader}
+          summary={phoneTabs}
+        >
+          <PhoneCardList
+            rows={rows}
+            data={data}
+            loading={listLoading}
+            hasError={error !== null}
+            pageSize={pageSize}
+            skeletonLabel="Cargando categorías"
+            hasCriteria={hasSearch}
+            onClearCriteria={() => setSearch("")}
+            empty={{
+              icon: Tag,
+              filteredTitle: "Ninguna categoría coincide con la búsqueda.",
+              emptyTitle: "Todavía no hay categorías registradas.",
+              emptyDescription: "Agrupa las plantillas por área (Logística, Cobros, Calidad…) con «Nueva categoría».",
+            }}
+            noun="categorías"
+            nounSingular="categoría"
+            onPageChange={setPage}
+            onPageSizeChange={setPageSize}
+            renderCard={(item) => (
+              <CategoryCard
+                key={item.id}
+                item={item}
+                canMailSend={canMailSend}
+                checked={selectedIds.includes(item.id)}
+                busy={busyId === item.id}
+                onToggleSelect={toggleSelection}
+                onEdit={setModal}
+                onDelete={askDelete}
+              />
+            )}
+          />
+        </PhoneListShell>
+        {overlays}
+      </>
+    );
   }
 
   return (
@@ -336,15 +444,7 @@ export function CategoriasTab({
         )}
       </ListPanel>
 
-      {confirmation && <ConfirmDialog {...confirmation} onClose={() => setConfirmation(null)} />}
-
-      {modal !== null && (
-        <CategoriaModal
-          category={modal === "nueva" ? undefined : modal}
-          onClose={() => setModal(null)}
-          onSaved={reload}
-        />
-      )}
+      {overlays}
     </div>
   );
 }
