@@ -43,9 +43,11 @@ export function EmailHeader({ email, displayName, notesRef, onNotesCountChange, 
           </div>
         </div>
 
-        <div className="ml-auto flex shrink-0 flex-col items-end gap-1 max-sm:ml-0 max-sm:w-full max-sm:flex-row-reverse max-sm:items-center max-sm:justify-between">
+        <div className="ml-auto flex shrink-0 flex-col items-end gap-1 max-sm:ml-0 max-sm:w-full max-sm:flex-col-reverse max-sm:items-stretch max-sm:gap-2">
           <ConversationNotes ref={notesRef} emailId={email.id} onNotesCountChange={onNotesCountChange} />
-          <span className="whitespace-nowrap text-[11px] font-medium text-zinc-400">{formatDateTime(email.createdAt)}</span>
+          <span className="whitespace-nowrap text-[11px] font-medium text-zinc-400 max-sm:self-start max-sm:pl-11 max-sm:text-[12px]">
+            {formatDateTime(email.createdAt)}
+          </span>
         </div>
       </div>
 

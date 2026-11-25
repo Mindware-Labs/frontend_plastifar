@@ -21,7 +21,7 @@ export function NotesPopover({ ref, exiting, originX, count, canAdd, onAdd, onCl
       ref={ref}
       aria-hidden={exiting}
       style={{ transformOrigin: `calc(100% - ${originX}px) top` }}
-      className={`absolute right-0 top-full z-50 mt-1.5 w-[340px] sm:w-[400px] rounded-lg border
+      className={`absolute right-0 top-full z-50 mt-1.5 w-[340px] sm:w-[400px] max-sm:left-0 max-sm:w-auto rounded-lg border
             border-zinc-200/90 bg-white p-3 shadow-[0_10px_28px_-6px_rgba(0,0,0,0.12),0_2px_8px_-2px_rgba(0,0,0,0.04)]
             ${exiting ? "pointer-events-none" : ""}`}
     >
@@ -40,7 +40,7 @@ export function NotesPopover({ ref, exiting, originX, count, canAdd, onAdd, onCl
             <button
               type="button"
               onClick={onAdd}
-              className="inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-white px-2 py-0.5 font-heading text-[10.5px] font-bold uppercase
+              className="inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-white px-2 py-0.5 font-heading text-[10.5px] font-bold uppercase max-sm:h-9 max-sm:px-3 max-sm:text-[11px]
                     tracking-wider text-zinc-700 shadow-2xs transition-all hover:bg-zinc-50 hover:border-zinc-300"
             >
               <Plus className="h-2.5 w-2.5" />
@@ -51,10 +51,10 @@ export function NotesPopover({ ref, exiting, originX, count, canAdd, onAdd, onCl
             type="button"
             onClick={onClose}
             aria-label="Cerrar notas"
-            className="flex size-5 items-center justify-center rounded-md text-zinc-400 transition-colors
+            className="flex size-5 items-center justify-center rounded-md text-zinc-400 transition-colors max-sm:size-9
                   hover:bg-zinc-100 hover:text-zinc-700"
           >
-            <X className="h-3 w-3" />
+            <X className="h-3 w-3 max-sm:size-4" />
           </button>
         </div>
       </div>

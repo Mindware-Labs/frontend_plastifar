@@ -129,7 +129,7 @@ export function ConversationNotes({ emailId, onNotesCountChange, ref }: Conversa
   return (
     <div
       ref={containerRef}
-      className={`relative z-30 flex flex-col items-end ${count >= 3 ? "mb-3" : count >= 2 ? "mb-2" : "mb-1.5"}`}
+      className={`relative z-30 flex flex-col items-end max-sm:items-stretch ${count >= 3 ? "mb-3" : count >= 2 ? "mb-2" : "mb-1.5"}`}
     >
       <NotesStackCard
         ref={triggerRef}

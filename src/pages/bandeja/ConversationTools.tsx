@@ -8,6 +8,7 @@ import { Modal } from "../../components/ui/Modal";
 import { Select, type SelectOption } from "../../components/ui/Select";
 import { useAuth } from "../../context/useAuth";
 import { useReceipts } from "../../context/useReceipts";
+import { useIsMobile } from "../../hooks/useIsMobile";
 import { useModalAnimation } from "../../hooks/useModalAnimation";
 import { autoResizeTextarea } from "../../lib/autoResizeTextarea";
 import type { EmailNoteResponse, StaffOptionResponse } from "../../types/api";
@@ -30,13 +31,16 @@ function AssignWithNoteModal({
   const [note, setNote] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const { isExiting, requestClose } = useModalAnimation();
+  const phone = useIsMobile(639);
 
   useEffect(() => {
+    // La nota es opcional: en teléfono el teclado no se abre solo y tapa el diálogo.
+    if (phone) return;
     setTimeout(() => {
       textareaRef.current?.focus();
       autoResizeTextarea(textareaRef.current, 64);
     }, 80);
-  }, []);
+  }, [phone]);
 
   function handleCancel() {
     if (!isSaving) requestClose();
@@ -49,6 +53,7 @@ function AssignWithNoteModal({
   return (
     <Modal
       eyebrow="Asignación de conversación"
+      touchFields
       title={`Asignar a ${targetStaffName}`}
       onClose={onClose}
       isExiting={isExiting}
@@ -83,7 +88,11 @@ function AssignWithNoteModal({
                 handleSubmit();
               }
             }}
-            placeholder={`Escribe una indicación o contexto para ${targetStaffName}… (Ctrl+Enter para confirmar)`}
+            placeholder={
+              phone
+                ? `Escribe una indicación o contexto para ${targetStaffName}…`
+                : `Escribe una indicación o contexto para ${targetStaffName}… (Ctrl+Enter para confirmar)`
+            }
             rows={3}
             maxLength={4000}
             className="w-full min-h-[80px] max-h-[220px] resize-none overflow-hidden rounded-lg border border-zinc-200
@@ -91,7 +100,7 @@ function AssignWithNoteModal({
               focus:border-zinc-400 focus:ring-2 focus:ring-zinc-400/20"
           />
           <div className="flex items-center justify-between text-[11px] text-zinc-400">
-            <span>Presiona Ctrl+Enter para confirmar</span>
+            <span className="max-sm:hidden">Presiona Ctrl+Enter para confirmar</span>
             <span className="tabular-nums font-medium">{note.length}/4000</span>
           </div>
         </div>
@@ -99,11 +108,11 @@ function AssignWithNoteModal({
         {error && <FormErrorNotice message={error} />}
       </div>
 
-      <div className="mt-6 flex justify-end gap-2 border-t border-zinc-100 pt-4">
-        <Button type="button" variant="ghost" size="sm" onClick={handleCancel} disabled={isSaving}>
+      <div className="mt-6 flex justify-end gap-2 border-t border-zinc-100 pt-4 max-sm:mt-4 max-sm:[&>*]:flex-1">
+        <Button type="button" variant="ghost" size="sm" onClick={handleCancel} disabled={isSaving} className="max-sm:h-11 max-sm:border max-sm:border-zinc-200 max-sm:bg-white">
           Cancelar
         </Button>
-        <Button type="button" size="sm" onClick={handleSubmit} isLoading={isSaving}>
+        <Button type="button" size="sm" onClick={handleSubmit} isLoading={isSaving} className="max-sm:h-11">
           {note.trim() ? "Asignar con nota" : "Asignar sin nota"}
         </Button>
       </div>
