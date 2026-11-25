@@ -105,7 +105,7 @@ export function PhoneMailRow({
       onPointerCancel={cancelPress}
       onPointerLeave={cancelPress}
       onContextMenu={selectable ? (event) => event.preventDefault() : undefined}
-      className={`animate-plf-list-row-in relative flex cursor-pointer select-none gap-3 rounded-xl border px-3 py-3 text-left outline-none [-webkit-touch-callout:none] transition-[border-color,background-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:ring-brand-red/25 active:bg-zinc-50 ${
+      className={`animate-plf-list-row-in relative flex cursor-pointer select-none gap-3 rounded-xl border px-3 py-3 text-left outline-none [-webkit-touch-callout:none] transition-[border-color,background-color,box-shadow] duration-300 ease-out focus-visible:ring-2 focus-visible:ring-brand-red/25 active:bg-zinc-50 ${
         checked
           ? "border-brand-red/45 bg-red-50/30 ring-2 ring-brand-red/12"
           : email.unread
@@ -237,20 +237,27 @@ export function PhoneMailRow({
   );
 }
 
-/** Círculo con las iniciales; marcado, se llena de rojo y muestra el visto. */
+/** Círculo con las iniciales; al marcarlo se funde con el visto rojo, sin saltos. */
 function PhoneAvatar({ name, email, checked }: { name: string; email: string; checked: boolean }) {
-  if (checked) {
-    return (
-      <span className="animate-plf-apple-pop flex size-10 items-center justify-center rounded-full bg-brand-red text-white">
+  return (
+    <span className="relative flex size-10 shrink-0">
+      <Avatar
+        className={`absolute inset-0 size-10 transition-[opacity,transform] duration-300 ease-out ${
+          checked ? "scale-75 opacity-0" : "scale-100 opacity-100"
+        }`}
+      >
+        <AvatarFallback className="bg-zinc-100 text-[13px] font-semibold text-zinc-600">
+          {initialsFromName(name, email)}
+        </AvatarFallback>
+      </Avatar>
+      <span
+        aria-hidden
+        className={`absolute inset-0 flex items-center justify-center rounded-full bg-brand-red text-white transition-[opacity,transform] duration-300 ease-out ${
+          checked ? "scale-100 opacity-100" : "scale-75 opacity-0"
+        }`}
+      >
         <Check className="size-5" strokeWidth={3} />
       </span>
-    );
-  }
-  return (
-    <Avatar className="size-10">
-      <AvatarFallback className="bg-zinc-100 text-[13px] font-semibold text-zinc-600">
-        {initialsFromName(name, email)}
-      </AvatarFallback>
-    </Avatar>
+    </span>
   );
 }

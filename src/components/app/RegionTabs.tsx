@@ -1,14 +1,23 @@
 import { Check, ChevronDown, Globe2 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { useDisclosureMotion } from "../../hooks/useDisclosureMotion";
+import { useIsMobile } from "../../hooks/useIsMobile";
 import { useMenuKeyboard } from "../../hooks/useMenuKeyboard";
 import { useRegions } from "../../hooks/useRegions";
 import { createPortal } from "../../lib/portal";
 
 const MENU_WIDTH = 220;
 
+/** Siglas de cada región en teléfono, donde el nombre completo no cabe en la cabecera. */
+const SHORT_LABELS: Record<string, string> = { RD: "DOM", GT: "GTM" };
+
+function shortRegionLabel(code: string, name: string) {
+  return SHORT_LABELS[code.toUpperCase()] ?? name.slice(0, 3).toUpperCase();
+}
+
 /** Selector de región de un supervisor (fase 4): un solo botón que abre el menú para cambiar la región de todo el panel. */
 export function RegionTabs() {
+  const phone = useIsMobile(639);
   const { regions, canSupervise, activeCode, switchTo } = useRegions();
   const [open, setOpen] = useState(false);
   const [anchor, setAnchor] = useState<{ top: number; left: number; originX: number } | null>(null);
@@ -77,14 +86,14 @@ export function RegionTabs() {
         aria-controls={mounted ? panelId : undefined}
         aria-label={`Región (activa: ${activeName})`}
         title="Cambiar de región"
-        className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border px-2.5 text-[12.5px] font-medium shadow-2xs transition-colors duration-150 outline-none select-none cursor-pointer focus-visible:ring-2 focus-visible:ring-brand-red/25 ${
+        className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md border px-2.5 max-sm:px-2 text-[12.5px] font-medium shadow-2xs transition-colors duration-150 outline-none select-none cursor-pointer focus-visible:ring-2 focus-visible:ring-brand-red/25 ${
           open
             ? "border-zinc-200 bg-white text-zinc-900"
             : "border-zinc-200/80 bg-white text-zinc-600 hover:border-zinc-300 hover:text-zinc-900"
         }`}
       >
         <Globe2 className="h-3.5 w-3.5 shrink-0 text-brand-red" />
-        <span className="whitespace-nowrap">{activeName}</span>
+        <span className="whitespace-nowrap">{phone ? shortRegionLabel(activeCode, activeName) : activeName}</span>
         <ChevronDown
           className={`h-3 w-3 shrink-0 text-zinc-400 transition-transform duration-280 ease-plf-spring motion-reduce:transition-none ${open ? "rotate-180 text-zinc-700" : ""}`}
         />

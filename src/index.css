@@ -562,6 +562,12 @@ input::-ms-clear {
 .animate-plf-tabs-in { animation: plf-tabs-fade-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) both; }
 .animate-plf-apple-tab { animation: plf-apple-tab-enter 0.20s cubic-bezier(0.16, 1, 0.3, 1); will-change: transform, opacity; }
 .animate-plf-tabs-out { animation: plf-tabs-fade-out 0.16s cubic-bezier(0.2, 0, 0, 1) both; }
+
+/* Teléfonos: la barra de selección y las pestañas entran más despacio, con la barra un instante después, para que el relevo no parpadee. */
+@media (max-width: 639px) {
+  .animate-plf-selection-in { animation-duration: 0.42s; animation-delay: 0.06s; }
+  .animate-plf-tabs-in { animation-duration: 0.4s; }
+}
 .animate-plf-popover-in { animation: plf-popover-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) both; }
 .animate-plf-popover-out { animation: plf-popover-out 0.16s cubic-bezier(0.2, 0, 0, 1) both; }
 .animate-plf-scrim-in { animation: plf-scrim-in 0.3s cubic-bezier(0.16, 1, 0.3, 1); }

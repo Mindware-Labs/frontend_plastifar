@@ -35,6 +35,7 @@ import { useInboxList } from "./inbox/useInboxList";
 import { useInboxSelection } from "./inbox/useInboxSelection";
 import { useSelectedEmail } from "./inbox/useSelectedEmail";
 import { useSelectionTransition } from "../../hooks/useSelectionTransition";
+import { useExitingValue } from "./inbox/useExitingValue";
 import { usePhoneBackLayer } from "./inbox/usePhoneBackLayer";
 import { useStarOverrides } from "./inbox/useStarOverrides";
 import { MailPhoneLayer } from "./MailPhoneLayer";
@@ -123,6 +124,9 @@ export function BandejaPage({ folder }: BandejaPageProps) {
     },
   });
 
+  // La conversación se queda en pantalla mientras se va, para que salga con su animación y no de golpe.
+  const detail = useExitingValue(selectedId, 340);
+
   if (phone) {
     const bulkActions: TableSelectionAction[] = selectable
       ? selectionToolsFor(folder as Exclude<FolderKey, "sent">, canMailManage, canMailDelete).map((tool) => ({
@@ -184,7 +188,7 @@ export function BandejaPage({ folder }: BandejaPageProps) {
               <ModuleHeader
                 title={meta.title}
                 summary={
-                  <span className="text-[12px] tabular-nums text-zinc-500">
+                  <span className="min-w-0 truncate text-[12px] tabular-nums text-zinc-500">
                     {data === null
                       ? "Cargando correos…"
                       : folderUnread > 0
@@ -253,11 +257,11 @@ export function BandejaPage({ folder }: BandejaPageProps) {
                 onCancel={() => setComposing(false)}
               />
             </MailPhoneLayer>
-          ) : selectedId !== null ? (
-            <MailPhoneLayer key={`detail-${selectedId}`} label="Conversación">
+          ) : detail.shown !== null ? (
+            <MailPhoneLayer key={`detail-${detail.shown}`} label="Conversación" exiting={detail.exiting}>
               <EmailDetailPane
-                emailId={selectedId}
-                starred={stars.starOverrides[selectedId]}
+                emailId={detail.shown}
+                starred={stars.starOverrides[detail.shown]}
                 onTicketCreated={refresh}
                 onMoved={() => {
                   setSelectedId(null);
@@ -268,7 +272,7 @@ export function BandejaPage({ folder }: BandejaPageProps) {
                   refresh();
                 }}
                 onStarred={(starred) => {
-                  stars.overrideStar(selectedId, starred);
+                  stars.overrideStar(detail.shown!, starred);
                   if (folder === "starred" && !starred) setSelectedId(null);
                   refresh();
                 }}

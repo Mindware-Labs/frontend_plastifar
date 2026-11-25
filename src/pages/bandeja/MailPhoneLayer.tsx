@@ -1,23 +1,25 @@
-import { useLayoutEffect, useRef, useState, type ReactNode, type Ref } from "react";
+import { useLayoutEffect, useRef, type ReactNode, type Ref } from "react";
 import { useVisibleViewport } from "../../hooks/useVisibleViewport";
+import { createPortal } from "../../lib/portal";
 
 interface MailPhoneLayerProps {
   label: string;
   children: ReactNode;
   /** La entrada animada la maneja quien la monta (el redactor lo hace con su propio movimiento). */
   animateIn?: boolean;
+  /** Se está yendo: sale con su animación y no admite toques. */
+  exiting?: boolean;
   ref?: Ref<HTMLDivElement>;
 }
 
 /**
- * Capa a pantalla completa sobre la lista, para leer una conversación en teléfono. Vive dentro de la página
- * —y no en un portal— para que los avisos (con su «Deshacer») sigan viéndose por encima.
- * Con el teclado abierto su borde inferior sube hasta él, de modo que lo escrito nunca queda tapado.
+ * Capa a pantalla completa sobre la lista, para leer o redactar en teléfono. Ocupa exactamente lo que se ve
+ * (sin el teclado ni las barras del navegador), igual que los diálogos: así el teclado nunca la encoge ni la tapa.
+ * Queda por debajo de los avisos (con su «Deshacer») y de los diálogos.
  */
-export function MailPhoneLayer({ label, children, animateIn = true, ref }: MailPhoneLayerProps) {
+export function MailPhoneLayer({ label, children, animateIn = true, exiting = false, ref }: MailPhoneLayerProps) {
   const viewport = useVisibleViewport();
   const innerRef = useRef<HTMLDivElement | null>(null);
-  const [keyboardGap, setKeyboardGap] = useState(0);
 
   function setRef(node: HTMLDivElement | null) {
     innerRef.current = node;
@@ -25,31 +27,29 @@ export function MailPhoneLayer({ label, children, animateIn = true, ref }: MailP
     else if (ref) ref.current = node;
   }
 
-  // Lo que el teclado le quita a la ventana por debajo del borde de la capa, medido sobre la propia capa.
+  // Un portal no lo oculta la pantalla en reserva: al salir de Bandeja (p. ej. al abrir un ticket) la capa se esconde sola y vuelve al regresar.
   useLayoutEffect(() => {
     const node = innerRef.current;
-    if (!node) return;
-    if (!viewport.keyboardOpen) {
-      setKeyboardGap(0);
-      return;
-    }
-    // El borde sin el margen que ya se aplica a sí misma, para que la medida no se realimente.
-    const margin = parseFloat(getComputedStyle(node).marginBottom) || 0;
-    const bottom = node.getBoundingClientRect().bottom + margin;
-    setKeyboardGap(Math.max(0, Math.round(bottom - (viewport.top + viewport.height))));
-  }, [viewport.keyboardOpen, viewport.top, viewport.height]);
+    node?.style.removeProperty("display");
+    return () => {
+      node?.style.setProperty("display", "none");
+    };
+  }, []);
 
-  return (
+  return createPortal(
     <div
       ref={setRef}
       role="dialog"
       aria-label={label}
-      style={keyboardGap > 0 ? { marginBottom: keyboardGap } : undefined}
-      className={`plf-mail-sheet plf-touch-fields absolute inset-x-[-0.75rem] bottom-[-0.75rem] top-0 z-20 flex flex-col overflow-hidden bg-white ${
-        animateIn ? "animate-plf-side-panel-in" : ""
+      aria-hidden={exiting || undefined}
+      inert={exiting ? true : undefined}
+      style={{ top: viewport.top, height: viewport.height || undefined }}
+      className={`plf-mail-sheet plf-touch-fields fixed inset-x-0 bottom-0 z-[25] flex flex-col overflow-hidden bg-white ${
+        exiting ? "animate-plf-side-panel-out pointer-events-none" : animateIn ? "animate-plf-side-panel-in" : ""
       }`}
     >
       {children}
-    </div>
+    </div>,
+    document.body,
   );
 }

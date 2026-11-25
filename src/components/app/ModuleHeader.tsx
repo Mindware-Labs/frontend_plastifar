@@ -11,9 +11,9 @@ import { RegionTabs } from "./RegionTabs";
 const INLINE_LAYOUT = {
   root: "h-14",
   row: "flex h-full items-center justify-between gap-x-4",
-  heading: "flex shrink-0 items-center gap-x-3",
-  titleGroup: "flex items-center gap-2",
-  trailing: "flex h-full items-center gap-3",
+  heading: "flex shrink-0 items-center gap-x-3 max-sm:min-w-0 max-sm:shrink",
+  titleGroup: "flex items-center gap-2 max-sm:shrink-0",
+  trailing: "flex h-full items-center gap-3 max-sm:shrink-0",
 };
 
 // Bajo lg: volver, título y acciones en una fila; las pestañas bajan a una tira desplazable a todo el ancho.
@@ -175,7 +175,7 @@ export function ModuleHeader({
             {summary && (
               <>
                 {title && <span aria-hidden className="hidden h-4 w-px bg-zinc-200/90 sm:inline-block" />}
-                <div className="flex items-center gap-1.5 text-[12px] text-zinc-500">
+                <div className="flex items-center gap-1.5 text-[12px] text-zinc-500 max-sm:min-w-0">
                   {summary}
                 </div>
               </>
