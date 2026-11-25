@@ -67,8 +67,6 @@ const FALLBACK = { icon: Bell, tone: "zinc" as Tone, module: "Aviso" };
 const PANEL_WIDTH = 340;
 const PANEL_MAX_HEIGHT = 480;
 const GAP = 8;
-/** Ancho del riel de la barra lateral, que es lo único visible junto al panel bajo `lg`. */
-const RAIL_WIDTH = 48;
 
 const timeFormat = new Intl.DateTimeFormat("es-DO", { hour: "2-digit", minute: "2-digit" });
 const dateFormat = new Intl.DateTimeFormat("es-DO", { day: "2-digit", month: "short" });
@@ -185,7 +183,8 @@ export function NotificationsPanel({
       const anchor = anchorRef.current;
       const aside = anchor?.closest("aside");
       const bottom = anchor ? window.innerHeight - anchor.getBoundingClientRect().bottom + GAP : GAP;
-      const asideRight = window.matchMedia("(max-width: 1023px)").matches ? RAIL_WIDTH : (aside?.getBoundingClientRect().right ?? 0);
+      // Bajo lg no queda barra a la vista (el cajón se cierra al abrir el panel): el panel nace en el borde de la pantalla.
+      const asideRight = window.matchMedia("(max-width: 1023px)").matches ? 0 : (aside?.getBoundingClientRect().right ?? 0);
       setPlace({ left: asideRight + GAP, bottom: Math.max(GAP, bottom) });
     };
     measure();

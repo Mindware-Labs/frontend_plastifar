@@ -3,7 +3,6 @@ import {
   ChevronDown,
   KeyRound,
   LogOut,
-  PanelLeft,
 } from "lucide-react";
 import { Fragment, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import {
@@ -24,6 +23,7 @@ import { SIDEBAR_NAV, type NavGroup } from "../../lib/navigation";
 import { navTargetFor } from "../../lib/keptViews";
 import { Logo } from "../Logo";
 import { ChangePasswordModal } from "./ChangePasswordModal";
+import { NavToggleButton } from "./NavToggleButton";
 import { NotificationsModal } from "./NotificationsModal";
 import { NotificationsBell, NotificationsPanel } from "./NotificationsPanel";
 
@@ -100,15 +100,6 @@ function FolderBadge({
   );
 }
 
-function SidebarToggleIcon() {
-  return (
-    <PanelLeft
-      aria-hidden
-      strokeWidth={1.65}
-      className="h-[18px] w-[18px] shrink-0 transition-transform duration-100 ease-out group-active:scale-95 group-hover:text-zinc-900"
-    />
-  );
-}
 
 const collapsedKey = "plf.sidebar-collapsed";
 
@@ -121,28 +112,25 @@ function readCollapsed() {
   }
 }
 
-type SidebarLayout = "desktop" | "rail" | "drawer";
+type SidebarLayout = "desktop" | "drawer";
 
-/** Escritorio: una barra que empuja el contenido. Móvil: riel fijo y, encima, un cajón que se desliza sin recalcular diseño. */
-export function Sidebar() {
+interface SidebarProps {
+  /** Bajo lg: si el cajón está abierto; lo abre la barra superior móvil y lo gobierna el layout. */
+  mobileOpen: boolean;
+  onMobileOpenChange: (open: boolean) => void;
+}
+
+/** Escritorio: una barra que empuja el contenido. Móvil: oculta del todo; un cajón que se desliza, sin recalcular diseño. */
+export function Sidebar({ mobileOpen, onMobileOpenChange }: SidebarProps) {
   const isNarrow = useIsMobile(1023);
-  const { pathname } = useLocation();
-  const [open, setOpen] = useState(false);
-  const drawerOpen = isNarrow && open;
-
-  // El cajón se cierra al cambiar de ruta o al pasar a escritorio.
-  const [seenPath, setSeenPath] = useState(pathname);
-  if (seenPath !== pathname || (!isNarrow && open)) {
-    setSeenPath(pathname);
-    setOpen(false);
-  }
+  const drawerOpen = isNarrow && mobileOpen;
 
   useEffect(() => {
     if (!drawerOpen) return;
     const overlay = openOverlay();
 
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape" && overlay.isTop()) setOpen(false);
+      if (event.key === "Escape" && overlay.isTop()) onMobileOpenChange(false);
     }
 
     window.addEventListener("keydown", handleKeyDown);
@@ -150,37 +138,37 @@ export function Sidebar() {
       overlay.close();
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [drawerOpen]);
+  }, [drawerOpen, onMobileOpenChange]);
 
   if (!isNarrow) return <SidebarPanel layout="desktop" />;
 
   return (
     <>
-      <SidebarPanel layout="rail" onOpen={() => setOpen(true)} />
       <div
         aria-hidden
-        onClick={() => setOpen(false)}
+        onClick={() => onMobileOpenChange(false)}
         className={`no-print fixed inset-0 z-[49] bg-black/30 transition-opacity duration-[320ms] ease-plf-spring motion-reduce:transition-none print:hidden ${
-          open ? "opacity-100" : "pointer-events-none opacity-0"
+          drawerOpen ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
       />
       {/* Ancho fijo y solo se traslada: la animación corre en la GPU, sin tocar el diseño de la barra. */}
       <div
-        inert={open ? undefined : true}
+        id="mobile-nav"
+        inert={drawerOpen ? undefined : true}
         onClick={(event) => {
-          if ((event.target as Element).closest('a[href^="/"]')) setOpen(false);
+          if ((event.target as Element).closest('a[href^="/"]')) onMobileOpenChange(false);
         }}
         className={`no-print fixed inset-y-0 left-0 z-50 w-60 will-change-transform transition-transform duration-[320ms] ease-plf-spring motion-reduce:transition-none print:hidden ${
-          open ? "translate-x-0" : "-translate-x-full"
+          drawerOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         <div
           aria-hidden
           className={`pointer-events-none absolute inset-0 -z-10 shadow-[12px_0_40px_-12px_rgba(24,24,27,0.35)] transition-opacity duration-[320ms] motion-reduce:transition-none ${
-            open ? "opacity-100" : "opacity-0"
+            drawerOpen ? "opacity-100" : "opacity-0"
           }`}
         />
-        <SidebarPanel layout="drawer" onClose={() => setOpen(false)} />
+        <SidebarPanel layout="drawer" onClose={() => onMobileOpenChange(false)} />
       </div>
     </>
   );
@@ -188,14 +176,12 @@ export function Sidebar() {
 
 interface SidebarPanelProps {
   layout: SidebarLayout;
-  /** Solo el riel: abre el cajón. */
-  onOpen?: () => void;
   /** Solo el cajón: lo cierra. */
   onClose?: () => void;
 }
 
 /** Barra lateral: logotipo, arbol de modulos y, al pie, la persona conectada. */
-function SidebarPanel({ layout, onOpen, onClose }: SidebarPanelProps) {
+function SidebarPanel({ layout, onClose }: SidebarPanelProps) {
   const { user, logout } = useAuth();
 
   // Lo marcado como solo administradores no aparece para el resto.
@@ -243,8 +229,8 @@ function SidebarPanel({ layout, onOpen, onClose }: SidebarPanelProps) {
   const navigate = useNavigate();
   const [preferCollapsed, setPreferCollapsed] = useState(readCollapsed);
 
-  /** En móvil el riel va siempre plegado y el cajón siempre extendido; solo escritorio guarda la preferencia. */
-  const collapsed = layout === "desktop" ? preferCollapsed : layout === "rail";
+  /** El cajón móvil va siempre extendido; solo escritorio pliega la barra y guarda la preferencia. */
+  const collapsed = layout === "desktop" && preferCollapsed;
   const setCollapsed = setPreferCollapsed;
 
   const [menuOpen, setMenuOpen] = useState(false);
@@ -317,12 +303,6 @@ function SidebarPanel({ layout, onOpen, onClose }: SidebarPanelProps) {
     setMenuOpen(false);
     setFlyoutOpen(false);
     flyoutMotion.snap();
-    // En móvil el botón abre o cierra el cajón y no toca la preferencia guardada de escritorio.
-    if (layout !== "desktop") {
-      if (layout === "rail") onOpen?.();
-      else onClose?.();
-      return;
-    }
     const next = !collapsed;
     setCollapsed(next);
     try {
@@ -559,39 +539,36 @@ function SidebarPanel({ layout, onOpen, onClose }: SidebarPanelProps) {
     ? counts.inbox.unread + counts.archived.unread + counts.starred.unread + counts.trash.unread
     : 0;
 
-  // Solo escritorio anima el ancho; el riel (48 px, más angosto) y el cajón móviles tienen medidas fijas.
+  // Solo escritorio anima el ancho; el cajón móvil tiene medidas fijas.
   // `dvh` y no `vh`: en un teléfono `vh` incluye la zona bajo la barra del navegador y el pie quedaba fuera de vista.
   const asideLayoutClass =
     layout === "desktop"
       ? `relative h-dvh shrink-0 will-change-[width] transition-[width] duration-[320ms] ease-plf-spring motion-reduce:transition-none ${
           collapsed ? "w-[68px]" : "w-60"
         }`
-      : layout === "rail"
-        ? "relative h-dvh w-12 shrink-0"
-        : "h-full w-60";
-  // En móvil el riel solo navega: las opciones de cada grupo se ven abriendo la barra, no con menús flotantes.
-  const hasFlyout = layout === "desktop";
-  const isRail = layout === "rail";
+      : "h-full w-60";
 
   return (
     <aside
       className={`no-print print:hidden flex flex-col border-r border-zinc-200/80 bg-white select-none ${asideLayoutClass}`}
     >
-      {/* 1. Cabecera superior: altura fija elegante (h-14) con cross-fade ágil */}
+      {/* 1. Cabecera superior: en escritorio, logotipo y a su derecha la hamburguesa (plegada, debajo del isotipo); en el cajón móvil, solo el logotipo centrado (se cierra tocando fuera). */}
       <div
-        className={`relative flex shrink-0 items-center border-b border-zinc-200/80 px-3 overflow-hidden transition-[height] duration-[260ms] ease-plf-spring motion-reduce:transition-none ${
-          isRail ? "h-[3.75rem]" : collapsed ? "h-[4.25rem]" : "h-14"
+        className={`relative flex shrink-0 items-center border-b border-zinc-200/80 overflow-hidden transition-[height] duration-[260ms] ease-plf-spring motion-reduce:transition-none ${
+          layout === "drawer" ? "h-12 px-4" : collapsed ? "h-[4.25rem] px-3" : "h-14 px-3"
         }`}
       >
         {/* Versión expandida */}
         <div
-          className={`flex w-full items-center justify-between transition-all duration-[260ms] ease-plf-spring motion-reduce:transition-none ${
-            collapsed ? "opacity-0 pointer-events-none -translate-x-2" : "opacity-100 pointer-events-auto translate-x-0"
-          }`}
+          className={`flex w-full items-center transition-all duration-[260ms] ease-plf-spring motion-reduce:transition-none ${
+            layout === "drawer" ? "justify-center" : "justify-between"
+          } ${collapsed ? "opacity-0 pointer-events-none -translate-x-2" : "opacity-100 pointer-events-auto translate-x-0"}`}
         >
           <Link
             to="/bandeja"
-            className="group flex items-center pl-1 transition-opacity hover:opacity-90 outline-none focus-visible:ring-2 focus-visible:ring-brand-red/20 rounded-lg py-1"
+            className={`group flex items-center rounded-lg transition-opacity hover:opacity-90 outline-none focus-visible:ring-2 focus-visible:ring-brand-red/20 ${
+              layout === "drawer" ? "h-10 px-2" : "py-1 pl-1"
+            }`}
             title="Plastifar · Ir a Bandeja"
           >
             <Logo
@@ -600,15 +577,9 @@ function SidebarPanel({ layout, onOpen, onClose }: SidebarPanelProps) {
               className="transition-transform duration-150 group-hover:scale-[1.01]"
             />
           </Link>
-          <button
-            type="button"
-            onClick={toggleCollapsed}
-            aria-label="Contraer la barra lateral"
-            title="Contraer barra lateral"
-            className="group flex h-8 w-8 items-center justify-center rounded-lg text-zinc-500 transition-all duration-150 hover:bg-zinc-100 hover:text-zinc-900 active:scale-90 active:bg-zinc-200/80 outline-none focus-visible:ring-2 focus-visible:ring-brand-red/25 cursor-pointer select-none motion-reduce:active:scale-100"
-          >
-            <SidebarToggleIcon />
-          </button>
+          {layout === "desktop" && (
+            <NavToggleButton label="Contraer la barra lateral" onClick={toggleCollapsed} expanded size="sm" />
+          )}
         </div>
 
         {/* Versión contraída */}
@@ -624,15 +595,7 @@ function SidebarPanel({ layout, onOpen, onClose }: SidebarPanelProps) {
           >
             <Logo variant="isotipo" height={22} />
           </Link>
-          <button
-            type="button"
-            onClick={toggleCollapsed}
-            aria-label="Expandir la barra lateral"
-            title="Expandir barra lateral"
-            className="group flex size-7 items-center justify-center rounded-lg text-zinc-500 transition-all duration-150 hover:bg-zinc-100 hover:text-zinc-900 active:scale-90 active:bg-zinc-200/80 outline-none focus-visible:ring-2 focus-visible:ring-brand-red/25 cursor-pointer select-none motion-reduce:active:scale-100"
-          >
-            <SidebarToggleIcon />
-          </button>
+          <NavToggleButton label="Expandir la barra lateral" onClick={toggleCollapsed} expanded={false} size="sm" />
         </div>
       </div>
 
@@ -650,7 +613,7 @@ function SidebarPanel({ layout, onOpen, onClose }: SidebarPanelProps) {
         <div ref={navListRef} className="relative z-[2] min-h-0">
         {/* Modo Riel (Contraído) */}
         <div
-          className={`flex flex-col items-center ${isRail ? "gap-1.5 p-1.5" : "gap-2 p-2"} transition-all duration-[260ms] ease-plf-spring motion-reduce:transition-none ${
+          className={`flex flex-col items-center gap-2 p-2 transition-all duration-[260ms] ease-plf-spring motion-reduce:transition-none ${
             collapsed
               ? "opacity-100 pointer-events-auto translate-x-0"
               : "opacity-0 pointer-events-none -translate-x-2 absolute inset-x-0 top-0"
@@ -663,10 +626,10 @@ function SidebarPanel({ layout, onOpen, onClose }: SidebarPanelProps) {
                 to={group.to ?? group.children![0].to}
                 onClick={(event) => openWhereLeft(event, group.to ?? group.children![0].to)}
                 aria-label={group.label}
-                onMouseEnter={hasFlyout ? (event) => openFlyout(group, event.currentTarget) : undefined}
-                onMouseLeave={hasFlyout ? scheduleClose : undefined}
-                onFocus={hasFlyout ? (event) => openFlyout(group, event.currentTarget) : undefined}
-                onBlur={hasFlyout ? scheduleClose : undefined}
+                onMouseEnter={(event) => openFlyout(group, event.currentTarget)}
+                onMouseLeave={scheduleClose}
+                onFocus={(event) => openFlyout(group, event.currentTarget)}
+                onBlur={scheduleClose}
                 className={`group relative z-[2] flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-brand-red/25 ${
                   isGroupActive(group)
                     ? "text-zinc-950"
@@ -809,7 +772,7 @@ function SidebarPanel({ layout, onOpen, onClose }: SidebarPanelProps) {
       )}
 
       {/* 4. Pie de Tarjeta de Usuario y Menú Desplegable */}
-      <div className={`shrink-0 border-t border-zinc-200/80 ${isRail ? "p-1.5" : "p-2"}`} ref={menuRef}>
+      <div className="shrink-0 border-t border-zinc-200/80 p-2" ref={menuRef}>
         <div className="relative">
           {/* Menú flotante de perfil */}
           {menuMotion.mounted && (
@@ -909,7 +872,7 @@ function SidebarPanel({ layout, onOpen, onClose }: SidebarPanelProps) {
               menuOpen
                 ? "bg-zinc-100 text-zinc-900"
                 : "hover:bg-zinc-100/80 text-zinc-700"
-            } ${collapsed ? (isRail ? "justify-center p-0.5" : "justify-center p-1.5") : "p-1.5"}`}
+            } ${collapsed ? "justify-center p-1.5" : "p-1.5"}`}
           >
             {/* Avatar circular con aro y presencia en línea */}
             <div className="relative flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full bg-zinc-900 font-heading text-[11px] font-bold text-white shadow-xs">

@@ -1090,6 +1090,12 @@ function BandejaSessionSkeleton() {
 function TicketsListSessionSkeleton() {
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
+      <div className="flex shrink-0 items-center gap-1.5 py-2.5 sm:hidden">
+        <Skeleton className="size-10 shrink-0 rounded-full" />
+        <Skeleton className="h-10 min-w-0 flex-1 rounded-lg" delay={25} />
+        <Skeleton className="size-10 shrink-0 rounded-lg" delay={45} />
+        <Skeleton className="size-10 shrink-0 rounded-lg" delay={65} />
+      </div>
       <div className="mb-3 flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-zinc-200/80 px-3 lg:-mx-4 lg:px-4">
         <div className="flex min-w-0 items-center gap-3">
           <Skeleton className="h-[22px] w-28 shrink-0 rounded-md" />
@@ -1104,13 +1110,8 @@ function TicketsListSessionSkeleton() {
         </div>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto pb-8">
-        <div className="mb-3.5 grid min-h-10 sm:min-h-8">
-          <div className="col-start-1 row-start-1 flex items-center gap-2 sm:hidden">
-            <Skeleton className="size-10 shrink-0 rounded-lg" />
-            <Skeleton className="h-10 min-w-0 flex-1 rounded-lg" delay={25} />
-            <Skeleton className="size-10 shrink-0 rounded-lg" delay={45} />
-          </div>
-          <div className="col-start-1 row-start-1 hidden flex-wrap items-center justify-between gap-x-4 gap-y-2 sm:flex">
+        <div className="mb-3.5 hidden min-h-8 sm:grid">
+          <div className="col-start-1 row-start-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <div className="flex flex-wrap items-center gap-2">
               <Skeleton className="h-8 w-[290px] rounded-lg" />
               <Skeleton className="h-8 w-[132px] rounded-lg" delay={25} />
@@ -1180,34 +1181,36 @@ function sessionMainSkeleton(pathname: string) {
  * El área principal imita bandeja, listado de tickets o ficha según `pathname`.
  */
 export function AppShellSessionSkeleton({ pathname = "/" }: { pathname?: string } = {}) {
+  // La lista de tickets lleva la hamburguesa en su propia fila superior: no hay franja global.
+  const ownsNavToggle = /^\/tickets(\/historico)?\/?$/i.test(pathname);
   return (
     <div
       className="flex h-dvh bg-canvas print:block print:h-auto"
       role="status"
       aria-label="Restableciendo sesión"
     >
-      <aside className="no-print print:hidden relative flex h-dvh w-12 shrink-0 flex-col border-r border-zinc-200/80 bg-white select-none lg:w-60">
-        <div className="flex h-[3.75rem] shrink-0 items-center justify-center border-b border-zinc-200/80 px-0 lg:h-14 lg:justify-between lg:px-3">
-          <Skeleton className="h-6 w-[7.5rem] rounded-md max-lg:hidden" />
-          <Skeleton className="h-7 w-7 rounded-lg lg:h-8 lg:w-8" delay={30} />
+      <aside className="no-print print:hidden relative hidden h-dvh w-60 shrink-0 flex-col border-r border-zinc-200/80 bg-white select-none lg:flex">
+        <div className="flex h-14 shrink-0 items-center justify-between border-b border-zinc-200/80 px-3">
+          <Skeleton className="h-6 w-[7.5rem] rounded-md" />
+          <Skeleton className="size-8 rounded-full" delay={30} />
         </div>
-        <div className="flex flex-1 flex-col gap-4 overflow-hidden p-1.5 pt-3 max-lg:items-center max-lg:gap-1.5 lg:p-2.5 lg:pt-3">
+        <div className="flex flex-1 flex-col gap-4 overflow-hidden p-2.5 pt-3">
           {[0, 1, 2, 3].map((section) => (
-            <div key={section} className="space-y-2 max-lg:space-y-1.5">
-              <Skeleton className="h-2.5 w-20 rounded max-lg:hidden" delay={section * 45} />
+            <div key={section} className="space-y-2">
+              <Skeleton className="h-2.5 w-20 rounded" delay={section * 45} />
               {[0, 1, 2].map((row) => (
-                <div key={row} className="flex h-[34px] items-center gap-2.5 rounded-lg px-2.5 max-lg:h-9 max-lg:w-9 max-lg:justify-center max-lg:px-0">
+                <div key={row} className="flex h-[34px] items-center gap-2.5 rounded-lg px-2.5">
                   <Skeleton className="size-4 shrink-0 rounded" delay={section * 45 + row * 25} />
-                  <Skeleton className="h-3 flex-1 rounded max-lg:hidden" delay={section * 45 + row * 25 + 15} />
+                  <Skeleton className="h-3 flex-1 rounded" delay={section * 45 + row * 25 + 15} />
                 </div>
               ))}
             </div>
           ))}
         </div>
-        <div className="shrink-0 border-t border-zinc-200/80 p-1.5 lg:p-3">
-          <div className="flex items-center gap-2.5 max-lg:justify-center">
-            <Skeleton className="size-8 shrink-0 rounded-full lg:size-9" />
-            <div className="min-w-0 flex-1 space-y-1.5 max-lg:hidden">
+        <div className="shrink-0 border-t border-zinc-200/80 p-3">
+          <div className="flex items-center gap-2.5">
+            <Skeleton className="size-9 shrink-0 rounded-full" />
+            <div className="min-w-0 flex-1 space-y-1.5">
               <Skeleton className="h-3 w-28 rounded" />
               <Skeleton className="h-2.5 w-36 rounded" delay={20} />
             </div>
@@ -1215,6 +1218,13 @@ export function AppShellSessionSkeleton({ pathname = "/" }: { pathname?: string 
         </div>
       </aside>
       <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden print:block print:h-auto">
+        {!ownsNavToggle && (
+          <div className="grid h-12 shrink-0 grid-cols-[1fr_auto_1fr] items-center border-b border-zinc-200/80 bg-white px-1.5 lg:hidden">
+            <Skeleton className="size-10 rounded-full" />
+            <Skeleton className="size-7 rounded-full" delay={30} />
+            <span aria-hidden />
+          </div>
+        )}
         <div className="flex min-h-0 flex-1 flex-col px-3 pb-3 lg:px-4 lg:pb-3.5">
           {sessionMainSkeleton(pathname)}
         </div>

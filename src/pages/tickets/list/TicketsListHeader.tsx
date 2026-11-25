@@ -30,6 +30,7 @@ function TabLabel({ label, count }: { label: string; count: number | undefined }
 /**
  * Pestañas Actuales/Histórico con su total, etiquetas de vista por estado y alta de ticket.
  * Bajo lg las pestañas bajan a su propia fila y las etiquetas salen de la cabecera (las muestra la página).
+ * En teléfono el alta de ticket vive en la fila superior de la lista, no aquí.
  */
 export function TicketsListHeader({ origin, counts, filter, onSelectFilter, showCreate, onCreate }: TicketsListHeaderProps) {
   const narrow = useIsMobile(1023);
@@ -53,12 +54,10 @@ export function TicketsListHeader({ origin, counts, filter, onSelectFilter, show
           <Button
             size="sm"
             onClick={onCreate}
-            aria-label="Nuevo ticket"
-            title="Nuevo ticket"
-            className="h-8 gap-1.5 px-3.5 text-[12.5px] font-semibold shadow-2xs active:scale-[0.98] max-sm:w-8 max-sm:px-0"
+            className="h-8 gap-1.5 px-3.5 text-[12.5px] font-semibold shadow-2xs active:scale-[0.98]"
           >
             <Plus className="h-4 w-4" strokeWidth={2.5} />
-            <span className="max-sm:hidden">Nuevo ticket</span>
+            <span>Nuevo ticket</span>
           </Button>
         ) : undefined
       }

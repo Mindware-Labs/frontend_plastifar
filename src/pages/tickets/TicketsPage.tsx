@@ -56,68 +56,95 @@ export function TicketsPage({ origin = "plastifar" }: TicketsPageProps) {
     refresh: list.refresh,
   });
 
-  return (
-    <div className="flex h-full flex-col">
-      <TicketsListHeader
+  const canCreate = can("tickets.create") && origin === "plastifar";
+  const enterMotion = listEnterMotion === "forward" ? "animate-plf-side-panel-in" : "animate-plf-side-panel-back";
+
+  const header = (
+    <TicketsListHeader
+      origin={origin}
+      counts={list.counts}
+      filter={criteria.filter}
+      onSelectFilter={criteria.setFilter}
+      showCreate={canCreate && !phone}
+      onCreate={() => setCreateModalOpen(true)}
+    />
+  );
+
+  const statusTags = narrow && (
+    <div className="mb-3">
+      <TicketStatusTags
         origin={origin}
         counts={list.counts}
         filter={criteria.filter}
         onSelectFilter={criteria.setFilter}
-        showCreate={can("tickets.create") && origin === "plastifar"}
-        onCreate={() => setCreateModalOpen(true)}
+        touch
       />
+    </div>
+  );
 
-      <div
-        key={listMotionKey}
-        className={`min-h-0 flex-1 overflow-y-auto pb-8 ${
-          listEnterMotion === "forward" ? "animate-plf-side-panel-in" : "animate-plf-side-panel-back"
-        }`}
-      >
-        {narrow && (
-          <div className="mb-3">
-            <TicketStatusTags
-              origin={origin}
-              counts={list.counts}
-              filter={criteria.filter}
-              onSelectFilter={criteria.setFilter}
-              touch
-            />
+  const controls = (
+    <TicketListControls
+      criteria={criteria}
+      departmentOptions={departments.options}
+      topicOptions={topics.options}
+      hasVisibleRows={visibleIds.length > 0}
+      pageState={selection.pageState}
+      onTogglePage={selection.togglePage}
+      onClearSelection={selection.clearSelection}
+      transition={transition}
+      bulk={bulk}
+      phone={phone}
+      resultCount={list.data?.total}
+      showCreate={canCreate}
+      onCreate={() => setCreateModalOpen(true)}
+    />
+  );
+
+  const grid = (
+    <TicketCardGrid
+      origin={origin}
+      data={list.data}
+      rows={list.rows}
+      loading={list.listLoading}
+      hasError={list.error !== null}
+      pageSize={criteria.pageSize}
+      compact={phone}
+      hasCriteria={criteria.hasCriteria}
+      onClearCriteria={criteria.clearCriteria}
+      gridRef={cardsGridRef}
+      departmentPathById={departments.pathById}
+      selectedIds={selection.selectedIds}
+      onToggleSelect={selection.toggleSelect}
+      onOpen={(id) => navigate(`/tickets/${id}`)}
+      onPageChange={list.setPage}
+      onPageSizeChange={criteria.setPageSize}
+    />
+  );
+
+  return (
+    <div className="flex h-full flex-col">
+      {phone ? (
+        <>
+          {/* Teléfono: arriba del todo la hamburguesa, la búsqueda y los filtros; el resto se desplaza debajo. */}
+          <div className="shrink-0 py-2.5">{controls}</div>
+          <div className="-mx-3 min-h-0 flex-1 overflow-y-auto px-3 pb-8">
+            {header}
+            <div key={listMotionKey} className={enterMotion}>
+              {statusTags}
+              {grid}
+            </div>
           </div>
-        )}
-
-        <TicketListControls
-          criteria={criteria}
-          departmentOptions={departments.options}
-          topicOptions={topics.options}
-          hasVisibleRows={visibleIds.length > 0}
-          pageState={selection.pageState}
-          onTogglePage={selection.togglePage}
-          onClearSelection={selection.clearSelection}
-          transition={transition}
-          bulk={bulk}
-          phone={phone}
-          resultCount={list.data?.total}
-        />
-
-        <TicketCardGrid
-          origin={origin}
-          data={list.data}
-          rows={list.rows}
-          loading={list.listLoading}
-          hasError={list.error !== null}
-          pageSize={criteria.pageSize}
-          compact={phone}
-          hasCriteria={criteria.hasCriteria}
-          onClearCriteria={criteria.clearCriteria}
-          gridRef={cardsGridRef}
-          departmentPathById={departments.pathById}
-          selectedIds={selection.selectedIds}
-          onToggleSelect={selection.toggleSelect}
-          onOpen={(id) => navigate(`/tickets/${id}`)}
-          onPageChange={list.setPage}
-          onPageSizeChange={criteria.setPageSize}
-        />
-      </div>
+        </>
+      ) : (
+        <>
+          {header}
+          <div key={listMotionKey} className={`min-h-0 flex-1 overflow-y-auto pb-8 ${enterMotion}`}>
+            {statusTags}
+            {controls}
+            {grid}
+          </div>
+        </>
+      )}
 
       {createModalOpen && (
         <CreateTicketModal
