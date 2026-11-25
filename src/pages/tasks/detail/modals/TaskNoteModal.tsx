@@ -72,6 +72,7 @@ export function TaskNoteModal({ taskId, taskNumber, onClose, onTaskUpdated, relo
 
   return (
     <Modal
+      touchFields
       maxWidth="max-w-xl"
       eyebrow={taskNumber}
       title="Añadir nota interna"

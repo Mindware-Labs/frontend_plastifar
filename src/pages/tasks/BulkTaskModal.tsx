@@ -47,6 +47,7 @@ export function BulkTaskModal({ mode, taskIds, onClose, onSuccess }: BulkTaskMod
 
   return (
     <Modal
+      touchFields
       maxWidth="max-w-lg"
       eyebrow={`Acción en lote · ${selectionLabel(count)}`}
       title={copy.title}

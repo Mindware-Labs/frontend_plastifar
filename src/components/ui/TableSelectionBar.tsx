@@ -59,7 +59,9 @@ export function TableSelectionBar({
         <span className="inline-flex h-4.5 min-w-4.5 shrink-0 items-center justify-center rounded-[5px] bg-brand-red px-1 font-heading text-[10.5px] font-bold leading-none tabular-nums text-white">
           {count}
         </span>
-        <span className="text-[12.5px] font-semibold text-zinc-800">
+        <span
+          className={`text-[12.5px] font-semibold text-zinc-800 ${compactOnPhone && actions.length > 3 ? "max-sm:sr-only" : ""}`}
+        >
           {count === 1 ? "seleccionado" : "seleccionados"}
         </span>
       </div>

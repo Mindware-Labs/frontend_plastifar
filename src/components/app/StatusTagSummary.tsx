@@ -20,6 +20,8 @@ interface StatusTagSummaryProps<K extends string> {
   loadingTextClass?: string;
   /** Separación entre etiquetas; Tareas las espacia más y sin cifras tabulares. */
   layoutClass?: string;
+  /** Etiquetas altas para el dedo, que pasan a la línea siguiente y van sin separadores. */
+  touch?: boolean;
 }
 
 /** Totales por estado de un listado en su cabecera; cada etiqueta filtra por su estado. */
@@ -30,6 +32,7 @@ export function StatusTagSummary<K extends string>({
   loadingLabel,
   loadingTextClass = "text-faint",
   layoutClass = "gap-1.5 tabular-nums",
+  touch = false,
 }: StatusTagSummaryProps<K>) {
   if (!tags) {
     return (
@@ -41,10 +44,10 @@ export function StatusTagSummary<K extends string>({
   }
 
   return (
-    <div className={`flex flex-wrap items-center ${layoutClass}`}>
+    <div className={`flex flex-wrap items-center ${touch ? "gap-2" : layoutClass}`}>
       {tags.map((tag, index) => (
         <Fragment key={tag.key}>
-          {index > 0 && (
+          {index > 0 && !touch && (
             <span aria-hidden className="text-zinc-300">
               ·
             </span>
@@ -57,6 +60,7 @@ export function StatusTagSummary<K extends string>({
             tone={tag.tone}
             dot={tag.dot}
             title={tag.title}
+            className={touch ? "!h-8 !px-3 !text-[12.5px]" : ""}
           />
         </Fragment>
       ))}

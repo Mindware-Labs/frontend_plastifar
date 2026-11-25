@@ -102,6 +102,7 @@ export function TaskReasonModal({ task, mode, onClose, onSaved }: TaskReasonModa
 
   return (
     <Modal
+      touchFields
       maxWidth="max-w-xl"
       eyebrow={task.number}
       title={isCancel ? "Cancelar tarea" : "Reabrir tarea"}

@@ -44,6 +44,7 @@ export function TaskUpdateModal({ task, onClose, onUpdated }: TaskUpdateModalPro
 
   return (
     <Modal
+      touchFields
       maxWidth="max-w-xl"
       eyebrow={task.number}
       title="Actualizar tarea"

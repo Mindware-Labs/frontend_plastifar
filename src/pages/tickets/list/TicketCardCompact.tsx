@@ -6,7 +6,7 @@ import { PriorityMeter, SelectChip, StatusBeacon, TicketCardFooter } from "./tic
 import { clientDotColor } from "./ticketListModel";
 
 /** Dato corto con icono; la ruta, el motivo y la sede comparten una sola línea que se parte si hace falta. */
-function PlaceItem({ icon: Icon, text, title }: { icon: LucideIcon; text: string; title: string }) {
+export function PlaceItem({ icon: Icon, text, title }: { icon: LucideIcon; text: string; title: string }) {
   return (
     <span title={title} className="flex min-w-0 max-w-full items-center gap-1">
       <Icon aria-hidden className="size-3 shrink-0 text-faint" strokeWidth={2.25} />
@@ -15,7 +15,7 @@ function PlaceItem({ icon: Icon, text, title }: { icon: LucideIcon; text: string
   );
 }
 
-function MetaPill({ tone, title, children }: { tone: keyof typeof TILE_TONE; title: string; children: ReactNode }) {
+export function MetaPill({ tone, title, children }: { tone: keyof typeof TILE_TONE; title: string; children: ReactNode }) {
   return (
     <span
       title={title}

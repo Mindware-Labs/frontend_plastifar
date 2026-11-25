@@ -59,7 +59,7 @@ export function TicketHeaderBadges({ ticket, flags, readOnly, className = "", ch
 }
 
 /** Pestaña de teléfono: icono con su contador y la etiqueta debajo, para que las cinco quepan a la vista. */
-function PhoneTabLabel({ icon: Icon, label, count, dot }: { icon: LucideIcon; label: string; count?: number; dot?: boolean }) {
+export function PhoneTabLabel({ icon: Icon, label, count, dot }: { icon: LucideIcon; label: string; count?: number; dot?: boolean }) {
   return (
     <span className="-mx-1.5 flex flex-col items-center gap-[3px] leading-none">
       <span className="relative flex">

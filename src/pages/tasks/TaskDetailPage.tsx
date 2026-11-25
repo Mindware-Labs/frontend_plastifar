@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { NavToggleClaim } from "../../components/app/HeaderNavToggle";
 import { TaskDetailSkeleton } from "../../components/ui/Skeleton";
 import { useAuth } from "../../context/useAuth";
 import { usePermissions } from "../../hooks/usePermissions";
@@ -10,7 +11,7 @@ import { TaskNoteModal } from "./detail/modals/TaskNoteModal";
 import { TaskFormsPanel } from "./detail/tabs/TaskFormsPanel";
 import { TaskNotesTab } from "./detail/tabs/TaskNotesTab";
 import { InvalidTaskId, TaskLoadError } from "./detail/TaskDetailFallback";
-import { TaskDetailHeader } from "./detail/TaskDetailHeader";
+import { TaskDetailHeader, TaskHeaderBadges } from "./detail/TaskDetailHeader";
 import { buildTaskTimeline, canReadTaskForms, isTaskFormsTab, type TaskAction } from "./detail/taskDetailModel";
 import { TaskSubjectBar } from "./detail/TaskSubjectBar";
 import { useOpenTaskAttachment } from "./detail/useOpenTaskAttachment";
@@ -44,7 +45,14 @@ export function TaskDetailPage() {
 
   const backToList = () => navigate("/tareas");
   if (!Number.isFinite(id)) return <InvalidTaskId onBack={backToList} />;
-  if (loading) return <TaskDetailSkeleton />;
+  if (loading) {
+    return (
+      <>
+        <NavToggleClaim />
+        <TaskDetailSkeleton />
+      </>
+    );
+  }
   if (error || !task) return <TaskLoadError error={error} onRetry={() => void load()} onBack={backToList} />;
 
   const timeline = buildTaskTimeline(task);
@@ -80,7 +88,7 @@ export function TaskDetailPage() {
           />
 
           <div className="flex-1 min-h-0 overflow-y-auto pr-0.5 pb-8">
-            <TaskSubjectBar task={task} />
+            <TaskSubjectBar task={task} badges={<TaskHeaderBadges task={task} showOrigin />} />
 
             <div className={`mt-3.5 transition-all duration-200 ${formsTabActive ? "w-full" : "mx-auto max-w-6xl"}`}>
               <div key={activeTab} className="animate-plf-apple-tab">

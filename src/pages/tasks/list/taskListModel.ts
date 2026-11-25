@@ -32,6 +32,12 @@ export const TASK_SORT_OPTIONS: ListSortOption[] = [
   { value: "fecha:desc", label: "Creación reciente" },
 ];
 
+/** Orden con el que arranca la lista; el panel de filtros lo cuenta como activo si cambia. */
+export const DEFAULT_TASK_SORT_VALUE = "actividad:desc";
+
+/** Tamaños de página que ofrece el panel de filtros del teléfono. */
+export const TASK_PAGE_SIZES = [10, 25, 50];
+
 export interface TaskFilters {
   search: string;
   departmentId: string;

@@ -26,7 +26,7 @@ export function TaskInstructionsCard({
     <TaskCard
       icon={FileText}
       title="Instrucciones de la Tarea"
-      aside={<span className="text-[11px] text-zinc-400 font-mono tabular-nums">{formatDateTime(task.createdAt)}</span>}
+      aside={<span className="text-[11px] text-zinc-400 font-mono tabular-nums max-sm:hidden">{formatDateTime(task.createdAt)}</span>}
     >
       <AlignedClampBody
         alignToId={TASK_ACTIVITY_CARD_ID}

@@ -168,6 +168,7 @@ export function TaskFormModal({ task, prefill, onClose, onSaved }: TaskFormModal
 
   return (
     <Modal
+      touchFields
       maxWidth="max-w-2xl"
       eyebrow={isEdit ? `Tarea #${task.id} · ${task.number}` : prefill ? "Desde bandeja de entrada" : "Gestión operativa"}
       title={isEdit ? `Editar ${task.title}` : "Nueva tarea"}

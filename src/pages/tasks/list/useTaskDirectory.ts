@@ -7,7 +7,7 @@ import { useSort } from "../../../hooks/useSort";
 import { departmentPaths } from "../../../lib/departments";
 import type { DepartmentResponse } from "../../../types/api";
 import type { TaskListResponse } from "../../../types/tasks";
-import { parseTaskSort, taskCriteria, taskNarrowCount, type TaskChipKey, type TaskFilters, type TaskSortKey } from "./taskListModel";
+import { DEFAULT_TASK_SORT_VALUE, parseTaskSort, taskCriteria, taskNarrowCount, type TaskChipKey, type TaskFilters, type TaskSortKey } from "./taskListModel";
 
 /** Tareas paginadas con sus filtros, el orden elegido y los departamentos activos para filtrar. */
 export function useTaskDirectory() {
@@ -45,6 +45,7 @@ export function useTaskDirectory() {
   const rows = useMemo(() => (isStale ? [] : (data?.items ?? [])), [data?.items, isStale]);
   const pageIds = useMemo(() => rows.map((r) => r.id), [rows]);
   const narrowCount = taskNarrowCount(filters);
+  const sortValue = `${sort.key}:${sort.dir}`;
 
   /** Quita los filtros de la barra; el chip de la cabecera se conserva. */
   const clearNarrowFilters = () => {
@@ -69,7 +70,7 @@ export function useTaskDirectory() {
     setStatus,
     setPageSize,
     sortOf,
-    sortValue: `${sort.key}:${sort.dir}`,
+    sortValue,
     changeSort: (value: string) => {
       const next = parseTaskSort(value);
       if (next) setSort(next);
@@ -83,6 +84,12 @@ export function useTaskDirectory() {
     pageIds,
     counts: data?.counts,
     narrowCount,
+    /** Filtros del panel del teléfono activos: los de la barra y un orden distinto del inicial. */
+    sheetActiveCount: narrowCount + (sortValue !== DEFAULT_TASK_SORT_VALUE ? 1 : 0),
+    clearSheetFilters: () => {
+      clearNarrowFilters();
+      setSort({ key: "actividad", dir: "desc" });
+    },
     unfiltered: chip === "todas" && narrowCount === 0 && !debouncedSearch,
     selectChip: (next: TaskChipKey) => {
       setChip(next);

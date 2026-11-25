@@ -93,10 +93,18 @@ export function TableSkeleton({
  * Esqueleto simétrico de la cuadrícula de tickets (3×3 por defecto).
  * Reproduce las zonas de cada tarjeta, con el mismo alto, para evitar cualquier salto de layout.
  */
-export function TicketCardsSkeleton({ count = 9, compact = false }: { count?: number; compact?: boolean }) {
+export function TicketCardsSkeleton({
+  count = 9,
+  compact = false,
+  label = "Cargando tickets",
+}: {
+  count?: number;
+  compact?: boolean;
+  label?: string;
+}) {
   if (compact) {
     return (
-      <div role="status" aria-label="Cargando tickets" className="grid grid-cols-1 gap-2.5">
+      <div role="status" aria-label={label} className="grid grid-cols-1 gap-2.5">
         {Array.from({ length: Math.min(count, 5) }).map((_, i) => {
           const baseDelay = Math.min(i * 60, 300);
           return (
@@ -131,7 +139,7 @@ export function TicketCardsSkeleton({ count = 9, compact = false }: { count?: nu
   return (
     <div
       role="status"
-      aria-label="Cargando tickets"
+      aria-label={label}
       className="grid grid-cols-1 gap-3.5 md:grid-cols-2 xl:grid-cols-3 auto-rows-fr"
     >
       {Array.from({ length: count }).map((_, i) => {
@@ -715,29 +723,35 @@ export function TaskDetailSkeleton() {
       aria-label="Cargando tarea"
       className="flex min-h-0 flex-1 flex-col overflow-hidden select-none"
     >
-      <div className="shrink-0 border-b border-zinc-200/80 -mx-3 lg:-mx-4 px-3 lg:px-4 mb-3 h-14 flex items-center justify-between gap-x-4">
-        <div className="flex shrink-0 items-center gap-x-3">
+      <div className="shrink-0 border-b border-zinc-200/80 -mx-3 lg:-mx-4 px-3 lg:px-4 mb-3 py-2 lg:h-14 lg:py-0 flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-3 gap-y-2 lg:gap-x-4">
+        <div className="flex min-w-0 flex-1 items-center gap-x-3 lg:flex-none">
+          <Skeleton className="-ml-1 -mr-0.5 size-8 shrink-0 rounded-full lg:hidden" />
           <div className="h-8 w-8 rounded-lg border border-zinc-200/90 bg-white shadow-2xs flex items-center justify-center p-2">
             <Skeleton className="h-3.5 w-3.5 rounded" />
           </div>
 
           <div className="flex items-center gap-2">
             <Skeleton className="h-5 w-24 rounded-md" />
-            <Skeleton className="h-5 w-20 rounded-full" delay={60} />
-            <Skeleton className="h-5 w-16 rounded-full" delay={120} />
+            <Skeleton className="h-5 w-20 rounded-full max-sm:hidden" delay={60} />
+            <Skeleton className="h-5 w-16 rounded-full max-sm:hidden" delay={120} />
           </div>
 
-          <span aria-hidden className="hidden h-4 w-px bg-zinc-200/90 sm:inline-block" />
+          <span aria-hidden className="hidden h-4 w-px bg-zinc-200/90 lg:inline-block" />
 
-          <div className="hidden md:flex items-center gap-1.5">
+          <div className="hidden lg:flex items-center gap-1.5">
             <Skeleton className="h-6 w-14 rounded-md" delay={140} />
             <Skeleton className="h-6 w-24 rounded-md" delay={180} />
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <Skeleton className="h-8 w-24 rounded-lg" delay={100} />
-          <Skeleton className="h-8 w-28 rounded-lg" delay={160} />
+          <Skeleton className="h-8 w-9 lg:w-24 rounded-lg" delay={100} />
+          <Skeleton className="h-8 w-9 sm:w-28 rounded-lg" delay={160} />
+        </div>
+
+        {/* Bajo lg las pestañas van en su propia fila, como en ModuleHeader con stackBelowLg */}
+        <div className="basis-full lg:hidden">
+          <Skeleton className="h-11 w-full rounded-lg sm:h-8 sm:w-[26rem] sm:max-w-full" delay={140} />
         </div>
       </div>
 
