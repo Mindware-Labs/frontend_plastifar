@@ -18,8 +18,8 @@ const INLINE_LAYOUT = {
 
 // Bajo lg: volver, título y acciones en una fila; las pestañas bajan a una tira desplazable a todo el ancho.
 const STACKED_LAYOUT = {
-  root: "py-2 lg:h-14 lg:py-0",
-  row: "flex flex-wrap items-center justify-between gap-x-3 gap-y-2 lg:h-full lg:flex-nowrap lg:gap-x-4",
+  root: "pb-2.5 pt-3 lg:h-14 lg:py-0",
+  row: "flex flex-wrap items-center justify-between gap-x-3 gap-y-3 lg:h-full lg:flex-nowrap lg:gap-x-4",
   heading: "flex min-w-0 flex-1 items-center gap-x-3 lg:flex-none",
   titleGroup: "flex min-w-0 items-center gap-2",
   trailing: "contents lg:flex lg:h-full lg:items-center lg:gap-3",

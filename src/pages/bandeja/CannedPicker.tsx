@@ -1,8 +1,11 @@
 import { MessageSquareText, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useDisclosureMotion } from "../../hooks/useDisclosureMotion";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
+import { useIsMobile } from "../../hooks/useIsMobile";
+import { useKeyboardInset } from "../../hooks/useKeyboardInset";
 import { cannedApi } from "../../api/canned";
+import { createPortal } from "../../lib/portal";
 import type { CannedResponseResponse } from "../../types/api";
 import {
   applyCannedVariables,
@@ -16,6 +19,42 @@ interface CannedPickerProps {
   variableContext?: CannedVariableContext;
 }
 
+/** Teléfono: hoja anclada abajo y dentro de la pantalla (sube con el teclado), porque el panel de 380 px se recortaba. */
+function CannedSheet({
+  sheetRef,
+  exiting,
+  children,
+}: {
+  sheetRef: RefObject<HTMLDivElement | null>;
+  exiting: boolean;
+  children: ReactNode;
+}) {
+  const keyboard = useKeyboardInset();
+
+  return createPortal(
+    <>
+      <div aria-hidden className={`fixed inset-0 z-[60] bg-black/30 ${exiting ? "pointer-events-none" : ""}`} />
+      <div
+        ref={sheetRef}
+        role="dialog"
+        aria-label="Insertar plantilla"
+        aria-hidden={exiting}
+        style={{
+          bottom: keyboard + 8,
+          maxHeight: `min(75dvh, calc(100dvh - ${keyboard + 24}px))`,
+          transformOrigin: "50% 100%",
+        }}
+        className={`fixed inset-x-2 z-[61] flex flex-col overflow-hidden rounded-xl border border-zinc-200/90 bg-white shadow-[0_10px_28px_-6px_rgba(0,0,0,0.18),0_2px_8px_-2px_rgba(0,0,0,0.06)] ${
+          exiting ? "pointer-events-none" : ""
+        }`}
+      >
+        {children}
+      </div>
+    </>,
+    document.body,
+  );
+}
+
 /** Botón «Insertar plantilla» del editor: lista con filtro y orden por uso. */
 export function CannedPicker({ onPick, variableContext }: CannedPickerProps) {
   const [open, setOpen] = useState(false);
@@ -26,6 +65,7 @@ export function CannedPicker({ onPick, variableContext }: CannedPickerProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const { mounted, exiting, ref: popoverRef } = useDisclosureMotion<HTMLDivElement>(open, { direction: "up" });
+  const phone = useIsMobile(639);
 
   const debouncedFilter = useDebouncedValue(filter, 250).trim();
 
@@ -60,8 +100,10 @@ export function CannedPicker({ onPick, variableContext }: CannedPickerProps) {
   useEffect(() => {
     if (!open) return;
 
+    // La hoja de teléfono vive en un portal: cuenta como «dentro» igual que el panel.
     function handlePointerDown(event: PointerEvent) {
-      if (!panelRef.current?.contains(event.target as Node)) setOpen(false);
+      const target = event.target as Node;
+      if (!panelRef.current?.contains(target) && !popoverRef.current?.contains(target)) setOpen(false);
     }
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") setOpen(false);
@@ -73,7 +115,7 @@ export function CannedPicker({ onPick, variableContext }: CannedPickerProps) {
       document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [open]);
+  }, [open, popoverRef]);
 
   const parsedItems = useMemo(() => {
     return (items ?? []).map((item) => {
@@ -101,6 +143,123 @@ export function CannedPicker({ onPick, variableContext }: CannedPickerProps) {
 
   const ctx = variableContext ?? {};
 
+  // Mismo contenido en el panel de escritorio y en la hoja de teléfono.
+  const panelContent = (
+    <>
+      <div data-motion-item className="flex items-center gap-2 border-b border-zinc-100 bg-zinc-50/70 px-3 py-2">
+        {/* En teléfono no se enfoca solo: abrir la lista no debe levantar el teclado. */}
+        <input
+          value={filter}
+          onChange={(event) => setFilter(event.target.value)}
+          placeholder="Buscar plantilla o categoría…"
+          autoFocus={!phone}
+          className={`min-w-0 flex-1 bg-transparent font-medium text-zinc-900 outline-none placeholder:text-zinc-400 ${
+            phone ? "py-1 text-base" : "text-[12px]"
+          }`}
+        />
+        <button
+          type="button"
+          onClick={() => setOpen(false)}
+          aria-label="Cerrar"
+          className={`flex items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-700 ${
+            phone ? "size-8" : "h-5 w-5"
+          }`}
+        >
+          <X className={phone ? "size-4" : "h-3 w-3"} />
+        </button>
+      </div>
+
+      {availableCategories.length > 0 && (
+        <div className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-zinc-100 bg-zinc-50/40 px-2.5 py-1.5 scrollbar-none">
+          <button
+            type="button"
+            onClick={() => setSelectedCategory("all")}
+            className={`rounded-md px-2 py-0.5 text-[10.5px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+              selectedCategory === "all"
+                ? "bg-zinc-900 text-white"
+                : "text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800"
+            }`}
+          >
+            Todas
+          </button>
+          {availableCategories.map((cat) => {
+            const isSelected = selectedCategory.toLowerCase() === cat.toLowerCase();
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setSelectedCategory(isSelected ? "all" : cat)}
+                className={`rounded-md px-2 py-0.5 text-[10.5px] font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                  isSelected
+                    ? "bg-brand-red text-white font-semibold"
+                    : "text-zinc-600 bg-zinc-100 hover:bg-zinc-200/70"
+                }`}
+              >
+                {cat}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      <div className={`space-y-0.5 overflow-y-auto p-1.5 ${phone ? "min-h-0 flex-1" : "max-h-72"}`}>
+        {items === null ? (
+          <p className="px-3 py-4 text-center text-[12px] text-zinc-400">Cargando plantillas…</p>
+        ) : visible.length === 0 ? (
+          <p className="px-3 py-5 text-center text-[12px] text-zinc-400">
+            {items.length === 0
+              ? "Todavía no hay plantillas. Créalas en Correo › Plantillas de correo."
+              : "Ninguna plantilla coincide con la búsqueda."}
+          </p>
+        ) : (
+          visible.map((entry) => {
+            const badge = getCategoryBadgeClasses(entry.category);
+            return (
+              <button
+                key={entry.item.id}
+                data-motion-item
+                type="button"
+                onClick={() => {
+                  const body = applyCannedVariables(entry.cleanBody, ctx);
+                  const subject = entry.suggestedSubject
+                    ? applyCannedVariables(entry.suggestedSubject, ctx)
+                    : undefined;
+                  void cannedApi.recordUse(entry.item.id).catch(() => {});
+                  onPick(body, subject);
+                  setOpen(false);
+                }}
+                className={`flex w-full flex-col items-start rounded-lg px-2.5 text-left outline-none
+                  transition-colors hover:bg-zinc-50 focus-visible:bg-zinc-50 cursor-pointer group border border-transparent hover:border-zinc-200/80 ${
+                    phone ? "py-2.5 active:bg-zinc-50" : "py-2"
+                  }`}
+              >
+                <div className="flex w-full items-center justify-between gap-2">
+                  <span className="text-[12px] font-semibold text-zinc-900 truncate group-hover:text-brand-red transition-colors">
+                    {entry.cleanTitle}
+                  </span>
+                  <span className="shrink-0 font-heading text-[10px] font-bold tabular-nums text-zinc-400">
+                    {entry.item.usageCount} {entry.item.usageCount === 1 ? "uso" : "usos"}
+                  </span>
+                </div>
+                <div className="mt-0.5 flex w-full items-center gap-2">
+                  <span
+                    className={`inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-[9.5px] font-semibold ${badge.badge}`}
+                  >
+                    <span className={`size-1 rounded-full ${badge.dot}`} />
+                    {entry.category}
+                  </span>
+                  <span className="min-w-0 truncate text-[11px] text-zinc-500">
+                    {applyCannedVariables(entry.cleanBody, ctx)}
+                  </span>
+                </div>
+              </button>
+            );
+          })
+        )}
+      </div>
+    </>
+  );
+
   return (
     <div ref={panelRef} className="relative">
       <button
@@ -119,7 +278,13 @@ export function CannedPicker({ onPick, variableContext }: CannedPickerProps) {
         Insertar plantilla
       </button>
 
-      {mounted && (
+      {mounted && phone && (
+        <CannedSheet sheetRef={popoverRef} exiting={exiting}>
+          {panelContent}
+        </CannedSheet>
+      )}
+
+      {mounted && !phone && (
         <div
           ref={popoverRef}
           aria-hidden={exiting}
@@ -127,110 +292,7 @@ export function CannedPicker({ onPick, variableContext }: CannedPickerProps) {
           className={`absolute bottom-full left-0 z-40 mb-2 flex w-[380px] flex-col rounded-xl border border-zinc-200/90
             bg-white shadow-[0_10px_28px_-6px_rgba(0,0,0,0.12),0_2px_8px_-2px_rgba(0,0,0,0.04)] ${exiting ? "pointer-events-none" : ""}`}
         >
-          <div data-motion-item className="flex items-center gap-2 border-b border-zinc-100 px-3 py-2 bg-zinc-50/70">
-            <input
-              value={filter}
-              onChange={(event) => setFilter(event.target.value)}
-              placeholder="Buscar plantilla o categoría…"
-              autoFocus
-              className="min-w-0 flex-1 bg-transparent text-[12px] text-zinc-900 outline-none placeholder:text-zinc-400 font-medium"
-            />
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Cerrar"
-              className="flex h-5 w-5 items-center justify-center rounded-md text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 transition-colors"
-            >
-              <X className="h-3 w-3" />
-            </button>
-          </div>
-
-          {availableCategories.length > 0 && (
-            <div className="flex items-center gap-1 overflow-x-auto border-b border-zinc-100 bg-zinc-50/40 px-2.5 py-1.5 scrollbar-none">
-              <button
-                type="button"
-                onClick={() => setSelectedCategory("all")}
-                className={`rounded-md px-2 py-0.5 text-[10.5px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                  selectedCategory === "all"
-                    ? "bg-zinc-900 text-white"
-                    : "text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800"
-                }`}
-              >
-                Todas
-              </button>
-              {availableCategories.map((cat) => {
-                const isSelected = selectedCategory.toLowerCase() === cat.toLowerCase();
-                return (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setSelectedCategory(isSelected ? "all" : cat)}
-                    className={`rounded-md px-2 py-0.5 text-[10.5px] font-medium whitespace-nowrap transition-colors cursor-pointer ${
-                      isSelected
-                        ? "bg-brand-red text-white font-semibold"
-                        : "text-zinc-600 bg-zinc-100 hover:bg-zinc-200/70"
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          <div className="max-h-72 overflow-y-auto p-1.5 space-y-0.5">
-            {items === null ? (
-              <p className="px-3 py-4 text-center text-[12px] text-zinc-400">Cargando plantillas…</p>
-            ) : visible.length === 0 ? (
-              <p className="px-3 py-5 text-center text-[12px] text-zinc-400">
-                {items.length === 0
-                  ? "Todavía no hay plantillas. Créalas en Correo › Plantillas de correo."
-                  : "Ninguna plantilla coincide con la búsqueda."}
-              </p>
-            ) : (
-              visible.map((entry) => {
-                const badge = getCategoryBadgeClasses(entry.category);
-                return (
-                  <button
-                    key={entry.item.id}
-                    data-motion-item
-                    type="button"
-                    onClick={() => {
-                      const body = applyCannedVariables(entry.cleanBody, ctx);
-                      const subject = entry.suggestedSubject
-                        ? applyCannedVariables(entry.suggestedSubject, ctx)
-                        : undefined;
-                      void cannedApi.recordUse(entry.item.id).catch(() => {});
-                      onPick(body, subject);
-                      setOpen(false);
-                    }}
-                    className="flex w-full flex-col items-start rounded-lg px-2.5 py-2 text-left outline-none
-                      transition-colors hover:bg-zinc-50 focus-visible:bg-zinc-50 cursor-pointer group border border-transparent hover:border-zinc-200/80"
-                  >
-                    <div className="flex w-full items-center justify-between gap-2">
-                      <span className="text-[12px] font-semibold text-zinc-900 truncate group-hover:text-brand-red transition-colors">
-                        {entry.cleanTitle}
-                      </span>
-                      <span className="shrink-0 font-heading text-[10px] font-bold tabular-nums text-zinc-400">
-                        {entry.item.usageCount} {entry.item.usageCount === 1 ? "uso" : "usos"}
-                      </span>
-                    </div>
-                    <div className="mt-0.5 flex w-full items-center gap-2">
-                      <span
-                        className={`inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-[9.5px] font-semibold ${badge.badge}`}
-                      >
-                        <span className={`size-1 rounded-full ${badge.dot}`} />
-                        {entry.category}
-                      </span>
-                      <span className="min-w-0 truncate text-[11px] text-zinc-500">
-                        {applyCannedVariables(entry.cleanBody, ctx)}
-                      </span>
-                    </div>
-                  </button>
-                );
-              })
-            )}
-          </div>
+          {panelContent}
         </div>
       )}
     </div>
