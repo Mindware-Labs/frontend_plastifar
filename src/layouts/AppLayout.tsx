@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
+import { GlobalHotkeys } from "../components/app/GlobalHotkeys";
 import { InboxAlerts } from "../components/app/InboxAlerts";
 import { MobileTopBar } from "../components/app/MobileTopBar";
 import { Sidebar } from "../components/app/Sidebar";
@@ -82,6 +83,7 @@ function Shell() {
       <div className="no-print print:hidden">
         <InboxAlerts />
       </div>
+      <GlobalHotkeys />
       {/* El lienzo ya no empieza en el area de contenido: lo lleva el shell
           entero, y el carril lateral y la barra superior flotan encima como
           dos superficies blancas mas. Con el shell en blanco, esas dos piezas
