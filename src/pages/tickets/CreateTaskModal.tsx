@@ -8,6 +8,7 @@ import { localDateString, TITLE_REQUIRED, type CreateTaskStep } from "./createTa
 import { CreateTaskStepNav } from "./createTask/CreateTaskStepNav";
 import { useCreateTaskForm } from "./createTask/useCreateTaskForm";
 import { useStepTransition } from "./createTask/useStepTransition";
+import { useSubmitHotkey } from "../../hooks/useSubmitHotkey";
 
 interface CreateTaskModalProps {
   open: boolean;
@@ -61,12 +62,7 @@ function CreateTaskDialog({
     create();
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLFormElement>) => {
-    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-      e.preventDefault();
-      create();
-    }
-  };
+  const submitRef = useSubmitHotkey<HTMLFormElement>(() => void create());
 
   return (
     <Modal
@@ -92,7 +88,7 @@ function CreateTaskDialog({
         />
       }
     >
-      <form onSubmit={handleSubmit} onKeyDown={handleKeyDown} className="space-y-4">
+      <form onSubmit={handleSubmit} ref={submitRef} className="space-y-4">
         <CreateTaskStepNav step={step} onSelect={selectStep} />
 
         <div ref={wrapRef} className="-mx-1 -mb-1 px-1 pb-1">

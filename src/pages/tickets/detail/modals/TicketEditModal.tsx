@@ -1,5 +1,5 @@
 import { Package, Tag } from "lucide-react";
-import { useEffect, useMemo, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { ticketsApi } from "../../../../api/tickets";
 import { SlaPolicyField } from "../../../../components/app/SlaPolicyField";
 import { SubmitValidationButton } from "../../../../components/app/SubmitValidationButton";
@@ -18,6 +18,7 @@ import { buildValidationItems, focusFormField } from "../../../../lib/validation
 import type { DepartmentResponse, TicketCreateOptionsResponse, TicketDetailResponse } from "../../../../types/api";
 import { ShortcutHint } from "../../../../components/ui/ShortcutHint";
 import { EditTicketFormDivider, EditTicketSectionHeading } from "./editTicketFormParts";
+import { useSubmitHotkey } from "../../../../hooks/useSubmitHotkey";
 
 const SUBJECT_MAX_LENGTH = 200;
 
@@ -117,12 +118,7 @@ export function TicketEditModal({
     void submit();
   };
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLFormElement>) => {
-    if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
-      event.preventDefault();
-      void submit();
-    }
-  };
+  const submitRef = useSubmitHotkey<HTMLFormElement>(() => void submit());
 
   const clearError = () => {
     if (error) setError(null);
@@ -163,7 +159,7 @@ export function TicketEditModal({
         </div>
       }
     >
-      <form id="edit-ticket-form" onSubmit={handleSubmit} onKeyDown={handleKeyDown} className="flex flex-col gap-4 text-left">
+      <form id="edit-ticket-form" onSubmit={handleSubmit} ref={submitRef} className="flex flex-col gap-4 text-left">
         {loadingCatalogs ? (
           <div className="flex justify-center py-10">
             <Spinner size="sm" label="Cargando catálogos…" />

@@ -1,5 +1,6 @@
 import { Lock } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useSubmitHotkey } from "../../../../hooks/useSubmitHotkey";
 import { ticketsApi } from "../../../../api/tickets";
 import { TaskEvidenceUpload } from "../../../../components/app/TaskEvidenceUpload";
 import { FormErrorNotice } from "../../../../components/ui/FormErrorNotice";
@@ -77,6 +78,9 @@ export function TicketNoteModal({ open, ticketId, ticketNumber, onClose, refresh
     }
   };
 
+  // Ctrl/⌘ + Enter guarda la nota con el foco en cualquier parte del diálogo.
+  useSubmitHotkey(() => void save(), { rootRef: textareaRef });
+
   if (!open) return null;
 
   return (
@@ -134,12 +138,6 @@ export function TicketNoteModal({ open, ticketId, ticketNumber, onClose, refresh
             setBody(e.target.value);
             if (error) setError(null);
             autoResizeTextarea(e.target, TEXTAREA_MIN_HEIGHT);
-          }}
-          onKeyDown={(e) => {
-            if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-              e.preventDefault();
-              void save();
-            }
           }}
           className="min-h-0 resize-none overflow-hidden text-[12.5px] py-2 leading-relaxed [field-sizing:content]"
           hint={

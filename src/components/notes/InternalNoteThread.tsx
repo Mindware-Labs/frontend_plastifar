@@ -5,6 +5,7 @@ import {
   COMPOSER_FIELD_EXIT_MS,
 } from "../../pages/bandeja/useComposerFieldMotion";
 import { useAppleListMotion, type AppleListPhase } from "../../hooks/useAppleListMotion";
+import { useSubmitHotkey } from "../../hooks/useSubmitHotkey";
 import { AppleMotionBlock } from "../ui/AppleMotionBlock";
 import { Avatar } from "../ui/Avatar";
 import { TEXTAREA_AUTO_GROW_CLASS } from "../ui/Field";
@@ -61,6 +62,12 @@ function ReplyComposer({
     autoResizeTextarea(textareaRef.current, REPLY_TEXTAREA_MIN_PX);
   }, []);
 
+  useSubmitHotkey(() => onSubmit(draft.trim()), {
+    scope: "focus",
+    rootRef: textareaRef,
+    enabled: draft.trim() !== "",
+  });
+
   return (
     <div className="flex flex-col gap-1.5 rounded-md border border-amber-200/80 bg-white p-2 shadow-2xs">
       <p className="flex items-center gap-1 text-[10.5px] font-medium leading-none text-zinc-600">
@@ -79,12 +86,6 @@ function ReplyComposer({
         onChange={(e) => {
           setDraft(e.target.value);
           autoResizeTextarea(e.target, REPLY_TEXTAREA_MIN_PX);
-        }}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && draft.trim()) {
-            e.preventDefault();
-            onSubmit(draft.trim());
-          }
         }}
       />
       <div className="flex items-center justify-end gap-1.5">

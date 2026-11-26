@@ -33,6 +33,7 @@ import { CreateTicketDivider, EmailReferenceBanner } from "./create/createTicket
 import { useClientContactOptions } from "./create/useClientContactOptions";
 import { useCreateTicketCatalogs } from "./create/useCreateTicketCatalogs";
 import { useTicketRoutingDefaults } from "./create/useTicketRoutingDefaults";
+import { useSubmitHotkey } from "../../hooks/useSubmitHotkey";
 
 export interface CreateTicketModalProps {
   onClose: () => void;
@@ -143,16 +144,13 @@ export function CreateTicketModal({
     }
   }
 
-  function handleKeyDown(event: React.KeyboardEvent<HTMLFormElement>) {
-    if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
-      event.preventDefault();
-      if (!ready) {
-        if (missing.length > 0) setToastError(missing.map((m) => m.label).join(". "));
-        return;
-      }
-      void handleSubmit(onSubmit)();
+  const submitRef = useSubmitHotkey<HTMLFormElement>(() => {
+    if (!ready) {
+      if (missing.length > 0) setToastError(missing.map((m) => m.label).join(". "));
+      return;
     }
-  }
+    void handleSubmit(onSubmit)();
+  });
 
   const sectionProps = { control, errors, stateOf, catalogs, loadingCatalogs };
 
@@ -198,7 +196,7 @@ export function CreateTicketModal({
         <form
           id={FORM_ID}
           onSubmit={handleSubmit(onSubmit)}
-          onKeyDown={handleKeyDown}
+          ref={submitRef}
           noValidate
           className="flex flex-col gap-3 text-left"
         >

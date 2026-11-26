@@ -11,6 +11,7 @@ import { focusFormField } from "../../lib/validationItems";
 import { BulkTaskFields } from "./bulk/BulkTaskFields";
 import { bulkCopy, impactLabel, selectionLabel, type BulkModalMode } from "./bulk/bulkTaskModel";
 import { useBulkTaskForm } from "./bulk/useBulkTaskForm";
+import { useSubmitHotkey } from "../../hooks/useSubmitHotkey";
 
 export interface BulkTaskModalProps {
   mode: BulkModalMode;
@@ -38,12 +39,7 @@ export function BulkTaskModal({ mode, taskIds, onClose, onSuccess }: BulkTaskMod
     void form.submit();
   }
 
-  function handleKeyDown(event: React.KeyboardEvent<HTMLFormElement>) {
-    if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
-      event.preventDefault();
-      void form.submit();
-    }
-  }
+  const submitRef = useSubmitHotkey<HTMLFormElement>(() => void form.submit());
 
   return (
     <Modal
@@ -80,7 +76,7 @@ export function BulkTaskModal({ mode, taskIds, onClose, onSuccess }: BulkTaskMod
       <form
         id="bulk-task-form"
         onSubmit={handleSubmit}
-        onKeyDown={handleKeyDown}
+        ref={submitRef}
         noValidate
         className="flex flex-col gap-3 text-left"
       >

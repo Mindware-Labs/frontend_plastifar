@@ -1,4 +1,3 @@
-import type React from "react";
 import { Controller } from "react-hook-form";
 import { TaskEvidenceUpload } from "../../../components/app/TaskEvidenceUpload";
 import { SelectField, TextAreaField } from "../../../components/ui/Field";
@@ -8,14 +7,13 @@ import type { TaskProgressUpdate } from "./useTaskProgressUpdate";
 
 interface TaskProgressFormProps {
   progress: TaskProgressUpdate;
-  onKeyDown: (event: React.KeyboardEvent<HTMLFormElement>) => void;
   onReportError: (message: string | null) => void;
 }
 
 /** Estado de la tarea, qué se hizo y adjuntos opcionales. */
-export function TaskProgressForm({ progress, onKeyDown, onReportError }: TaskProgressFormProps) {
+export function TaskProgressForm({ progress, onReportError }: TaskProgressFormProps) {
   return (
-    <form id="task-progress-form" onSubmit={progress.submit} onKeyDown={onKeyDown} noValidate className="flex flex-col gap-3">
+    <form id="task-progress-form" onSubmit={progress.submit} noValidate className="flex flex-col gap-3">
       <Controller
         control={progress.control}
         name="status"

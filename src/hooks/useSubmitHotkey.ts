@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, type RefObject } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
 import { HOTKEYS } from "../lib/hotkeys";
 
@@ -21,6 +21,8 @@ interface SubmitHotkeyOptions {
   /** Atajo distinto de Ctrl/⌘ + Enter (p. ej. guardar borrador con Ctrl/⌘ + S). */
   keys?: string;
   description?: string;
+  /** Ref que ya existe en el elemento (p. ej. el panel animado); evita fusionar dos refs. */
+  rootRef?: RefObject<HTMLElement | null>;
 }
 
 function topmostDialog(): Element | undefined {
@@ -47,9 +49,15 @@ function ownsEvent(root: HTMLElement | null, target: EventTarget | null, scope: 
  */
 export function useSubmitHotkey<T extends HTMLElement = HTMLElement>(
   onSubmit: () => void,
-  { enabled = true, scope = "dialog", keys = HOTKEYS.submit.keys, description = HOTKEYS.submit.description }: SubmitHotkeyOptions = {},
+  {
+    enabled = true,
+    scope = "dialog",
+    keys = HOTKEYS.submit.keys,
+    description = HOTKEYS.submit.description,
+    rootRef: externalRef,
+  }: SubmitHotkeyOptions = {},
 ) {
-  const rootRef = useRef<T | null>(null);
+  const ownRef = useRef<T | null>(null);
 
   useHotkeys(keys, () => onSubmit(), {
     enabled,
@@ -57,8 +65,8 @@ export function useSubmitHotkey<T extends HTMLElement = HTMLElement>(
     enableOnContentEditable: true,
     preventDefault: true,
     description,
-    ignoreEventWhen: (event) => event.repeat || !ownsEvent(rootRef.current, event.target, scope),
+    ignoreEventWhen: (event) => event.repeat || !ownsEvent((externalRef ?? ownRef).current, event.target, scope),
   });
 
-  return rootRef;
+  return ownRef;
 }

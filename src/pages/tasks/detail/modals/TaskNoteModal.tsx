@@ -1,5 +1,6 @@
 import { Lock } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useSubmitHotkey } from "../../../../hooks/useSubmitHotkey";
 import { tasksApi } from "../../../../api/tasks";
 import { TaskEvidenceUpload } from "../../../../components/app/TaskEvidenceUpload";
 import { FormErrorNotice } from "../../../../components/ui/FormErrorNotice";
@@ -70,6 +71,9 @@ export function TaskNoteModal({ taskId, taskNumber, onClose, onTaskUpdated, relo
     }
   };
 
+  // Ctrl/⌘ + Enter guarda la nota con el foco en cualquier parte del diálogo.
+  useSubmitHotkey(() => void save(), { rootRef: textareaRef });
+
   return (
     <Modal
       touchFields
@@ -124,12 +128,6 @@ export function TaskNoteModal({ taskId, taskNumber, onClose, onTaskUpdated, relo
             setBody(e.target.value);
             if (error) setError(null);
             autoResizeTextarea(e.target, TEXTAREA_MIN_HEIGHT);
-          }}
-          onKeyDown={(e) => {
-            if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-              e.preventDefault();
-              void save();
-            }
           }}
           className="min-h-0 resize-none overflow-hidden text-[12.5px] py-2 leading-relaxed [field-sizing:content]"
           hint={

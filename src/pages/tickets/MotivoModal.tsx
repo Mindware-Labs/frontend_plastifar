@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AlertOctagon, AlertTriangle, Check, Clock, Flag, Power } from "lucide-react";
 import { ListPlus, Pencil, Trash2 } from "lucide-react";
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { SubmitValidationButton } from "../../components/app/SubmitValidationButton";
 import { buildValidationItems, focusFormField } from "../../lib/validationItems";
@@ -31,6 +31,7 @@ import {
   type TaskTemplateDraft,
 } from "./motivos/taskTemplates/taskTemplateModel";
 import { useMotivoTaskTemplates } from "./motivos/taskTemplates/useMotivoTaskTemplates";
+import { useSubmitHotkey } from "../../hooks/useSubmitHotkey";
 
 type TemplateEditorState =
   | null
@@ -225,12 +226,7 @@ export function MotivoModal({ topic, departments, onClose, onSaved }: MotivoModa
     }
   }
 
-  function handleKeyDown(event: React.KeyboardEvent<HTMLFormElement>) {
-    if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
-      event.preventDefault();
-      void handleSubmit(onSubmit)();
-    }
-  }
+  const submitRef = useSubmitHotkey<HTMLFormElement>(() => void handleSubmit(onSubmit)());
 
   const eyebrow = resolvedTopicId ? `Tickets · Motivo #${resolvedTopicId}` : "Tickets · Motivos";
   const title = isEdit && topic ? `Editar ${topic.name}` : "Nuevo motivo";
@@ -239,7 +235,7 @@ export function MotivoModal({ topic, departments, onClose, onSaved }: MotivoModa
     <form
       id="motivo-form"
       onSubmit={handleSubmit(onSubmit)}
-      onKeyDown={handleKeyDown}
+      ref={submitRef}
       noValidate
       className="flex flex-col gap-3 text-left"
     >

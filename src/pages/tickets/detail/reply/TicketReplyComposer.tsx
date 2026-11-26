@@ -7,6 +7,7 @@ import { dialogHeaderStackClass } from "../../../../components/ui/dialogHeaderSt
 import { LazyBlockEditor } from "../../../../components/ui/LazyBlockEditor";
 import { useIsMobile } from "../../../../hooks/useIsMobile";
 import { useVisibleViewport } from "../../../../hooks/useVisibleViewport";
+import { useSubmitHotkey } from "../../../../hooks/useSubmitHotkey";
 import { createPortal } from "../../../../lib/portal";
 import type { TicketDetailResponse } from "../../../../types/api";
 import { CannedPicker } from "../../../bandeja/CannedPicker";
@@ -44,6 +45,9 @@ export function TicketReplyComposer({ ticket, reply, panelRef }: TicketReplyComp
   const phone = useIsMobile(639);
   const viewport = useVisibleViewport();
 
+  // Solo con el foco dentro del compositor: un Ctrl/⌘ + Enter suelto en la ficha no envía.
+  useSubmitHotkey(() => reply.send(), { scope: "focus", rootRef: panelRef });
+
   const composer = (
     <div
       ref={panelRef}
@@ -52,12 +56,6 @@ export function TicketReplyComposer({ ticket, reply, panelRef }: TicketReplyComp
       className={`relative mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col overflow-hidden rounded-xl border border-zinc-200/80 bg-white shadow-2xs max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-40 max-sm:max-w-none max-sm:rounded-none max-sm:border-0 max-sm:shadow-none ${
         composerExiting ? "pointer-events-none" : ""
       }`}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
-          event.preventDefault();
-          reply.send();
-        }
-      }}
     >
       {successPayload ? (
         <ComposerSendSuccessLayer

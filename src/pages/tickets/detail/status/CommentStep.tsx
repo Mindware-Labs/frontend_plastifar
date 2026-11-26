@@ -1,4 +1,5 @@
 import { TextAreaField } from "../../../../components/ui/Field";
+import { useSubmitHotkey } from "../../../../hooks/useSubmitHotkey";
 import { NotifyClientField } from "./NotifyClientField";
 import type { TicketStatusUpdateFlow } from "./useTicketStatusUpdate";
 import { COMMENT_FIELD_ID, reasonFieldCopy } from "./updateStatusFlow";
@@ -20,8 +21,13 @@ export function CommentStep({ flow, recipientEmail, ticketSubject }: CommentStep
     : reasonFieldCopy(flow.category);
   const showError = Boolean(flow.error) && !flow.comment.trim();
 
+  const submitRef = useSubmitHotkey<HTMLFormElement>(() => {
+    // El cierre con veredicto deja que confirm valide; el resto solo envía si ya está completo.
+    if (isVerdict || (flow.missing.reason.length === 0 && !flow.transitioning)) void flow.confirm();
+  });
+
   return (
-    <form id={CONFIRM_FORM_ID} onSubmit={flow.confirm} className={isVerdict ? "space-y-4" : "space-y-3"}>
+    <form ref={submitRef} id={CONFIRM_FORM_ID} onSubmit={flow.confirm} className={isVerdict ? "space-y-4" : "space-y-3"}>
       <TextAreaField
         id={COMMENT_FIELD_ID}
         label={copy.label}
@@ -30,12 +36,6 @@ export function CommentStep({ flow, recipientEmail, ticketSubject }: CommentStep
         autoFocus
         value={flow.comment}
         onChange={(event) => flow.setComment(event.target.value)}
-        onKeyDown={(event) => {
-          if (!(event.metaKey || event.ctrlKey) || event.key !== "Enter") return;
-          event.preventDefault();
-          // El cierre con veredicto deja que confirm valide; el resto solo envía si ya está completo.
-          if (isVerdict || (flow.missing.reason.length === 0 && !flow.transitioning)) void flow.confirm();
-        }}
         placeholder={copy.placeholder}
         className={`text-[12.5px] py-2 leading-relaxed shadow-2xs ${
           showError ? "border-brand-red ring-3 ring-brand-red/10 focus:border-brand-red" : ""

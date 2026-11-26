@@ -1,4 +1,3 @@
-import type React from "react";
 import { TaskEvidenceUpload } from "../../../components/app/TaskEvidenceUpload";
 import { TextAreaField } from "../../../components/ui/Field";
 import { TaskFormDivider } from "../TaskFormDivider";
@@ -7,14 +6,13 @@ import type { TaskCompletion } from "./useTaskCompletion";
 
 interface TaskCompleteFormProps {
   completion: TaskCompletion;
-  onKeyDown: (event: React.KeyboardEvent<HTMLFormElement>) => void;
   onReportError: (message: string | null) => void;
 }
 
 /** Comentario de cierre y evidencias opcionales. */
-export function TaskCompleteForm({ completion, onKeyDown, onReportError }: TaskCompleteFormProps) {
+export function TaskCompleteForm({ completion, onReportError }: TaskCompleteFormProps) {
   return (
-    <form id="task-complete-form" onSubmit={completion.submit} onKeyDown={onKeyDown} noValidate className="flex flex-col gap-3">
+    <form id="task-complete-form" onSubmit={completion.submit} noValidate className="flex flex-col gap-3">
       <TaskFormDivider title="Resolución" />
 
       <TextAreaField

@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Check, Gavel, Power } from "lucide-react";
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { SubmitValidationButton } from "../../components/app/SubmitValidationButton";
 import { buildValidationItems, focusFormField } from "../../lib/validationItems";
@@ -15,6 +15,7 @@ import { Modal } from "../../components/ui/Modal";
 import { useReceipts } from "../../context/useReceipts";
 import { useModalAnimation } from "../../hooks/useModalAnimation";
 import type { SaveTicketVerdictRequest, TicketVerdictResponse } from "../../types/api";
+import { useSubmitHotkey } from "../../hooks/useSubmitHotkey";
 
 const schema = z.object({
   name: z
@@ -118,12 +119,7 @@ export function VeredictoModal({ verdict, onClose, onSaved }: VeredictoModalProp
     }
   }
 
-  function handleKeyDown(event: React.KeyboardEvent<HTMLFormElement>) {
-    if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
-      event.preventDefault();
-      void handleSubmit(onSubmit)();
-    }
-  }
+  const submitRef = useSubmitHotkey<HTMLFormElement>(() => void handleSubmit(onSubmit)());
 
   return (
     <Modal
@@ -172,7 +168,7 @@ export function VeredictoModal({ verdict, onClose, onSaved }: VeredictoModalProp
       <form
         id="veredicto-form"
         onSubmit={handleSubmit(onSubmit)}
-        onKeyDown={handleKeyDown}
+        ref={submitRef}
         noValidate
         className="flex flex-col gap-3 text-left"
       >

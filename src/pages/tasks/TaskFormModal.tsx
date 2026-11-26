@@ -36,6 +36,7 @@ import { useTaskContacts } from "./form/useTaskContacts";
 import { useTaskDepartments } from "./form/useTaskDepartments";
 import { useDueDateGuard, useTaskSlaDefault } from "./form/useTaskFormGuards";
 import { isPastDueDate, taskFormSchema, type TaskFormValues } from "./taskSchema";
+import { useSubmitHotkey } from "../../hooks/useSubmitHotkey";
 
 interface TaskFormModalProps {
   task?: TaskDetail;
@@ -153,16 +154,13 @@ export function TaskFormModal({ task, prefill, onClose, onSaved }: TaskFormModal
     }
   }
 
-  function handleKeyDown(event: React.KeyboardEvent<HTMLFormElement>) {
-    if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
-      event.preventDefault();
-      if (!isEdit && missing.length > 0) {
-        focusFirstMissing();
-        return;
-      }
-      void handleSubmit(onSubmit)();
+  const submitRef = useSubmitHotkey<HTMLFormElement>(() => {
+    if (!isEdit && missing.length > 0) {
+      focusFirstMissing();
+      return;
     }
-  }
+    void handleSubmit(onSubmit)();
+  });
 
   const sectionProps = { control, errors, stateOf };
 
@@ -207,7 +205,7 @@ export function TaskFormModal({ task, prefill, onClose, onSaved }: TaskFormModal
       <form
         id="task-form"
         onSubmit={handleSubmit(onSubmit)}
-        onKeyDown={handleKeyDown}
+        ref={submitRef}
         noValidate
         className="flex flex-col gap-3 text-left"
       >

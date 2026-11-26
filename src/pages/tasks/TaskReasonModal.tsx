@@ -14,6 +14,7 @@ import { autoResizeTextarea } from "../../lib/autoResizeTextarea";
 import type { TaskDetail } from "../../types/tasks";
 import { taskReasonSchema } from "./taskSchema";
 import { TaskFormDivider } from "./TaskFormDivider";
+import { useSubmitHotkey } from "../../hooks/useSubmitHotkey";
 
 interface TaskReasonModalProps {
   task: TaskDetail;
@@ -80,12 +81,7 @@ export function TaskReasonModal({ task, mode, onClose, onSaved }: TaskReasonModa
     }
   }, [reason]);
 
-  function handleKeyDown(event: React.KeyboardEvent<HTMLFormElement>) {
-    if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
-      event.preventDefault();
-      void handleSubmit(onSubmit)();
-    }
-  }
+  const submitRef = useSubmitHotkey<HTMLFormElement>(() => void handleSubmit(onSubmit)());
 
   async function onSubmit(values: { reason: string }) {
     setFormError(null);
@@ -152,7 +148,7 @@ export function TaskReasonModal({ task, mode, onClose, onSaved }: TaskReasonModa
       <form
         id="task-reason-form"
         onSubmit={handleSubmit(onSubmit)}
-        onKeyDown={handleKeyDown}
+        ref={submitRef}
         noValidate
         className="flex flex-col gap-3 text-left"
       >

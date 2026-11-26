@@ -1,5 +1,4 @@
 import { ClipboardList } from "lucide-react";
-import type React from "react";
 import { useState } from "react";
 import { FormErrorNotice } from "../../components/ui/FormErrorNotice";
 import { Modal } from "../../components/ui/Modal";
@@ -12,6 +11,7 @@ import { TaskUpdateModeTabs } from "./update/TaskUpdateModeTabs";
 import { defaultUpdateMode, updateModeDescription, type TaskUpdateMode } from "./update/taskUpdateModel";
 import { useTaskCompletion } from "./update/useTaskCompletion";
 import { useTaskProgressUpdate } from "./update/useTaskProgressUpdate";
+import { useSubmitHotkey } from "../../hooks/useSubmitHotkey";
 
 interface TaskUpdateModalProps {
   task: TaskDetail;
@@ -34,13 +34,10 @@ export function TaskUpdateModal({ task, onClose, onUpdated }: TaskUpdateModalPro
   const progress = useTaskProgressUpdate(task, finish("progress"), setFormError);
   const completion = useTaskCompletion(task, finish("complete"), setFormError);
 
-  function handleKeyDown(event: React.KeyboardEvent<HTMLFormElement>) {
-    if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
-      event.preventDefault();
-      if (mode === "progress") void progress.submit();
-      else void completion.submit();
-    }
-  }
+  const submitRef = useSubmitHotkey<HTMLDivElement>(() => {
+    if (mode === "progress") void progress.submit();
+    else void completion.submit();
+  });
 
   return (
     <Modal
@@ -62,7 +59,7 @@ export function TaskUpdateModal({ task, onClose, onUpdated }: TaskUpdateModalPro
         />
       }
     >
-      <div className="flex flex-col gap-3 text-left">
+      <div ref={submitRef} className="flex flex-col gap-3 text-left">
         <div className="rounded-lg border border-zinc-200 bg-zinc-50/60 p-3">
           <div className="flex items-start gap-2.5">
             <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded bg-zinc-200/80 text-zinc-600">
@@ -82,9 +79,9 @@ export function TaskUpdateModal({ task, onClose, onUpdated }: TaskUpdateModalPro
         {formError && <FormErrorNotice message={formError} />}
 
         {mode === "progress" && showProgress ? (
-          <TaskProgressForm progress={progress} onKeyDown={handleKeyDown} onReportError={setFormError} />
+          <TaskProgressForm progress={progress} onReportError={setFormError} />
         ) : showComplete ? (
-          <TaskCompleteForm completion={completion} onKeyDown={handleKeyDown} onReportError={setFormError} />
+          <TaskCompleteForm completion={completion} onReportError={setFormError} />
         ) : null}
       </div>
     </Modal>

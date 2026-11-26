@@ -9,6 +9,7 @@ import { Modal } from "../../components/ui/Modal";
 import { useReceipts } from "../../context/useReceipts";
 import { useModalAnimation } from "../../hooks/useModalAnimation";
 import type { CategoriaResponseItem } from "../../types/api";
+import { useSubmitHotkey } from "../../hooks/useSubmitHotkey";
 
 const PRESET_COLORS: { value: string; label: string; dot: string; bg: string; text: string }[] = [
   { value: "indigo", label: "Índigo", dot: "bg-indigo-500", bg: "bg-indigo-50", text: "text-indigo-700" },
@@ -85,12 +86,7 @@ export function CategoriaModal({ category, onClose, onSaved }: CategoriaModalPro
   }
 
   // Atajo Ctrl+Enter para guardar
-  function handleKeyDown(e: React.KeyboardEvent) {
-    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-      e.preventDefault();
-      void handleSubmit();
-    }
-  }
+  const submitRef = useSubmitHotkey<HTMLFormElement>(() => void handleSubmit());
 
   const selectedColorOption = PRESET_COLORS.find((c) => c.value === color) ?? PRESET_COLORS[0];
 
@@ -127,7 +123,7 @@ export function CategoriaModal({ category, onClose, onSaved }: CategoriaModalPro
         </div>
       }
     >
-      <form onSubmit={handleSubmit} onKeyDown={handleKeyDown} noValidate className="flex flex-col gap-4 text-left">
+      <form onSubmit={handleSubmit} ref={submitRef} noValidate className="flex flex-col gap-4 text-left">
         {formError && <FormErrorNotice message={formError} />}
 
         <div>
