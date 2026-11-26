@@ -17,6 +17,7 @@ import { toSaveSlaRequest, type SlaFormValues } from "./sla/slaFormModel";
 import { useBlurInitialFocus } from "./sla/useBlurInitialFocus";
 import { useSlaForm } from "./sla/useSlaForm";
 import { useSlaSimulation } from "./sla/useSlaSimulation";
+import { useSubmitHotkey } from "../../hooks/useSubmitHotkey";
 
 interface SlaModalProps {
   policy?: SlaPolicy;
@@ -66,12 +67,7 @@ export function SlaModal({ policy, holidays, onClose, onSaved }: SlaModalProps) 
 
   useBlurInitialFocus();
 
-  function handleKeyDown(e: React.KeyboardEvent<HTMLFormElement>) {
-    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-      e.preventDefault();
-      void handleSubmit(onSubmit)();
-    }
-  }
+  const submitRef = useSubmitHotkey<HTMLFormElement>(() => void handleSubmit(onSubmit)());
 
   async function onSubmit(form: SlaFormValues) {
     setFormError(null);
@@ -123,7 +119,7 @@ export function SlaModal({ policy, holidays, onClose, onSaved }: SlaModalProps) 
         <form
           id="sla-form"
           onSubmit={handleSubmit(onSubmit)}
-          onKeyDown={handleKeyDown}
+          ref={submitRef}
           noValidate
           className="flex flex-col gap-3 text-left"
         >

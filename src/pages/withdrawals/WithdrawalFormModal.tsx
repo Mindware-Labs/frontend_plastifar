@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useSubmitHotkey } from "../../hooks/useSubmitHotkey";
 import { ApiError } from "../../api/client";
 import { withdrawalsApi } from "../../api/withdrawals";
 import { EnterpriseFormSaveDraftConfirmModal } from "../../components/app/EnterpriseFormSaveDraftConfirmModal";
@@ -295,8 +296,16 @@ export function WithdrawalFormModal({
     />
   );
 
+  // Ctrl/⌘ + Enter avanza de paso y, en el último, valida y guarda.
+  const submitRef = useSubmitHotkey<HTMLFormElement>(() => {
+    if (saving) return;
+    if (step < WITHDRAWAL_STEPS.length) handleNextStep();
+    else void handleSubmit();
+  });
+
   const body = (
     <form
+      ref={submitRef}
       onSubmit={(e) => e.preventDefault()}
       noValidate
       className={`flex w-full flex-col gap-4 text-left ${isWideStep ? "max-w-none" : "mx-auto max-w-4xl"}`}

@@ -1,0 +1,64 @@
+import { useRef } from "react";
+import { useHotkeys } from "react-hotkeys-hook";
+import { HOTKEYS } from "../lib/hotkeys";
+
+const DIALOG_SELECTOR = '[role="dialog"], [role="alertdialog"]';
+
+/**
+ * Alcance del atajo:
+ * - `dialog`: el formulario vive en un diálogo. Responde con el foco en
+ *   cualquier parte de ese diálogo, o en ninguna parte (recién abierto), pero
+ *   solo si es el diálogo de arriba. Así un diálogo de confirmación encima no
+ *   dispara también el formulario de abajo.
+ * - `focus`: compositores en línea (responder, notas). Solo con el foco
+ *   dentro: un Ctrl+Enter suelto en la página no debe enviar un correo.
+ */
+export type SubmitHotkeyScope = "dialog" | "focus";
+
+interface SubmitHotkeyOptions {
+  enabled?: boolean;
+  scope?: SubmitHotkeyScope;
+  /** Atajo distinto de Ctrl/⌘ + Enter (p. ej. guardar borrador con Ctrl/⌘ + S). */
+  keys?: string;
+  description?: string;
+}
+
+function topmostDialog(): Element | undefined {
+  const open = [...document.querySelectorAll(DIALOG_SELECTOR)].filter((dialog) => !dialog.closest("[inert]"));
+  return open.at(-1);
+}
+
+function ownsEvent(root: HTMLElement | null, target: EventTarget | null, scope: SubmitHotkeyScope): boolean {
+  if (!root || !(target instanceof Node)) return false;
+  if (root.contains(target)) return true;
+  if (scope === "focus") return false;
+
+  const dialog = root.closest(DIALOG_SELECTOR);
+  if (!dialog || dialog !== topmostDialog()) return false;
+  return target === document.body || dialog.contains(target);
+}
+
+/**
+ * Ctrl/⌘ + Enter envía el formulario. Devuelve la ref que marca el formulario
+ * (o el campo, en `focus`); sin ella el atajo no responde.
+ *
+ * Funciona dentro de campos y del editor enriquecido, y quita el salto de
+ * línea que Enter metería en un textarea.
+ */
+export function useSubmitHotkey<T extends HTMLElement = HTMLElement>(
+  onSubmit: () => void,
+  { enabled = true, scope = "dialog", keys = HOTKEYS.submit.keys, description = HOTKEYS.submit.description }: SubmitHotkeyOptions = {},
+) {
+  const rootRef = useRef<T | null>(null);
+
+  useHotkeys(keys, () => onSubmit(), {
+    enabled,
+    enableOnFormTags: true,
+    enableOnContentEditable: true,
+    preventDefault: true,
+    description,
+    ignoreEventWhen: (event) => event.repeat || !ownsEvent(rootRef.current, event.target, scope),
+  });
+
+  return rootRef;
+}

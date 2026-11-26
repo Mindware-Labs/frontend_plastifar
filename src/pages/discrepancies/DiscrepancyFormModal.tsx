@@ -1,5 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMemo, useState } from "react";
+import { useSubmitHotkey } from "../../hooks/useSubmitHotkey";
 import { useForm, useWatch } from "react-hook-form";
 import { ApiError } from "../../api/client";
 import { discrepanciesApi } from "../../api/discrepancies";
@@ -314,8 +315,15 @@ export function DiscrepancyFormModal({
     </>
   );
 
+  // Ctrl/⌘ + Enter avanza de paso y, en el último, guarda.
+  const submitRef = useSubmitHotkey<HTMLFormElement>(() => {
+    if (isSubmitting) return;
+    if (step < 3) void steps.next();
+    else void handleSubmit(onSubmit)();
+  });
+
   const formElement = (wrap: (content: React.ReactNode) => React.ReactNode) => (
-    <form id="discrepancy-form" onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-3 text-left">
+    <form id="discrepancy-form" ref={submitRef} onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-3 text-left">
       {wrap(stepContent)}
     </form>
   );

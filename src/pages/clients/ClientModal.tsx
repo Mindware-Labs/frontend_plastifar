@@ -1,4 +1,3 @@
-import type React from "react";
 import { SubmitValidationButton } from "../../components/app/SubmitValidationButton";
 import { FormErrorNotice } from "../../components/ui/FormErrorNotice";
 import { FormModalFooter } from "../../components/ui/FormModalFooter";
@@ -11,6 +10,7 @@ import { ClientIdentitySection } from "./form/ClientIdentitySection";
 import { ClientInternalSection } from "./form/ClientInternalSection";
 import { useClientForm } from "./form/useClientForm";
 import { useClientSave } from "./form/useClientSave";
+import { useSubmitHotkey } from "../../hooks/useSubmitHotkey";
 
 interface ClientModalProps {
   client?: Client;
@@ -26,12 +26,7 @@ export function ClientModal({ client, onClose, onSaved }: ClientModalProps) {
     useClientForm(client);
   const { formError, submit } = useClientSave({ client, setError, setFocus, onSaved, requestClose });
 
-  function handleKeyDown(event: React.KeyboardEvent<HTMLFormElement>) {
-    if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
-      event.preventDefault();
-      void handleSubmit(submit)();
-    }
-  }
+  const submitRef = useSubmitHotkey<HTMLFormElement>(() => void handleSubmit(submit)());
 
   const sectionProps = { control, register, errors, stateOf };
 
@@ -74,7 +69,7 @@ export function ClientModal({ client, onClose, onSaved }: ClientModalProps) {
       <form
         id="client-form"
         onSubmit={handleSubmit(submit)}
-        onKeyDown={handleKeyDown}
+        ref={submitRef}
         noValidate
         className="flex flex-col gap-3 text-left"
       >

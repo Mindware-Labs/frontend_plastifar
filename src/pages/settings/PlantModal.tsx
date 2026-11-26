@@ -16,6 +16,7 @@ import { Modal } from "../../components/ui/Modal";
 import { applyServerError, type ServerErrorRule } from "../../lib/formErrors";
 import { resolveStaffLabel, searchActiveStaff } from "../../lib/lookups";
 import { PLANT_COUNTRIES, type Plant } from "../../types/settings";
+import { useSubmitHotkey } from "../../hooks/useSubmitHotkey";
 
 /**
  * Espejo de la validacion del servidor en POST/PUT /api/settings/plants
@@ -110,6 +111,8 @@ export function PlantModal({ plant, onClose, onSaved }: PlantModalProps) {
     }
   }
 
+  const submitRef = useSubmitHotkey<HTMLFormElement>(() => void handleSubmit(onSubmit)());
+
   return (
     <Modal
       title={isEdit ? "Editar planta" : "Nueva planta"}
@@ -118,6 +121,7 @@ export function PlantModal({ plant, onClose, onSaved }: PlantModalProps) {
       footer={
         <FormModalFooter
           formId="plant-form"
+          shortcut
           isEdit={isEdit}
           createLabel="Crear planta"
           isSubmitting={isSubmitting}
@@ -125,7 +129,7 @@ export function PlantModal({ plant, onClose, onSaved }: PlantModalProps) {
         />
       }
     >
-      <form id="plant-form" onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
+      <form ref={submitRef} id="plant-form" onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
         {formError && <Alert variant="error">{formError}</Alert>}
 
         <TextField

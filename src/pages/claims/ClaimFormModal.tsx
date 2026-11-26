@@ -1,5 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
+import { useSubmitHotkey } from "../../hooks/useSubmitHotkey";
 import { useForm, useWatch } from "react-hook-form";
 import { ApiError } from "../../api/client";
 import { EnterpriseFormSaveDraftConfirmModal } from "../../components/app/EnterpriseFormSaveDraftConfirmModal";
@@ -249,16 +250,17 @@ export function ClaimFormModal({
       <ClaimQualityStep control={control} register={register} errors={errors} qualityIntent={qualityIntent} canTreat={canTreat} />
     );
 
+  // Ctrl/⌘ + Enter avanza de paso y, en el último, guarda.
+  const submitRef = useSubmitHotkey<HTMLFormElement>(() => {
+    if (step < 5) void steps.next();
+    else void handleSubmit(onSubmit)();
+  });
+
   const formBody = (
     <form
       id="claim-form"
       onSubmit={handleSubmit(onSubmit)}
-      onKeyDown={(e) => {
-        if (!(e.metaKey || e.ctrlKey) || e.key !== "Enter") return;
-        e.preventDefault();
-        if (step < 5) void steps.next();
-        else void handleSubmit(onSubmit)();
-      }}
+      ref={submitRef}
       noValidate
       className="flex min-w-0 flex-col gap-3 text-left"
     >

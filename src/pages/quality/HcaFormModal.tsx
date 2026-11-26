@@ -1,5 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState, type KeyboardEvent } from "react";
+import { useState } from "react";
+import { useSubmitHotkey } from "../../hooks/useSubmitHotkey";
 import { useForm, useWatch } from "react-hook-form";
 import { ApiError } from "../../api/client";
 import { EnterpriseFormSaveDraftConfirmModal } from "../../components/app/EnterpriseFormSaveDraftConfirmModal";
@@ -174,12 +175,11 @@ export function HcaFormModal({
 
   const step = steps.step;
 
-  const handleKeyDown = (e: KeyboardEvent<HTMLFormElement>) => {
-    if (!(e.metaKey || e.ctrlKey) || e.key !== "Enter") return;
-    e.preventDefault();
+  // Ctrl/⌘ + Enter avanza de paso y, en el último, guarda.
+  const submitRef = useSubmitHotkey<HTMLFormElement>(() => {
     if (step < 4) void steps.next();
     else void handleSubmit(onSubmit)();
-  };
+  });
 
   const stepContent =
     step === 1 ? (
@@ -220,7 +220,7 @@ export function HcaFormModal({
     );
 
   const formBody = (
-    <form id="hca-form" onSubmit={handleSubmit(onSubmit)} onKeyDown={handleKeyDown} noValidate className="flex flex-col gap-3 text-left">
+    <form id="hca-form" onSubmit={handleSubmit(onSubmit)} ref={submitRef} noValidate className="flex flex-col gap-3 text-left">
       {stepContent}
     </form>
   );

@@ -61,6 +61,7 @@ export function WithdrawalWizardFooter({
           hintText: "Para emitir la solicitud, completa lo siguiente:",
           onSubmit,
           onInvalidClick: onInvalidSubmit,
+          shortcutLabel: "Ctrl + ↵",
         }}
       />
     </div>

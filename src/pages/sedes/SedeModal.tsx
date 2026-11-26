@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMemo, useState, type KeyboardEvent } from "react";
+import { useMemo, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { SubmitValidationButton } from "../../components/app/SubmitValidationButton";
@@ -14,6 +14,7 @@ import { useModalAnimation } from "../../hooks/useModalAnimation";
 import { buildValidationItems, focusFormField } from "../../lib/validationItems";
 import { fieldForServerError, type FieldRule } from "../../lib/serverFieldErrors";
 import type { Sede } from "../../types/sedes";
+import { useSubmitHotkey } from "../../hooks/useSubmitHotkey";
 
 const schema = z.object({
   name: z
@@ -79,12 +80,7 @@ export function SedeModal({ sede, onClose, onSaved }: SedeModalProps) {
     return touchedFields[field] ? "valid" : "idle";
   }
 
-  function handleKeyDown(event: KeyboardEvent<HTMLFormElement>) {
-    if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
-      event.preventDefault();
-      void handleSubmit(onSubmit)();
-    }
-  }
+  const submitRef = useSubmitHotkey<HTMLFormElement>(() => void handleSubmit(onSubmit)());
 
   async function onSubmit(values: FormValues) {
     setFormError(null);
@@ -156,7 +152,7 @@ export function SedeModal({ sede, onClose, onSaved }: SedeModalProps) {
       <form
         id="sede-form"
         onSubmit={handleSubmit(onSubmit)}
-        onKeyDown={handleKeyDown}
+        ref={submitRef}
         noValidate
         className="flex flex-col gap-3 text-left"
       >

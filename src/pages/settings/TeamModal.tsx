@@ -19,6 +19,7 @@ import { searchActiveStaff } from "../../lib/lookups";
 import { PLANT_COUNTRIES, type Plant, type Team, type TeamMember } from "../../types/settings";
 import { useActionErrorReceipt, useLoadErrorReceipt } from "../../hooks/useNoticeReceipts";
 import { useReferenceData } from "./catalogState";
+import { useSubmitHotkey } from "../../hooks/useSubmitHotkey";
 
 /**
  * Espejo de la validacion del servidor en POST/PUT /api/settings/teams
@@ -143,6 +144,8 @@ export function TeamModal({ team, onClose, onSaved, onMembersChanged }: TeamModa
     }
   }
 
+  const submitRef = useSubmitHotkey<HTMLFormElement>(() => void handleSubmit(onSubmit)());
+
   return (
     <Modal
       title={isEdit ? "Editar equipo" : "Nuevo equipo"}
@@ -151,6 +154,7 @@ export function TeamModal({ team, onClose, onSaved, onMembersChanged }: TeamModa
       footer={
         <FormModalFooter
           formId="team-form"
+          shortcut
           isEdit={isEdit}
           createLabel="Crear equipo"
           cancelLabel={isEdit ? "Cerrar" : "Cancelar"}
@@ -159,7 +163,7 @@ export function TeamModal({ team, onClose, onSaved, onMembersChanged }: TeamModa
         />
       }
     >
-      <form id="team-form" onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
+      <form ref={submitRef} id="team-form" onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
         {formError && <Alert variant="error">{formError}</Alert>}
 
         <TextField

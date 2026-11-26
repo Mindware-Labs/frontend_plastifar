@@ -10,6 +10,7 @@ import { Modal } from "../../components/ui/Modal";
 import { MAILBOX_PROVIDERS, type Mailbox } from "../../types/settings";
 import { departmentOptions } from "../../lib/departments";
 import { applyServerError } from "../../lib/formErrors";
+import { useSubmitHotkey } from "../../hooks/useSubmitHotkey";
 
 /** Validación de buzón (guarda solo la referencia al secreto en el servidor). */
 const schema = z.object({
@@ -94,6 +95,8 @@ export function MailboxModal({ mailbox, departments, onClose, onSaved }: Mailbox
     }
   }
 
+  const submitRef = useSubmitHotkey<HTMLFormElement>(() => void handleSubmit(onSubmit)());
+
   return (
     <Modal
       title={isEdit ? "Editar buzón" : "Nuevo buzón"}
@@ -102,6 +105,7 @@ export function MailboxModal({ mailbox, departments, onClose, onSaved }: Mailbox
       footer={
         <FormModalFooter
           formId="mailbox-form"
+          shortcut
           isEdit={isEdit}
           createLabel="Crear buzón"
           isSubmitting={isSubmitting}
@@ -110,6 +114,7 @@ export function MailboxModal({ mailbox, departments, onClose, onSaved }: Mailbox
       }
     >
       <form
+        ref={submitRef}
         id="mailbox-form"
         onSubmit={handleSubmit(onSubmit)}
         noValidate

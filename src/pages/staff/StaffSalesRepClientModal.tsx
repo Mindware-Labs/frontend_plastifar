@@ -5,6 +5,7 @@ import { Modal } from "../../components/ui/Modal";
 import { FormModalFooter } from "../../components/ui/FormModalFooter";
 import { useModalAnimation } from "../../hooks/useModalAnimation";
 import { resolveClientLabel, searchClientsWithoutSalesRep } from "../../lib/lookups";
+import { useSubmitHotkey } from "../../hooks/useSubmitHotkey";
 
 interface StaffSalesRepClientModalProps {
   staffName: string;
@@ -34,6 +35,8 @@ export function StaffSalesRepClientModal({
     requestClose();
   }
 
+  const submitRef = useSubmitHotkey<HTMLFormElement>(() => void handleSubmit(submit)());
+
   return (
     <Modal
       size="md"
@@ -45,6 +48,7 @@ export function StaffSalesRepClientModal({
       footer={
         <FormModalFooter
           formId="staff-sales-rep-client-form"
+          shortcut
           isEdit={false}
           createLabel="Confirmar cliente"
           isSubmitting={false}
@@ -53,6 +57,7 @@ export function StaffSalesRepClientModal({
       }
     >
       <form
+        ref={submitRef}
         id="staff-sales-rep-client-form"
         onSubmit={handleSubmit(submit)}
         className="flex flex-col gap-3"

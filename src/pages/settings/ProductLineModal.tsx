@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Info } from "lucide-react";
-import React, { useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { ApiError } from "../../api/client";
@@ -12,6 +12,7 @@ import { FormModalFooter } from "../../components/ui/FormModalFooter";
 import { useModalAnimation } from "../../hooks/useModalAnimation";
 import type { ProductLine } from "../../types/settings";
 import { FormDivider } from "../../components/ui/FormDivider";
+import { useSubmitHotkey } from "../../hooks/useSubmitHotkey";
 
 /**
  * Espejo de la validación del servidor en POST/PUT /api/settings/product-lines:
@@ -66,12 +67,7 @@ export function ProductLineModal({ line, onClose, onSaved }: ProductLineModalPro
     return touchedFields[field] ? "valid" : "idle";
   }
 
-  function handleKeyDown(e: React.KeyboardEvent<HTMLFormElement>) {
-    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-      e.preventDefault();
-      handleSubmit(onSubmit)();
-    }
-  }
+  const submitRef = useSubmitHotkey<HTMLFormElement>(() => void handleSubmit(onSubmit)());
 
   async function onSubmit(values: FormValues) {
     setFormError(null);
@@ -131,7 +127,7 @@ export function ProductLineModal({ line, onClose, onSaved }: ProductLineModalPro
       <form
         id="line-form"
         onSubmit={handleSubmit(onSubmit)}
-        onKeyDown={handleKeyDown}
+        ref={submitRef}
         noValidate
         className="flex flex-col gap-3 text-left"
       >

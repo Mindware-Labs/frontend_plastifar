@@ -54,6 +54,7 @@ export function DiscrepancyFormFooter(props: DiscrepancyFormFooterProps) {
         hintText: "Para registrar la investigación, completa lo siguiente:",
         formId: "discrepancy-form",
         onInvalidClick: props.onRevalidate,
+        shortcutLabel: "Ctrl + ↵",
       }}
     />
   );

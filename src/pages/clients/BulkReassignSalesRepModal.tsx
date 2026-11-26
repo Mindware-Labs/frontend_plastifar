@@ -10,6 +10,7 @@ import { useModalAnimation } from "../../hooks/useModalAnimation";
 import { resolveStaffLabel, searchSalesRepStaff } from "../../lib/lookups";
 import type { Client } from "../../types/clients";
 import { FormDivider } from "../../components/ui/FormDivider";
+import { useSubmitHotkey } from "../../hooks/useSubmitHotkey";
 
 interface BulkReassignSalesRepModalProps {
   clients: Client[];
@@ -45,12 +46,7 @@ export function BulkReassignSalesRepModal({ clients, onClose, onSaved }: BulkRea
     }
   }
 
-  function handleKeyDown(event: React.KeyboardEvent<HTMLFormElement>) {
-    if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
-      event.preventDefault();
-      void handleSubmit(onSubmit)();
-    }
-  }
+  const submitRef = useSubmitHotkey<HTMLFormElement>(() => void handleSubmit(onSubmit)());
 
   return (
     <Modal
@@ -80,7 +76,7 @@ export function BulkReassignSalesRepModal({ clients, onClose, onSaved }: BulkRea
       <form
         id="bulk-reassign-form"
         onSubmit={handleSubmit(onSubmit)}
-        onKeyDown={handleKeyDown}
+        ref={submitRef}
         noValidate
         className="flex flex-col gap-3 text-left"
       >

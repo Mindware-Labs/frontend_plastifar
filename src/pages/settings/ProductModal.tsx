@@ -9,6 +9,7 @@ import { FormModalFooter } from "../../components/ui/FormModalFooter";
 import { Modal } from "../../components/ui/Modal";
 import { applyServerError, type ServerErrorRule } from "../../lib/formErrors";
 import { PLANT_COUNTRIES, type Plant, type Product, type ProductLine } from "../../types/settings";
+import { useSubmitHotkey } from "../../hooks/useSubmitHotkey";
 
 /**
  * Espejo de la validacion del servidor en POST/PUT /api/settings/products
@@ -188,6 +189,8 @@ export function ProductModal({
     ? "No se pudo cargar la lista; se conserva lo que ya tenía."
     : undefined;
 
+  const submitRef = useSubmitHotkey<HTMLFormElement>(() => void handleSubmit(onSubmit)());
+
   return (
     <Modal
       title={isEdit ? "Editar producto" : "Nuevo producto"}
@@ -196,6 +199,7 @@ export function ProductModal({
       footer={
         <FormModalFooter
           formId="product-form"
+          shortcut
           isEdit={isEdit}
           createLabel="Crear producto"
           isSubmitting={isSubmitting}
@@ -203,7 +207,7 @@ export function ProductModal({
         />
       }
     >
-      <form id="product-form" onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
+      <form ref={submitRef} id="product-form" onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
         {formError && <Alert variant="error">{formError}</Alert>}
 
         <TextField

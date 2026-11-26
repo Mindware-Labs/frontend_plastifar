@@ -15,6 +15,7 @@ import { fieldForServerError, type FieldRule } from "../../lib/serverFieldErrors
 import { buildValidationItems, focusFormField } from "../../lib/validationItems";
 import type { Contact } from "../../types/clients";
 import { FormDivider } from "../../components/ui/FormDivider";
+import { useSubmitHotkey } from "../../hooks/useSubmitHotkey";
 
 /**
  * Espejo de la validacion del servidor en POST/PUT /api/clients/{id}/contacts:
@@ -159,12 +160,7 @@ export function ContactModal({ clientId, contact, isFirst, onClose, onSaved }: C
     }
   }
 
-  function handleKeyDown(event: React.KeyboardEvent<HTMLFormElement>) {
-    if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
-      event.preventDefault();
-      void handleSubmit(onSubmit)();
-    }
-  }
+  const submitRef = useSubmitHotkey<HTMLFormElement>(() => void handleSubmit(onSubmit)());
 
   return (
     <Modal
@@ -201,7 +197,7 @@ export function ContactModal({ clientId, contact, isFirst, onClose, onSaved }: C
       <form
         id="contact-form"
         onSubmit={handleSubmit(onSubmit)}
-        onKeyDown={handleKeyDown}
+        ref={submitRef}
         noValidate
         className="flex flex-col gap-3 text-left"
       >

@@ -1,4 +1,3 @@
-import type React from "react";
 import { SubmitValidationButton } from "../../components/app/SubmitValidationButton";
 import { Alert } from "../../components/ui/Alert";
 import { FormErrorNotice } from "../../components/ui/FormErrorNotice";
@@ -16,6 +15,7 @@ import { useStaffForm } from "./form/useStaffForm";
 import { useStaffRoles } from "./form/useStaffRoles";
 import { useStaffSave } from "./form/useStaffSave";
 import { StaffSalesRepClientModal } from "./StaffSalesRepClientModal";
+import { useSubmitHotkey } from "../../hooks/useSubmitHotkey";
 
 interface StaffModalProps {
   departments: DepartmentResponse[];
@@ -36,12 +36,7 @@ export function StaffModal({ departments, staff, onClose, onSaved }: StaffModalP
   const { register, control, handleSubmit, setError, setFocus, errors, isSubmitting, stateOf, missing } = useStaffForm(staff);
   const { formError, submit, clientPrompt } = useStaffSave({ staff, setError, setFocus, onSaved, requestClose });
 
-  function handleKeyDown(event: React.KeyboardEvent<HTMLFormElement>) {
-    if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
-      event.preventDefault();
-      void handleSubmit(submit)();
-    }
-  }
+  const submitRef = useSubmitHotkey<HTMLFormElement>(() => void handleSubmit(submit)());
 
   return (
     <>
@@ -87,7 +82,7 @@ export function StaffModal({ departments, staff, onClose, onSaved }: StaffModalP
         <form
           id="staff-form"
           onSubmit={handleSubmit(submit)}
-          onKeyDown={handleKeyDown}
+          ref={submitRef}
           noValidate
           className="flex flex-col gap-3 text-left"
         >
