@@ -1,5 +1,6 @@
-import type { Cell, CellValue, Workbook, Worksheet } from "exceljs";
+import type { Cell, CellValue, Style, Workbook, Worksheet } from "exceljs";
 import { formatDate, formatNumber } from "./cellFormat.ts";
+import { placeDrawings, type DrawingModel, type RawDrawing } from "./drawingLayout.ts";
 import { borderCss, cellCss, themePalette, type CellCss } from "./cellStyle.ts";
 
 export interface SheetCell {
@@ -8,15 +9,16 @@ export interface SheetCell {
   css: CellCss;
   colSpan?: number;
   rowSpan?: number;
-  /** El texto sigue sobre las celdas vacías de la derecha, como en Excel. */
-  spill?: boolean;
+  height: number;
+  /** Ancho disponible para el texto: la celda más las vacías de la derecha que puede invadir. */
+  textWidth: number;
 }
 
 export interface SheetModel {
   name: string;
   columns: { index: number; label: string; width: number }[];
   rows: { index: number; height: number; cells: SheetCell[] }[];
-  showGridLines: boolean;
+  drawings: DrawingModel[];
   /** La hoja es más grande de lo que se dibuja. */
   truncated: boolean;
 }
@@ -102,9 +104,32 @@ function visibleIndexes(last: number, limit: number, isHidden: (index: number) =
   return { indexes, truncated: index <= last };
 }
 
-function buildSheet(sheet: Worksheet, palette: string[]): SheetModel {
+const GRID_LINE = "1px solid #e2e2e5";
+const NO_LINE = "1px solid transparent";
+
+// El ancho de Excel va en caracteres (ya con su margen); el alto, en puntos.
+const columnWidth = (sheet: Worksheet, c: number) =>
+  Math.round((sheet.getColumn(c).width ?? sheet.properties.defaultColWidth ?? 9.14) * 7);
+const rowHeight = (sheet: Worksheet, r: number) =>
+  Math.round(((sheet.findRow(r)?.height ?? sheet.properties.defaultRowHeight ?? 15) * 4) / 3);
+const isFilled = (style: Partial<Style>) => style.fill?.type === "pattern" && style.fill.pattern !== "none";
+
+/** Estilo que se ve en la posición: una celda que el archivo no guarda hereda el de su columna. */
+function styleAt(sheet: Worksheet, row: number | undefined, column: number | undefined): Partial<Style> {
+  if (column === undefined) return {};
+  const cell = row === undefined ? undefined : sheet.findRow(row)?.findCell(column);
+  return cell?.style ?? sheet.getColumn(column).style ?? {};
+}
+
+function buildSheet(sheet: Worksheet, palette: string[], drawings: RawDrawing[]): SheetModel {
   const merges = (sheet.model.merges ?? []).map(parseRange).filter((merge): merge is Merge => merge !== null);
   const used = usedRange(sheet, merges);
+  // Las imágenes y formas también ocupan hoja, aunque debajo no haya datos.
+  for (const { from, to } of drawings) {
+    const end = to ?? from;
+    used.rows = Math.max(used.rows, end.row + 1);
+    used.columns = Math.max(used.columns, end.col + 1);
+  }
 
   const columns = visibleIndexes(used.columns, MAX_COLUMNS, (c) => Boolean(sheet.getColumn(c).hidden));
   const rowLimit = Math.min(MAX_ROWS, Math.floor(MAX_CELLS / Math.max(columns.indexes.length, 1)));
@@ -124,17 +149,27 @@ function buildSheet(sheet: Worksheet, palette: string[]): SheetModel {
   const find = (r: number | undefined, c: number | undefined): Cell | undefined =>
     r === undefined || c === undefined ? undefined : sheet.findRow(r)?.findCell(c);
 
+  const showGrid = sheet.views?.[0]?.showGridLines !== false;
+  const widths = new Map(columns.indexes.map((c) => [c, columnWidth(sheet, c)]));
+  const heights = new Map(rows.indexes.map((r) => [r, rowHeight(sheet, r)]));
+  const sum = (sizes: Map<number, number>, indexes: number[]) =>
+    indexes.reduce((total, index) => total + sizes.get(index)!, 0);
+
   const model: SheetModel = {
     name: sheet.name,
-    showGridLines: sheet.views?.[0]?.showGridLines !== false,
     truncated: rows.truncated || columns.truncated,
     columns: columns.indexes.map((c) => ({
       index: c,
       label: columnLabel(c),
-      // El ancho de Excel va en caracteres; el alto, en puntos.
-      width: Math.round((sheet.getColumn(c).width ?? sheet.properties.defaultColWidth ?? 8.43) * 7 + 5),
+      width: widths.get(c)!,
     })),
     rows: [],
+    drawings: placeDrawings(drawings, {
+      columnWidth: (c) => (sheet.getColumn(c).hidden ? 0 : columnWidth(sheet, c)),
+      rowHeight: (r) => (sheet.findRow(r)?.hidden ? 0 : rowHeight(sheet, r)),
+      lastColumn: columns.indexes.at(-1) ?? 0,
+      lastRow: rows.indexes.at(-1) ?? 0,
+    }),
   };
 
   rows.indexes.forEach((r, rowAt) => {
@@ -146,8 +181,9 @@ function buildSheet(sheet: Worksheet, palette: string[]): SheetModel {
 
       const source = area ? sheet.getCell(area.master.top, area.master.left) : find(r, c);
       const value = source?.value ?? null;
+      const style = source?.style ?? styleAt(sheet, r, c);
       const text = cellText(value, source?.numFmt);
-      const css = cellCss(source?.style ?? {}, palette, defaultAlign(value));
+      const css = cellCss(style, palette, defaultAlign(value));
 
       const colSpan = area?.columns.length ?? 1;
       const rowSpan = area?.rows.length ?? 1;
@@ -166,8 +202,11 @@ function buildSheet(sheet: Worksheet, palette: string[]): SheetModel {
         borderCss(find(lastRow, c)?.style.border?.bottom, palette),
         borderCss(find(nextRow, c)?.style.border?.top, palette),
       );
-      if (right) css.borderRight = right;
-      if (bottom) css.borderBottom = bottom;
+      // Como en Excel, una celda con relleno tapa la cuadrícula que la rodea.
+      const gridBeside = (row: number | undefined, column: number | undefined) =>
+        showGrid && !isFilled(style) && !isFilled(styleAt(sheet, row, column)) ? GRID_LINE : NO_LINE;
+      css.borderRight = right ?? gridBeside(r, nextColumn);
+      css.borderBottom = bottom ?? gridBeside(nextRow, c);
       if (rowAt === 0) {
         const top = borderCss(source?.style.border?.top, palette);
         if (top) css.borderTop = top;
@@ -177,37 +216,37 @@ function buildSheet(sheet: Worksheet, palette: string[]): SheetModel {
         if (left) css.borderLeft = left;
       }
 
-      const neighbour = find(r, nextColumn);
-      const spill =
-        !area &&
-        text !== "" &&
-        css.textAlign === "left" &&
-        !css.whiteSpace &&
-        !merged.has(`${r}:${nextColumn}`) &&
-        cellText(neighbour?.value ?? null) === "";
+      // El texto invade las celdas vacías de la derecha y se corta en la primera ocupada.
+      let textWidth = sum(widths, columns.indexes.slice(columnAt, columnAt + colSpan));
+      if (!area && typeof value !== "number" && css.textAlign === "left" && !css.whiteSpace) {
+        for (const next of columns.indexes.slice(columnAt + 1)) {
+          if (merged.has(`${r}:${next}`) || cellText(find(r, next)?.value ?? null) !== "") break;
+          textWidth += widths.get(next)!;
+        }
+      }
 
       cells.push({
         column: c,
         text,
         css,
+        height: sum(heights, rows.indexes.slice(rowAt, rowAt + rowSpan)),
+        textWidth,
         ...(colSpan > 1 && { colSpan }),
         ...(rowSpan > 1 && { rowSpan }),
-        ...(spill && { spill }),
       });
     });
 
-    const height = sheet.findRow(r)?.height ?? sheet.properties.defaultRowHeight ?? 15;
-    model.rows.push({ index: r, height: Math.round((height * 4) / 3), cells });
+    model.rows.push({ index: r, height: heights.get(r)!, cells });
   });
 
   return model;
 }
 
 /** Hojas visibles del libro, listas para dibujar y para enviar desde el worker. */
-export function buildSheets(workbook: Workbook): SheetModel[] {
+export function buildSheets(workbook: Workbook, drawings = new Map<string, RawDrawing[]>()): SheetModel[] {
   const themes = (workbook as unknown as { _themes?: Record<string, string> })._themes;
   const palette = themePalette(themes?.theme1);
   return workbook.worksheets
     .filter((sheet) => !sheet.state || sheet.state === "visible")
-    .map((sheet) => buildSheet(sheet, palette));
+    .map((sheet) => buildSheet(sheet, palette, drawings.get(sheet.name) ?? []));
 }

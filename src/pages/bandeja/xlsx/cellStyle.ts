@@ -68,6 +68,8 @@ export function cellCss(style: Partial<Style>, palette: string[], fallbackAlign:
     css.whiteSpace = "pre-wrap";
     css.overflowWrap = "break-word";
   }
+  // Solo nombres simples: vienen del archivo y acaban en un estilo.
+  if (font?.name && /^[\w -]+$/.test(font.name)) css.fontFamily = `"${font.name}", Calibri, Carlito, sans-serif`;
   if (alignment?.indent) css.paddingLeft = 3 + alignment.indent * 9;
 
   if (font?.bold) css.fontWeight = 700;

@@ -1,60 +1,82 @@
 import { memo, useState } from "react";
+import type { CSSProperties } from "react";
 import { Spinner } from "../../components/ui/Spinner";
-import type { SheetModel } from "./xlsx/sheetModel";
+import { SheetDrawings } from "./xlsx/SheetDrawings";
+import type { SheetCell, SheetModel } from "./xlsx/sheetModel";
 import { useXlsxSheets } from "./xlsx/useXlsxSheets";
 
 const ROW_HEADER_WIDTH = 44;
+const COLUMN_HEADER_HEIGHT = 24;
+const JUSTIFY: Record<string, string> = { top: "flex-start", middle: "center", bottom: "flex-end" };
+
+/** Caja de alto fijo: las filas miden como en Excel y los dibujos caen en su sitio. */
+function contentStyle({ css, height, textWidth }: SheetCell): CSSProperties {
+  const borders = parseInt(String(css.borderTop ?? 0), 10) + parseInt(String(css.borderBottom ?? 0), 10);
+  return {
+    height: Math.max(height - borders, 0),
+    width: textWidth - 1,
+    justifyContent: JUSTIFY[String(css.verticalAlign)],
+    paddingLeft: css.paddingLeft ?? 2,
+  };
+}
 const headerClass = "border-line-strong bg-fill text-center text-[11px] font-medium text-subtle select-none";
 
 const SheetTable = memo(function SheetTable({ sheet }: { sheet: SheetModel }) {
   const width = sheet.columns.reduce((total, column) => total + column.width, ROW_HEADER_WIDTH);
-  const gridClass = sheet.showGridLines ? "border-r border-b border-line" : "";
 
   return (
-    <table
-      className="table-fixed border-separate border-spacing-0 bg-white font-sans text-[14.67px] leading-tight text-black"
-      style={{ width }}
-    >
-      <colgroup>
-        <col style={{ width: ROW_HEADER_WIDTH }} />
-        {sheet.columns.map((column) => (
-          <col key={column.index} style={{ width: column.width }} />
-        ))}
-      </colgroup>
-      <thead>
-        <tr>
-          <th className={`${headerClass} sticky top-0 left-0 z-20 h-6 border-r border-b`} />
+    <div className="relative isolate" style={{ width }}>
+      <table
+        className="table-fixed border-separate border-spacing-0 bg-white font-[Calibri,Carlito,sans-serif] text-[14.67px] leading-[1.15] text-black"
+        style={{ width }}
+      >
+        <colgroup>
+          <col style={{ width: ROW_HEADER_WIDTH }} />
           {sheet.columns.map((column) => (
-            <th key={column.index} scope="col" className={`${headerClass} sticky top-0 z-10 h-6 border-r border-b`}>
-              {column.label}
-            </th>
+            <col key={column.index} style={{ width: column.width }} />
           ))}
-        </tr>
-      </thead>
-      <tbody>
-        {sheet.rows.map((row) => (
-          <tr key={row.index} style={{ height: row.height }}>
-            <th scope="row" className={`${headerClass} sticky left-0 z-10 border-r border-b`}>
-              {row.index}
-            </th>
-            {row.cells.map((cell) => (
-              <td
-                key={cell.column}
-                colSpan={cell.colSpan}
-                rowSpan={cell.rowSpan}
-                className={`px-[3px] py-px ${gridClass} ${
-                  cell.spill ? "overflow-visible whitespace-nowrap" : "overflow-hidden whitespace-nowrap"
-                }`}
-                style={cell.css}
-                title={cell.text.length > 24 ? cell.text : undefined}
-              >
-                {cell.text}
-              </td>
+        </colgroup>
+        <thead>
+          <tr>
+            <th className={`${headerClass} sticky top-0 left-0 z-20 h-6 border-r border-b`} />
+            {sheet.columns.map((column) => (
+              <th key={column.index} scope="col" className={`${headerClass} sticky top-0 z-10 h-6 border-r border-b`}>
+                {column.label}
+              </th>
             ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {sheet.rows.map((row) => (
+            <tr key={row.index} style={{ height: row.height }}>
+              <th scope="row" className={`${headerClass} sticky left-0 z-10 border-r border-b p-0`}>
+                <div className="flex items-center justify-center overflow-hidden leading-none" style={{ height: row.height - 1 }}>
+                  {row.index}
+                </div>
+              </th>
+              {row.cells.map((cell) => (
+                <td
+                  key={cell.column}
+                  colSpan={cell.colSpan}
+                  rowSpan={cell.rowSpan}
+                  className="overflow-visible p-0 whitespace-nowrap"
+                  style={{ ...cell.css, paddingLeft: 0 }}
+                >
+                  <div
+                    className="flex flex-col overflow-hidden pr-0.5"
+                    style={contentStyle(cell)}
+                    title={cell.text.length > 24 ? cell.text : undefined}
+                  >
+                    {cell.text && <span className="block shrink-0">{cell.text}</span>}
+                  </div>
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <SheetDrawings drawings={sheet.drawings} left={ROW_HEADER_WIDTH} top={COLUMN_HEADER_HEIGHT} />
+    </div>
   );
 });
 
@@ -82,7 +104,7 @@ export function XlsxViewer({ url, onUnavailable }: XlsxViewerProps) {
   return (
     <div className="flex h-full flex-col">
       {/* La clave reinicia el desplazamiento al cambiar de hoja. */}
-      <div key={selected} className="min-h-0 flex-1 overflow-auto">
+      <div key={selected} className="min-h-0 flex-1 overflow-auto bg-white">
         {sheet.rows.length > 0 ? (
           <SheetTable sheet={sheet} />
         ) : (

@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import ExcelJS from "exceljs";
+import JSZip from "jszip";
+import { readDrawings } from "./drawings.ts";
 import { formatDate, formatNumber } from "./cellFormat.ts";
 import { buildSheets, columnLabel, MAX_ROWS } from "./sheetModel.ts";
 
@@ -60,6 +62,45 @@ describe("modelo de hoja", () => {
     assert.equal(model.rows[1].cells[1].css.borderBottom, "1px solid #000000");
     assert.equal(model.truncated, false);
     assert.doesNotThrow(() => structuredClone(sheets));
+  });
+
+  it("lee imágenes y las coloca según las celdas", async () => {
+    const source = new ExcelJS.Workbook();
+    const sheet = source.addWorksheet("Logo");
+    const image = source.addImage({ base64: "iVBORw0KGgo=", extension: "png" });
+    sheet.addImage(image, { tl: { col: 1, row: 1 }, br: { col: 3, row: 4 } } as never);
+    const data = await source.xlsx.writeBuffer();
+    const loaded = new ExcelJS.Workbook();
+    await loaded.xlsx.load(data);
+
+    const [model] = buildSheets(loaded, await readDrawings(data as unknown as ArrayBuffer));
+    const [drawing] = model.drawings;
+    assert.equal(drawing.kind, "image");
+    assert.deepEqual([drawing.x, drawing.y, drawing.width, drawing.height], [64, 20, 128, 60]);
+    assert.equal(model.rows.length, 5);
+  });
+
+  it("lee formas con el color y grosor del tema", async () => {
+    const zip = new JSZip();
+    const rel = (type: string, target: string) =>
+      `<Relationships><Relationship Id="rId1" Type="http://x/${type}" Target="${target}"/></Relationships>`;
+    zip.file("xl/workbook.xml", '<workbook><sheets><sheet name="A &amp; B" r:id="rId1"/></sheets></workbook>');
+    zip.file("xl/_rels/workbook.xml.rels", rel("worksheet", "worksheets/sheet1.xml"));
+    zip.file("xl/worksheets/_rels/sheet1.xml.rels", rel("drawing", "../drawings/drawing1.xml"));
+    zip.file("xl/theme/theme1.xml", '<a:theme><a:lnStyleLst><a:ln w="9525"/><a:ln w="19050"/></a:lnStyleLst></a:theme>');
+    zip.file(
+      "xl/drawings/drawing1.xml",
+      '<?xml version="1.0"?><xdr:wsDr><xdr:twoCellAnchor><xdr:from><xdr:col>1</xdr:col></xdr:from><xdr:to><xdr:col>2</xdr:col></xdr:to>' +
+        '<xdr:sp><xdr:spPr><a:prstGeom prst="rect"/></xdr:spPr><xdr:style><a:lnRef idx="2"><a:schemeClr val="dk1"/></a:lnRef>' +
+        '<a:fillRef idx="1"><a:schemeClr val="lt1"/></a:fillRef></xdr:style></xdr:sp></xdr:twoCellAnchor></xdr:wsDr>',
+    );
+
+    const found = await readDrawings(await zip.generateAsync({ type: "uint8array" }));
+    assert.deepEqual(found.get("A & B")?.[0].content, {
+      kind: "shape",
+      text: "",
+      css: { backgroundColor: "#ffffff", border: "2px solid #000000" },
+    });
   });
 
   it("recorta las hojas enormes", () => {
