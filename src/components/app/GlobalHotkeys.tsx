@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
 import { useNavigate } from "react-router-dom";
 import { usePageHotkey } from "../../hooks/usePageHotkey";
@@ -11,6 +11,7 @@ import {
   hasCommandModifier,
   isDialogOpen,
   markGoPrefix,
+  onOpenShortcutsHelp,
 } from "../../lib/hotkeys";
 import { ShortcutsHelpModal } from "./ShortcutsHelpModal";
 
@@ -32,6 +33,9 @@ export function GlobalHotkeys() {
   const [helpOpen, setHelpOpen] = useState(false);
   const navigate = useNavigate();
   const { can } = usePermissions();
+
+  // El menú de la cuenta abre la misma ayuda, para quien no sabe que existe «?».
+  useEffect(() => onOpenShortcutsHelp(() => setHelpOpen(true)), []);
 
   const bySymbol = {
     useKey: true,

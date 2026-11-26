@@ -125,6 +125,18 @@ export function clickHotkeyTarget(name: HotkeyTarget): void {
   findHotkeyTarget(name)?.click();
 }
 
+const OPEN_HELP_EVENT = "plf:open-shortcuts-help";
+
+/** Abre la ayuda de atajos desde cualquier botón (el menú de la cuenta), igual que la tecla «?». */
+export function openShortcutsHelp(): void {
+  window.dispatchEvent(new Event(OPEN_HELP_EVENT));
+}
+
+export function onOpenShortcutsHelp(handler: () => void): () => void {
+  window.addEventListener(OPEN_HELP_EVENT, handler);
+  return () => window.removeEventListener(OPEN_HELP_EVENT, handler);
+}
+
 /** Ventana de la secuencia «g» + letra; igual al tiempo de espera por defecto de react-hotkeys-hook. */
 export const SEQUENCE_TIMEOUT_MS = 1000;
 

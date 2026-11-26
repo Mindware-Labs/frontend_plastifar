@@ -1,6 +1,6 @@
 # Atajos de teclado
 
-Los atajos usan [react-hotkeys-hook](https://react-hotkeys-hook.vercel.app/) 5.4. Dentro del panel, `?` abre la lista.
+Los atajos usan [react-hotkeys-hook](https://react-hotkeys-hook.vercel.app/) 5.4. Dentro del panel, la lista se abre con `?` o desde el menú de la cuenta (abajo en la barra lateral) → «Atajos de teclado», que solo aparece en escritorio.
 
 `Mod` es Ctrl en Windows y Linux y ⌘ en Mac.
 

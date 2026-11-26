@@ -1,6 +1,7 @@
 import {
   BellRing,
   ChevronDown,
+  Keyboard,
   KeyRound,
   LogOut,
 } from "lucide-react";
@@ -20,7 +21,8 @@ import { usePageHotkey } from "../../hooks/usePageHotkey";
 import { useHasOpenedNotifications } from "../../hooks/useNotifyPrefs";
 import { usePermissions } from "../../hooks/usePermissions";
 import { formatDisplayName, formatInitials } from "../../lib/format";
-import { HOTKEYS } from "../../lib/hotkeys";
+import { HOTKEYS, openShortcutsHelp } from "../../lib/hotkeys";
+import { Kbd } from "../ui/Kbd";
 import { SIDEBAR_NAV, type NavGroup } from "../../lib/navigation";
 import { navTargetFor } from "../../lib/keptViews";
 import { Logo } from "../Logo";
@@ -844,6 +846,23 @@ function SidebarPanel({ layout, onClose }: SidebarPanelProps) {
                   <KeyRound className="h-3.5 w-3.5 text-zinc-400 group-hover:text-zinc-700 transition-colors" />
                   <span>Cambiar contraseña</span>
                 </button>
+                {/* Solo escritorio: en el cajón móvil no hay teclado físico que aprovechar. */}
+                {layout === "desktop" && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      openShortcutsHelp();
+                    }}
+                    data-motion-item
+                    className="group flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-[12.5px] font-medium text-zinc-700 transition-colors outline-none hover:bg-zinc-100 hover:text-zinc-900 focus-visible:bg-zinc-100 focus-visible:text-zinc-900"
+                  >
+                    <Keyboard className="h-3.5 w-3.5 text-zinc-400 group-hover:text-zinc-700 transition-colors" />
+                    <span>Atajos de teclado</span>
+                    <Kbd className="ml-auto">?</Kbd>
+                  </button>
+                )}
 
                 <div className="my-1 border-t border-zinc-100" />
 
