@@ -1,25 +1,70 @@
 import { useState } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
-import { HOTKEYS, hasCommandModifier } from "../../lib/hotkeys";
+import { useNavigate } from "react-router-dom";
+import { usePermissions } from "../../hooks/usePermissions";
+import {
+  HOTKEYS,
+  NAV_HOTKEYS,
+  SEQUENCE_TIMEOUT_MS,
+  hasCommandModifier,
+  isDialogOpen,
+  markGoPrefix,
+} from "../../lib/hotkeys";
 import { ShortcutsHelpModal } from "./ShortcutsHelpModal";
+
+/** El primer campo de búsqueda visible de la pantalla activa (las guardadas por KeepAlive están ocultas). */
+function visibleSearchField(): HTMLInputElement | undefined {
+  return [...document.querySelectorAll<HTMLInputElement>('main input[type="search"]')].find(
+    (input) => input.offsetParent !== null && !input.disabled,
+  );
+}
 
 /**
  * Atajos que valen en todo el panel. Se monta una vez en el layout.
  *
- * «?» se compara por carácter y no por tecla física: en el teclado
- * latinoamericano vive en otra tecla que en el de EE. UU. Por eso se ignora
- * Shift (hace falta para escribirlo) y se descarta cualquier otro modificador.
+ * «?» y «/» se comparan por carácter y no por tecla física: en el teclado
+ * latinoamericano viven en otras teclas que en el de EE. UU. y piden Shift.
+ * Por eso se ignora Shift y se descarta cualquier otro modificador.
  */
 export function GlobalHotkeys() {
   const [helpOpen, setHelpOpen] = useState(false);
+  const navigate = useNavigate();
+  const { can } = usePermissions();
 
-  useHotkeys(HOTKEYS.help.keys, () => setHelpOpen((open) => !open), {
+  const bySymbol = {
     useKey: true,
     ignoreModifiers: true,
-    ignoreEventWhen: hasCommandModifier,
     preventDefault: true,
+  } as const;
+
+  useHotkeys(HOTKEYS.help.keys, () => setHelpOpen((open) => !open), {
+    ...bySymbol,
+    ignoreEventWhen: (event) => hasCommandModifier(event) || (!helpOpen && isDialogOpen()),
     description: HOTKEYS.help.description,
   });
+
+  useHotkeys(HOTKEYS.search.keys, () => visibleSearchField()?.focus(), {
+    ...bySymbol,
+    ignoreEventWhen: (event) => hasCommandModifier(event) || isDialogOpen() || !visibleSearchField(),
+    description: HOTKEYS.search.description,
+  });
+
+  // Marca el inicio de «g» + letra para que la segunda tecla no dispare también el atajo suelto de la página.
+  useHotkeys("g", markGoPrefix, {
+    ignoreEventWhen: (event) => hasCommandModifier(event) || event.shiftKey || isDialogOpen(),
+  });
+
+  useHotkeys(
+    NAV_HOTKEYS.map((def) => def.keys).join(","),
+    (event, hotkey) => {
+      // En secuencias la librería no consulta `ignoreEventWhen`: se filtra aquí.
+      if (hasCommandModifier(event) || isDialogOpen()) return;
+      const target = NAV_HOTKEYS.find((def) => def.keys === hotkey.hotkey);
+      if (!target || (target.permission && !can(target.permission))) return;
+      navigate(target.to);
+    },
+    { sequenceTimeoutMs: SEQUENCE_TIMEOUT_MS },
+  );
 
   return helpOpen ? <ShortcutsHelpModal onClose={() => setHelpOpen(false)} /> : null;
 }

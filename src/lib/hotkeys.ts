@@ -28,7 +28,7 @@ export interface HotkeyDef {
 export const HOTKEYS = {
   help: { keys: "?", display: ["?"], description: "Ver los atajos de teclado", group: "General" },
   search: { keys: "/", display: ["/"], description: "Buscar en el listado actual", group: "General" },
-  toggleSidebar: { keys: "bracketleft", display: ["["], description: "Contraer o expandir la barra lateral", group: "General" },
+  toggleSidebar: { keys: "mod+b", display: ["Mod", "B"], description: "Contraer o expandir la barra lateral", group: "General" },
 
   submit: { keys: "mod+enter", display: ["Mod", "Enter"], description: "Guardar o enviar el formulario abierto", group: "Formularios" },
   saveDraft: { keys: "mod+s", display: ["Mod", "S"], description: "Guardar borrador del formulario", group: "Formularios" },
@@ -97,4 +97,23 @@ export function displayKey(key: string): string {
 /** Ninguna tecla con Ctrl, Alt o ⌘ dispara un atajo de una sola letra o signo. */
 export function hasCommandModifier(event: KeyboardEvent): boolean {
   return event.ctrlKey || event.metaKey || event.altKey;
+}
+
+/** Hay un diálogo abierto: los atajos de página no actúan sobre lo que queda detrás. */
+export function isDialogOpen(): boolean {
+  return document.querySelector('[role="dialog"][aria-modal="true"], [role="alertdialog"]') !== null;
+}
+
+/** Ventana de la secuencia «g» + letra; igual al tiempo de espera por defecto de react-hotkeys-hook. */
+export const SEQUENCE_TIMEOUT_MS = 1000;
+
+let goPrefixAt = -Infinity;
+
+/** Se llama al pulsar «g»: la letra que siga es navegación, no el atajo suelto de la página. */
+export function markGoPrefix(): void {
+  goPrefixAt = performance.now();
+}
+
+export function followsGoPrefix(): boolean {
+  return performance.now() - goPrefixAt < SEQUENCE_TIMEOUT_MS;
 }

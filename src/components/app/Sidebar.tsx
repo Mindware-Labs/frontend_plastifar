@@ -16,9 +16,11 @@ import { useEmailCounts } from "../../context/useEmailCounts";
 import { openOverlay } from "../../hooks/overlayStack";
 import { useDisclosureMotion } from "../../hooks/useDisclosureMotion";
 import { useIsMobile } from "../../hooks/useIsMobile";
+import { usePageHotkey } from "../../hooks/usePageHotkey";
 import { useHasOpenedNotifications } from "../../hooks/useNotifyPrefs";
 import { usePermissions } from "../../hooks/usePermissions";
 import { formatDisplayName, formatInitials } from "../../lib/format";
+import { HOTKEYS } from "../../lib/hotkeys";
 import { SIDEBAR_NAV, type NavGroup } from "../../lib/navigation";
 import { navTargetFor } from "../../lib/keptViews";
 import { Logo } from "../Logo";
@@ -311,6 +313,8 @@ function SidebarPanel({ layout, onClose }: SidebarPanelProps) {
       // Sin almacenamiento la barra funciona igual, solo no recuerda el estado.
     }
   }
+
+  usePageHotkey(HOTKEYS.toggleSidebar, toggleCollapsed, { enabled: layout === "desktop", allowModifiers: true });
 
   /** Contraida no se ven los hijos: el icono se enciende con cualquier ruta del grupo. */
   function isGroupActive(group: NavGroup) {
