@@ -1,6 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useSubmitHotkey } from "../../hooks/useSubmitHotkey";
+import { HOTKEYS } from "../../lib/hotkeys";
 import { useForm, useWatch } from "react-hook-form";
 import { ApiError } from "../../api/client";
 import { EnterpriseFormSaveDraftConfirmModal } from "../../components/app/EnterpriseFormSaveDraftConfirmModal";
@@ -254,6 +255,14 @@ export function ClaimFormModal({
   const submitRef = useSubmitHotkey<HTMLFormElement>(() => {
     if (step < 5) void steps.next();
     else void handleSubmit(onSubmit)();
+  });
+
+  // Ctrl/⌘ + S pide guardar borrador, igual que su botón (con la misma confirmación).
+  useSubmitHotkey(() => setSaveDraftConfirmOpen(true), {
+    keys: HOTKEYS.saveDraft.keys,
+    description: HOTKEYS.saveDraft.description,
+    rootRef: submitRef,
+    enabled: Boolean(draftStorageKey) && !isSubmitting,
   });
 
   const formBody = (

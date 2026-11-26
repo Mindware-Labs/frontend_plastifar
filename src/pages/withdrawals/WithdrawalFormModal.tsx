@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useSubmitHotkey } from "../../hooks/useSubmitHotkey";
+import { HOTKEYS } from "../../lib/hotkeys";
 import { ApiError } from "../../api/client";
 import { withdrawalsApi } from "../../api/withdrawals";
 import { EnterpriseFormSaveDraftConfirmModal } from "../../components/app/EnterpriseFormSaveDraftConfirmModal";
@@ -301,6 +302,14 @@ export function WithdrawalFormModal({
     if (saving) return;
     if (step < WITHDRAWAL_STEPS.length) handleNextStep();
     else void handleSubmit();
+  });
+
+  // Ctrl/⌘ + S pide guardar borrador, igual que su botón (con la misma confirmación).
+  useSubmitHotkey(() => setSaveDraftConfirmOpen(true), {
+    keys: HOTKEYS.saveDraft.keys,
+    description: HOTKEYS.saveDraft.description,
+    rootRef: submitRef,
+    enabled: Boolean(draftStorageKey) && !saving,
   });
 
   const body = (

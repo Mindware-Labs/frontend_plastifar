@@ -1,6 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMemo, useState } from "react";
 import { useSubmitHotkey } from "../../hooks/useSubmitHotkey";
+import { HOTKEYS } from "../../lib/hotkeys";
 import { useForm, useWatch } from "react-hook-form";
 import { ApiError } from "../../api/client";
 import { discrepanciesApi } from "../../api/discrepancies";
@@ -320,6 +321,14 @@ export function DiscrepancyFormModal({
     if (isSubmitting) return;
     if (step < 3) void steps.next();
     else void handleSubmit(onSubmit)();
+  });
+
+  // Ctrl/⌘ + S pide guardar borrador, igual que su botón (con la misma confirmación).
+  useSubmitHotkey(() => setSaveDraftConfirmOpen(true), {
+    keys: HOTKEYS.saveDraft.keys,
+    description: HOTKEYS.saveDraft.description,
+    rootRef: submitRef,
+    enabled: Boolean(draftStorageKey) && !isSubmitting,
   });
 
   const formElement = (wrap: (content: React.ReactNode) => React.ReactNode) => (
