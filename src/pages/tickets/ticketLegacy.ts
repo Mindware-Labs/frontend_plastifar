@@ -10,6 +10,26 @@ export function ticketOriginFromPath(pathname: string): TicketOriginFilter {
   return pathname.startsWith(TICKETS_LIST_ROUTES.historico) ? "legacy" : "plastifar";
 }
 
+const LAST_LIST_KEY = "plf.tickets.last-list";
+
+export function rememberTicketsList(pathname: string) {
+  try {
+    sessionStorage.setItem(LAST_LIST_KEY, ticketOriginFromPath(pathname));
+  } catch {
+    /* sin almacenamiento: se vuelve a Actuales */
+  }
+}
+
+/** Listado (Actuales o Histórico) desde el que se abrió la ficha. */
+export function lastTicketsListRoute(): string {
+  try {
+    if (sessionStorage.getItem(LAST_LIST_KEY) === "legacy") return TICKETS_LIST_ROUTES.historico;
+  } catch {
+    /* sin almacenamiento: se vuelve a Actuales */
+  }
+  return TICKETS_LIST_ROUTES.actuales;
+}
+
 const TICKET_DETAIL_RESERVED_SLUGS = {
   historico: TICKETS_LIST_ROUTES.historico,
   motivos: "/tickets/motivos",

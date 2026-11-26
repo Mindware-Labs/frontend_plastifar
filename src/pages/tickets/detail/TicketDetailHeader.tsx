@@ -5,6 +5,7 @@ import { Button } from "../../../components/ui/Button";
 import { useIsMobile } from "../../../hooks/useIsMobile";
 import type { TicketDetailResponse } from "../../../types/api";
 import { PriorityCell, StatusCell } from "../ticketCells";
+import { lastTicketsListRoute } from "../ticketLegacy";
 import type { TicketDetailTab } from "../TicketTimelineSheet";
 import type { TicketStatusFlags } from "./ticketDetailModel";
 
@@ -83,7 +84,7 @@ export function TicketDetailHeader(props: TicketDetailHeaderProps) {
 
   return (
     <ModuleHeader
-      backTo="/tickets"
+      backTo={lastTicketsListRoute()}
       backLabel="Volver al listado de tickets"
       title={ticket.number}
       badge={<TicketHeaderBadges ticket={ticket} flags={flags} readOnly={readOnly} className="max-sm:hidden" />}
