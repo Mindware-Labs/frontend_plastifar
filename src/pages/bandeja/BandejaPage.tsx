@@ -12,7 +12,9 @@ import { Pagination } from "../../components/ui/Pagination";
 import type { TableSelectionAction } from "../../components/ui/TableSelectionBar";
 import { useEmailCounts } from "../../context/useEmailCounts";
 import { useIsMobile } from "../../hooks/useIsMobile";
+import { usePageHotkey } from "../../hooks/usePageHotkey";
 import { usePermissions } from "../../hooks/usePermissions";
+import { HOTKEYS, clickHotkeyTarget } from "../../lib/hotkeys";
 import { useSidePanelMotion } from "../../hooks/useSidePanelMotion";
 import type { EmailSummaryResponse } from "../../types/api";
 import { EmailDetailPane } from "./EmailDetailPane";
@@ -113,6 +115,20 @@ export function BandejaPage({ folder }: BandejaPageProps) {
         .catch(() => undefined);
     }
   }
+
+  // J / K recorren la lista como un clic en la fila; sin conversación abierta, J abre la primera y K la última.
+  function openRelative(step: 1 | -1) {
+    if (rows.length === 0) return;
+    const index = rows.findIndex((row) => row.id === selectedId);
+    const target = rows[index === -1 ? (step === 1 ? 0 : rows.length - 1) : index + step];
+    if (target) handleOpen(target);
+  }
+
+  // Escritorio: en teléfono la lista y la conversación son capas y no hay teclado físico que atender.
+  usePageHotkey(HOTKEYS.nextConversation, () => openRelative(1), { enabled: !phone && !composing });
+  usePageHotkey(HOTKEYS.prevConversation, () => openRelative(-1), { enabled: !phone && !composing });
+  usePageHotkey(HOTKEYS.composeEmail, startCompose, { enabled: !phone && canMailSend && !composing });
+  usePageHotkey(HOTKEYS.reply, () => clickHotkeyTarget("reply"), { enabled: !phone && selectedId !== null });
 
   // En teléfono la conversación y el redactor son capas a pantalla completa: «atrás» las cierra en vez de salir de Bandeja.
   usePhoneBackLayer({

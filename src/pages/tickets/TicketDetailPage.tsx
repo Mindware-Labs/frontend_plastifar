@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useHotkeys } from "react-hotkeys-hook";
 import { useParams } from "react-router-dom";
 import { ticketsApi } from "../../api/tickets";
 import { NavToggleClaim } from "../../components/app/HeaderNavToggle";
 import { ReturnToOriginBanner } from "../../components/app/ReturnToOriginBanner";
 import { useIsMobile } from "../../hooks/useIsMobile";
+import { usePageHotkey } from "../../hooks/usePageHotkey";
 import { TicketDetailSkeleton } from "../../components/ui/Skeleton";
 import { useDynamicBreadcrumb } from "../../context/useBreadcrumb";
 import { departmentPath } from "../../lib/departments";
 import { formatSlaRemaining } from "../../lib/format";
+import { HOTKEYS } from "../../lib/hotkeys";
 import { prefetchActiveSlaPolicies } from "../../lib/useActiveSlaPolicies";
 import type { TicketAttachmentResponse, TicketCreateOptionsResponse } from "../../types/api";
 import { AttachmentPreviewModal } from "../bandeja/AttachmentPreviewModal";
@@ -92,14 +95,11 @@ export function TicketDetailPage() {
     prefetchActiveSlaPolicies();
   }, []);
 
-  useEffect(() => {
-    if (!viewingDocumentForm) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setViewingDocumentForm(null);
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [viewingDocumentForm]);
+  useHotkeys(HOTKEYS.close.keys, () => setViewingDocumentForm(null), {
+    enabled: viewingDocumentForm !== null,
+    enableOnFormTags: true,
+    description: HOTKEYS.close.description,
+  });
 
   const messages = useMemo(() => (ticket ? splitTicketMessages(ticket.messages) : null), [ticket]);
   const timeline = useMemo(() => (ticket ? buildTicketTimeline(ticket) : []), [ticket]);
@@ -117,6 +117,24 @@ export function TicketDetailPage() {
     const index = attachments.findIndex((a) => a.id === attachmentId);
     if (index >= 0) setPreview({ attachments, index });
   };
+
+  // Atajos de la ficha: mismas condiciones que los botones que reemplazan.
+  const hotkeysReady = ticket != null && viewingDocumentForm === null;
+  usePageHotkey(
+    HOTKEYS.ticketReply,
+    () => {
+      selectTab("conversacion");
+      reply.open();
+    },
+    { enabled: hotkeysReady && permissions.canReplyTicket && !reply.composerMounted },
+  );
+  usePageHotkey(HOTKEYS.ticketNote, () => setDialog("note"), { enabled: hotkeysReady && permissions.canEditTicket });
+  usePageHotkey(HOTKEYS.ticketStatus, () => setDialog("status"), {
+    enabled: hotkeysReady && getAvailableTransitions(ticket.status).length > 0 && permissions.canUpdateStatus,
+  });
+  usePageHotkey(HOTKEYS.ticketEdit, () => setDialog("edit"), {
+    enabled: hotkeysReady && !getTicketStatusFlags(ticket.status).isClosed && permissions.canEditTicket,
+  });
 
   if (loading) {
     return (

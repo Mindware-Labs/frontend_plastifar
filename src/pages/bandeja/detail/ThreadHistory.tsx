@@ -110,7 +110,13 @@ export function ComposerOpeners({ outbound, senderLabel, onOpen }: ComposerOpene
   return (
     <div className={`grid gap-2 ${outbound ? "grid-cols-1" : "grid-cols-2"}`}>
       {!outbound && (
-        <button type="button" onClick={() => onOpen("reply")} title={`Responder a ${senderLabel}`} className={COMPOSER_OPENER_CLASS}>
+        <button
+          type="button"
+          data-hotkey="reply"
+          onClick={() => onOpen("reply")}
+          title={`Responder a ${senderLabel} (R)`}
+          className={COMPOSER_OPENER_CLASS}
+        >
           <CornerUpLeft className="h-3.5 w-3.5 text-zinc-400 transition-colors group-hover:text-zinc-700" />
           Responder
         </button>
