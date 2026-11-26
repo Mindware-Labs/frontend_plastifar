@@ -1,12 +1,20 @@
-import { CircleSlash, Factory, ShieldCheck, ShoppingBag, Warehouse } from "lucide-react";
-import { CLAIM_CURRENCIES, CLAIM_DEFECT_MOMENTS, type CustomerClaim } from "../../../types/claims.ts";
+import { CircleSlash, Factory, Globe, ShieldCheck, ShoppingBag, Warehouse } from "lucide-react";
+import { CLAIM_CURRENCIES, CLAIM_DEFECT_MOMENTS, CLAIM_LEGACY_SALES_AREA, type CustomerClaim } from "../../../types/claims.ts";
 import { PLANT_COUNTRIES, type Plant } from "../../../types/settings.ts";
 
-export const CLAIM_AREA_OPTIONS = [
+const AREA_OPTIONS = [
   { value: "Calidad", label: "Calidad", icon: ShieldCheck, description: "Especificaciones y producto" },
   { value: "Almacén", label: "Almacén", icon: Warehouse, description: "Inventario y despacho" },
-  { value: "Ventas", label: "Ventas", icon: ShoppingBag, description: "Pedido y atención comercial" },
+  { value: "Ventas locales", label: "Ventas locales", icon: ShoppingBag, description: "Pedido y atención en el país" },
+  { value: "Ventas internacionales", label: "Ventas internacionales", icon: Globe, description: "Pedido y atención de exportación" },
 ];
+
+const LEGACY_SALES_OPTION = { value: CLAIM_LEGACY_SALES_AREA, label: "Ventas", icon: ShoppingBag, description: "Registro anterior a la división" };
+
+/** «Ventas» sin dividir solo se ofrece si la reclamación guardada ya la tiene. */
+export function claimAreaOptions(savedAreas: CustomerClaim["affectedAreas"] | undefined) {
+  return savedAreas?.includes(CLAIM_LEGACY_SALES_AREA) ? [...AREA_OPTIONS, LEGACY_SALES_OPTION] : AREA_OPTIONS;
+}
 
 const QUALITY_INTENT_OPTIONS = [
   {

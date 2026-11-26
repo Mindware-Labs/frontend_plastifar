@@ -222,6 +222,7 @@ export function ClaimFormModal({
         showReasonOther={topicRequiresOther(selectedTopicName)}
         plants={catalogs.plants}
         plantOptions={catalogs.plantOptions}
+        areaOptions={catalogs.areaOptions}
       />
     ) : step === 3 ? (
       <ClaimProductsStep

@@ -141,7 +141,7 @@ export function TicketDetailPage() {
     <div
       className={`flex min-h-0 flex-1 flex-col overflow-hidden print:block print:h-auto print:min-h-0 print:overflow-visible ${
         enterMotion ? "animate-plf-side-panel-in motion-reduce:animate-none" : ""
-      }`}
+      } ${viewingDocumentForm ? "-mx-3 -mb-3 lg:-mx-4 lg:-mb-3.5 print:m-0" : ""}`}
     >
       {reply.sensitiveDialog}
       {viewingDocumentForm ? (

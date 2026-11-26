@@ -6,7 +6,7 @@ import type { TicketProductResponse, TicketTopicResponse } from "../../../types/
 import type { CustomerClaim } from "../../../types/claims";
 import type { Plant } from "../../../types/settings";
 import { claimTopicOptions } from "./claimFormValues";
-import { plantTileOptions } from "./claimOptions";
+import { claimAreaOptions, plantTileOptions } from "./claimOptions";
 
 const EMPTY_PLANTS: Plant[] = [];
 const EMPTY_TOPICS: TicketTopicResponse[] = [];
@@ -40,5 +40,7 @@ export function useClaimCatalogs(ticketId: number, ticketProductsProp: TicketPro
   const savedPlants = claim?.plants;
   const plantOptions = useMemo(() => plantTileOptions(plants, savedPlants), [plants, savedPlants]);
 
-  return { plants, topics, topicOptions, plantOptions, ticketProducts: ticketProductsProp ?? fetchedProducts };
+  const areaOptions = claimAreaOptions(claim?.affectedAreas);
+
+  return { plants, topics, topicOptions, plantOptions, areaOptions, ticketProducts: ticketProductsProp ?? fetchedProducts };
 }

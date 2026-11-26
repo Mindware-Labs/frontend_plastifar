@@ -3,7 +3,7 @@ import { ChoiceTileGroup } from "../../../components/ui/ChoiceTileGroup";
 import { SelectField, TextField, type FieldState } from "../../../components/ui/Field";
 import { FormSection } from "../../../components/ui/FormSection";
 import type { Plant } from "../../../types/settings";
-import { CLAIM_AREA_OPTIONS, DEFECT_MOMENT_OPTIONS, type plantTileOptions } from "./claimOptions";
+import { DEFECT_MOMENT_OPTIONS, type claimAreaOptions, type plantTileOptions } from "./claimOptions";
 import type { ClaimFormValues } from "./claimSchema";
 
 interface ClaimDetailsStepProps {
@@ -17,6 +17,7 @@ interface ClaimDetailsStepProps {
   /** null mientras carga el catálogo de plantas. */
   plants: Plant[] | null;
   plantOptions: ReturnType<typeof plantTileOptions>;
+  areaOptions: ReturnType<typeof claimAreaOptions>;
 }
 
 /** Paso 2: sección II (motivo, momento del defecto, plantas, áreas y referencias del pedido). */
@@ -73,7 +74,7 @@ export function ClaimDetailsStep(props: ClaimDetailsStepProps) {
                   legend="Planta involucrada"
                   required
                   columns={1}
-                  listViewportItems={3}
+                  listViewportItems={4}
                   searchPlaceholder="Buscar planta o país…"
                   emptySearchLabel="Ninguna planta coincide con la búsqueda."
                   selectionNoun={{ one: "planta", other: "plantas" }}
@@ -103,10 +104,10 @@ export function ClaimDetailsStep(props: ClaimDetailsStepProps) {
                   legend="Área afectada"
                   required
                   columns={1}
-                  listViewportItems={3}
+                  listViewportItems={4}
                   reserveSearchSlot
                   selectionNoun={{ one: "área", other: "áreas" }}
-                  options={CLAIM_AREA_OPTIONS}
+                  options={props.areaOptions}
                   value={field.value}
                   onChange={field.onChange}
                   onBlur={field.onBlur}

@@ -1,12 +1,14 @@
 // Espejo de api/Dtos/ClaimDtos.cs; las enumeraciones viajan como texto legible del PF-FOR-034.
 
-export const CLAIM_AREAS = ["Calidad", "Almacén", "Ventas"] as const;
+export const CLAIM_AREAS = ["Calidad", "Almacén", "Ventas locales", "Ventas internacionales"] as const;
+/** Anterior a la división en locales e internacionales; solo la traen reclamaciones antiguas. */
+export const CLAIM_LEGACY_SALES_AREA = "Ventas";
 
 /** Motivo «Otros» del catálogo de tickets: exige texto libre en el PF-FOR-034. */
 export function topicRequiresOther(topicName: string): boolean {
   return topicName.trim().toLowerCase() === "otros";
 }
-export type ClaimAffectedArea = (typeof CLAIM_AREAS)[number];
+export type ClaimAffectedArea = (typeof CLAIM_AREAS)[number] | typeof CLAIM_LEGACY_SALES_AREA;
 
 export const CLAIM_DEFECT_MOMENTS = ["Recibo", "Uso"] as const;
 export type ClaimDefectFoundDuring = (typeof CLAIM_DEFECT_MOMENTS)[number];

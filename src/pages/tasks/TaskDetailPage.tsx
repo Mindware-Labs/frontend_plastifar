@@ -65,7 +65,7 @@ export function TaskDetailPage() {
   const forceRefreshForms = () => void refreshFormTicket({ force: true });
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+    <div className={`flex min-h-0 flex-1 flex-col overflow-hidden ${viewingDocumentForm ? "-mx-3 -mb-3 lg:-mx-4 lg:-mb-3.5 print:m-0" : ""}`}>
       {viewingDocumentForm ? (
         <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden animate-plf-receipt-in">
           <TaskFormDocumentView

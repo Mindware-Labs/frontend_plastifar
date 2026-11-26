@@ -9,6 +9,7 @@ import { formatDay } from "../../lib/dates";
 import { formatAmount, formatPrice, formatQuantity } from "../../lib/numbers";
 import {
   CLAIM_AREAS,
+  CLAIM_LEGACY_SALES_AREA,
   CLAIM_DEFECT_MOMENTS,
   topicRequiresOther,
   type CustomerClaim,
@@ -130,7 +131,7 @@ export function ClaimDocumentSheet({
           <div className="col-span-2 border-t border-black p-1.5 @max-2xl:col-span-1">
             <span className="font-semibold">Área Afectada: </span>
             <span className="ml-2 inline-flex flex-wrap gap-x-4 gap-y-1">
-              {CLAIM_AREAS.map((area) => (
+              {(affectedAreas.includes(CLAIM_LEGACY_SALES_AREA) ? [...CLAIM_AREAS, CLAIM_LEGACY_SALES_AREA] as const : CLAIM_AREAS).map((area) => (
                 <Box key={area} checked={affectedAreas.includes(area)} label={area} />
               ))}
             </span>
