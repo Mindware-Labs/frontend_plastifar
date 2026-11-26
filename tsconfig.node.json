@@ -19,5 +19,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["vite.config.ts", "vite-config.d.ts"]
+  "include": ["vite.config.ts", "vite-pdfjs-assets.ts", "vite-config.d.ts"]
 }

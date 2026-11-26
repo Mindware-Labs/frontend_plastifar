@@ -5,6 +5,15 @@ import { useEffect, useEffectEvent, useState } from "react";
 
 GlobalWorkerOptions.workerSrc = workerSrc;
 
+// Carpetas que publica vite-pdfjs-assets; sin ellas las páginas escaneadas salen en blanco.
+const assets = new URL("/pdfjs/", window.location.origin).href;
+const assetUrls = {
+  wasmUrl: `${assets}wasm/`,
+  cMapUrl: `${assets}cmaps/`,
+  standardFontDataUrl: `${assets}standard_fonts/`,
+  iccUrl: `${assets}iccs/`,
+};
+
 /** Carga el PDF de la URL; si el archivo no se deja leer avisa con `onUnavailable`. */
 export function usePdfDocument(url: string, onUnavailable: () => void): PDFDocumentProxy | null {
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null);
@@ -14,7 +23,7 @@ export function usePdfDocument(url: string, onUnavailable: () => void): PDFDocum
     let cancelled = false;
     // El bucket (S3 compatible, Railway) firma la URL para una sola descarga completa: pedir
     // rangos o un flujo por partes contra ella falla donde un GET simple funciona.
-    const task = getDocument({ url, disableRange: true, disableStream: true });
+    const task = getDocument({ url, disableRange: true, disableStream: true, ...assetUrls });
 
     task.promise
       .then((loaded) => {

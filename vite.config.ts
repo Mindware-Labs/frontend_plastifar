@@ -4,6 +4,7 @@ import locatorModule from '@locator/babel-jsx/dist/index.js'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import { pdfjsAssets } from './vite-pdfjs-assets.ts'
 
 // https://vite.dev/config/
 /** La CSP del index.html es para produccion: en desarrollo bloquearia el preámbulo inline de React Refresh y el HMR. */
@@ -70,7 +71,7 @@ const locatorInDev = {
 };
 
 export default defineConfig({
-  plugins: [locatorInDev, react(), tailwindcss(), stripCspInDev],
+  plugins: [locatorInDev, react(), tailwindcss(), stripCspInDev, pdfjsAssets()],
   resolve: {
       alias: {
       "@": path.resolve(import.meta.dirname, "./src"),
