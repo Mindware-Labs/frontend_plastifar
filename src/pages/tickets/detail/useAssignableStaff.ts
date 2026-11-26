@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ticketsApi } from "../../../api/tickets";
-import { markStaffOutsideDepartment } from "../../../lib/staffOptions";
 import type { TicketStaffOptionResponse } from "../../../types/api";
 
-/** Una sola carga para la pestaña de tareas y el modal de asignación; este solo repite si aquella falló. */
-export function useAssignableStaff(ticketId: number | null, department: { id: number | null | undefined; name?: string | null }) {
-  const [allStaff, setAllStaff] = useState<TicketStaffOptionResponse[]>([]);
+/**
+ * Una sola carga para la pestaña de tareas y el modal de asignación; este solo repite si aquella falló.
+ * Todo el personal activo se puede elegir: tickets y tareas se asignan a cualquier departamento.
+ */
+export function useAssignableStaff(ticketId: number | null) {
+  const [assignableStaff, setAssignableStaff] = useState<TicketStaffOptionResponse[]>([]);
 
   useEffect(() => {
     if (!ticketId) return;
@@ -13,7 +15,7 @@ export function useAssignableStaff(ticketId: number | null, department: { id: nu
     ticketsApi
       .getAssignableStaff(ticketId)
       .then((list) => {
-        if (active) setAllStaff(list);
+        if (active) setAssignableStaff(list);
       })
       .catch(() => undefined);
     return () => {
@@ -24,15 +26,8 @@ export function useAssignableStaff(ticketId: number | null, department: { id: nu
   /** Reintento explícito; a diferencia de la carga inicial, propaga el error a quien lo pide. */
   const reload = useCallback(async () => {
     if (!ticketId) return;
-    setAllStaff(await ticketsApi.getAssignableStaff(ticketId));
+    setAssignableStaff(await ticketsApi.getAssignableStaff(ticketId));
   }, [ticketId]);
-
-  const { id: departmentId, name: departmentName } = department;
-  /** Todo el personal activo; quien no pertenece al departamento del ticket queda marcado y bloqueado. */
-  const assignableStaff = useMemo(
-    () => markStaffOutsideDepartment(allStaff, { id: departmentId, name: departmentName }),
-    [allStaff, departmentId, departmentName],
-  );
 
   return { assignableStaff, reloadAssignableStaff: reload };
 }

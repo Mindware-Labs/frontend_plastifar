@@ -1,5 +1,5 @@
 import { ListPlus } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { TaskEvidenceUpload } from "../../../../components/app/TaskEvidenceUpload";
 import { SubmitValidationButton } from "../../../../components/app/SubmitValidationButton";
 import { Button } from "../../../../components/ui/Button";
@@ -8,7 +8,7 @@ import { FormDivider } from "../../../../components/ui/FormDivider";
 import { FormErrorNotice } from "../../../../components/ui/FormErrorNotice";
 import { SelectField, TextAreaField, TextField } from "../../../../components/ui/Field";
 import type { SlaTimeUnit } from "../../../../lib/sla";
-import { markStaffOutsideDepartment, staffSelectOptions } from "../../../../lib/staffOptions";
+import { staffSelectOptions } from "../../../../lib/staffOptions";
 import { focusFormField } from "../../../../lib/validationItems";
 import { DurationField } from "../../../settings/sla/DurationField";
 import type { TicketStaffOptionResponse, TicketTopicTaskTemplateResponse } from "../../../../types/api";
@@ -30,8 +30,6 @@ interface MotivoTaskTemplatePanelProps {
   templates: TicketTopicTaskTemplateResponse[];
   assignableStaff: TicketStaffOptionResponse[];
   currentStaffId?: number;
-  /** Departamento del motivo: solo pueden ser responsables quienes tienen acceso a él. */
-  department?: { id: number | null; name?: string | null };
   editing: TicketTopicTaskTemplateResponse | null;
   initialDraft?: TaskTemplateDraft;
   onClose: () => void;
@@ -43,7 +41,6 @@ export function MotivoTaskTemplatePanel({
   templates,
   assignableStaff,
   currentStaffId = 0,
-  department,
   editing,
   initialDraft,
   onClose,
@@ -58,18 +55,8 @@ export function MotivoTaskTemplatePanel({
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
-  const scopedStaff = useMemo(
-    () => (department ? markStaffOutsideDepartment(assignableStaff, department) : assignableStaff),
-    [assignableStaff, department],
-  );
-  const assigneeConflict = useMemo(() => {
-    if (draft.assigneeMode !== "SpecificStaff" || !draft.assignedStaffId) return null;
-    const person = scopedStaff.find((s) => String(s.id) === draft.assignedStaffId);
-    if (!person?.unavailableReason) return null;
-    return `${person.fullName} no tiene acceso al departamento ${department?.name ?? "del motivo"}. Elige a otra persona o cambia el departamento.`;
-  }, [draft.assigneeMode, draft.assignedStaffId, scopedStaff, department?.name]);
-
-  const missing = taskTemplateMissingItems(draft, assigneeConflict);
+  // El responsable puede ser de cualquier departamento, como en las tareas creadas a mano.
+  const missing = taskTemplateMissingItems(draft);
 
   async function handleSave() {
     setBusy(true);
@@ -158,8 +145,7 @@ export function MotivoTaskTemplatePanel({
             required
             value={draft.assignedStaffId}
             onChange={(val) => setDraft((d) => ({ ...d, assignedStaffId: val }))}
-            error={assigneeConflict ?? undefined}
-            options={staffSelectOptions(scopedStaff, {
+            options={staffSelectOptions(assignableStaff, {
               currentStaffId,
               selectedValue: draft.assignedStaffId,
             })}

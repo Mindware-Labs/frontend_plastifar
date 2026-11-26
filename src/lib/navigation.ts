@@ -22,6 +22,7 @@ import {
   Layers,
   LayoutDashboard,
   ListTodo,
+  UserCheck,
   Mail,
   MessageSquareText,
   Package,
@@ -114,6 +115,8 @@ export const SIDEBAR_NAV: NavGroup[] = [
     children: [
       { label: "Tickets", to: "/tickets", icon: TicketIcon, permission: "tickets.read" },
       { label: "Tareas", to: "/tareas", icon: ListTodo, permission: "tasks.read" },
+      // Sin permiso: cada quien ve lo que tiene asignado, sea del departamento que sea.
+      { label: "Asignaciones", to: "/asignaciones", icon: UserCheck },
       { label: "Reclamaciones", to: "/reclamaciones", icon: FileWarning, permission: "claims.read", subgroup: "Incidencias y Casos" },
       { label: "Discrepancias", to: "/discrepancias", icon: PackageSearch, permission: "discrepancies.read", subgroup: "Incidencias y Casos" },
       { label: "Retiros", to: "/retiros", icon: PackageMinus, permission: "withdrawals.read", subgroup: "Incidencias y Casos" },

@@ -21,12 +21,13 @@ interface TicketTasksTabProps {
   isClosed: boolean;
   assignableStaff: TicketStaffOptionResponse[];
   currentStaffId: number;
-  ticketDepartmentId?: number | null;
-  ticketDepartmentName?: string | null;
   canCreateTask: boolean;
   canEditTask: boolean;
   canCommentTask: boolean;
   canDeleteTask: boolean;
+  /** Sobre las tareas asignadas a quien mira, aunque el ticket sea de otro departamento o de solo lectura. */
+  canEditOwnTask?: boolean;
+  canCommentOwnTask?: boolean;
   onTasksCountChanged?: (count: number) => void;
   activeCommentsTaskId?: number | null;
   onToggleTaskComments?: (task: TicketTaskResponse) => void;
@@ -41,12 +42,12 @@ export function TicketTasksTab({
   isClosed,
   assignableStaff,
   currentStaffId,
-  ticketDepartmentId,
-  ticketDepartmentName,
   canCreateTask,
   canEditTask,
   canCommentTask,
   canDeleteTask,
+  canEditOwnTask = false,
+  canCommentOwnTask = false,
   onTasksCountChanged,
   activeCommentsTaskId,
   onToggleTaskComments,
@@ -142,8 +143,8 @@ export function TicketTasksTab({
               task={task}
               currentStaffId={currentStaffId}
               ticketClosed={isClosed}
-              canEdit={canEditTask}
-              canComment={canCommentTask}
+              canEdit={canEditTask || (canEditOwnTask && task.assignedStaffId === currentStaffId)}
+              canComment={canCommentTask || (canCommentOwnTask && task.assignedStaffId === currentStaffId)}
               canDelete={canDeleteTask}
               reopening={data.reopeningId === task.id}
               isCommentsActive={activeCommentsTaskId === task.id}
@@ -163,8 +164,6 @@ export function TicketTasksTab({
         onCreate={data.createTask}
         assignableStaff={assignableStaff}
         currentStaffId={currentStaffId}
-        ticketDepartmentId={ticketDepartmentId}
-        ticketDepartmentName={ticketDepartmentName}
       />
 
       <CompleteTaskModal

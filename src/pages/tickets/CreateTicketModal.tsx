@@ -23,7 +23,6 @@ import {
   buildCreateTicketRequest,
   CREATE_TICKET_SLA_ID,
   createTicketDefaults,
-  assignmentConflict,
   createTicketMissing,
   createTicketSchema,
   reflowPlainText,
@@ -89,8 +88,6 @@ export function CreateTicketModal({
 
   const selectedClientId = useWatch({ control, name: "clientId" });
   const selectedTopicId = useWatch({ control, name: "topicId" });
-  const selectedDepartmentId = useWatch({ control, name: "departmentId" });
-  const selectedStaffId = useWatch({ control, name: "assignedStaffId" });
   const currentSubject = useWatch({ control, name: "subject" }) || "";
   const currentSlaPolicyId = useWatch({ control, name: "slaPolicyId" }) || "";
   const currentMessage = useWatch({ control, name: "initialMessage" }) || "";
@@ -103,13 +100,10 @@ export function CreateTicketModal({
     setValue,
   });
 
-  const assignmentProblem = useMemo(
-    () => assignmentConflict(catalogs?.assignableStaff ?? [], catalogs?.departments ?? [], selectedDepartmentId, selectedStaffId),
-    [catalogs, selectedDepartmentId, selectedStaffId],
-  );
+  // El responsable puede ser de cualquier departamento: no hay conflicto que validar aquí.
   const missing = useMemo(
-    () => createTicketMissing(currentSubject, currentSlaPolicyId, assignmentProblem),
-    [currentSubject, currentSlaPolicyId, assignmentProblem],
+    () => createTicketMissing(currentSubject, currentSlaPolicyId),
+    [currentSubject, currentSlaPolicyId],
   );
   const ready = missing.length === 0 && !loadingCatalogs;
 
@@ -223,7 +217,6 @@ export function CreateTicketModal({
             {...sectionProps}
             departmentTree={departmentTree}
             currentStaffId={currentStaffId}
-            assignmentProblem={assignmentProblem}
             onEdit={dismissError}
           />
 

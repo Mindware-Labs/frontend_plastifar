@@ -1,4 +1,4 @@
-import { Controller, useWatch, type Control, type FieldErrors } from "react-hook-form";
+import { Controller, type Control, type FieldErrors } from "react-hook-form";
 import { AssigneeStaffSelect } from "../../../components/app/AssigneeStaffSelect";
 import { SelectField, type FieldState } from "../../../components/ui/Field";
 import { departmentPathOptions } from "../../../lib/departments";
@@ -15,8 +15,6 @@ interface CreateTicketClassificationProps {
   departmentTree: DepartmentResponse[] | undefined;
   /** 0 sin sesión de colaborador. */
   currentStaffId: number;
-  /** Aviso cuando el colaborador elegido no pertenece al departamento elegido. */
-  assignmentProblem: string | null;
   /** Cualquier cambio descarta el aviso de error visible. */
   onEdit: () => void;
 }
@@ -30,12 +28,8 @@ export function CreateTicketClassification({
   loadingCatalogs,
   departmentTree,
   currentStaffId,
-  assignmentProblem,
   onEdit,
 }: CreateTicketClassificationProps) {
-  const departmentId = useWatch({ control, name: "departmentId" });
-  const departmentName = catalogs?.departments.find((d) => String(d.id) === departmentId)?.name;
-
   return (
     <>
       <CreateTicketDivider title="Clasificación" aside="Opcional" />
@@ -100,8 +94,8 @@ export function CreateTicketClassification({
                 id="ticket-assigned-staff"
                 label="Asignar a colaborador"
                 assignableStaff={catalogs?.assignableStaff ?? []}
-                departmentId={departmentId ?? ""}
-                departmentName={departmentName}
+                departmentId=""
+                assignmentProblem={null}
                 value={field.value ?? ""}
                 onChange={(val) => {
                   field.onChange(val);
@@ -109,7 +103,6 @@ export function CreateTicketClassification({
                 }}
                 onBlur={field.onBlur}
                 currentStaffId={currentStaffId}
-                assignmentProblem={assignmentProblem}
                 loading={loadingCatalogs}
                 disabled={loadingCatalogs}
                 placeholder="Sin asignar, en cola general"

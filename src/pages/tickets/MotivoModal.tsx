@@ -124,11 +124,6 @@ export function MotivoModal({ topic, departments, onClose, onSaved }: MotivoModa
   });
 
   const motivoName = useWatch({ control, name: "name" }) ?? "";
-  const motivoDepartmentId = useWatch({ control, name: "departmentId" }) ?? "";
-  const templateDepartment = useMemo(() => {
-    const id = motivoDepartmentId.trim() ? Number(motivoDepartmentId) : null;
-    return { id, name: departments.find((d) => d.id === id)?.name ?? null };
-  }, [motivoDepartmentId, departments]);
   const motivoMissing = useMemo(
     () =>
       buildValidationItems([
@@ -553,7 +548,6 @@ export function MotivoModal({ topic, departments, onClose, onSaved }: MotivoModa
               updatedAt: "",
             }))]}
             assignableStaff={assignableStaff}
-            department={templateDepartment}
             editing={editingServer}
             initialDraft={editingPending}
             onClose={() => setTemplateEditor(null)}

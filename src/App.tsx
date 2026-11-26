@@ -9,6 +9,7 @@ import { ResetPasswordPage } from "./pages/auth/ResetPasswordPage";
 import { ClaimDetailPage } from "./pages/claims/ClaimDetailPage";
 import { TaskDetailPage } from "./pages/tasks/TaskDetailPage";
 import { TasksPage } from "./pages/tasks/TasksPage";
+import { AssignmentsPage } from "./pages/assignments/AssignmentsPage";
 import { ClaimsPage } from "./pages/claims/ClaimsPage";
 import { ClientDetailPage } from "./pages/clients/ClientDetailPage";
 import { ClientDuplicatesPage } from "./pages/clients/ClientDuplicatesPage";
@@ -124,6 +125,9 @@ export default function App() {
           <Route path="/roles" element={<RolesPage />} />
           <Route path="/permisos" element={<Navigate to="/roles?tab=permisos" replace />} />
         </Route>
+
+        {/* Sin permiso de módulo: muestra solo lo asignado a quien entra, de cualquier departamento. */}
+        <Route path="/asignaciones" element={<AssignmentsPage />} />
 
         {/* El organigrama decide hasta donde llega un rol, asi que se
             administra donde se administran los roles. La lectura queda abierta

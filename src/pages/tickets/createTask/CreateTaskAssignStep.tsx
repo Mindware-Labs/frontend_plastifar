@@ -1,9 +1,7 @@
 import { Calendar } from "lucide-react";
-import { useMemo } from "react";
 import { AssigneeStaffSelect } from "../../../components/app/AssigneeStaffSelect";
 import { DatePicker } from "../../../components/ui/DatePicker";
 import type { TicketStaffOptionResponse } from "../../../types/api";
-import { assignmentConflict } from "../../../lib/staffOptions";
 import { assigneeLabel } from "./createTaskModel";
 import { CreateTaskPreview } from "./CreateTaskPreview";
 import type { CreateTaskForm } from "./useCreateTaskForm";
@@ -12,30 +10,20 @@ interface CreateTaskAssignStepProps {
   form: CreateTaskForm;
   assignableStaff: TicketStaffOptionResponse[];
   currentStaffId: number;
-  ticketDepartmentId?: number | null;
-  ticketDepartmentName?: string | null;
   /** Fecha mínima del selector (hoy, AAAA-MM-DD). */
   minDate: string;
 }
 
-/** Segundo paso: vista previa, responsable (con autoasignación rápida) y fecha límite opcional. */
+/**
+ * Segundo paso: vista previa, responsable (con autoasignación rápida) y fecha límite opcional.
+ * El responsable puede ser de cualquier departamento, aunque el ticket sea de otro.
+ */
 export function CreateTaskAssignStep({
   form,
   assignableStaff,
   currentStaffId,
-  ticketDepartmentId,
-  ticketDepartmentName,
   minDate,
 }: CreateTaskAssignStepProps) {
-  const departmentId = ticketDepartmentId != null ? String(ticketDepartmentId) : "";
-  const assignmentProblem = useMemo(() => {
-    const departments =
-      ticketDepartmentId != null
-        ? [{ id: ticketDepartmentId, name: ticketDepartmentName ?? "el departamento del ticket" }]
-        : [];
-    return assignmentConflict(assignableStaff, departments, departmentId || undefined, form.assignedStaffId || undefined);
-  }, [assignableStaff, departmentId, form.assignedStaffId, ticketDepartmentId, ticketDepartmentName]);
-
   return (
     <>
       <CreateTaskPreview
@@ -50,12 +38,11 @@ export function CreateTaskAssignStep({
         id="task-assignee"
         label="Asignar a"
         assignableStaff={assignableStaff}
-        departmentId={departmentId}
-        departmentName={ticketDepartmentName}
+        departmentId=""
+        assignmentProblem={null}
         value={form.assignedStaffId}
         onChange={form.setAssignedStaffId}
         currentStaffId={currentStaffId}
-        assignmentProblem={assignmentProblem}
         placeholder="Sin asignar (cualquiera del equipo)"
         emptyOptionLabel="Sin asignar (cualquiera del equipo)"
       />
