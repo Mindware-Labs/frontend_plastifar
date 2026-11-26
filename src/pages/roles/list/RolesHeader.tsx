@@ -88,7 +88,7 @@ export function RolesHeader({ counts, filter, onFilter, tabSwitcher, isAdmin, ma
             </span>
           )}
           {isAdmin && (
-            <Button size="sm" onClick={onNewRole}>
+            <Button data-hotkey="create" size="sm" onClick={onNewRole}>
               <Plus className="h-[15px] w-[15px]" />
               Nuevo rol
             </Button>

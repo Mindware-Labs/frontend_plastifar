@@ -125,6 +125,7 @@ export function TicketListControls({
 
               {showCreate && (
                 <Button
+                  data-hotkey="create"
                   type="button"
                   size="sm"
                   onClick={onCreate}

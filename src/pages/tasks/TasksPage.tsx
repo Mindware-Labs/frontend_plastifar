@@ -71,7 +71,7 @@ export function TasksPage() {
       summary={phone ? undefined : summary}
       action={
         canWrite && !phone ? (
-          <Button size="sm" onClick={() => setCreating(true)}>
+          <Button data-hotkey="create" size="sm" onClick={() => setCreating(true)}>
             <Plus className="h-[15px] w-[15px]" />
             Nueva tarea
           </Button>

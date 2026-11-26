@@ -164,7 +164,7 @@ export function ProductLinesSection() {
         }
         action={
           canWrite && (
-            <Button size="sm" onClick={() => setModal("nueva")} disabled={busyId !== null}>
+            <Button data-hotkey="create" size="sm" onClick={() => setModal("nueva")} disabled={busyId !== null}>
               <Plus className="h-[15px] w-[15px]" />
               Nueva línea
             </Button>

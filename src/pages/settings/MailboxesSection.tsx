@@ -278,7 +278,7 @@ export function MailboxesSection() {
         }
         action={
           canWrite && (
-            <Button size="sm" onClick={openNew} disabled={busyId !== null || testingId !== null}>
+            <Button data-hotkey="create" size="sm" onClick={openNew} disabled={busyId !== null || testingId !== null}>
               <Plus className="h-[15px] w-[15px]" />
               Nuevo buzón
             </Button>

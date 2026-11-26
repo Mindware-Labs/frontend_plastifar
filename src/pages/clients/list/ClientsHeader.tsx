@@ -70,7 +70,7 @@ export function ClientsHeader({ counts, chip, onSelectChip, canWrite, onNewClien
             Posibles duplicados
           </Button>
           {canWrite && (
-            <Button size="sm" onClick={onNewClient}>
+            <Button data-hotkey="create" size="sm" onClick={onNewClient}>
               <Plus className="h-[15px] w-[15px]" />
               Nuevo cliente
             </Button>

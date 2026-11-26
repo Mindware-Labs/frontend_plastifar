@@ -253,6 +253,7 @@ export function RespuestasPage() {
                 trailing={
                   canMailSend ? (
                     <Button
+                      data-hotkey="create"
                       type="button"
                       size="sm"
                       onClick={() => setStudioState({ mode: "nueva" })}
@@ -362,7 +363,7 @@ export function RespuestasPage() {
           canMailSend ? (
             <div key={activeTab} className="animate-plf-header-fade">
               {activeTab === "plantillas" ? (
-                <Button size="sm" onClick={() => setStudioState({ mode: "nueva" })}>
+                <Button data-hotkey="create" size="sm" onClick={() => setStudioState({ mode: "nueva" })}>
                   <Plus className="h-[15px] w-[15px]" />
                   Nueva plantilla
                 </Button>

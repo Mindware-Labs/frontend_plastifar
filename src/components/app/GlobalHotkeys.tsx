@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
 import { useNavigate } from "react-router-dom";
+import { usePageHotkey } from "../../hooks/usePageHotkey";
 import { usePermissions } from "../../hooks/usePermissions";
 import {
   HOTKEYS,
   NAV_HOTKEYS,
   SEQUENCE_TIMEOUT_MS,
+  clickHotkeyTarget,
   hasCommandModifier,
   isDialogOpen,
   markGoPrefix,
@@ -48,6 +50,9 @@ export function GlobalHotkeys() {
     ignoreEventWhen: (event) => hasCommandModifier(event) || isDialogOpen() || !visibleSearchField(),
     description: HOTKEYS.search.description,
   });
+
+  // «N» pulsa el botón «Nuevo…» de la pantalla (marcado con data-hotkey="create").
+  usePageHotkey(HOTKEYS.create, () => clickHotkeyTarget("create"));
 
   // Marca el inicio de «g» + letra para que la segunda tecla no dispare también el atajo suelto de la página.
   useHotkeys("g", markGoPrefix, {

@@ -52,6 +52,7 @@ export function TicketsListHeader({ origin, counts, filter, onSelectFilter, show
       action={
         showCreate ? (
           <Button
+            data-hotkey="create"
             size="sm"
             onClick={onCreate}
             className="h-8 gap-1.5 px-3.5 text-[12.5px] font-semibold shadow-2xs active:scale-[0.98]"

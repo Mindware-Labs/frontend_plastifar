@@ -64,7 +64,7 @@ export function StaffHeader({ counts, filter, onSelectFilter, canAdd, onAdd }: S
       }
       action={
         canAdd && (
-          <Button size="sm" onClick={onAdd}>
+          <Button data-hotkey="create" size="sm" onClick={onAdd}>
             <Plus className="h-[15px] w-[15px]" />
             Agregar personal
           </Button>

@@ -72,7 +72,7 @@ export function MotivosPage() {
       action={
         !phone &&
         isAdmin && (
-          <Button size="sm" onClick={() => actions.setModal("nuevo")}>
+          <Button data-hotkey="create" size="sm" onClick={() => actions.setModal("nuevo")}>
             <Plus className="h-[15px] w-[15px]" />
             Nuevo motivo
           </Button>
@@ -111,6 +111,7 @@ export function MotivosPage() {
               trailing={
                 isAdmin ? (
                   <Button
+                    data-hotkey="create"
                     type="button"
                     size="sm"
                     onClick={() => actions.setModal("nuevo")}

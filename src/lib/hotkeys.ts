@@ -104,6 +104,27 @@ export function isDialogOpen(): boolean {
   return document.querySelector('[role="dialog"][aria-modal="true"], [role="alertdialog"]') !== null;
 }
 
+/**
+ * Acciones de pantalla que un atajo dispara haciendo clic en su botón, marcado
+ * con `data-hotkey="<nombre>"`. El atajo hereda así lo que ya decide la
+ * pantalla: si la persona no tiene permiso el botón no se pinta, y si está
+ * deshabilitado tampoco se pulsa.
+ */
+export type HotkeyTarget = "create" | "reply" | "note" | "status" | "edit";
+
+export function findHotkeyTarget(name: HotkeyTarget): HTMLElement | undefined {
+  return [...document.querySelectorAll<HTMLElement>(`main [data-hotkey="${name}"]`)].find(
+    (element) =>
+      element.offsetParent !== null &&
+      !(element as HTMLButtonElement).disabled &&
+      element.getAttribute("aria-disabled") !== "true",
+  );
+}
+
+export function clickHotkeyTarget(name: HotkeyTarget): void {
+  findHotkeyTarget(name)?.click();
+}
+
 /** Ventana de la secuencia «g» + letra; igual al tiempo de espera por defecto de react-hotkeys-hook. */
 export const SEQUENCE_TIMEOUT_MS = 1000;
 

@@ -94,7 +94,7 @@ export function DepartmentsHeader({
       }
       action={
         canWrite && (
-          <Button size="sm" onClick={onNew} disabled={newDisabled}>
+          <Button data-hotkey="create" size="sm" onClick={onNew} disabled={newDisabled}>
             <Plus className="h-[15px] w-[15px]" />
             Nuevo departamento
           </Button>

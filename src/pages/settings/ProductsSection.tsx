@@ -244,7 +244,7 @@ export function ProductsSection() {
                 <FileUp className="h-[15px] w-[15px]" />
                 Cargar archivo
               </Button>
-              <Button size="sm" onClick={() => setModal("nuevo")} disabled={busyId !== null}>
+              <Button data-hotkey="create" size="sm" onClick={() => setModal("nuevo")} disabled={busyId !== null}>
                 <Plus className="h-[15px] w-[15px]" />
                 Nuevo producto
               </Button>

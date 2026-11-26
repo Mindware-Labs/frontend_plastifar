@@ -33,6 +33,7 @@ export function TaskPhoneControls({ directory, selection, showCreate, onCreate }
       trailing={
         showCreate ? (
           <Button
+            data-hotkey="create"
             type="button"
             size="sm"
             onClick={onCreate}

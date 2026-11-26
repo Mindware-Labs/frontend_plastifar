@@ -296,7 +296,7 @@ export function SlaSection() {
         }
         action={
           canWrite && (
-            <Button size="sm" onClick={() => setModal("nueva")} disabled={tableBusy}>
+            <Button data-hotkey="create" size="sm" onClick={() => setModal("nueva")} disabled={tableBusy}>
               <Plus className="h-[15px] w-[15px]" />
               Nueva política
             </Button>

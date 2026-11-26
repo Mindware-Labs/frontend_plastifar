@@ -68,7 +68,7 @@ export function VeredictosPage() {
       action={
         !phone &&
         isAdmin && (
-          <Button size="sm" onClick={() => actions.setModal("nuevo")}>
+          <Button data-hotkey="create" size="sm" onClick={() => actions.setModal("nuevo")}>
             <Plus className="h-[15px] w-[15px]" />
             Nuevo veredicto
           </Button>
@@ -105,6 +105,7 @@ export function VeredictosPage() {
               trailing={
                 isAdmin ? (
                   <Button
+                    data-hotkey="create"
                     type="button"
                     size="sm"
                     onClick={() => actions.setModal("nuevo")}
