@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { useClearSelectionHotkey } from "../../../hooks/useClearSelectionHotkey";
 import type { EmailSummaryResponse } from "../../../types/api";
 import { pageCheckState, toggleCheckedIds } from "./inboxModel";
 
@@ -19,16 +20,7 @@ export function useInboxSelection(rows: EmailSummaryResponse[], escapeBlocked: b
   }
 
   // Escape suelta la selección, salvo que haya una confirmación abierta.
-  useEffect(() => {
-    if (checked.size === 0) return;
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape" && !escapeBlocked) setChecked(new Set());
-    }
-
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [checked.size, escapeBlocked]);
+  useClearSelectionHotkey(checked.size > 0, () => setChecked(new Set()), escapeBlocked);
 
   /** Shift extiende la marca desde la ultima fila tocada, como en cualquier lista de archivos. */
   function toggleChecked(email: EmailSummaryResponse, shiftKey: boolean) {

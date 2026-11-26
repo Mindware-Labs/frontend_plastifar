@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useClearSelectionHotkey } from "./useClearSelectionHotkey";
 import { pageSelectionState, togglePageIds, toggleSelectedId } from "../lib/listSelection";
 
 interface UseVisibleRowSelectionOptions<T extends { id: number }> {
@@ -32,14 +33,7 @@ export function useVisibleRowSelection<T extends { id: number }>({
   const selected = selectable.filter((row) => selectedIds.includes(row.id));
   const pageState = pageSelectionState(selectableIds, selectedIds);
 
-  useEffect(() => {
-    if (selected.length === 0) return;
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape" && !escapeBlocked) setSelectedIds([]);
-    }
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [selected.length, escapeBlocked]);
+  useClearSelectionHotkey(selected.length > 0, () => setSelectedIds([]), escapeBlocked);
 
   return {
     selectedIds,

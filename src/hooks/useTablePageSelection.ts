@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import { useClearSelectionHotkey } from "./useClearSelectionHotkey";
 
 /**
  * Selección de filas en la página visible de una tabla paginada. La selección
@@ -46,14 +47,7 @@ export function useTablePageSelection(pageIds: number[], resetKey?: string) {
 
   const clearSelection = useCallback(() => setSelectedIds(new Set()), []);
 
-  useEffect(() => {
-    if (selectedIds.size === 0) return;
-    const handler = (event: KeyboardEvent) => {
-      if (event.key === "Escape") clearSelection();
-    };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [selectedIds.size, clearSelection]);
+  useClearSelectionHotkey(selectedIds.size > 0, clearSelection);
 
   return {
     selectedIds,

@@ -1,5 +1,7 @@
 import { useEffect, useRef, type RefObject } from "react";
-import { openOverlay } from "./overlayStack";
+import { useHotkeys } from "react-hotkeys-hook";
+import { HOTKEYS } from "../lib/hotkeys";
+import { openOverlay, type OverlayHandle } from "./overlayStack";
 
 const focusableSelector =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -12,8 +14,18 @@ export function useDialogBehavior(panelRef: RefObject<HTMLElement | null>, onClo
     closeRef.current = onClose;
   }, [onClose]);
 
+  // Escape cierra solo la capa de arriba: un diálogo de confirmación encima se cierra primero.
+  const overlayRef = useRef<OverlayHandle | null>(null);
+  useHotkeys(HOTKEYS.close.keys, () => closeRef.current(), {
+    enableOnFormTags: true,
+    enableOnContentEditable: true,
+    description: HOTKEYS.close.description,
+    ignoreEventWhen: () => !overlayRef.current?.isTop(),
+  });
+
   useEffect(() => {
     const overlay = openOverlay();
+    overlayRef.current = overlay;
     const previouslyFocused = document.activeElement as HTMLElement | null;
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -27,11 +39,8 @@ export function useDialogBehavior(panelRef: RefObject<HTMLElement | null>, onClo
       : panel?.querySelector<HTMLElement>("input:not([type='hidden']):not([data-skip-autofocus]), select, textarea");
     (firstField ?? panel?.querySelector<HTMLElement>("button"))?.focus({ preventScroll: true });
 
+    // La trampa de Tab no es un atajo: es el comportamiento de foco del diálogo y se queda nativa.
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        if (overlay.isTop()) closeRef.current();
-        return;
-      }
       if (event.key !== "Tab" || !panel) return;
 
       // Trampa de foco: el tabulador no debe escaparse al fondo de la pagina.
@@ -53,6 +62,7 @@ export function useDialogBehavior(panelRef: RefObject<HTMLElement | null>, onClo
     document.addEventListener("keydown", handleKeyDown);
     return () => {
       overlay.close();
+      if (overlayRef.current === overlay) overlayRef.current = null;
       document.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = originalOverflow;
       // Solo restaurar el foco al elemento anterior si el diálogo realmente se
