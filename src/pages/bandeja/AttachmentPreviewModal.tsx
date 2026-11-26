@@ -24,6 +24,13 @@ const PdfViewer = lazy(() =>
   import("./PdfViewer").then((module) => ({ default: module.PdfViewer })),
 );
 
+const XlsxViewer = lazy(() =>
+  import("./XlsxViewer").then((module) => ({ default: module.XlsxViewer })),
+);
+
+// Más allá de esto leer el libro en el navegador se vuelve demasiado pesado.
+const MAX_SHEET_BYTES = 8 * 1024 * 1024;
+
 interface PreviewState {
   id: number;
   link: AttachmentLinkResponse | null;
@@ -49,7 +56,11 @@ interface AttachmentPreviewModalProps {
 }
 
 /** El servidor ya decidio que se abre dentro del navegador: aca solo se elige el visor. */
-function previewKind(link: AttachmentLinkResponse, fallback: boolean) {
+function previewKind(link: AttachmentLinkResponse, attachment: PreviewableAttachment, fallback: boolean) {
+  // Excel se lee en la propia app; se reconoce por la extensión porque el tipo declarado no es fiable.
+  if (/\.xls[xm]$/i.test(attachment.fileName)) {
+    return !fallback && attachment.sizeBytes <= MAX_SHEET_BYTES ? "sheet" : "none";
+  }
   // Solo las imagenes que el servidor sirve en linea: un SVG, por ejemplo, se descarga.
   if (link.inline && link.contentType.startsWith("image/")) return "image";
   if (link.inline && link.contentType.startsWith("video/")) return "video";
@@ -82,7 +93,7 @@ export function AttachmentPreviewModal({
   const link = state.id === attachment.id ? state.link : null;
   const error = state.id === attachment.id ? state.error : null;
   const copied = copiedId === attachment.id;
-  const kind = link && previewKind(link, fallbackId === attachment.id);
+  const kind = link && previewKind(link, attachment, fallbackId === attachment.id);
 
   useEffect(() => {
     let cancelled = false;
@@ -291,6 +302,16 @@ export function AttachmentPreviewModal({
             toolbarSlot={toolbarSlot}
             onUnavailable={() => setFallbackId(attachment.id)}
           />
+        </Suspense>
+      ) : kind === "sheet" ? (
+        <Suspense
+          fallback={
+            <div className="flex h-full items-center justify-center">
+              <Spinner />
+            </div>
+          }
+        >
+          <XlsxViewer key={link.url} url={link.url} onUnavailable={() => setFallbackId(attachment.id)} />
         </Suspense>
       ) : kind === "frame" ? (
         // El documento viene de un remitente externo: al servirse desde el bucket no alcanza el DOM de la app.
