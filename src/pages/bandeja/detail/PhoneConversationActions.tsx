@@ -1,5 +1,6 @@
 import { Plus, StickyNote, X } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useSubmitHotkey } from "../../../hooks/useSubmitHotkey";
 import { emailsApi } from "../../../api/emails";
 import { useReceipts } from "../../../context/useReceipts";
 import { autoResizeTextarea } from "../../../lib/autoResizeTextarea";
@@ -70,6 +71,8 @@ export function PhoneConversationActions({
       closeNote();
     });
 
+  useSubmitHotkey(save, { scope: "focus", rootRef: textareaRef, enabled: noting });
+
   if (noting) {
     return (
       <div className="animate-plf-tabs-in rounded-xl border border-amber-200/80 bg-amber-50/50 p-2.5">
@@ -98,12 +101,6 @@ export function PhoneConversationActions({
           ref={textareaRef}
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
-              event.preventDefault();
-              save();
-            }
-          }}
           placeholder="Escribe una nota para el equipo…"
           rows={2}
           maxLength={NOTE_MAX_LENGTH}

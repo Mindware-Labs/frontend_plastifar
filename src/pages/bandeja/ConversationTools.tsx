@@ -1,5 +1,6 @@
 import { StickyNote, UserRound } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useSubmitHotkey } from "../../hooks/useSubmitHotkey";
 import { ApiError } from "../../api/client";
 import { emailsApi } from "../../api/emails";
 import { FormErrorNotice } from "../../components/ui/FormErrorNotice";
@@ -50,6 +51,8 @@ function AssignWithNoteModal({
     void onConfirm(note);
   }
 
+  useSubmitHotkey(handleSubmit, { rootRef: textareaRef });
+
   return (
     <Modal
       eyebrow="Asignación de conversación"
@@ -81,12 +84,6 @@ function AssignWithNoteModal({
             onChange={(e) => {
               setNote(e.target.value);
               autoResizeTextarea(e.target, 64);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
-                e.preventDefault();
-                handleSubmit();
-              }
             }}
             placeholder={
               phone

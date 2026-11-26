@@ -1,6 +1,7 @@
 import type { RefObject } from "react";
 import { TEXTAREA_AUTO_GROW_CLASS, TEXTAREA_ONE_LINE_MIN_PX } from "../../../components/ui/Field";
 import { useIsMobile } from "../../../hooks/useIsMobile";
+import { useSubmitHotkey } from "../../../hooks/useSubmitHotkey";
 import { autoResizeTextarea } from "../../../lib/autoResizeTextarea";
 
 const NOTE_MAX_LENGTH = 4000;
@@ -58,6 +59,8 @@ export function NoteDraftForm({
   const classes = VARIANT_CLASS[variant];
   const phone = useIsMobile(639);
 
+  useSubmitHotkey(onSubmit, { scope: "focus", rootRef: textareaRef });
+
   return (
     <div className={classes.body}>
       <textarea
@@ -66,12 +69,6 @@ export function NoteDraftForm({
         onChange={(event) => {
           onDraftChange(event.target.value);
           autoResizeTextarea(event.target, TEXTAREA_ONE_LINE_MIN_PX);
-        }}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
-            event.preventDefault();
-            onSubmit();
-          }
         }}
         placeholder={phone ? "Escribe una nota para el equipo…" : "Escribe una nota para el equipo… (Ctrl+Enter para guardar)"}
         rows={1}

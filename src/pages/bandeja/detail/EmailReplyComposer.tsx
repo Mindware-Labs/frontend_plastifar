@@ -4,6 +4,7 @@ import { Alert } from "../../../components/ui/Alert";
 import { Button as PfButton } from "../../../components/ui/Button";
 import { LazyBlockEditor } from "../../../components/ui/LazyBlockEditor";
 import { useNoticeInset } from "../../../context/useReceipts";
+import { useSubmitHotkey } from "../../../hooks/useSubmitHotkey";
 import type { EmailDetailResponse } from "../../../types/api";
 import { CannedPicker } from "../CannedPicker";
 import { SendValidationButton } from "../SendValidationButton";
@@ -32,6 +33,14 @@ function ComposerInset() {
 export function EmailReplyComposer({ composer, recipients, inputRefs, panelRef, email, replyAll }: EmailReplyComposerProps) {
   const isForward = composer.mode === "forward";
   const { content, attachments } = composer;
+
+  // Solo con el foco en el editor, como antes: un Ctrl/⌘ + Enter suelto no envía el correo.
+  const editorRef = useSubmitHotkey<HTMLDivElement>(
+    () => {
+      if (composer.ready) composer.send();
+    },
+    { scope: "focus" },
+  );
 
   return (
     <div
@@ -84,10 +93,8 @@ export function EmailReplyComposer({ composer, recipients, inputRefs, panelRef, 
       )}
 
       <div
+        ref={editorRef}
         className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden no-scrollbar"
-        onKeyDown={(event) => {
-          if (event.key === "Enter" && (event.ctrlKey || event.metaKey) && composer.ready) composer.send();
-        }}
       >
         <LazyBlockEditor
           key={content.editorKey}
