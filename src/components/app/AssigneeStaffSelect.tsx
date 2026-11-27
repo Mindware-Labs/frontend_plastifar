@@ -1,6 +1,6 @@
 import { AlertCircle, UserCheck } from "lucide-react";
 import type { FieldState } from "../ui/Field";
-import { Select } from "../ui/Select";
+import { Select, type SelectOption } from "../ui/Select";
 import { markStaffOutsideDepartment, staffSelectOptions } from "../../lib/staffOptions";
 import type { TicketStaffOptionResponse } from "../../types/api";
 
@@ -19,6 +19,8 @@ interface AssigneeStaffSelectProps {
   disabled?: boolean;
   placeholder?: string;
   emptyOptionLabel?: string;
+  /** Opciones propias de la pantalla, antes de «sin asignar». */
+  leadingOptions?: SelectOption[];
   state?: FieldState;
 }
 
@@ -38,6 +40,7 @@ export function AssigneeStaffSelect({
   disabled = false,
   placeholder = "Sin asignar",
   emptyOptionLabel = "Sin asignar",
+  leadingOptions = [],
   state,
 }: AssigneeStaffSelectProps) {
   const assignedValue = value ?? "";
@@ -81,6 +84,7 @@ export function AssigneeStaffSelect({
         aria-invalid={fieldState === "error"}
         placeholder={loading ? "Cargando colaboradores…" : placeholder}
         options={[
+          ...leadingOptions,
           { value: "", label: emptyOptionLabel },
           ...staffSelectOptions(
             markStaffOutsideDepartment(assignableStaff, {

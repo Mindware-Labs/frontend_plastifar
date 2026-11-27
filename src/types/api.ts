@@ -730,6 +730,10 @@ export interface TicketTaskResponse {
   updatedAt: string;
   attachments: TicketTaskAttachmentResponse[];
   comments: TicketTaskCommentResponse[];
+  number?: string;
+  departmentName?: string | null;
+  priority?: string;
+  dueSoonAt?: string | null;
 }
 
 export interface UpdateTicketTaskRequest {

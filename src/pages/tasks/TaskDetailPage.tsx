@@ -94,6 +94,7 @@ export function TaskDetailPage() {
               <div key={activeTab} className="animate-plf-apple-tab">
                 {activeTab === "datos" && (
                   <TaskDataTab
+                    onTaskChanged={setTask}
                     task={task}
                     timelineCount={timeline.length}
                     initialAttachments={initialAttachments}

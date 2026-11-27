@@ -4,7 +4,8 @@ import { HeaderTag, type HeaderTagTone } from "../ui/HeaderTag";
 export interface StatusTag<K extends string> {
   key: K;
   label: string;
-  count: number;
+  /** Sin cifra la etiqueta muestra solo su nombre. */
+  count?: number;
   tone: HeaderTagTone;
   dot?: boolean;
   title: string;

@@ -6,12 +6,13 @@ import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { SegmentedFilter } from "../../components/ui/SegmentedFilter";
 import { TicketTasksSkeleton } from "../../components/ui/Skeleton";
 import { Toast } from "../../components/ui/Toast";
-import type { TicketStaffOptionResponse, TicketTaskCommentResponse, TicketTaskResponse } from "../../types/api";
+import type { TicketTaskCommentResponse, TicketTaskResponse } from "../../types/api";
 import { CompleteTaskModal } from "./CompleteTaskModal";
-import { CreateTaskModal } from "./CreateTaskModal";
+import { NewTaskDialog } from "../tasks/create/NewTaskDialog";
 import { TicketTaskCard } from "./tasks/TicketTaskCard";
 import { TicketTasksEmpty } from "./tasks/TicketTasksEmpty";
 import { taskFilterCounts, visibleTasks, type TaskFilter } from "./tasks/ticketTasksModel";
+import { useTaskFocus } from "./tasks/useTaskFocus";
 import { useTaskListFlip } from "./tasks/useTaskListFlip";
 import { useTicketTasks } from "./tasks/useTicketTasks";
 
@@ -19,7 +20,6 @@ interface TicketTasksTabProps {
   ticketId: number;
   /** Cerrado no admite tareas nuevas ni reabrir; las que quedaron abiertas sí se pueden completar. */
   isClosed: boolean;
-  assignableStaff: TicketStaffOptionResponse[];
   currentStaffId: number;
   canCreateTask: boolean;
   canEditTask: boolean;
@@ -40,7 +40,6 @@ interface TicketTasksTabProps {
 export function TicketTasksTab({
   ticketId,
   isClosed,
-  assignableStaff,
   currentStaffId,
   canCreateTask,
   canEditTask,
@@ -62,6 +61,7 @@ export function TicketTasksTab({
   const data = useTicketTasks({ ticketId, latestAddedComment, onTasksCountChanged, onActivity });
   const { tasks } = data;
   const registerItem = useTaskListFlip(activeCommentsTaskId, tasks, filter);
+  useTaskFocus({ tasks, loading: data.loading, refresh: data.refresh, showAll: () => setFilter("all") });
 
   const counts = taskFilterCounts(tasks, currentStaffId);
   const shown = visibleTasks(tasks, filter, currentStaffId, activeCommentsTaskId);
@@ -158,13 +158,9 @@ export function TicketTasksTab({
         </div>
       )}
 
-      <CreateTaskModal
-        open={showCreateModal && canCreateTask}
-        onClose={() => setShowCreateModal(false)}
-        onCreate={data.createTask}
-        assignableStaff={assignableStaff}
-        currentStaffId={currentStaffId}
-      />
+      {showCreateModal && canCreateTask && (
+        <NewTaskDialog inTicket onClose={() => setShowCreateModal(false)} onCreate={data.createTask} />
+      )}
 
       <CompleteTaskModal
         ticketId={ticketId}

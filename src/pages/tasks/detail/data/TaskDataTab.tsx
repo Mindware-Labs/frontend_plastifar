@@ -5,6 +5,7 @@ import { TaskClientCard } from "./TaskClientCard";
 import { TaskDatesCard } from "./TaskDatesCard";
 import { TaskInstructionsCard } from "./TaskInstructionsCard";
 import { TaskQuickMetrics } from "./TaskQuickMetrics";
+import { TaskTicketCard } from "./TaskTicketCard";
 
 interface TaskDataTabProps {
   task: TaskDetail;
@@ -16,6 +17,7 @@ interface TaskDataTabProps {
   onShowNotes: () => void;
   onShowTimeline: () => void;
   onExpandInstructions: () => void;
+  onTaskChanged: (task: TaskDetail) => void;
 }
 
 /** Pestaña Datos: métricas arriba; detalle e instrucciones a la izquierda, cliente, fechas y actividad a la derecha. */
@@ -29,6 +31,7 @@ export function TaskDataTab({
   onShowNotes,
   onShowTimeline,
   onExpandInstructions,
+  onTaskChanged,
 }: TaskDataTabProps) {
   return (
     <div className="space-y-3.5">
@@ -47,6 +50,7 @@ export function TaskDataTab({
         </div>
 
         <div className="space-y-3.5">
+          <TaskTicketCard task={task} onLinked={onTaskChanged} />
           <TaskClientCard task={task} />
           <TaskDatesCard task={task} />
           <TaskActivityCard

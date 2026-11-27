@@ -7,10 +7,10 @@ import { useSort } from "../../../hooks/useSort";
 import { departmentPaths } from "../../../lib/departments";
 import type { DepartmentResponse } from "../../../types/api";
 import type { TaskListResponse } from "../../../types/tasks";
-import { DEFAULT_TASK_SORT_VALUE, parseTaskSort, taskCriteria, taskNarrowCount, type TaskChipKey, type TaskFilters, type TaskSortKey } from "./taskListModel";
+import { DEFAULT_TASK_SORT_VALUE, parseTaskSort, taskCriteria, taskNarrowCount, type TaskChipKey, type TaskFilters, type TaskSortKey, type TaskView } from "./taskListModel";
 
 /** Tareas paginadas con sus filtros, el orden elegido y los departamentos activos para filtrar. */
-export function useTaskDirectory() {
+export function useTaskDirectory(view: TaskView) {
   const [departments, setDepartments] = useState<DepartmentResponse[]>([]);
   const [referenceError, setReferenceError] = useState<string | null>(null);
   /** Cada reintento vuelve a pedir los departamentos. */
@@ -33,7 +33,7 @@ export function useTaskDirectory() {
 
   const departmentPathById = useMemo(() => departmentPaths(departments), [departments]);
 
-  const filters: TaskFilters = { search, departmentId, priority, status, chip, pageSize, sort };
+  const filters: TaskFilters = { view, search, departmentId, priority, status, chip, pageSize, sort };
 
   const { data, isStale, error, setPage, refresh } = usePagedList<TaskQuery, TaskListResponse>({
     fetch: tasksApi.list,
@@ -47,11 +47,12 @@ export function useTaskDirectory() {
   const narrowCount = taskNarrowCount(filters);
   const sortValue = `${sort.key}:${sort.dir}`;
 
-  /** Quita los filtros de la barra; el chip de la cabecera se conserva. */
+  /** Quita los filtros de la barra. */
   const clearNarrowFilters = () => {
     setDepartmentId("todos");
     setPriority("todos");
     setStatus("todos");
+    setChip("todas");
     setPage(1);
   };
 
@@ -90,7 +91,7 @@ export function useTaskDirectory() {
       clearNarrowFilters();
       setSort({ key: "actividad", dir: "desc" });
     },
-    unfiltered: chip === "todas" && narrowCount === 0 && !debouncedSearch,
+    unfiltered: narrowCount === 0 && !debouncedSearch,
     selectChip: (next: TaskChipKey) => {
       setChip(next);
       setPage(1);
@@ -101,7 +102,6 @@ export function useTaskDirectory() {
     },
     clearFilters: () => {
       setSearch("");
-      setChip("todas");
       clearNarrowFilters();
     },
   };

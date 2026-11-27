@@ -79,6 +79,9 @@ export const TASK_STATUS_FILTER_OPTIONS: FilterOption[] = [
   },
 ];
 
+/** Entre las activas solo se filtra por los estados abiertos. */
+export const TASK_OPEN_STATUS_FILTER_OPTIONS = TASK_STATUS_FILTER_OPTIONS.slice(0, 3);
+
 /** Opciones con iconos para seleccionar el estado al editar la tarea. */
 export const TASK_STATUS_EDIT_OPTIONS: SelectOption[] = [
   {

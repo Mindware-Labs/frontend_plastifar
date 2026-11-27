@@ -29,6 +29,7 @@ export function useTicketTasks({ ticketId, latestAddedComment, onTasksCountChang
     if (latestAddedComment) setTasks((prev) => mergeTaskComment(prev, latestAddedComment));
   }
 
+  const [attempt, setAttempt] = useState(0);
   const reportCount = useEffectEvent((count: number) => onTasksCountChanged?.(count));
   useEffect(() => {
     let active = true;
@@ -49,7 +50,7 @@ export function useTicketTasks({ ticketId, latestAddedComment, onTasksCountChang
     return () => {
       active = false;
     };
-  }, [ticketId]);
+  }, [ticketId, attempt]);
 
   const replaceTask = (updated: TicketTaskResponse) =>
     setTasks((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
@@ -112,6 +113,7 @@ export function useTicketTasks({ ticketId, latestAddedComment, onTasksCountChang
   }
 
   return {
+    refresh: () => setAttempt((n) => n + 1),
     tasks,
     loading,
     error,

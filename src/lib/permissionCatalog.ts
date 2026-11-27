@@ -98,6 +98,7 @@ export const DEFAULT_PERMISSION_GROUPS: PermissionGroup[] = [
       { key: "tasks.assign", label: "Asignar tareas", hint: "Cambiar la persona responsable de una tarea", requires: "tasks.read", reserved: false },
       { key: "tasks.close", label: "Completar, cancelar o reabrir tareas", hint: "Cerrar con evidencia, cancelar o volver a abrir", requires: "tasks.read", reserved: false },
       { key: "tasks.delete", label: "Eliminar tareas", hint: "Baja lógica auditada de la tarea", requires: "tasks.read", reserved: false },
+      { key: "tasks.templates", label: "Administrar plantillas de tareas", hint: "Crear, editar y desactivar las tareas predefinidas", requires: "tasks.read", reserved: false },
     ],
   },
   {

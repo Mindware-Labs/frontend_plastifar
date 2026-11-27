@@ -6,10 +6,13 @@ import type {
   BulkCompleteTasksRequest,
   BulkPriorityTasksRequest,
   BulkStatusTasksRequest,
+  SaveTaskTemplate,
   SenderMatch,
   TaskComment,
   TaskDetail,
   TaskListResponse,
+  TaskTemplate,
+  TaskTemplatePage,
   UpdateTaskRequest,
 } from "../types/tasks";
 import type { AttachmentLinkResponse } from "../types/api";
@@ -18,7 +21,10 @@ export interface TaskQuery {
   page: number;
   pageSize: number;
   search?: string;
-  /** todas | mias | pendientes | enprogreso | completadas | vencidas */
+  /** activas | realizadas | canceladas */
+  view?: string;
+  ticketId?: number;
+  /** todas | mias | pendientes | enprogreso | completadas | vencidas | porvencer | sinticket */
   chip?: string;
   departmentId?: number;
   priority?: string;
@@ -27,6 +33,30 @@ export interface TaskQuery {
   dir?: "asc" | "desc";
   clientId?: number;
 }
+
+export interface TaskTemplateQuery {
+  page: number;
+  pageSize: number;
+  search?: string;
+  /** activas | inactivas */
+  status?: string;
+}
+
+export const taskTemplatesApi = {
+  list: (includeInactive = false) =>
+    apiRequest<TaskTemplate[]>(`/api/task-templates${toQuery({ includeInactive: includeInactive || undefined })}`),
+
+  listPaged: (query: TaskTemplateQuery) =>
+    apiRequest<TaskTemplatePage>(`/api/task-templates/paged${toQuery({ ...query })}`),
+
+  create: (data: SaveTaskTemplate) =>
+    apiRequest<TaskTemplate>("/api/task-templates", { method: "POST", body: JSON.stringify(data) }),
+
+  update: (id: number, data: SaveTaskTemplate) =>
+    apiRequest<TaskTemplate>(`/api/task-templates/${id}`, { method: "PUT", body: JSON.stringify(data) }),
+
+  remove: (id: number) => apiRequest<void>(`/api/task-templates/${id}`, { method: "DELETE" }),
+};
 
 export const tasksApi = {
   list: (query: TaskQuery) => apiRequest<TaskListResponse>(`/api/tasks${toQuery({ ...query })}`),
@@ -38,6 +68,10 @@ export const tasksApi = {
     apiRequest<{ ticketId: number; ticketNumber: string }>(`/api/tasks/${id}/form-ticket`, {
       method: "POST",
     }),
+
+  /** Con `null` la tarea queda sin ticket. */
+  linkTicket: (id: number, ticketId: number | null) =>
+    apiRequest<TaskDetail>(`/api/tasks/${id}/ticket`, { method: "PUT", body: JSON.stringify({ ticketId }) }),
 
   senderMatch: (email: string) =>
     apiRequest<SenderMatch>(`/api/tasks/sender-match${toQuery({ email })}`),

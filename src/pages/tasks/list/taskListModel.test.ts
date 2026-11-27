@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { formatDue, parseTaskSort, taskCriteria, taskNarrowCount, type TaskFilters } from "./taskListModel.ts";
+import { formatDue, formatDueShort, parseTaskSort, taskCriteria, taskNarrowCount, taskScopeOptions, type TaskFilters } from "./taskListModel.ts";
 
 const filters: TaskFilters = {
+  view: "activas",
   search: "",
   departmentId: "todos",
   priority: "todos",
@@ -35,6 +36,11 @@ describe("filtros y orden", () => {
     assert.equal(taskNarrowCount({ departmentId: "2", priority: "Alta", status: "todos" }), 2);
   });
 
+  it("fuera de las activas solo ofrece todas y mías", () => {
+    assert.deepEqual(taskScopeOptions("realizadas", undefined).map((option) => option.value), ["todas", "mias"]);
+    assert.equal(taskScopeOptions("activas", undefined).length, 5);
+  });
+
   it("lee el orden del menú y descarta lo inválido", () => {
     assert.deepEqual(parseTaskSort("limite:asc"), { key: "limite", dir: "asc" });
     assert.equal(parseTaskSort("limite"), null);
@@ -54,5 +60,19 @@ describe("formatDue", () => {
       formatDue(value),
       new Date(value).toLocaleDateString("es-DO", { day: "2-digit", month: "short", year: "numeric" }),
     );
+  });
+});
+
+describe("formatDueShort", () => {
+  const now = new Date(2026, 10, 27);
+
+  it("omite el año en curso y conserva la hora", () => {
+    const text = formatDueShort(new Date(2026, 10, 27, 21, 23).toISOString(), now);
+    assert.match(text, /^27 nov, 9:23/);
+    assert.doesNotMatch(text, /2026/);
+  });
+
+  it("con otro año muestra el año y no la hora", () => {
+    assert.equal(formatDueShort(new Date(2027, 0, 5, 8, 0).toISOString(), now), "5 ene 2027");
   });
 });

@@ -3,25 +3,45 @@ import type { HeaderTagTone } from "../../../components/ui/HeaderTag";
 import type { ListSortOption } from "../../../components/ui/ListSortMenu";
 import type { TaskCounts } from "../../../types/tasks";
 
-export type TaskChipKey = "todas" | "mias" | "pendientes" | "enprogreso" | "completadas" | "vencidas";
+export type TaskChipKey = "todas" | "mias" | "porvencer" | "vencidas" | "sinticket";
+export type TaskView = "activas" | "realizadas" | "canceladas";
+export type TasksTab = TaskView | "plantillas";
 export type TaskSortKey = "titulo" | "departamento" | "prioridad" | "estado" | "limite" | "fecha" | "actividad";
 
-export const TASK_CHIPS: {
-  key: TaskChipKey;
-  countKey: keyof TaskCounts;
-  singular: string;
-  plural: string;
+/** Recortes que no son un estado: responsable, plazo y vínculo con ticket. */
+const TASK_SCOPES: { value: TaskChipKey; label: string; countKey: keyof TaskCounts; openOnly: boolean }[] = [
+  { value: "todas", label: "Todas las tareas", countKey: "all", openOnly: false },
+  { value: "mias", label: "Mías", countKey: "mine", openOnly: false },
+  { value: "porvencer", label: "Por vencer", countKey: "dueSoon", openOnly: true },
+  { value: "vencidas", label: "Vencidas", countKey: "overdue", openOnly: true },
+  { value: "sinticket", label: "Sin ticket", countKey: "withoutTicket", openOnly: true },
+];
+
+/** Opciones del selector con su cantidad; las de plazo y ticket solo aplican a las activas. */
+export function taskScopeOptions(view: TaskView, counts: TaskCounts | undefined): { value: TaskChipKey; label: string }[] {
+  return TASK_SCOPES.filter((scope) => view === "activas" || !scope.openOnly).map(({ value, label, countKey }) => ({
+    value,
+    label: value !== "todas" && counts ? `${label} (${counts[countKey]})` : label,
+  }));
+}
+
+/** Etiquetas de las vistas; la cifra aparece cuando llegan los conteos. */
+export function taskViewTags(counts: TaskCounts | undefined): {
+  key: TasksTab;
+  label: string;
+  count?: number;
   tone: HeaderTagTone;
   dot?: boolean;
   title: string;
-}[] = [
-  { key: "todas", countKey: "all", singular: "tarea", plural: "tareas", tone: "neutral", title: "Mostrar todas las tareas" },
-  { key: "mias", countKey: "mine", singular: "mías", plural: "mías", tone: "blue", title: "Tareas asignadas a mí" },
-  { key: "pendientes", countKey: "pending", singular: "pendientes", plural: "pendientes", tone: "neutral", dot: true, title: "Filtrar por pendientes" },
-  { key: "enprogreso", countKey: "inProgress", singular: "en progreso", plural: "en progreso", tone: "amber", dot: true, title: "Filtrar por en progreso" },
-  { key: "completadas", countKey: "completed", singular: "completadas", plural: "completadas", tone: "emerald", dot: true, title: "Filtrar por completadas" },
-  { key: "vencidas", countKey: "overdue", singular: "vencidas", plural: "vencidas", tone: "red", dot: true, title: "Tareas abiertas con fecha límite pasada" },
-];
+}[] {
+  const active = counts && counts.pending + counts.inProgress;
+  return [
+    { key: "activas", label: active === 1 ? "activa" : "activas", count: active, tone: "neutral", title: "Tareas pendientes y en progreso" },
+    { key: "realizadas", label: counts?.completed === 1 ? "realizada" : "realizadas", count: counts?.completed, tone: "emerald", dot: true, title: "Tareas completadas" },
+    { key: "canceladas", label: counts?.cancelled === 1 ? "cancelada" : "canceladas", count: counts?.cancelled, tone: "neutral", dot: true, title: "Tareas canceladas" },
+    { key: "plantillas", label: "plantillas", tone: "blue", title: "Plantillas de tareas" },
+  ];
+}
 
 export const TASK_SORT_OPTIONS: ListSortOption[] = [
   { value: "actividad:desc", label: "Actividad reciente" },
@@ -39,6 +59,7 @@ export const DEFAULT_TASK_SORT_VALUE = "actividad:desc";
 export const TASK_PAGE_SIZES = [10, 25, 50];
 
 export interface TaskFilters {
+  view: TaskView;
   search: string;
   departmentId: string;
   priority: string;
@@ -51,6 +72,7 @@ export interface TaskFilters {
 export function taskCriteria(filters: TaskFilters, debouncedSearch: string): Omit<TaskQuery, "page"> {
   return {
     pageSize: filters.pageSize,
+    view: filters.view,
     search: debouncedSearch || undefined,
     chip: filters.chip === "todas" ? undefined : filters.chip,
     departmentId: filters.departmentId === "todos" ? undefined : Number(filters.departmentId),
@@ -61,10 +83,15 @@ export function taskCriteria(filters: TaskFilters, debouncedSearch: string): Omi
   };
 }
 
-/** Filtros de la barra activos (departamento, prioridad y estado). */
-export function taskNarrowCount(filters: Pick<TaskFilters, "departmentId" | "priority" | "status">): number {
+/** Filtros de la barra activos (departamento, prioridad, estado y recorte). */
+export function taskNarrowCount(
+  filters: Pick<TaskFilters, "departmentId" | "priority" | "status"> & { chip?: TaskChipKey },
+): number {
   return (
-    (filters.departmentId !== "todos" ? 1 : 0) + (filters.priority !== "todos" ? 1 : 0) + (filters.status !== "todos" ? 1 : 0)
+    (filters.departmentId !== "todos" ? 1 : 0) +
+    (filters.priority !== "todos" ? 1 : 0) +
+    (filters.status !== "todos" ? 1 : 0) +
+    (filters.chip && filters.chip !== "todas" ? 1 : 0)
   );
 }
 
@@ -91,4 +118,16 @@ export function formatDue(value: string | null): string {
         hour12: true,
       })
     : date.toLocaleDateString("es-DO", { day: "2-digit", month: "short", year: "numeric" });
+}
+
+/** Versión corta para la tabla: sin el año en curso; con otro año se omite la hora para que quepa. */
+export function formatDueShort(value: string, now: Date = new Date()): string {
+  const date = new Date(value);
+  if (isNaN(date.getTime())) return "—";
+  const sameYear = date.getFullYear() === now.getFullYear();
+  const day = `${date.getDate()} ${date.toLocaleDateString("es-DO", { month: "short" }).replace(".", "")}`;
+  if (!sameYear) return `${day} ${date.getFullYear()}`;
+  const hasTime = !value.includes("T00:00:00") && !value.includes("T23:59:59");
+  if (!hasTime) return day;
+  return `${day}, ${date.toLocaleTimeString("es-DO", { hour: "numeric", minute: "2-digit", hour12: true })}`;
 }

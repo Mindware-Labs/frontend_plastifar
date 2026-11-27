@@ -19,6 +19,9 @@ export interface TaskCounts {
   inProgress: number;
   completed: number;
   overdue: number;
+  dueSoon: number;
+  cancelled: number;
+  withoutTicket: number;
 }
 
 /** Tarea ligada a un correo en bandeja (cualquier estado). */
@@ -55,6 +58,11 @@ export interface TaskListItem {
   updatedAt: string;
   createdByStaffId: number;
   createdByName: string;
+  /** Nulo si la tarea no está ligada a un ticket. */
+  ticketId: number | null;
+  ticketNumber: string | null;
+  isDueSoon: boolean;
+  completedAt: string | null;
 }
 
 export interface TaskListResponse {
@@ -138,6 +146,41 @@ export interface TaskDetail {
   attachments: TaskAttachment[];
   comments: TaskComment[];
   events: TaskEvent[];
+  slaPolicyName: string | null;
+  isDueSoon: boolean;
+  /** Falso aunque exista `ticketId` cuando es solo el contenedor de formularios. */
+  hasLinkedTicket: boolean;
+  canLinkTicket: boolean;
+}
+
+export interface TaskTemplate {
+  id: number;
+  title: string;
+  instructions: string;
+  departmentId: number | null;
+  departmentName: string | null;
+  /** Nulo hasta que alguien le elija una política. */
+  slaPolicyId: number | null;
+  slaPolicyName: string | null;
+  priority: TaskPriority | null;
+  isActive: boolean;
+  updatedAt: string;
+}
+
+export interface TaskTemplatePage {
+  items: TaskTemplate[];
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface SaveTaskTemplate {
+  title: string;
+  instructions: string;
+  departmentId: number | null;
+  slaPolicyId: number;
+  isActive: boolean;
 }
 
 export interface SenderMatch {
@@ -152,7 +195,9 @@ export interface UpdateTaskRequest {
   instructions: string;
   departmentId: number;
   assignedStaffId: number | null;
-  slaPolicyId: number;
+  slaPolicyId: number | null;
+  /** Obligatoria cuando no se elige política. */
+  priority?: TaskPriority;
   status: TaskStatus | null;
   clientId: number | null;
   contactId: number | null;

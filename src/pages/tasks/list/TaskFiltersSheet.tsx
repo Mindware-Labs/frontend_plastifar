@@ -1,11 +1,11 @@
-import { Building2, ListTodo } from "lucide-react";
+import { Building2, ListFilter, ListTodo } from "lucide-react";
 import { useMemo } from "react";
 import { PhoneFilterSheet, SheetField, SheetSortFields } from "../../../components/phone-list/PhoneFilterSheet";
 import { FilterDropdown } from "../../../components/ui/FilterDropdown";
 import { buildDepartmentFilterOptions } from "../../../lib/departmentFilterOptions";
 import { priorityFilterDefaultIcon, priorityFilterOptions } from "../../../lib/priorityFilterOptions";
-import { TASK_STATUS_FILTER_OPTIONS } from "../taskCells";
-import { TASK_PAGE_SIZES, TASK_SORT_OPTIONS } from "./taskListModel";
+import { TASK_OPEN_STATUS_FILTER_OPTIONS } from "../taskCells";
+import { TASK_PAGE_SIZES, TASK_SORT_OPTIONS, taskScopeOptions, type TaskChipKey } from "./taskListModel";
 import type { TaskDirectory } from "./useTaskDirectory";
 
 /** Panel de filtros y orden para teléfonos: cada criterio ocupa una fila entera, sin menús pegados a la barra. */
@@ -48,15 +48,29 @@ export function TaskFiltersSheet({ directory, onClose }: { directory: TaskDirect
         />
       </SheetField>
 
-      <SheetField label="Estado">
+      {directory.filters.view === "activas" && (
+        <SheetField label="Estado">
+          <FilterDropdown
+            block
+            title="Seleccionar estado"
+            aria-label="Filtrar por estado"
+            value={status}
+            onChange={directory.setStatus}
+            defaultIcon={<ListTodo className="h-4 w-4 text-zinc-500" />}
+            options={TASK_OPEN_STATUS_FILTER_OPTIONS}
+          />
+        </SheetField>
+      )}
+
+      <SheetField label="Mostrar">
         <FilterDropdown
           block
-          title="Seleccionar estado"
-          aria-label="Filtrar por estado"
-          value={status}
-          onChange={directory.setStatus}
-          defaultIcon={<ListTodo className="h-4 w-4 text-zinc-500" />}
-          options={TASK_STATUS_FILTER_OPTIONS}
+          title="Mostrar"
+          aria-label="Filtrar por responsable, plazo o ticket"
+          value={directory.filters.chip}
+          onChange={(value) => directory.selectChip(value as TaskChipKey)}
+          defaultIcon={<ListFilter className="h-4 w-4 text-zinc-500" />}
+          options={taskScopeOptions(directory.filters.view, directory.counts)}
         />
       </SheetField>
 

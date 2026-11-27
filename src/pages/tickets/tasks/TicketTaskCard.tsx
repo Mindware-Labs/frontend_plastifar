@@ -1,9 +1,12 @@
 import { ListChecks, RotateCcw, Trash2 } from "lucide-react";
 import type { Ref } from "react";
+import { Link } from "react-router-dom";
 import type { TicketTaskAttachmentResponse, TicketTaskResponse } from "../../../types/api";
+import { TaskSlaBadge } from "../../../components/app/TaskSlaBadge";
 import { TaskStatusCell } from "../../tasks/taskCells";
 import { TaskEvidenceButtons } from "./TaskEvidenceButtons";
 import { isTaskPastDue } from "./ticketTasksModel";
+import { ticketTaskElementId } from "./useTaskFocus";
 import { TaskCardFooter, TaskCompletionSummary, TaskDueTag, TaskStatusToggle } from "./TicketTaskCardParts";
 
 const HEADER_ACTION =
@@ -50,6 +53,7 @@ export function TicketTaskCard({
   return (
     <div
       ref={ref}
+      id={ticketTaskElementId(task.id)}
       className={`group rounded-xl border transition-colors duration-150 p-4 ${
         isCompleted ? "border-emerald-200/80 bg-emerald-50/15" : "border-zinc-200 bg-white hover:border-zinc-300 shadow-2xs"
       }`}
@@ -75,6 +79,12 @@ export function TicketTaskCard({
               </h4>
               <TaskStatusCell status={isCompleted ? "Completada" : task.status} />
               {task.dueDate && <TaskDueTag dueDate={task.dueDate} pastDue={isTaskPastDue(task)} />}
+              {task.dueDate && !isTaskPastDue(task) && <TaskSlaBadge {...task} />}
+              {task.number && (
+                <Link to={`/tareas/${task.id}`} className="text-[11.5px] tabular-nums text-brand-gray hover:underline">
+                  {task.number}
+                </Link>
+              )}
             </div>
           </div>
         </div>

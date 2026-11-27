@@ -244,7 +244,6 @@ export function TicketDetailPage() {
                   <TicketTasksPanel
                     ticketId={ticket.id}
                     isClosed={flags.isClosed || flags.isSolucionado}
-                    assignableStaff={assignableStaff}
                     permissions={permissions}
                     activeTask={activeCommentsTask}
                     latestAddedComment={latestAddedComment}

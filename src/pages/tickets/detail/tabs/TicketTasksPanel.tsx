@@ -1,7 +1,7 @@
 import type { Ref } from "react";
 import { useAuth } from "../../../../context/useAuth";
 import { useReceipts } from "../../../../context/useReceipts";
-import type { TicketStaffOptionResponse, TicketTaskCommentResponse, TicketTaskResponse } from "../../../../types/api";
+import type { TicketTaskCommentResponse, TicketTaskResponse } from "../../../../types/api";
 import { TaskCommentsAside, type TaskCommentsAsideHandle } from "../../TaskCommentsAside";
 import { TicketTasksTab } from "../../TicketTasksTab";
 import type { LatestTaskComment } from "../useTaskCommentsPanel";
@@ -10,7 +10,6 @@ import type { TicketPermissions } from "../useTicketPermissions";
 interface TicketTasksPanelProps {
   ticketId: number;
   isClosed: boolean;
-  assignableStaff: TicketStaffOptionResponse[];
   permissions: Pick<TicketPermissions, "canCreateTask" | "canEditTask" | "canCommentTask" | "canDeleteTask" | "canEditOwnTask" | "canCommentOwnTask">;
   activeTask: TicketTaskResponse | null;
   latestAddedComment: LatestTaskComment | null;
@@ -26,7 +25,6 @@ interface TicketTasksPanelProps {
 export function TicketTasksPanel({
   ticketId,
   isClosed,
-  assignableStaff,
   permissions,
   activeTask,
   latestAddedComment,
@@ -48,7 +46,6 @@ export function TicketTasksPanel({
         <TicketTasksTab
           ticketId={ticketId}
           isClosed={isClosed}
-          assignableStaff={assignableStaff}
           currentStaffId={currentStaffId}
           canCreateTask={permissions.canCreateTask}
           canEditTask={permissions.canEditTask}

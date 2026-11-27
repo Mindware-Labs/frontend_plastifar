@@ -1,4 +1,5 @@
-import { CalendarClock, Mail, MapPin, Network, PenLine } from "lucide-react";
+import { CalendarClock, Mail, MapPin, Network, PenLine, Ticket } from "lucide-react";
+import { TaskSlaBadge } from "../../../components/app/TaskSlaBadge";
 import { formatActivityDate } from "../../../lib/format";
 import type { TaskListItem } from "../../../types/tasks";
 import { PRIORITY, normalize, splitDepartment } from "../../tickets/list/ticketCardModel";
@@ -71,6 +72,13 @@ export function TaskCard({ task, checked, department, onToggleSelect, onOpen }: 
           <span className={priority.text}>{task.priority}</span>
         </MetaPill>
 
+        <MetaPill tone="none" title={task.ticketNumber ? `Ticket ${task.ticketNumber}` : "Sin ticket"}>
+          <Ticket aria-hidden className="size-3.5 shrink-0 text-faint" strokeWidth={2.25} />
+          <span className="truncate font-medium tabular-nums text-ink">{task.ticketNumber ?? "Sin ticket"}</span>
+        </MetaPill>
+
+        {task.dueDate && <TaskSlaBadge {...task} />}
+
         {task.dueDate && (
           <MetaPill tone={task.isOverdue ? "danger" : "none"} title={`Fecha límite: ${formatDue(task.dueDate)}`}>
             <CalendarClock
@@ -81,7 +89,6 @@ export function TaskCard({ task, checked, department, onToggleSelect, onOpen }: 
             <span className={`truncate tabular-nums ${task.isOverdue ? "font-semibold text-red-700" : "font-medium text-ink"}`}>
               {formatDue(task.dueDate)}
             </span>
-            {task.isOverdue && <span className="shrink-0 font-semibold text-red-700">· Vencida</span>}
           </MetaPill>
         )}
       </div>

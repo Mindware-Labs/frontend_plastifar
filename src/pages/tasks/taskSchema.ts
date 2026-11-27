@@ -61,15 +61,13 @@ export function taskDetailToUpdateRequest(
   task: TaskDetail,
   status: TaskStatus = task.status as TaskStatus,
 ): UpdateTaskRequest {
-  if (task.slaPolicyId == null) {
-    throw new Error("La tarea no tiene política SLA; edítala antes de cambiar el estado.");
-  }
   return {
     title: task.title,
     instructions: task.instructions,
     departmentId: task.departmentId,
     assignedStaffId: task.assignedStaffId,
     slaPolicyId: task.slaPolicyId,
+    priority: task.priority,
     status: status === "Completada" || status === "Cancelada" ? null : status,
     clientId: task.clientId,
     contactId: task.contactId,

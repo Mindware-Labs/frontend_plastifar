@@ -1,4 +1,5 @@
 import { ListPlus } from "lucide-react";
+import { CatalogPrefillField } from "./CatalogPrefillField";
 import { useState } from "react";
 import { TaskEvidenceUpload } from "../../../../components/app/TaskEvidenceUpload";
 import { SubmitValidationButton } from "../../../../components/app/SubmitValidationButton";
@@ -99,6 +100,12 @@ export function MotivoTaskTemplatePanel({
         {formError && <FormErrorNotice message={formError} />}
 
         <FormDivider title="Qué hay que hacer" />
+
+        {!editing && (
+          <CatalogPrefillField
+            onPick={(chosen) => setDraft((d) => ({ ...d, title: chosen.title, description: chosen.instructions }))}
+          />
+        )}
 
         <TextField
           id="template-title"

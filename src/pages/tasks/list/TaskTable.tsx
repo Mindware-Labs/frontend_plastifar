@@ -1,12 +1,17 @@
+import { Mail } from "lucide-react";
 import { Link } from "react-router-dom";
+import { TaskSlaBadge } from "../../../components/app/TaskSlaBadge";
 import { Avatar } from "../../../components/ui/Avatar";
 import { DataTable, HeadRow, Row, Td, Th, type SortDir } from "../../../components/ui/DataTable";
 import { SelectBox } from "../../../components/ui/SelectBox";
-import { formatDateTime } from "../../../lib/format";
+import { taskHref } from "../../../lib/taskLinks";
 import type { TaskListItem } from "../../../types/tasks";
 import { PriorityCell } from "../../tickets/ticketCells";
 import { TaskStatusCell } from "../taskCells";
-import { formatDue, type TaskSortKey } from "./taskListModel";
+import { formatDue, formatDueShort, type TaskSortKey } from "./taskListModel";
+
+/** Anchos fijos en porcentaje: cada fila cabe en una línea y lo que no entra se recorta con su texto al pasar el cursor. */
+const COLUMNS = ["w-10", "w-[19%]", "w-[9%]", "w-[12%]", "w-[13%]", "w-[8%]", "w-[10%]", "w-[13%]", "w-[16%]"];
 
 interface TaskTableProps {
   rows: TaskListItem[];
@@ -20,7 +25,14 @@ interface TaskTableProps {
   onOpen: (id: number) => void;
 }
 
-/** Tabla de tareas; la fila abre la ficha. */
+/** Un clic normal pasa por `onOpen`; con Ctrl, Cmd o Mayús el enlace se abre aparte como siempre. */
+function openFromLink(event: React.MouseEvent, open: () => void) {
+  if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
+  open();
+}
+
+/** Tabla de tareas de una línea por fila; la fila abre la tarea en su ticket o, sin él, su ficha. */
 export function TaskTable({
   rows,
   sortOf,
@@ -33,10 +45,15 @@ export function TaskTable({
 }: TaskTableProps) {
   return (
     <div className="plf-results-in">
-      <DataTable>
+      <DataTable fixed tableClassName="min-w-[1180px]">
+        <colgroup>
+          {COLUMNS.map((width, index) => (
+            <col key={index} className={width} />
+          ))}
+        </colgroup>
         <thead>
           <HeadRow>
-            <Th className="w-9 px-2 text-center">
+            <Th className="px-2 text-center">
               <SelectBox
                 checked={pageState}
                 label={pageState === true ? "Quitar selección de la página" : "Seleccionar toda la página"}
@@ -44,75 +61,94 @@ export function TaskTable({
               />
             </Th>
             <Th sort={sortOf("titulo")}>Tarea</Th>
+            <Th>Ticket</Th>
             <Th>Asignado</Th>
             <Th sort={sortOf("departamento")}>Departamento</Th>
             <Th sort={sortOf("prioridad")}>Prioridad</Th>
             <Th sort={sortOf("estado")}>Estado</Th>
             <Th>Cliente</Th>
-            <Th sort={sortOf("limite")}>Fecha límite</Th>
-            <Th>Canal</Th>
+            <Th sort={sortOf("limite")}>Vencimiento</Th>
           </HeadRow>
         </thead>
         <tbody>
           {rows.map((task) => {
             const isChecked = selectedIds.has(task.id);
+            const department = departmentPathById.get(task.departmentId) ?? task.departmentName;
             return (
               <Row
                 key={task.id}
                 onClick={() => onOpen(task.id)}
-                className={`cursor-pointer ${isChecked ? "bg-brand-red/[0.03]" : ""}`}
+                className={`h-12 cursor-pointer ${isChecked ? "bg-brand-red/[0.03]" : ""}`}
               >
-                <Td className="w-9 px-2 text-center" onClick={(e) => e.stopPropagation()}>
+                <Td className="px-2 text-center" onClick={(e) => e.stopPropagation()}>
                   <SelectBox
                     checked={isChecked}
                     label={`Seleccionar tarea ${task.number}`}
                     onToggle={() => onToggleSelect(task.id)}
                   />
                 </Td>
-                <Td>
+                <Td onClick={(e) => e.stopPropagation()}>
                   <Link
-                    to={`/tareas/${task.id}`}
-                    className="block min-w-0 rounded-edge outline-none focus-visible:ring-3 focus-visible:ring-brand-red/20"
+                    to={taskHref(task)}
+                    onClick={(e) => openFromLink(e, () => onOpen(task.id))}
+                    title={`${task.number} · ${task.title}`}
+                    className="flex min-w-0 items-center gap-2 rounded-edge outline-none focus-visible:ring-3 focus-visible:ring-brand-red/20"
                   >
-                    <span className="block text-[13px] font-medium text-ink hover:underline">{task.title}</span>
-                    <span className="text-[12px] tabular-nums text-brand-gray">{task.number}</span>
+                    <span className="shrink-0 text-[12px] tabular-nums text-brand-gray">{task.number}</span>
+                    <span className="truncate text-[13px] font-medium text-ink hover:underline">{task.title}</span>
+                    {task.origin === "Correo" && (
+                      <Mail aria-label="Creada desde un correo" className="size-3.5 shrink-0 text-faint" />
+                    )}
                   </Link>
                 </Td>
-                <Td>
-                  {task.assignedStaffName ? (
-                    <span className="inline-flex items-center gap-2">
-                      <Avatar name={task.assignedStaffName} seed={task.assignedStaffId ?? task.id} size={22} />
-                      <span className="whitespace-nowrap text-[12.5px] text-zinc-800">{task.assignedStaffName}</span>
-                    </span>
+                <Td className="truncate" onClick={(e) => e.stopPropagation()}>
+                  {task.ticketId != null && task.ticketNumber ? (
+                    <Link
+                      to={taskHref(task)}
+                      onClick={(e) => openFromLink(e, () => onOpen(task.id))}
+                      className="whitespace-nowrap text-[12.5px] font-medium tabular-nums text-ink hover:underline"
+                    >
+                      {task.ticketNumber}
+                    </Link>
                   ) : (
-                    <span className="text-[12.5px] text-zinc-400">Sin asignar</span>
+                    <span className="whitespace-nowrap text-[12.5px] text-zinc-400">Sin ticket</span>
                   )}
                 </Td>
                 <Td>
-                  <span className="text-[12.5px] text-zinc-700">
-                    {departmentPathById.get(task.departmentId) ?? task.departmentName}
-                  </span>
+                  {task.assignedStaffName ? (
+                    <span className="flex min-w-0 items-center gap-2" title={task.assignedStaffName}>
+                      <Avatar name={task.assignedStaffName} seed={task.assignedStaffId ?? task.id} size={22} />
+                      <span className="truncate text-[12.5px] font-medium text-zinc-800">{task.assignedStaffName}</span>
+                    </span>
+                  ) : (
+                    <span className="whitespace-nowrap text-[12.5px] text-zinc-400">Sin asignar</span>
+                  )}
                 </Td>
-                <Td>
+                <Td className="truncate text-zinc-700" title={department}>
+                  {department}
+                </Td>
+                <Td className="truncate">
                   <PriorityCell priority={task.priority} />
                 </Td>
-                <Td>
+                <Td className="whitespace-nowrap">
                   <TaskStatusCell status={task.status} />
                 </Td>
-                <Td>
-                  <span className="text-[12.5px] text-zinc-700">{task.clientName ?? "—"}</span>
+                <Td className="truncate text-zinc-700" title={task.clientName ?? undefined}>
+                  {task.clientName ?? "—"}
                 </Td>
                 <Td>
                   <span
-                    className={`text-[12.5px] tabular-nums ${task.isOverdue ? "font-medium text-red-700" : "text-zinc-600"}`}
+                    className="flex min-w-0 items-center gap-2"
+                    title={task.dueDate ? `Fecha límite: ${formatDue(task.dueDate)}` : "Sin fecha límite"}
                   >
-                    {formatDue(task.dueDate)}
-                  </span>
-                  {task.isOverdue && <span className="ml-1.5 text-[11px] font-medium text-red-700">Vencida</span>}
-                </Td>
-                <Td>
-                  <span className="text-[12.5px] text-zinc-600" title={formatDateTime(task.createdAt)}>
-                    {task.origin === "Correo" ? "Correo" : "Manual"}
+                    <TaskSlaBadge {...task} />
+                    {task.dueDate && (
+                      <span
+                        className={`truncate text-[12.5px] tabular-nums ${task.isOverdue ? "font-medium text-red-700" : "text-zinc-600"}`}
+                      >
+                        {formatDueShort(task.dueDate)}
+                      </span>
+                    )}
                   </span>
                 </Td>
               </Row>

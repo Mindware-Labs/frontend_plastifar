@@ -66,6 +66,7 @@ export type PermissionKey =
   | "tasks.assign"
   | "tasks.close"
   | "tasks.delete"
+  | "tasks.templates"
   | "reports.read"
   // Bitácora de auditoría: expone IP y navegador de cada acceso.
   | "audit.read"
