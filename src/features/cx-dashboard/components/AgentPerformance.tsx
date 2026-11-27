@@ -1,8 +1,9 @@
+import { Users } from "lucide-react";
 import { useMemo, useState } from "react";
 import { colorIndex, useDashboard } from "../dashboardContext";
 import { useApplyFilter } from "../filters";
-import { AVATAR, C, FONT, NUM, T, hueFor, n } from "../styles";
-import { Avatar, Card, CardHead, Select } from "./primitives";
+import { AVATAR, C, NUM, T, hueFor, n } from "../styles";
+import { Avatar, Panel } from "./primitives";
 
 /**
  * Carga por responsable.
@@ -17,13 +18,16 @@ import { Avatar, Card, CardHead, Select } from "./primitives";
  * problema no es un logro que merezca color.
  */
 
-/** Nombre flexible y tres columnas de cifras de ancho fijo, alineadas entre filas. */
-const COLS = "minmax(0, 1fr) 58px 52px 40px";
+const ORDERS = ["Resueltos", "En cola", "Vencidos"] as const;
+type Order = (typeof ORDERS)[number];
+
+/** A partir de aquí la lista se parte en dos columnas para caber sin scroll. */
+const ONE_COLUMN_MAX = 4;
 
 export function AgentPerformance() {
   const applyFilter = useApplyFilter();
   const { agents: AGENTS } = useDashboard();
-  const [sortBy, setSortBy] = useState("Resueltos");
+  const [sortBy, setSortBy] = useState<Order>("Resueltos");
   const sorted = useMemo(() => {
     const list = [...AGENTS];
     if (sortBy === "Vencidos") return list.sort((a, b) => b.overdue - a.overdue);
@@ -33,151 +37,104 @@ export function AgentPerformance() {
 
   const maxClosed = Math.max(...AGENTS.map((a) => a.closed), 1);
 
-  return (
-    <Card className="cx-hover">
-      <CardHead
-        title="Carga por responsable"
-        hint="Por responsable: tickets resueltos en la ventana, su cola de ahora y cuántos de esos están vencidos. Click en una persona para ver sus tickets."
-        right={
-          <Select
-            value={sortBy}
-            onChange={setSortBy}
-            options={["Resueltos", "En cola", "Vencidos"]}
-            label="Ordenar por"
-          />
-        }
-      />
-      {/* Todas las filas a la vista, sin scroll dentro de la tarjeta: un riel
-          dentro de otro riel se veia como un error, y esconder responsables
-          detras de un scroll es esconder carga. */}
-      {/* Tres cifras por persona, en columnas con rotulo. Antes viajaban en dos
-          renglones —«12» arriba a la derecha, «3 en cola» y «1 venc.» abajo— y
-          comparar la cola de dos personas obligaba a leer frases. En columna,
-          el ojo baja por una sola fila de numeros alineados. */}
-      <div
-        aria-hidden
-        style={{
-          display: "grid",
-          gridTemplateColumns: COLS,
-          alignItems: "end",
-          gap: 8,
-          padding: "0 5px 6px",
-          ...T.micro,
-          color: C.soft,
-        }}
-      >
-        <span>Responsable</span>
-        <span style={{ textAlign: "right" }}>Resueltos</span>
-        <span style={{ textAlign: "right" }}>En cola</span>
-        <span style={{ textAlign: "right" }}>Venc.</span>
-      </div>
+  /* En dos columnas se lee bajando por la primera y luego por la segunda. */
+  const split = sorted.length > ONE_COLUMN_MAX;
+  const half = Math.ceil(sorted.length / 2);
+  const columns = split ? [sorted.slice(0, half), sorted.slice(half)] : [sorted];
 
-      <ul>
-        {sorted.map((a) => (
-          <li key={a.id} style={{ borderTop: `1px solid ${C.hair2}` }}>
+  return (
+    <Panel
+      area="agents"
+      icon={Users}
+      title="Carga por responsable"
+      hint="Por responsable: tickets resueltos en la ventana, su cola de ahora y cuántos de esos están vencidos. Click en una persona para ver sus tickets."
+      right={
+        <div className="cx-seg" role="group" aria-label="Ordenar por">
+          {ORDERS.map((order) => (
             <button
+              key={order}
               type="button"
-              className="cx-link"
-              title={`Ver los tickets de ${a.name}`}
-              aria-label={`${a.name}: ${a.closed} resueltos, ${a.open} en cola, ${a.overdue} vencidos`}
-              onClick={() =>
-                applyFilter({
-                  kind: "responsable",
-                  value: String(a.id),
-                  label: `los tickets de ${a.name}`,
-                })
-              }
-              style={{
-                display: "grid",
-                gridTemplateColumns: COLS,
-                alignItems: "center",
-                gap: 8,
-                width: "100%",
-                padding: "8px 5px",
-                border: "none",
-                borderRadius: 6,
-                background: "transparent",
-                textAlign: "left",
-                fontFamily: FONT,
-                cursor: "pointer",
-                transition: "background .15s",
-              }}
+              aria-pressed={sortBy === order}
+              title={`Ordenar por ${order.toLowerCase()}`}
+              onClick={() => setSortBy(order)}
             >
-              <span style={{ display: "flex", alignItems: "center", gap: 9, minWidth: 0 }}>
-                <Avatar name={a.name} index={colorIndex(a.id, AVATAR.length)} size={28} />
-                <span style={{ minWidth: 0, flex: 1 }}>
-                  <span
-                    style={{
-                      display: "block",
-                      ...T.label,
-                      fontWeight: 600,
-                      color: C.ink,
-                      whiteSpace: "nowrap",
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                    }}
-                  >
-                    {a.name}
-                  </span>
-                  {/* Cuanto cerro contra quien mas cerro: la barra compara a las
-                      personas entre si, la cifra de la columna dice cuanto. */}
-                  <span
-                    aria-hidden
-                    style={{
-                      display: "block",
-                      height: 3,
-                      borderRadius: 99,
-                      background: C.rail,
-                      margin: "5px 0 4px",
-                      overflow: "hidden",
-                    }}
-                  >
-                    <span
-                      style={{
-                        display: "block",
-                        height: "100%",
-                        width: `${(a.closed / maxClosed) * 100}%`,
-                        borderRadius: 99,
-                        background: hueFor("cumplido").mark,
-                      }}
-                    />
-                  </span>
-                  <span
-                    style={{
-                      display: "block",
-                      ...T.caption,
-                      color: C.soft,
-                      whiteSpace: "nowrap",
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                    }}
-                  >
-                    {a.role}
-                  </span>
-                </span>
-              </span>
-              <span style={{ ...T.label, ...NUM, fontWeight: 600, color: C.ink, textAlign: "right" }}>
-                {n(a.closed)}
-              </span>
-              <span style={{ ...T.label, ...NUM, color: C.body, textAlign: "right" }}>{n(a.open)}</span>
-              <span
-                style={{
-                  ...T.label,
-                  ...NUM,
-                  fontWeight: a.overdue === 0 ? 400 : 700,
-                  color: a.overdue === 0 ? C.soft : hueFor("vencido").color,
-                  textAlign: "right",
-                }}
-              >
-                {n(a.overdue)}
-              </span>
+              {order}
             </button>
-          </li>
-        ))}
-      </ul>
-      {AGENTS.length === 0 && (
-        <p style={{ ...T.caption, color: C.soft, padding: "12px 5px" }}>Nadie tiene tickets en la ventana.</p>
+          ))}
+        </div>
+      }
+    >
+      {AGENTS.length === 0 ? (
+        <p className="cx-foot">Nadie tiene tickets en la ventana.</p>
+      ) : (
+        <div className={`cx-agents ${split ? "cx-agents-split" : ""}`}>
+          {columns.map((column, c) => (
+            <div key={c} className="cx-agents-col">
+              <div aria-hidden className="cx-agent-grid cx-agent-head">
+                <span>Responsable</span>
+                <span title="Resueltos en la ventana">Res.</span>
+                <span title="Abiertos en su cola ahora">Cola</span>
+                <span title="Vencidos en su cola ahora">Venc.</span>
+              </div>
+              <ul className="cx-agents-list">
+                {column.map((a) => (
+                  <li key={a.id}>
+                    <button
+                      type="button"
+                      className="cx-link cx-agent-grid cx-agent-row"
+                      title={`Ver los tickets de ${a.name} · ${a.role}`}
+                      aria-label={`${a.name}, ${a.role}: ${a.closed} resueltos, ${a.open} en cola, ${a.overdue} vencidos`}
+                      onClick={() =>
+                        applyFilter({
+                          kind: "responsable",
+                          value: String(a.id),
+                          label: `los tickets de ${a.name}`,
+                        })
+                      }
+                    >
+                      <span className="cx-agent-who">
+                        <Avatar name={a.name} index={colorIndex(a.id, AVATAR.length)} size={26} />
+                        <span style={{ minWidth: 0, flex: 1 }}>
+                          <span
+                            className="cx-truncate"
+                            style={{ display: "block", ...T.label, lineHeight: 1.25, fontWeight: 600, color: C.ink }}
+                          >
+                            {a.name}
+                          </span>
+                          <span
+                            className="cx-truncate"
+                            style={{ display: "block", ...T.caption, lineHeight: 1.25, color: C.soft }}
+                          >
+                            {a.role}
+                          </span>
+                          {/* Cuánto cerró contra quien más cerró: la barra compara a las personas entre sí. */}
+                          <span aria-hidden className="cx-agent-bar">
+                            <span
+                              style={{ width: `${(a.closed / maxClosed) * 100}%`, background: hueFor("cumplido").mark }}
+                            />
+                          </span>
+                        </span>
+                      </span>
+                      <span style={{ ...T.label, ...NUM, fontWeight: 600, color: C.ink }}>{n(a.closed)}</span>
+                      <span style={{ ...T.label, ...NUM, color: C.body }}>{n(a.open)}</span>
+                      <span
+                        style={{
+                          ...T.label,
+                          ...NUM,
+                          fontWeight: a.overdue === 0 ? 400 : 700,
+                          color: a.overdue === 0 ? C.soft : hueFor("vencido").color,
+                        }}
+                      >
+                        {n(a.overdue)}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
       )}
-    </Card>
+    </Panel>
   );
 }

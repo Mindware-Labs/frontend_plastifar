@@ -1,7 +1,8 @@
+import { Tags } from "lucide-react";
 import { useState } from "react";
 import { useDashboard } from "../dashboardContext";
-import { C, FONT, NUM, S, SERIES, T, n } from "../styles";
-import { Card, CardHead } from "./primitives";
+import { C, FONT, NUM, SERIES, T, n } from "../styles";
+import { Panel } from "./primitives";
 
 /**
  * Por qué se abre un ticket, como barras horizontales ordenadas.
@@ -40,36 +41,36 @@ export function TicketByCategory() {
   const max = Math.max(...included.map((t) => t.value), 1);
 
   return (
-    <Card className="cx-hover" bodyStyle={{ display: "flex", flexDirection: "column" }}>
-      <CardHead
-        title="Tickets por tema"
-        hint="Los cinco temas con más tickets en la ventana. Pulsa un tema para excluirlo del total o volver a incluirlo."
-        right={
-          off.length > 0 ? (
-            <button
-              type="button"
-              onClick={() => setOff([])}
-              style={{
-                border: "none",
-                background: "transparent",
-                padding: 0,
-                ...T.caption,
-                fontFamily: FONT,
-                color: C.body,
-                cursor: "pointer",
-                textDecoration: "underline",
-                textUnderlineOffset: 2,
-              }}
-            >
-              Incluir {off.length === 1 ? "el excluido" : `los ${off.length} excluidos`}
-            </button>
-          ) : (
-            <span style={{ ...T.caption, ...NUM, color: C.body }}>{n(total)} tickets</span>
-          )
-        }
-      />
-
-      <ul aria-label="Temas" style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+    <Panel
+      area="topics"
+      icon={Tags}
+      title="Tickets por tema"
+      hint="Los cinco temas con más tickets en la ventana. Pulsa un tema para excluirlo del total o volver a incluirlo."
+      right={
+        off.length > 0 ? (
+          <button
+            type="button"
+            onClick={() => setOff([])}
+            style={{
+              border: "none",
+              background: "transparent",
+              padding: 0,
+              ...T.caption,
+              fontFamily: FONT,
+              color: C.body,
+              cursor: "pointer",
+              textDecoration: "underline",
+              textUnderlineOffset: 2,
+            }}
+          >
+            Incluir {off.length === 1 ? "el excluido" : `los ${off.length} excluidos`}
+          </button>
+        ) : (
+          <span style={{ ...T.caption, ...NUM, color: C.body }}>{n(total)} tickets</span>
+        )
+      }
+    >
+      <ul aria-label="Temas" className="cx-rows">
         {sorted.map((topic) => {
           const isIncluded = !off.includes(topic.label);
           const share = isIncluded && total > 0 ? Math.round((topic.value / total) * 100) : null;
@@ -77,35 +78,18 @@ export function TicketByCategory() {
             <li key={topic.label}>
               <button
                 type="button"
-                className="cx-link"
+                className="cx-link cx-bar-row"
                 aria-pressed={isIncluded}
-                title={isIncluded ? `Excluir ${topic.label} del total` : `Incluir ${topic.label} en el total`}
+                title={`${topic.label} — ${isIncluded ? "excluir del total" : "incluir en el total"}`}
                 onClick={() => toggle(topic.label)}
-                style={{
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: 5,
-                  width: "100%",
-                  padding: "6px 6px 7px",
-                  border: "none",
-                  borderRadius: 6,
-                  background: "transparent",
-                  textAlign: "left",
-                  fontFamily: FONT,
-                  cursor: "pointer",
-                  transition: "background .15s",
-                }}
               >
-                <span style={{ display: "flex", alignItems: "baseline", gap: S.sm, width: "100%" }}>
+                <span className="cx-bar-line">
                   <span
+                    className="cx-truncate"
                     style={{
                       flex: 1,
-                      minWidth: 0,
                       ...T.label,
                       color: isIncluded ? C.body : C.soft,
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                      whiteSpace: "nowrap",
                       textDecoration: isIncluded ? "none" : "line-through",
                     }}
                   >
@@ -116,7 +100,7 @@ export function TicketByCategory() {
                   </span>
                   <span
                     style={{
-                      width: 36,
+                      minWidth: 28,
                       flexShrink: 0,
                       textAlign: "right",
                       ...T.label,
@@ -128,22 +112,9 @@ export function TicketByCategory() {
                     {n(topic.value)}
                   </span>
                 </span>
-                <span
-                  aria-hidden
-                  style={{
-                    display: "block",
-                    width: "100%",
-                    height: 8,
-                    borderRadius: 99,
-                    background: C.hair2,
-                    boxShadow: `inset 0 0 0 1px ${C.hair}`,
-                    overflow: "hidden",
-                  }}
-                >
+                <span aria-hidden className="cx-track">
                   <span
                     style={{
-                      display: "block",
-                      height: "100%",
                       width: isIncluded ? `${(topic.value / max) * 100}%` : 0,
                       borderRadius: 99,
                       background: BAR,
@@ -155,6 +126,7 @@ export function TicketByCategory() {
           );
         })}
       </ul>
-    </Card>
+      {sorted.length === 0 && <p className="cx-foot">Sin tickets con tema en la ventana.</p>}
+    </Panel>
   );
 }

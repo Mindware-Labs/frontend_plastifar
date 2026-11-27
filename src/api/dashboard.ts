@@ -59,6 +59,14 @@ export interface DashboardAttention {
   waitingOver7Days: number;
 }
 
+/** Tareas de los tickets y de la lista de tareas, juntas; pendientes son las no completadas ni canceladas. */
+export interface DashboardTasks {
+  pending: number;
+  overdue: number;
+  /** Vencen antes de que termine hoy y todavía no están vencidas. */
+  dueToday: number;
+}
+
 export interface DashboardTrendPoint {
   /** `yyyy-MM-dd`. */
   date: string;
@@ -116,7 +124,7 @@ export interface DashboardResponse {
   counts: DashboardCounts;
   stage: DashboardStage;
   attention: DashboardAttention;
-  quality: { openNow: number; overdueNow: number };
+  tasks: DashboardTasks;
   trend: DashboardTrendPoint[];
   topics: DashboardDistribution[];
   channels: DashboardChannel[];

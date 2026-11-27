@@ -45,7 +45,7 @@
 /*  Roles                                                                      */
 /* -------------------------------------------------------------------------- */
 
-export type Role = "vencido" | "porVencer" | "abierto" | "espera" | "hca" | "cumplido";
+export type Role = "vencido" | "porVencer" | "abierto" | "espera" | "tareas" | "cumplido";
 
 export interface Hue {
   /** Texto e iconos del rol. Pasa 4,5:1 sobre blanco y sobre su `tint`. */
@@ -66,7 +66,7 @@ export interface Hue {
 
 /**
  * Los tres roles de estado salen de los tokens del panel (`src/index.css`);
- * abierto, espera y HCA no tienen equivalente y se quedan como constantes.
+ * abierto, espera y tareas no tienen equivalente y se quedan como constantes.
  *
  * Validado con `validate_palette.js` de dataviz sobre blanco, en el orden en
  * que el arco de etapas los pone lado a lado (en curso · por vencer · vencido):
@@ -87,13 +87,13 @@ const HUES: Record<Role, Hue> = {
   porVencer: { color: "var(--color-warn)", mark: "#C07D14", tint: "#FAF2E5" },
   abierto: { color: "#2F5FD0", mark: "#2F5FD0", tint: "#ECF1FC" },
   espera: { color: "#0E7886", mark: "#0E7886", tint: "#E9F4F6" },
-  hca: { color: "#6247B5", mark: "#6247B5", tint: "#F0EDF9" },
+  tareas: { color: "#6247B5", mark: "#6247B5", tint: "#F0EDF9" },
   cumplido: { color: "var(--color-brand-green)", mark: "#0F7A56", tint: "#EAF4F0" },
 };
 
 /**
  * El mapeo rol → tono, en un solo sitio. Función y no constante repetida: si
- * mañana cambia el violeta de HCA se edita una línea, no once componentes.
+ * mañana cambia el violeta de tareas se edita una línea, no once componentes.
  */
 export function hueFor(role: Role): Hue {
   return HUES[role];
@@ -273,31 +273,3 @@ export function n(value: number, decimals = 0): string {
     maximumFractionDigits: decimals,
   });
 }
-
-/* -------------------------------------------------------------------------- */
-/*  Espaciado y forma — múltiplos de 4                                         */
-/* -------------------------------------------------------------------------- */
-
-export const S = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 32 } as const;
-
-export const CARD_PAD = "16px 18px";
-
-/** Tres pasos de radio. Nada cuadrado, nada exagerado. */
-export const R = { card: 16, inset: 12, control: 10 } as const;
-
-
-/**
- * Alto de las graficas.
- *
- * Subio porque el aire lo tenian las cabeceras, no los datos: la banda de
- * cifras de «Tickets entrados» ocupaba cuarenta pixeles para decir dos numeros
- * y dejaba las barras en una franja donde no se distinguia una de otra. Lo que
- * hay que poder comparar es la forma de la serie, no leer el total dos veces.
- */
-export const CHART_H = {
-  main: 304,
-  side: 248,
-  /** Lienzo de «Entrados y resueltos»: la franja de cifras va encima, fuera de él. */
-  trend: 248,
-  trendNarrow: 208,
-} as const;

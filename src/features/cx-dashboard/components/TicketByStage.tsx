@@ -1,8 +1,9 @@
+import { Gauge } from "lucide-react";
 import { useState } from "react";
 import { useDashboard } from "../dashboardContext";
 import { useApplyFilter, type DashboardFilter } from "../filters";
 import { C, FONT, NUM, T, hueFor, n } from "../styles";
-import { Card, CardHead } from "./primitives";
+import { Panel } from "./primitives";
 
 /**
  * Cumplimiento de plazo.
@@ -80,78 +81,57 @@ export function TicketByStage() {
   const active = bands.find((b) => b.key === hover) ?? null;
 
   return (
-    <Card className="cx-hover">
-      <CardHead
-        title="Cumplimiento de plazo"
-        hint="Reparto de los tickets vivos según su estado de plazo. Click en un estado para filtrar la bandeja."
-        right={<span style={{ ...T.caption, ...NUM, color: C.body }}>{live} vivos</span>}
-      />
-
+    <Panel
+      area="stage"
+      icon={Gauge}
+      title="Cumplimiento de plazo"
+      hint="Reparto de los tickets vivos según su estado de plazo. Click en un estado para filtrar la bandeja."
+      right={
+        <span className="cx-dup" style={{ ...T.caption, ...NUM, color: C.body }}>
+          {n(live)} vivos
+        </span>
+      }
+    >
       {/* Medio anillo: la particion entera de los vivos, con el porcentaje en
           plazo en el centro. Tiene techo —el 100 % de los vivos— y por eso es un
           instrumento y no un adorno: el arco se lee contra el arco completo.
-          Los tramos van en el mismo orden que la lista de abajo, y el vencido
+          Los tramos van en el mismo orden que la leyenda, y el vencido
           cierra el arco a la derecha, donde termina la lectura. */}
-      <StageGauge
-        bands={gaugeOrder(bands)}
-        hover={hover}
-        onHover={setHover}
-        share={share}
-        onTime={onTime}
-        live={live}
-      />
+      <div className="cx-gauge">
+        <StageGauge
+          bands={gaugeOrder(bands)}
+          hover={hover}
+          onHover={setHover}
+          share={share}
+          onTime={onTime}
+          live={live}
+        />
+      </div>
 
-      <ul style={{ marginTop: 4 }}>
-        {bands.map((b, i) => (
-          <li key={b.key} style={{ borderTop: i === 0 ? "none" : `1px solid ${C.hair2}` }}>
+      <ul className="cx-legend">
+        {bands.map((b) => (
+          <li key={b.key}>
             <button
               type="button"
-              className="cx-link"
+              className="cx-link cx-legend-item"
               title={`Ver ${b.filter.label}`}
               onClick={() => applyFilter(b.filter)}
               onMouseEnter={() => setHover(b.key)}
               onMouseLeave={() => setHover(null)}
               onFocus={() => setHover(b.key)}
               onBlur={() => setHover(null)}
-              style={{
-                display: "flex",
-                alignItems: "baseline",
-                justifyContent: "space-between",
-                gap: 10,
-                width: "100%",
-                padding: "6px 5px",
-                border: "none",
-                borderRadius: 6,
-                background: "transparent",
-                textAlign: "left",
-                fontFamily: FONT,
-                cursor: "pointer",
-                opacity: hover !== null && hover !== b.key ? 0.5 : 1,
-                transition: "opacity .15s, background .15s",
-              }}
+              style={{ opacity: hover !== null && hover !== b.key ? 0.5 : 1 }}
             >
-              <span style={{ display: "inline-flex", alignItems: "baseline", gap: 7, minWidth: 0, ...T.label, color: C.body }}>
-                <span
-                  aria-hidden
-                  style={{
-                    width: 7,
-                    height: 7,
-                    flexShrink: 0,
-                    borderRadius: 99,
-                    background: b.color,
-                    transform: "translateY(-1px)",
-                  }}
-                />
-                <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              <span className="cx-legend-name">
+                <span aria-hidden className="cx-dot" style={{ background: b.color }} />
+                <span className="cx-truncate" style={{ ...T.caption, color: C.body }}>
                   {b.label}
                 </span>
               </span>
-              <span style={{ display: "inline-flex", alignItems: "baseline", gap: 7, flexShrink: 0, ...NUM }}>
-                <span style={{ ...T.caption, color: C.soft, width: 26, textAlign: "right" }}>
+              <span className="cx-legend-figures">
+                <span style={{ ...T.label, ...NUM, fontSize: 13, fontWeight: 700, color: C.ink }}>{n(b.value)}</span>
+                <span style={{ ...T.caption, ...NUM, color: C.soft }}>
                   {live === 0 ? "—" : `${Math.round((b.value / live) * 100)}%`}
-                </span>
-                <span style={{ ...T.label, fontWeight: 700, color: C.ink, width: 30, textAlign: "right" }}>
-                  {b.value}
                 </span>
               </span>
             </button>
@@ -161,22 +141,19 @@ export function TicketByStage() {
 
       {/* En reposo dice lo único accionable; al enfocar un tramo, lo explica. */}
       <p
+        className="cx-foot cx-truncate cx-foot-center"
         style={{
-          marginTop: 8,
-          minHeight: 15,
-          ...T.caption,
           fontWeight: 500,
-          lineHeight: 1.4,
           color: active ? C.body : COUNTS.overdue > 0 ? hueFor("vencido").color : C.soft,
         }}
       >
         {active
           ? `${active.label}: ${active.hint}.`
           : COUNTS.overdue > 0
-            ? `${COUNTS.overdue} fuera de plazo — atender primero.`
+            ? `${n(COUNTS.overdue)} fuera de plazo: atender primero.`
             : "Nada fuera de plazo."}
       </p>
-    </Card>
+    </Panel>
   );
 }
 
@@ -235,9 +212,10 @@ function StageGauge({
     <svg
       viewBox={`0 0 ${GW} ${GH}`}
       width="100%"
+      height="100%"
       role="img"
       aria-label={`${Math.round(share * 100)}% de los tickets vivos en plazo: ${onTime} de ${live}.`}
-      style={{ display: "block", maxWidth: 260, margin: "4px auto 0" }}
+      style={{ position: "absolute", inset: 0, display: "block" }}
     >
       <path d={arc(Math.PI, 0)} fill="none" stroke={C.rail} strokeWidth={GSTROKE} strokeLinecap="round" />
 
@@ -260,9 +238,9 @@ function StageGauge({
 
       <text
         x={GCX}
-        y={GCY - 22}
+        y={GCY - 24}
         textAnchor="middle"
-        fontSize={30}
+        fontSize={34}
         fontWeight={600}
         letterSpacing="-0.8"
         fill={C.ink}
@@ -275,7 +253,7 @@ function StageGauge({
             ? "—"
             : `${Math.round(share * 100)}%`}
       </text>
-      <text x={GCX} y={GCY - 4} textAnchor="middle" fontSize={11} fill={C.soft} fontFamily={FONT} style={NUM}>
+      <text x={GCX} y={GCY - 4} textAnchor="middle" fontSize={13} fill={C.soft} fontFamily={FONT} style={NUM}>
         {active ? active.label.toLowerCase() : `en plazo · ${n(onTime)} de ${n(live)}`}
       </text>
     </svg>

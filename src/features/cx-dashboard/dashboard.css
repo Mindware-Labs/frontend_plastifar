@@ -5,8 +5,8 @@
  * y las reglas de la aplicación se neutralizan al entrar con el reset acotado,
  * sin tocar el reset global.
  *
- * Referencia: Center Quest (`public/image.png`). Lienzo tintado, superficie
- * blanca encima, panel hundido dentro, radio generoso y filete muy tenue.
+ * Mismo lenguaje que las fichas de ticket y cliente: lienzo tintado, tarjeta
+ * blanca de filete tenue y cabecera con rótulo en versalita.
  */
 
 /* Geist y Onest las carga `src/index.css`; aqui solo se referencian por token. */
@@ -29,24 +29,17 @@
 
   --cx-chip: var(--color-fill);
   --cx-hover: var(--color-canvas);
+  --cx-rail: #e7eaf0;
   /* Serie y selección: color de dato, sin token en el panel. */
   --cx-serie: #2f5fd0;
-  --cx-select: #dbe4f8;
 
-  /* Tres pasos de radio. Nada cuadrado. */
-  --cx-r-card: 16px;
-  --cx-r-inset: 12px;
+  --cx-r-card: var(--radius-card);
+  --cx-r-inset: 10px;
   --cx-r-control: 10px;
 
-  /*
-   * La sombra lleva desplazamiento y desenfoque suave — eso es lo que separa
-   * una sombra de un halo decorativo. Dos capas: una corta que define el canto
-   * contra el lienzo, y una larga y abierta que da la altura. Muy baja alfa:
-   * lo que despega la tarjeta es el contraste con el lienzo, no la sombra.
-   */
   --cx-lift:
     0 1px 2px rgba(35, 35, 43, 0.03),
-    0 10px 32px -16px rgba(35, 35, 43, 0.12);
+    0 10px 28px -16px rgba(35, 35, 43, 0.18);
 }
 
 /* ------------------------------------------------------------------ */
@@ -79,7 +72,8 @@
 .cxhub h3,
 .cxhub ul,
 .cxhub ol,
-.cxhub dl {
+.cxhub dl,
+.cxhub dd {
   margin: 0;
   padding: 0;
 }
@@ -88,10 +82,6 @@
 .cxhub ol {
   list-style: none;
 }
-
-/* ------------------------------------------------------------------ */
-/*  Superficie                                                         */
-/* ------------------------------------------------------------------ */
 
 .cxhub {
   /* El area que scrollea se ensancha 3 px con margenes negativos para dejarle
@@ -104,54 +94,6 @@
   background: var(--cx-page);
   /* Todas las cifras del tablero se comparan entre sí. */
   font-variant-numeric: tabular-nums;
-}
-
-.cxhub ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-.cxhub ::-webkit-scrollbar-thumb {
-  background: var(--cx-hair-hover);
-  border-radius: 99px;
-}
-
-.cxhub ::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-/* ------------------------------------------------------------------ */
-/*  Tarjetas y panel hundido                                           */
-/* ------------------------------------------------------------------ */
-
-.cxhub .cx-card {
-  background: var(--cx-card);
-  border: 1px solid var(--cx-hair);
-  border-radius: var(--cx-r-card);
-  overflow: hidden;
-  box-shadow: var(--cx-lift);
-}
-
-/* La segunda superficie dentro de una tarjeta. MAS CALLADA que la tarjeta:
-   apenas tintada y con un filete mas tenue todavia. Ese orden —blanco afuera,
-   tinte adentro— es lo que la hace leer como un hueco. Al reves seria una caja
-   apilada encima, que es el error que convierte esto en ruido. */
-.cxhub .cx-inset {
-  background: var(--cx-inset);
-  border: 1px solid var(--cx-hair-2);
-  border-radius: var(--cx-r-inset);
-}
-
-/* El hover responde con el borde. Sin desplazamiento y sin subir la sombra:
-   la tarjeta acusa recibo, no se levanta. */
-.cxhub .cx-hover {
-  transition:
-    border-color 0.16s ease-out,
-    background-color 0.16s ease-out;
-}
-
-.cxhub .cx-hover:hover {
-  border-color: var(--cx-hair-hover);
 }
 
 /* ------------------------------------------------------------------ */
@@ -176,24 +118,22 @@
 }
 
 /* ------------------------------------------------------------------ */
-/*  La columna que scrollea                                            */
+/*  La zona del tablero                                                */
 /*                                                                     */
-/*  Un item de flex encoge por defecto, y `overflow: auto` en el padre */
-/*  NO lo impide. Con la altura del contenedor fijada, las bandas se   */
-/*  aplastaban hasta caber: `scrollHeight` quedaba igual a             */
-/*  `clientHeight`, o sea que la pagina nunca scrolleaba, y como la    */
-/*  tarjeta recorta con `overflow: hidden`, la tabla de la bandeja se  */
-/*  veia cortada a la primera fila.                                    */
+/*  Es el contenedor que miden las consultas de abajo: el reparto sale */
+/*  del espacio real (con la barra lateral abierta o plegada), no de   */
+/*  la ventana. Si algo no cabe, se desplaza; nunca se recorta.        */
 /* ------------------------------------------------------------------ */
 
-.cxhub .cx-scroll > * {
-  flex-shrink: 0;
-}
-
-/* La pagina se desplaza con rueda, trackpad y teclado, pero sin riel visible:
-   una barra gris al costado del tablero se leia como una ventana dentro de la
-   ventana. */
 .cxhub .cx-scroll {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  margin: 0 -3px;
+  padding: 0 3px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  container: cxboard / size;
   scrollbar-width: none;
 }
 
@@ -201,30 +141,745 @@
   display: none;
 }
 
+/* Base (teléfono): una columna con altos naturales. */
+.cxhub .cx-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding-bottom: 20px;
+}
+
+.cxhub .cx-kpis {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.cxhub .cx-kpis > :last-child {
+  grid-column: 1 / -1;
+}
+
+.cxhub .cx-area-trend {
+  min-height: 340px;
+}
+
+.cxhub .cx-area-stage {
+  min-height: 330px;
+}
+
+/* Intermedio: dos columnas; tendencia y responsables a todo el ancho. */
+@container cxboard (min-width: 620px) {
+  .cxhub .cx-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cxhub .cx-kpis {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .cxhub .cx-kpis > :nth-child(n) {
+    grid-column: span 2;
+  }
+
+  .cxhub .cx-kpis > :nth-child(n + 4) {
+    grid-column: span 3;
+  }
+
+  .cxhub .cx-area-trend,
+  .cxhub .cx-area-agents {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Escritorio: columnas 6/3/3 en las dos filas, con las costuras alineadas. */
+@container cxboard (min-width: 880px) {
+  .cxhub .cx-board {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: auto minmax(240px, auto) minmax(240px, auto);
+    padding-bottom: 0;
+  }
+
+  .cxhub .cx-kpis {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .cxhub .cx-kpis > :nth-child(n) {
+    grid-column: auto;
+  }
+
+  .cxhub .cx-area-trend,
+  .cxhub .cx-area-agents {
+    grid-column: span 6;
+  }
+
+  .cxhub .cx-area-stage,
+  .cxhub .cx-area-states,
+  .cxhub .cx-area-topics,
+  .cxhub .cx-area-channels {
+    grid-column: span 3;
+  }
+
+  .cxhub .cx-area-trend,
+  .cxhub .cx-area-stage {
+    min-height: 0;
+  }
+}
+
+/* Todo a la vista: las dos filas se reparten el alto que dejan las cifras. */
+@container cxboard (min-width: 880px) and (min-height: 500px) {
+  .cxhub .cx-board {
+    height: 100%;
+    grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
 /* ------------------------------------------------------------------ */
-/*  Filas y controles                                                  */
+/*  Cifras: la tarjeta de dato de las fichas, realzada                 */
 /* ------------------------------------------------------------------ */
 
-.cxhub .cx-row:hover,
-.cxhub .cx-link:hover {
-  background: var(--cx-hover);
+.cxhub .cx-kpi {
+  display: flex;
+  min-width: 0;
 }
 
-.cxhub .cx-tr:hover td {
-  background: var(--cx-hover);
+.cxhub .cx-kpi-tile {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 9px 12px 11px;
+  background-image: linear-gradient(180deg, var(--cx-tint, transparent) 0%, #fff 80%);
+  transition:
+    border-color 0.16s ease-out,
+    box-shadow 0.16s ease-out;
 }
 
-.cxhub .cx-menu-item:hover {
-  background: var(--cx-chip);
+.cxhub .cx-kpi-link .cx-kpi-tile:hover {
+  border-color: var(--cx-tone, var(--cx-hair-hover));
+  box-shadow: var(--cx-lift);
 }
 
-.cxhub .cx-search:focus-within {
+.cxhub .cx-kpi-tile > :first-child {
+  gap: 6px;
+}
+
+.cxhub .cx-kpi-tile > :first-child > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cxhub .cx-kpi-icon {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid var(--cx-hair);
+  border-radius: 7px;
+  background: #fff;
+}
+
+.cxhub .cx-kpi-figure {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.cxhub .cx-kpi-value {
+  font-family: var(--font-heading);
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--cx-ink);
+}
+
+.cxhub .cx-kpi-pill {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px 2px 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.cxhub .cx-kpi-pill > svg {
+  flex-shrink: 0;
+}
+
+.cxhub .cx-kpi-pill > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cxhub .cx-kpi-note {
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--cx-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* El medidor va en el canto inferior: la proporción sin gastar alto. */
+.cxhub .cx-kpi-meter {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  background: var(--cx-rail);
+}
+
+.cxhub .cx-kpi-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: 0 99px 99px 0;
+}
+
+.cxhub .cx-kpi-hit {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.cxhub button.cx-kpi-hit:focus-visible {
+  outline: 2px solid var(--cx-tone);
+  outline-offset: -3px;
+  border-radius: 14px;
+}
+
+/* En tarjetas angostas la píldora baja de renglón antes que cortarse. */
+@container cxboard (max-width: 1099px) {
+  .cxhub .cx-kpi-figure {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Paneles                                                            */
+/* ------------------------------------------------------------------ */
+
+.cxhub .cx-panel {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  border: 1px solid var(--cx-hair);
+  border-radius: var(--cx-r-card);
+  background: var(--cx-card);
+  box-shadow: 0 1px 2px rgba(35, 35, 43, 0.04);
+  transition: border-color 0.16s ease-out;
+}
+
+.cxhub .cx-panel:hover {
   border-color: var(--cx-hair-hover);
 }
 
-.cxhub .cx-id:hover {
-  text-decoration: underline;
-  text-underline-offset: 2px;
+.cxhub .cx-panel-head {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 7px;
+  min-height: 36px;
+  padding: 5px 12px;
+  border-bottom: 1px solid var(--cx-hair-2);
+  border-radius: calc(var(--cx-r-card) - 1px) calc(var(--cx-r-card) - 1px) 0 0;
+  background: color-mix(in srgb, var(--color-canvas) 60%, #fff);
+}
+
+.cxhub .cx-panel-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-heading);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--cx-body);
+}
+
+.cxhub .cx-panel-right {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+.cxhub .cx-panel-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  padding: 7px 12px 8px;
+}
+
+/* Segunda superficie dentro de una tarjeta, más callada que ella. */
+.cxhub .cx-inset {
+  background: var(--cx-inset);
+  border: 1px solid var(--cx-hair-2);
+  border-radius: var(--cx-r-inset);
+}
+
+.cxhub .cx-truncate {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cxhub .cx-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 99px;
+}
+
+.cxhub .cx-foot {
+  flex-shrink: 0;
+  padding-top: 4px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--cx-soft);
+}
+
+/* Filas que se reparten el alto libre del panel: simétricas a cualquier tamaño. */
+.cxhub .cx-rows {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 1px;
+}
+
+.cxhub .cx-bar-row {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 2px;
+  padding: 1px 5px 2px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cxhub .cx-bar-line {
+  display: flex;
+  width: 100%;
+  align-items: baseline;
+  gap: 8px;
+  line-height: 1.35;
+}
+
+.cxhub .cx-track {
+  display: flex;
+  width: 100%;
+  height: 6px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--cx-hair-2);
+  box-shadow: inset 0 0 0 1px var(--cx-hair);
+}
+
+/* Cumplimiento: el arco toma el alto libre; debajo, cuatro celdas iguales en cruz sobre su mismo eje. */
+.cxhub .cx-gauge {
+  position: relative;
+  flex: 1;
+  min-height: 70px;
+}
+
+.cxhub .cx-legend {
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 4px;
+  border-top: 1px solid var(--cx-hair);
+  border-bottom: 1px solid var(--cx-hair);
+}
+
+.cxhub .cx-legend li {
+  min-width: 0;
+  padding: 1px 2px;
+}
+
+.cxhub .cx-legend li:nth-child(odd) {
+  border-right: 1px solid var(--cx-hair);
+}
+
+.cxhub .cx-legend li:nth-child(n + 3) {
+  border-top: 1px solid var(--cx-hair);
+}
+
+.cxhub .cx-legend-item {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  padding: 1px 2px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.cxhub button.cx-legend-item:focus-visible {
+  outline-offset: -2px;
+}
+
+.cxhub .cx-legend-name {
+  display: flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 5px;
+  line-height: 1.3;
+}
+
+.cxhub .cx-legend-figures {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  line-height: 1.3;
+}
+
+.cxhub .cx-foot-center {
+  text-align: center;
+}
+
+.cxhub .cx-agent-who {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Antigüedad: tres resúmenes iguales al pie de «Estados». */
+.cxhub .cx-ages {
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding-top: 4px;
+}
+
+.cxhub .cx-age {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+  padding: 4px 7px;
+}
+
+/* Responsables: dos columnas cuando son más de cuatro y hay ancho. */
+.cxhub .cx-agents {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.cxhub .cx-agents-col {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+}
+
+@container cxboard (min-width: 620px) {
+  .cxhub .cx-agents-split {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+  }
+}
+
+.cxhub .cx-agent-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 30px 30px 34px;
+  align-items: center;
+  column-gap: 5px;
+  padding-inline: 4px;
+}
+
+.cxhub .cx-agent-grid > :not(:first-child) {
+  text-align: right;
+}
+
+.cxhub .cx-agent-head {
+  flex-shrink: 0;
+  padding-bottom: 2px;
+  font-size: 10px;
+  font-weight: 550;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cx-soft);
+}
+
+/* En una sola columna, el encabezado de la segunda mitad sobra. */
+@container cxboard (max-width: 619px) {
+  .cxhub .cx-agents-col + .cx-agents-col .cx-agent-head {
+    display: none;
+  }
+}
+
+/* Cuatro filas de igual alto en las dos columnas, aunque una tenga una persona menos. */
+.cxhub .cx-agents-list {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-template-rows: repeat(4, minmax(36px, 1fr));
+}
+
+.cxhub .cx-agents-list > li {
+  display: flex;
+  min-height: 36px;
+  border-top: 1px solid var(--cx-hair-2);
+}
+
+.cxhub .cx-agent-row {
+  width: 100%;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cxhub .cx-agent-bar {
+  display: block;
+  height: 3px;
+  margin-top: 1px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--cx-rail);
+}
+
+.cxhub .cx-agent-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+}
+
+/* Control segmentado de orden: las tres opciones a un clic. */
+.cxhub .cx-seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--cx-chip);
+}
+
+.cxhub .cx-seg > button {
+  height: 22px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--cx-body);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.cxhub .cx-seg > button[aria-pressed="true"] {
+  background: #fff;
+  color: var(--cx-ink);
+  box-shadow: 0 1px 2px rgba(35, 35, 43, 0.1);
+}
+
+/* Escritorio angosto: se recorta el adorno antes que el texto. */
+@container cxboard (min-width: 880px) and (max-width: 1079px) {
+  .cxhub .cx-kpi-tile {
+    padding-inline: 10px;
+  }
+
+  .cxhub .cx-kpi-tile > :first-child > span:first-child {
+    letter-spacing: normal;
+    font-size: 10.5px;
+  }
+
+  .cxhub .cx-kpi-note {
+    white-space: normal;
+    line-height: 1.25;
+  }
+
+  .cxhub .cx-panel-head {
+    padding-inline: 10px;
+  }
+
+  .cxhub .cx-panel-head > svg,
+  .cxhub .cx-dup {
+    display: none;
+  }
+
+  /* El avatar lleva su `display` en línea: sin `!important` no se ocultaría. */
+  .cxhub .cx-agent-who > span:first-child {
+    display: none !important;
+  }
+
+  .cxhub .cx-ages {
+    gap: 4px;
+  }
+
+  .cxhub .cx-age {
+    padding-inline: 4px;
+  }
+
+  .cxhub .cx-age .cx-dot {
+    width: 5px;
+    height: 5px;
+  }
+
+  .cxhub .cx-age > span:first-child {
+    gap: 3px !important;
+  }
+
+  .cxhub .cx-foot {
+    font-size: 10.5px;
+  }
+
+  .cxhub .cx-panel-title {
+    letter-spacing: 0.01em;
+    font-size: 10.5px;
+  }
+
+  .cxhub .cx-panel-body {
+    padding-inline: 8px;
+  }
+
+  .cxhub .cx-agents-split {
+    column-gap: 8px;
+  }
+
+  .cxhub .cx-agent-grid {
+    grid-template-columns: minmax(0, 1fr) 24px 28px 32px;
+    column-gap: 3px;
+  }
+
+  .cxhub .cx-bar-line {
+    gap: 5px;
+  }
+}
+
+/* Portátiles muy bajos: filas de responsables un poco más juntas. */
+@container cxboard (min-width: 880px) and (max-height: 540px) {
+  .cxhub .cx-agents-list {
+    grid-template-rows: repeat(4, minmax(33px, 1fr));
+  }
+
+  .cxhub .cx-agents-list > li {
+    min-height: 33px;
+  }
+
+  .cxhub .cx-agent-bar {
+    display: none;
+  }
+
+  .cxhub .cx-gauge {
+    min-height: 56px;
+  }
+}
+
+/* Poco alto: la leyenda se compacta para que el arco conserve tamaño. */
+@container cxboard (min-width: 880px) and (max-height: 600px) {
+  .cxhub .cx-legend {
+    margin-top: 2px;
+  }
+
+  .cxhub .cx-legend li {
+    padding-block: 0;
+  }
+
+  .cxhub .cx-legend-item {
+    padding-block: 0;
+    line-height: 1.2;
+  }
+
+  .cxhub .cx-legend-name,
+  .cxhub .cx-legend-figures {
+    line-height: 1.2;
+  }
+
+  .cxhub .cx-legend + .cx-foot {
+    padding-top: 2px;
+  }
+}
+
+/* Pantallas altas: más aire dentro de cada tarjeta. */
+@container cxboard (min-height: 640px) {
+  .cxhub .cx-board,
+  .cxhub .cx-kpis {
+    gap: 12px;
+  }
+
+  .cxhub .cx-kpi-tile {
+    padding: 12px 14px 15px;
+  }
+
+  .cxhub .cx-kpi-value {
+    font-size: 30px;
+  }
+
+  .cxhub .cx-panel-head {
+    min-height: 42px;
+    padding-inline: 14px;
+  }
+
+  .cxhub .cx-panel-body {
+    padding: 12px 14px;
+  }
+
+  .cxhub .cx-track {
+    height: 8px;
+  }
+
+  .cxhub .cx-bar-row {
+    gap: 5px;
+  }
+
+  .cxhub .cx-legend-item {
+    padding-block: 4px;
+  }
+
+  .cxhub .cx-age {
+    padding: 8px 10px;
+  }
+
+  .cxhub .cx-ages {
+    padding-top: 8px;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Filas                                                              */
+/* ------------------------------------------------------------------ */
+
+.cxhub .cx-link:hover {
+  background: var(--cx-hover);
 }
 
 /* ------------------------------------------------------------------ */
@@ -244,80 +899,27 @@
   border-radius: var(--cx-r-control);
 }
 
-/* ------------------------------------------------------------------ */
-/*  Menús                                                              */
-/* ------------------------------------------------------------------ */
-
-.cxhub .cx-menu {
-  animation: cxpop 0.13s ease-out;
-  transform-origin: top;
-}
-
-@keyframes cxpop {
-  from {
-    opacity: 0;
-    transform: translateY(-4px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* ------------------------------------------------------------------ */
-/*  Responsive                                                         */
-/* ------------------------------------------------------------------ */
-
-/* Cinco KPI en una rejilla de 3 dejaban una fila de 2 con un hueco vacio al
-   final, y `auto-fit` lo empeoraba (4 + 1 huerfano entre ~830 y ~1050 px).
-   Rejilla de 6 pistas: los tres primeros ocupan 2 y los dos ultimos 3, asi
-   ambas filas quedan llenas. En movil, 2 + 2 y el quinto a todo el ancho. */
-@media (max-width: 1240px) {
-  .cxhub .cx-kpis {
-    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
-  }
-  .cxhub .cx-kpis > :nth-child(-n + 3) {
-    grid-column: span 2;
-  }
-  .cxhub .cx-kpis > :nth-child(n + 4) {
-    grid-column: span 3;
-  }
-}
-
-@media (max-width: 760px) {
-  .cxhub .cx-kpis {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  }
-  .cxhub .cx-kpis > :nth-child(n) {
-    grid-column: auto;
-  }
-  .cxhub .cx-kpis > :last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
-}
-
-@media (max-width: 1024px) {
-  .cxhub .cx-pair,
-  .cxhub .cx-trio {
-    grid-template-columns: minmax(0, 1fr) !important;
-  }
-}
-
-@media (min-width: 1025px) and (max-width: 1280px) {
-  .cxhub .cx-trio {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  }
+.cxhub .cx-agent-row:focus-visible,
+.cxhub .cx-bar-row:focus-visible {
+  outline-offset: -2px;
 }
 
 /* ------------------------------------------------------------------ */
 /*  Graficas                                                           */
 /* ------------------------------------------------------------------ */
 
+/* La gráfica toma el alto que deja la franja de cifras. */
+.cxhub .cx-chart {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 110px;
+}
+
 /* La grafica de tendencia es enfocable (las flechas recorren los dias). El
    anillo se dibuja con el mismo lenguaje que el resto de los controles. */
 .cxhub .cx-chart:focus-visible {
   outline: 2px solid var(--cx-serie);
-  outline-offset: 4px;
+  outline-offset: 2px;
   border-radius: var(--cx-r-inset);
 }
 
@@ -337,27 +939,108 @@
   }
 }
 
-/* Franja de cifras de «Entrados y resueltos»: totales con su muestra de serie
-   y, tras un filete, el saldo. En angosto el saldo baja a su propia fila y el
-   filete vertical, que ya no separa nada, se va. */
+/* Franja de cifras: cuatro celdas iguales entre filetes, como la leyenda del plazo. */
 .cxhub .cx-trend-figures {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 12px 28px;
-  margin: 0 0 14px;
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 4px;
+  border-top: 1px solid var(--cx-hair);
+  border-bottom: 1px solid var(--cx-hair);
 }
 
-.cxhub .cx-trend-net {
-  padding-left: 24px;
+.cxhub .cx-figure {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 3px 4px;
+}
+
+.cxhub .cx-figure + .cx-figure {
   border-left: 1px solid var(--cx-hair);
 }
 
-@media (max-width: 640px) {
-  .cxhub .cx-trend-net {
-    flex-basis: 100%;
-    padding-left: 0;
+.cxhub .cx-figure dt {
+  display: flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--cx-body);
+}
+
+.cxhub .cx-figure dd {
+  display: flex;
+  max-width: 100%;
+  min-width: 0;
+  align-items: baseline;
+  gap: 5px;
+  line-height: 1.15;
+}
+
+.cxhub .cx-figure-note {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 11px;
+  color: var(--cx-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* En teléfono, dos por dos. */
+@container cxboard (max-width: 619px) {
+  /* El control de la cabecera baja de renglón antes que cortar el título. */
+  .cxhub .cx-panel-title {
+    flex: 1 0 auto;
+  }
+
+  .cxhub .cx-trend-figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cxhub .cx-figure:nth-child(odd) {
     border-left: 0;
+  }
+
+  .cxhub .cx-figure:nth-child(n + 3) {
+    border-top: 1px solid var(--cx-hair);
+  }
+}
+
+/* Escritorio angosto: la muestra del trazo se acorta antes que el rótulo. */
+@container cxboard (min-width: 880px) and (max-width: 1079px) {
+  .cxhub .cx-figure dt > svg {
+    width: 14px;
+  }
+
+  .cxhub .cx-figure {
+    padding-inline: 1px;
+  }
+
+  .cxhub .cx-figure dt {
+    font-size: 10.5px;
+  }
+
+  .cxhub .cx-figure dd {
+    gap: 3px;
+  }
+
+  .cxhub .cx-figure-note {
+    font-size: 10px;
+  }
+}
+
+/* Pantallas altas: las cifras respiran igual que la leyenda del plazo. */
+@container cxboard (min-height: 640px) {
+  .cxhub .cx-figure {
+    padding-block: 6px;
+  }
+
+  .cxhub .cx-trend-figures {
+    margin-bottom: 8px;
   }
 }
 

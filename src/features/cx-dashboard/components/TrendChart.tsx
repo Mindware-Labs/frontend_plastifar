@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import type { DashboardTrendPoint } from "../../../api/dashboard";
-import { C, CHART_H, FLOW, FONT, NUM, SVG_TEXT, T, n } from "../styles";
+import { C, FLOW, FONT, NUM, SVG_TEXT, T, n } from "../styles";
 
 /**
  * Entrados contra resueltos: dos lineas, una continua y una punteada.
@@ -170,7 +170,8 @@ export function SeriesGlyph({
 /* -------------------------------------------------------------------------- */
 
 const TIP_W = 176;
-
+/** Alto aproximado del tooltip, para que no se salga de un lienzo bajo. */
+const TIP_H = 112;
 
 export function TrendChart({
   points,
@@ -181,18 +182,22 @@ export function TrendChart({
   average: number;
 }) {
   const boxRef = useRef<HTMLDivElement>(null);
-  /* El lienzo mide lo que mide la tarjeta: el texto conserva su tamaño y lo
-     que se estira es el trazo. Se mide antes de pintar para que el primer
-     cuadro ya traiga las marcas del eje correctas para ese ancho. */
-  const [width, setWidth] = useState(640);
+  /* El lienzo mide lo que le deja la tarjeta, en ancho y en alto: el texto
+     conserva su tamaño y lo que se estira es el trazo. */
+  const [size, setSize] = useState({ width: 640, height: 220 });
   useLayoutEffect(() => {
     const box = boxRef.current;
     if (!box) return;
-    setWidth(Math.round(box.getBoundingClientRect().width) || 640);
-    const observer = new ResizeObserver(([entry]) => {
-      const next = Math.round(entry.contentRect.width);
-      if (next > 0) setWidth(next);
-    });
+    const apply = (w: number, h: number) => {
+      const width = Math.round(w);
+      const height = Math.round(h);
+      if (width > 0 && height > 0) setSize({ width, height });
+    };
+    const rect = box.getBoundingClientRect();
+    apply(rect.width, rect.height);
+    const observer = new ResizeObserver(([entry]) =>
+      apply(entry.contentRect.width, entry.contentRect.height),
+    );
     observer.observe(box);
     return () => observer.disconnect();
   }, []);
@@ -202,14 +207,13 @@ export function TrendChart({
   const gradId = `cx-trend${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
 
   const count = points.length;
-  const W = width;
-  const H = W < 560 ? CHART_H.trendNarrow : CHART_H.trend;
+  const W = size.width;
+  const H = Math.max(size.height, 110);
   const L = 30;
   const R = 14;
-  /* Arriba hay sitio para el rotulo del promedio: rotulado sobre su propia
-     linea chocaba con las series en cuanto pasaban por esa altura. */
-  const TOP = 26;
-  const B = 26;
+  /* El promedio se rotula en las cifras de arriba; aquí basta el aire del marcador. */
+  const TOP = 10;
+  const B = 20;
   const plotW = W - L - R;
   const plotH = H - TOP - B;
   const baseline = TOP + plotH;
@@ -262,8 +266,9 @@ export function TrendChart({
   if (count === 0) {
     return (
       <div
+        ref={boxRef}
+        className="cx-chart"
         style={{
-          height: CHART_H.trend,
           display: "grid",
           placeItems: "center",
           ...T.caption,
@@ -297,9 +302,16 @@ export function TrendChart({
       onKeyDown={onKeyDown}
       onFocus={() => setActive((c) => c ?? count - 1)}
       onBlur={() => setActive(null)}
-      style={{ position: "relative", outline: "none" }}
+      style={{ outline: "none" }}
     >
-      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} aria-hidden style={{ display: "block" }}>
+      {/* Absoluto: el dibujo no empuja a la tarjeta, solo ocupa lo que ella le da. */}
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        width="100%"
+        height={H}
+        aria-hidden
+        style={{ position: "absolute", inset: 0, display: "block" }}
+      >
         {/* Rejilla: solo horizontal y muy tenue. La base, un paso mas firme. */}
         {yTicks.map((t) => (
           <g key={t}>
@@ -336,8 +348,7 @@ export function TrendChart({
           style={{ opacity: active === null ? 0 : 1, transition: "opacity 140ms ease-out" }}
         />
 
-        {/* Promedio diario de entrada: una linea discreta a traves del lienzo y
-            su rotulo arriba (en HTML, mas abajo), fuera del camino de las series. */}
+        {/* Promedio diario de entrada: una linea discreta a traves del lienzo. */}
         {average > 0 && (
           <g>
             <line
@@ -420,7 +431,7 @@ export function TrendChart({
           <text
             key={points[i].date}
             x={xFor(i)}
-            y={H - 8}
+            y={H - 5}
             textAnchor={count > 1 && i === count - 1 ? "end" : i === 0 && count > 1 ? "start" : "middle"}
             fontSize={SVG_TEXT.axis}
             fill={i === active ? C.ink : C.soft}
@@ -445,37 +456,14 @@ export function TrendChart({
         />
       </svg>
 
-      {average > 0 && (
-        <div
-          aria-hidden
-          style={{
-            position: "absolute",
-            top: 0,
-            right: R,
-            display: "flex",
-            alignItems: "center",
-            gap: 6,
-            fontSize: SVG_TEXT.axis,
-            lineHeight: "14px",
-            color: C.soft,
-            fontFamily: FONT,
-            ...NUM,
-          }}
-        >
-          <svg width="16" height="2" aria-hidden>
-            <line x1="0" x2="16" y1="1" y2="1" stroke={C.faintMark} strokeWidth="1.5" strokeDasharray="2 3" />
-          </svg>
-          Promedio de entrada: {n(average, 1)}/día
-        </div>
-      )}
-
       {/* Tooltip en HTML: el texto se compone solo y no hay que medirlo. */}
       <div
         aria-hidden
         style={{
           position: "absolute",
-          top: TOP,
+          top: Math.max(0, Math.min(TOP, H - TIP_H)),
           left: 0,
+          zIndex: 5,
           width: TIP_W,
           transform: `translateX(${tipLeft}px)`,
           opacity: active === null ? 0 : 1,
@@ -507,28 +495,30 @@ export function TrendChart({
           : `${larga(punto.date)}: ${punto.opened} entrados, ${punto.closed} resueltos, diferencia ${conSigno(diff)}.`}
       </p>
 
-      {/* La tabla completa, para quien no ve la grafica. */}
-      <table className="cx-sr">
-        <caption>Entrados y resueltos por día</caption>
-        <thead>
-          <tr>
-            <th scope="col">Día</th>
-            <th scope="col">Entrados</th>
-            <th scope="col">Resueltos</th>
-            <th scope="col">Diferencia</th>
-          </tr>
-        </thead>
-        <tbody>
-          {points.map((p) => (
-            <tr key={p.date}>
-              <th scope="row">{larga(p.date)}</th>
-              <td>{p.opened}</td>
-              <td>{p.closed}</td>
-              <td>{conSigno(p.opened - p.closed)}</td>
+      {/* La tabla completa, para quien no ve la grafica. Va envuelta: una tabla ignora el alto de 1 px. */}
+      <div className="cx-sr">
+        <table>
+          <caption>Entrados y resueltos por día</caption>
+          <thead>
+            <tr>
+              <th scope="col">Día</th>
+              <th scope="col">Entrados</th>
+              <th scope="col">Resueltos</th>
+              <th scope="col">Diferencia</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {points.map((p) => (
+              <tr key={p.date}>
+                <th scope="row">{larga(p.date)}</th>
+                <td>{p.opened}</td>
+                <td>{p.closed}</td>
+                <td>{conSigno(p.opened - p.closed)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

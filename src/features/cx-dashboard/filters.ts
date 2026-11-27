@@ -26,16 +26,13 @@ export type DashboardFilter =
   | { kind: "estado"; value: string; label: string }
   | { kind: "tema"; value: string; label: string }
   | { kind: "responsable"; value: string; label: string }
-  | { kind: "canal"; value: string; label: string }
-  | { kind: "hca"; value: string; label: string };
+  | { kind: "canal"; value: string; label: string };
 
 /** A dónde lleva cada filtro. */
 export function pathFor(filter: DashboardFilter): string {
   switch (filter.kind) {
     case "estado":
       return `/tickets?estado=${encodeURIComponent(filter.value)}`;
-    case "hca":
-      return `/reportes?reporte=hca-por-periodo`;
     default:
       // Tema, canal y responsable: la bandeja sin acotar, todavía.
       return "/tickets";

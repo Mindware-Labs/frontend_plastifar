@@ -1,7 +1,8 @@
+import { Activity } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
 import { useDashboard } from "../dashboardContext";
 import { C, NUM, T, n } from "../styles";
-import { Card, CardHead } from "./primitives";
+import { Panel } from "./primitives";
 import { SeriesGlyph, TrendChart } from "./TrendChart";
 
 /**
@@ -25,8 +26,7 @@ import { SeriesGlyph, TrendChart } from "./TrendChart";
  * Cada total lleva al lado la muestra de su serie —el mismo trazo que en la
  * gráfica—. Una leyenda aparte, abajo, repetía los dos nombres lejos de
  * donde se leen los números; aquí nombre, muestra y total son una sola pieza.
- * El saldo va separado por un filete porque no es una tercera serie: es la
- * conclusión de las otras dos.
+ * Van en cuatro celdas iguales: las dos series, su saldo y el promedio.
  *
  * ------------------------------------------------------------------
  * UN SOLO EJE
@@ -47,32 +47,38 @@ export function TicketTrend() {
   const average = trend.length === 0 ? 0 : totalIn / trend.length;
 
   return (
-    <Card className="cx-hover">
-      <CardHead
-        title="Entrados y resueltos"
-        hint="Entrados contra resueltos, día a día. La línea azul continua son los entrados; la verde punteada, los resueltos. Pasa el cursor por la gráfica, o enfócala y usa las flechas, para ver el detalle de cada día. Cuando la azul va por encima de la verde, la cola crece."
-        right={<span style={{ ...T.caption, color: C.soft }}>Últimos {range.days} días</span>}
-      />
-
+    <Panel
+      area="trend"
+      icon={Activity}
+      title="Entrados y resueltos"
+      hint="Entrados contra resueltos, día a día. La línea azul continua son los entrados; la verde punteada, los resueltos. Pasa el cursor por la gráfica, o enfócala y usa las flechas, para ver el detalle de cada día. Cuando la azul va por encima de la verde, la cola crece."
+      right={<span style={{ ...T.caption, color: C.soft }}>Últimos {range.days} días</span>}
+    >
       <dl className="cx-trend-figures">
         <Figure label="Entrados" glyph={<SeriesGlyph serie="entered" />} value={n(totalIn)} />
         <Figure label="Resueltos" glyph={<SeriesGlyph serie="closed" />} value={n(totalOut)} />
         <Figure
-          className="cx-trend-net"
           label="Saldo neto"
           value={net > 0 ? `+${n(net)}` : net < 0 ? `−${n(-net)}` : "0"}
           note={
             net > 0
-              ? "entraron más de los que se resolvieron"
+              ? "la cola creció"
               : net < 0
-                ? "se resolvieron más de los que entraron"
-                : "se resolvieron tantos como entraron"
+                ? "la cola bajó"
+                : "la cola quedó igual"
           }
+        />
+        <Figure
+          label="Promedio diario"
+          title="Promedio de tickets entrados por día; es la línea de puntos de la gráfica"
+          glyph={<AverageGlyph />}
+          value={n(average, 1)}
+          note="entrados"
         />
       </dl>
 
       <TrendChart points={trend} average={average} />
-    </Card>
+    </Panel>
   );
 }
 
@@ -81,24 +87,37 @@ function Figure({
   value,
   glyph,
   note,
-  className,
+  title,
 }: {
   label: string;
   value: string;
   glyph?: ReactNode;
   note?: string;
-  className?: string;
+  title?: string;
 }) {
   return (
-    <div className={className} style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
-      <dt style={{ display: "flex", alignItems: "center", gap: 6, height: 16, ...T.caption, color: C.body }}>
+    <div className="cx-figure" title={title}>
+      <dt>
         {glyph}
-        {label}
+        <span className="cx-truncate">{label}</span>
       </dt>
-      <dd style={{ margin: 0, display: "flex", alignItems: "baseline", gap: 8, minWidth: 0 }}>
+      <dd>
         <span style={{ ...T.figure, ...NUM, color: C.ink }}>{value}</span>
-        {note && <span style={{ ...T.caption, color: C.soft }}>{note}</span>}
+        {note && (
+          <span className="cx-figure-note" title={note}>
+            {note}
+          </span>
+        )}
       </dd>
     </div>
+  );
+}
+
+/** Muestra de la línea de puntos del promedio, igual que en la gráfica. */
+function AverageGlyph() {
+  return (
+    <svg width="24" height="12" viewBox="0 0 24 12" aria-hidden style={{ flexShrink: 0 }}>
+      <line x1="1" x2="23" y1="6" y2="6" stroke={C.faintMark} strokeWidth="2" strokeDasharray="2 3" />
+    </svg>
   );
 }
