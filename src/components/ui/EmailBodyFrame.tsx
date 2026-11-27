@@ -25,7 +25,7 @@ const FRAME_CSP =
 
 // flow-root: los márgenes del primer y último bloque quedan dentro del body y la medida no los pierde.
 const FRAME_STYLE =
-  "body{margin:0;padding:0;overflow:hidden;display:flow-root;font-family:system-ui,sans-serif;font-size:13.5px;line-height:1.6;color:#1B1B1D;word-break:break-word}img{max-width:100%}" +
+  "body{margin:0;padding:0;display:flow-root;font-family:system-ui,sans-serif;font-size:13.5px;line-height:1.6;color:#1B1B1D;word-break:break-word}img{max-width:100%}" +
   "details.plf-quote{margin-top:10px}" +
   "details.plf-quote>summary{display:inline-flex;cursor:pointer;list-style:none;user-select:none;font-size:11.5px;line-height:1.4;color:#6B6B70;background:#F4F4F5;border:1px solid #E4E4E7;border-radius:999px;padding:2px 10px}" +
   "details.plf-quote>summary::-webkit-details-marker{display:none}" +
@@ -33,11 +33,14 @@ const FRAME_STYLE =
   "details.plf-quote[open]>summary{margin-bottom:8px}" +
   "details.plf-quote[open] .plf-show,details.plf-quote:not([open]) .plf-hide{display:none}";
 
-function buildDocument(clean: string): string {
+// Solo con `fit`, donde el marco mide lo que el contenido; sin `fit` el correo largo se desplaza dentro del marco.
+const FIT_STYLE = "body{overflow:hidden}";
+
+function buildDocument(clean: string, fit: boolean): string {
   return (
     `<!doctype html><html><head><meta charset="utf-8">` +
     `<meta http-equiv="Content-Security-Policy" content="${FRAME_CSP}">` +
-    `<base target="_blank"><style>${FRAME_STYLE}</style></head><body>${clean}</body></html>`
+    `<base target="_blank"><style>${FRAME_STYLE}${fit ? FIT_STYLE : ""}</style></head><body>${clean}</body></html>`
   );
 }
 
@@ -84,7 +87,7 @@ export function EmailBodyFrame({ html, title, className = "", fit = false, foldQ
     const sanitized = DOMPurify.sanitize(html, SANITIZE_OPTIONS);
     return foldQuotes ? foldHtmlQuotes(sanitized) : sanitized;
   }, [html, foldQuotes]);
-  const srcDoc = useMemo(() => buildDocument(clean), [clean]);
+  const srcDoc = useMemo(() => buildDocument(clean, fit), [clean, fit]);
 
   const [measuredHeight, setMeasuredHeight] = useState<number>(() =>
     fit ? estimateInitialHeight(clean) : 0
