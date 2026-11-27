@@ -116,7 +116,7 @@ export function PlantsSection() {
       }),
     },
     /* El servidor es quien sabe si algun equipo o producto la usa: su 409 sube al
-       dialogo con el motivo, y la salida que ofrece es desactivarla. */
+       recibo de error con el motivo, y la salida que ofrece es desactivarla. */
     remove: {
       confirm: (plant) => ({
         tone: "danger",

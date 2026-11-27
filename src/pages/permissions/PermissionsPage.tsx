@@ -89,8 +89,9 @@ export function PermissionsView({ headerExtra, title, onMatrixLoaded }: Permissi
    * recuperarse era recargar la pagina entera.
    */
   // No fija estado de forma sincrona: al montar eso era un render extra antes
-  // de la primera pintura. `isRefetching` arranca en true y lo apaga el
-  // `finally`; quien reintenta lo vuelve a encender desde su propio manejador.
+  // de la primera pintura. `isRefetching` arranca en true y lo apaga el efecto
+  // que recibe la carga (éxito o error); quien reintenta lo vuelve a encender
+  // desde su propio manejador.
   const queryClient = useQueryClient();
   const matrixQuery = useQuery({
     queryKey: ["permissions", "matrix"],
