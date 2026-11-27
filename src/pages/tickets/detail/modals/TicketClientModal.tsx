@@ -3,6 +3,7 @@ import { clientsApi } from "../../../../api/clients";
 import { ticketsApi } from "../../../../api/tickets";
 import { Alert } from "../../../../components/ui/Alert";
 import { Button } from "../../../../components/ui/Button";
+import { ConfirmDialog } from "../../../../components/ui/ConfirmDialog";
 import { LookupField, SelectField } from "../../../../components/ui/Field";
 import { FormErrorNotice } from "../../../../components/ui/FormErrorNotice";
 import { Modal } from "../../../../components/ui/Modal";
@@ -95,22 +96,35 @@ export function TicketClientModal({ ticket, onClose, refreshTicket }: TicketClie
   const blockedClear = clearing && impact?.requiresClient === true;
   const moving = !sameClient && clientId !== "" && impact ? describeClientImpact(impact) : [];
 
+  // Cambiar o quitar un cliente que el ticket ya tenía arrastra todo lo relacionado: se confirma antes.
+  const needsConfirm = !sameClient && ticket.clientId != null;
+  const [confirming, setConfirming] = useState(false);
+
+  /** Guarda y cierra; si falla, lanza para que quien llama muestre el error. */
+  const save = async () => {
+    await ticketsApi.changeClient(ticket.id, {
+      clientId: clientId ? Number(clientId) : null,
+      contactId: clientId && contactId ? Number(contactId) : null,
+    });
+    onClose();
+    await refreshTicket();
+    receipts.done({
+      action: "cambiar-cliente-ticket",
+      title: sameClient ? "Contacto actualizado" : clientId ? "Cliente cambiado" : "Cliente quitado",
+      detail: ticket.number,
+    });
+  };
+
   const submit = async () => {
     if (saving || unchanged || blockedClear) return;
+    if (needsConfirm) {
+      setConfirming(true);
+      return;
+    }
     try {
       setSaving(true);
       setError(null);
-      await ticketsApi.changeClient(ticket.id, {
-        clientId: clientId ? Number(clientId) : null,
-        contactId: clientId && contactId ? Number(contactId) : null,
-      });
-      onClose();
-      await refreshTicket();
-      receipts.done({
-        action: "cambiar-cliente-ticket",
-        title: sameClient ? "Contacto actualizado" : clientId ? "Cliente cambiado" : "Cliente quitado",
-        detail: ticket.number,
-      });
+      await save();
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se pudo cambiar el cliente.");
       triggerSettle();
@@ -205,6 +219,32 @@ export function TicketClientModal({ ticket, onClose, refreshTicket }: TicketClie
           </Alert>
         )}
       </form>
+
+      {/* Abre en su propio portal, encima de este diálogo. */}
+      {confirming && (
+        <ConfirmDialog
+          tone="warn"
+          eyebrow={ticket.number}
+          title={clientId ? "¿Cambiar el cliente del ticket?" : "¿Quitar el cliente del ticket?"}
+          description={
+            <span className="flex flex-col gap-2">
+              {clientId ? (
+                <span>
+                  Todo lo relacionado con este ticket pasará al cliente nuevo, incluidos los formularios (reclamación, retiro,
+                  discrepancia, HCA), las notas de crédito y las tareas.
+                </span>
+              ) : (
+                <span>El ticket y sus tareas quedarán sin cliente ni contacto.</span>
+              )}
+              {moving.length > 0 && <span>En este ticket: {moving.join(", ")}.</span>}
+              {clientId && <span>Las respuestas y avisos al cliente irán al contacto que elegiste.</span>}
+            </span>
+          }
+          confirmLabel={clientId ? "Cambiar cliente" : "Quitar cliente"}
+          onConfirm={save}
+          onClose={() => setConfirming(false)}
+        />
+      )}
     </Modal>
   );
 }
