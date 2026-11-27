@@ -31,7 +31,11 @@ const FRAME_STYLE =
   "details.plf-quote>summary::-webkit-details-marker{display:none}" +
   "details.plf-quote>summary:hover{color:#1B1B1D;background:#ECECEE}" +
   "details.plf-quote[open]>summary{margin-bottom:8px}" +
-  "details.plf-quote[open] .plf-show,details.plf-quote:not([open]) .plf-hide{display:none}";
+  "details.plf-quote[open] .plf-show,details.plf-quote:not([open]) .plf-hide{display:none}" +
+  // La misma barra fina de la app (index.css): el marco no hereda sus variables, por eso los colores van fijos.
+  "*{scrollbar-width:thin;scrollbar-color:#e3e3e9 transparent}" +
+  "*::-webkit-scrollbar{width:8px;height:8px}*::-webkit-scrollbar-track{background:transparent}" +
+  "*::-webkit-scrollbar-thumb{background-color:#e3e3e9;border-radius:9999px}*::-webkit-scrollbar-thumb:hover{background-color:#6d6d76}";
 
 // Solo con `fit`, donde el marco mide lo que el contenido; sin `fit` el correo largo se desplaza dentro del marco.
 const FIT_STYLE = "body{overflow:hidden}";
