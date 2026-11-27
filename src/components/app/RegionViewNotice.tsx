@@ -32,7 +32,7 @@ export function RegionViewNotice() {
 
   return (
     <div
-      className="pointer-events-none absolute inset-x-0 bottom-6 z-[70] flex justify-center px-4 no-print"
+      className="pointer-events-none absolute inset-x-0 bottom-6 z-[45] flex justify-center px-4 no-print"
       role="region"
       aria-label={`Viendo ${viewing.name}`}
     >

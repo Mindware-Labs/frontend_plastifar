@@ -60,7 +60,7 @@ export function ReturnToOriginBanner({ ticketId }: ReturnToOriginBannerProps) {
 
   return createPortal(
     <div
-      className={`pointer-events-none absolute inset-x-0 ${viewingRegion ? "bottom-28" : "bottom-6"} z-[70] flex justify-center px-4 no-print`}
+      className={`pointer-events-none absolute inset-x-0 ${viewingRegion ? "bottom-28" : "bottom-6"} z-[45] flex justify-center px-4 no-print`}
       role="region"
       aria-label="Volver al listado anterior"
     >

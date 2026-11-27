@@ -10,7 +10,7 @@ import {
 } from "react-router-dom";
 import { useEmailCounts } from "../context/useEmailCounts";
 import { KEPT_VIEW_TTL_MS, KeptViewContext, MAX_KEPT_VIEWS, keptViewKey, rememberLocation } from "../lib/keptViews";
-import { PortalHostContext } from "../lib/portalHost";
+import { KEPT_PORTAL_ATTR, PortalHostContext } from "../lib/portalHost";
 
 interface KeptView {
   key: string;
@@ -104,7 +104,12 @@ export function KeepAliveOutlet() {
   useInsertionEffect(() => {
     for (const view of views) {
       const id = viewId(view);
-      portalHostFor(id).style.display = id === activeId ? "contents" : "none";
+      const display = id === activeId ? "contents" : "none";
+      portalHostFor(id).style.display = display;
+      // Portales de la vista que no van a body (p. ej. a <main>): Activity no los alcanza.
+      for (const portal of document.querySelectorAll<HTMLElement>(`[${KEPT_PORTAL_ATTR}="${CSS.escape(id)}"]`)) {
+        portal.style.display = display;
+      }
     }
   }, [views, activeId]);
 
