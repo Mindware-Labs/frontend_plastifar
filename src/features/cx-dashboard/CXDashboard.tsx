@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { Eye } from "lucide-react";
 import { useRef } from "react";
 import "./dashboard.css";
 import { ModuleHeader } from "../../components/app/ModuleHeader";
@@ -13,6 +14,7 @@ import { TicketTrend } from "./components/TicketTrend";
 import { dashboardApi, type DashboardResponse } from "../../api/dashboard";
 import { DashboardContext } from "./dashboardContext";
 import { useLoadErrorReceipt } from "../../hooks/useNoticeReceipts";
+import { useRegions } from "../../hooks/useRegions";
 import { DashboardSkeleton } from "./components/DashboardSkeleton";
 import { usePageChrome } from "../../layouts/usePageChrome";
 
@@ -57,6 +59,14 @@ export function CXDashboard() {
   // El error se mantiene mientras se reintenta y solo se limpia con un acierto, como antes.
   const error = dashboard.isError ? "No se pudo cargar el tablero" : null;
   const { refetch } = dashboard;
+  // Viendo otra región, la señal va en la cabecera; se vuelve con el selector.
+  const { viewing } = useRegions();
+  const regionBadge = viewing ? (
+    <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-pill border border-warn/30 bg-warn/10 px-2.5 py-1 text-[11px] font-semibold leading-none text-warn max-sm:hidden">
+      <Eye className="h-3.5 w-3.5" aria-hidden />
+      Viendo {viewing.name}
+    </span>
+  ) : undefined;
 
   // Sin datos, el aviso va en línea; con datos previos en pantalla, basta el toast.
   useLoadErrorReceipt(data === null ? null : error, "cx-dashboard", () => void refetch());
@@ -81,7 +91,7 @@ export function CXDashboard() {
   if (error !== null && data === null) {
     return (
       <div className="cxhub" style={{ padding: "2px 3px" }}>
-        <ModuleHeader title="Dashboard" summary="Tablero de operaciones" />
+        <ModuleHeader title="Dashboard" badge={regionBadge} summary="Tablero de operaciones" />
         <ErrorRetry className="mt-4" onRetry={() => void refetch()}>
           {error}
         </ErrorRetry>
@@ -99,7 +109,7 @@ export function CXDashboard() {
        tarjetas se llenen en su sitio en vez de reemplazar una tabla. */
     return (
       <div className="cxhub" style={{ display: "flex", flexDirection: "column", height: "100%", minWidth: 0 }}>
-        <ModuleHeader title="Dashboard" summary="Cargando el tablero de operaciones…" />
+        <ModuleHeader title="Dashboard" badge={regionBadge} summary="Cargando el tablero de operaciones…" />
         <div className="cx-scroll">
           <DashboardSkeleton />
         </div>
@@ -112,6 +122,7 @@ export function CXDashboard() {
     <div className="cxhub" style={{ display: "flex", flexDirection: "column", height: "100%", minWidth: 0 }}>
       <ModuleHeader
         title="Dashboard"
+        badge={regionBadge}
         summary={`${data.counts.live} tickets vivos · ${data.counts.overdue} fuera de plazo · últimos ${DIAS} días`}
       />
       <div ref={scrollRef} className="cx-scroll">

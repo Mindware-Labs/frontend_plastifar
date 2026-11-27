@@ -1,5 +1,6 @@
 /** Módulos que se dividen por región (división Guatemala); Roles no, porque es el mismo catálogo en las dos. */
 const REGION_SCOPED_PATHS = [
+  "/dashboard",
   "/tickets",
   "/tareas",
   "/bandeja",
