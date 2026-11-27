@@ -113,6 +113,12 @@ export function TicketDetailPage() {
     [setActiveTab, closeTaskComments],
   );
 
+  // Al abrir el historial se recarga: guardar un formulario no emite aviso en vivo.
+  const openTimeline = () => {
+    setShowTimeline(true);
+    void refreshTicket();
+  };
+
   const openAttachment = (attachments: TicketAttachmentResponse[], attachmentId: number) => {
     const index = attachments.findIndex((a) => a.id === attachmentId);
     if (index >= 0) setPreview({ attachments, index });
@@ -167,7 +173,7 @@ export function TicketDetailPage() {
               }}
               forms={{ visible: permissions.canReadForms, hasForms }}
               onSelectTab={selectTab}
-              onShowTimeline={() => setShowTimeline(true)}
+              onShowTimeline={openTimeline}
               onUpdateStatus={canChangeStatus ? () => setDialog("status") : undefined}
               terminal={!hasTransitions}
             />
@@ -208,7 +214,7 @@ export function TicketDetailPage() {
                     onShowConversation={() => selectTab("conversacion")}
                     onShowTasks={() => selectTab("tareas")}
                     onShowNotes={() => selectTab("notas")}
-                    onShowTimeline={() => setShowTimeline(true)}
+                    onShowTimeline={openTimeline}
                     onOpenAttachment={openAttachment}
                   />
                 )}

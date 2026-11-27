@@ -1,5 +1,22 @@
-import { AlertTriangle, Check, CheckCircle2, Clock, Plus, RotateCcw, Tag, UserCheck, Workflow, type LucideIcon } from "lucide-react";
+import {
+  AlertTriangle,
+  Check,
+  CheckCircle2,
+  ClipboardList,
+  Clock,
+  Mail,
+  PenLine,
+  Plus,
+  RotateCcw,
+  StickyNote,
+  Tag,
+  UserCheck,
+  Workflow,
+  type LucideIcon,
+} from "lucide-react";
 import type { TicketEventResponse } from "../../../types/api";
+import { EventRowList } from "./EventRowList";
+import { parseEventDetails, readableValue } from "./eventDetails";
 import { eventPresentation, type EventIconKey } from "./timelineModel";
 import { TimelineNode, TimelineNodeHeader, ValueTransition } from "./TimelineNode";
 
@@ -13,12 +30,20 @@ const EVENT_ICONS: Record<EventIconKey, LucideIcon> = {
   tag: Tag,
   "check-circle": CheckCircle2,
   rotate: RotateCcw,
+  form: ClipboardList,
+  mail: Mail,
+  note: StickyNote,
+  edit: PenLine,
 };
 
-/** Evento del sistema: quién lo hizo, qué cambió (estado, asignación, prioridad) y su detalle. */
+/** Entrada del historial: quién lo hizo, a qué hora, qué pasó y los valores anterior y nuevo. */
 export function TimelineEventItem({ event, stepNumber }: { event: TicketEventResponse; stepNumber: number }) {
   const look = eventPresentation(event);
   const Icon = EVENT_ICONS[look.icon];
+  const { title, rows, notes } = parseEventDetails(event.details);
+  const isStatus = look.isStatusChange || event.eventType === "Closed" || event.eventType === "Reopened";
+  const from = event.oldValue ? readableValue(event.oldValue) : null;
+  const to = event.newValue ? readableValue(event.newValue) : null;
 
   return (
     <TimelineNode
@@ -36,38 +61,32 @@ export function TimelineEventItem({ event, stepNumber }: { event: TicketEventRes
         createdAt={event.createdAt}
       />
 
-      {look.isStatusChange && (event.oldValue || event.newValue) ? (
-        <ValueTransition
-          label="Transición:"
-          from={event.oldValue}
-          to={event.newValue}
-          toClassName="border-blue-200 bg-blue-50 text-blue-700"
-        />
-      ) : null}
-
-      {look.isAssign && event.newValue ? (
-        <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[12px]">
-          <span className="text-zinc-500 font-medium">Colaborador asignado:</span>
-          <span className="rounded-md border border-violet-200 bg-violet-50 px-2 py-0.5 font-heading font-bold text-violet-800">
-            {event.newValue}
-          </span>
-        </div>
-      ) : null}
-
-      {look.isPriority && (event.oldValue || event.newValue) ? (
-        <ValueTransition
-          label="Prioridad:"
-          from={event.oldValue}
-          to={event.newValue}
-          toClassName="border-amber-200 bg-amber-50 text-amber-800"
-        />
-      ) : null}
-
-      {event.details && (
-        <p className={`mt-2 text-[12px] leading-relaxed ${look.isBreach ? "font-medium text-brand-red-dark" : "text-zinc-600"}`}>
-          {event.details}
+      {title && (
+        <p className={`mt-2 break-words text-[12.5px] font-medium leading-relaxed ${look.isBreach ? "text-brand-red-dark" : "text-zinc-800"}`}>
+          {title}
         </p>
       )}
+
+      {isStatus && (from || to) ? (
+        <ValueTransition label="Estado:" from={from} to={to} toClassName="border-blue-200 bg-blue-50 text-blue-700" />
+      ) : null}
+
+      {look.isAssign && to ? (
+        <ValueTransition label="Responsable:" from={from} to={to} toClassName="border-violet-200 bg-violet-50 text-violet-800" />
+      ) : null}
+
+      {look.isPriority && (from || to) ? (
+        <ValueTransition label="Prioridad:" from={from} to={to} toClassName="border-amber-200 bg-amber-50 text-amber-800" />
+      ) : null}
+
+      {notes.map((note, index) => (
+        <p key={index} className="mt-1.5 break-words text-[12px] leading-relaxed text-zinc-600">
+          {note}
+        </p>
+      ))}
+
+      {/* La creación y las listas largas se despliegan a pedido; un cambio puntual queda a la vista. */}
+      <EventRowList rows={rows} collapsible={look.isCreated || rows.length > 3} />
     </TimelineNode>
   );
 }

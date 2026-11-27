@@ -85,7 +85,20 @@ export function timelineCounts(timeline: readonly TimelineItem[]) {
 }
 
 export type BadgeTone = "slate" | "neutral" | "amber" | "red" | "green";
-export type EventIconKey = "check" | "alert" | "clock" | "plus" | "workflow" | "user-check" | "tag" | "check-circle" | "rotate";
+export type EventIconKey =
+  | "check"
+  | "alert"
+  | "clock"
+  | "plus"
+  | "workflow"
+  | "user-check"
+  | "tag"
+  | "check-circle"
+  | "rotate"
+  | "form"
+  | "mail"
+  | "note"
+  | "edit";
 
 export interface EventPresentation {
   isBreach: boolean;
@@ -101,12 +114,51 @@ export interface EventPresentation {
   badgeLabel: string;
 }
 
-/** Color, icono y etiqueta del nodo según el tipo de evento; el incumplimiento de SLA manda sobre todo. */
-export function eventPresentation(event: Pick<TicketEventResponse, "eventType" | "details">): EventPresentation {
+interface TopicLook {
+  title: RegExp;
+  nodeStyle: string;
+  icon: EventIconKey;
+  badgeTone: BadgeTone;
+  badgeLabel: string;
+}
+
+const FORM_STYLE = "border-indigo-400 bg-indigo-50 text-indigo-700";
+const MAIL_STYLE = "border-sky-400 bg-sky-50 text-sky-700";
+const EDIT_STYLE = "border-zinc-400 bg-zinc-50 text-zinc-700";
+
+const topic = (title: RegExp, nodeStyle: string, icon: EventIconKey, badgeLabel: string, badgeTone: BadgeTone = "neutral") => ({
+  title,
+  nodeStyle,
+  icon,
+  badgeLabel,
+  badgeTone,
+});
+
+/** Entradas que se reconocen por su título porque comparten el tipo genérico de evento. */
+const TOPICS: readonly TopicLook[] = [
+  topic(/^Reclamación/, FORM_STYLE, "form", "Reclamación"),
+  topic(/^Retiro de mercancía/, FORM_STYLE, "form", "Retiro de mercancía"),
+  topic(/^Discrepancia/, FORM_STYLE, "form", "Discrepancia"),
+  topic(/^HCA /, FORM_STYLE, "form", "HCA"),
+  topic(/^(Nota interna|Respuesta a una nota)/, "border-amber-400 bg-amber-100 text-amber-800", "note", "Nota interna", "amber"),
+  topic(/^(Respuesta al cliente|Correo|El correo|El cliente marcó|No se pudo enviar el correo)/, MAIL_STYLE, "mail", "Correo"),
+  topic(/^Motivo /, EDIT_STYLE, "edit", "Motivo"),
+  topic(/^Asunto /, EDIT_STYLE, "edit", "Asunto"),
+  topic(/^Departamento /, EDIT_STYLE, "edit", "Departamento"),
+  topic(/^(Línea de producto|Productos)/, EDIT_STYLE, "edit", "Productos"),
+  topic(/^(Cliente|Contacto) del ticket/, EDIT_STYLE, "edit", "Cliente"),
+  topic(/^Plazos de SLA/, "border-amber-400 bg-amber-50 text-amber-700", "clock", "Plazos SLA", "amber"),
+];
+
+/** Color, icono y etiqueta del nodo según el tipo de evento y su título; el incumplimiento de SLA manda sobre todo. */
+export function eventPresentation(
+  event: Pick<TicketEventResponse, "eventType" | "details"> & Partial<Pick<TicketEventResponse, "newValue">>,
+): EventPresentation {
   const type = event.eventType;
+  const matched = TOPICS.find((entry) => entry.title.test(event.details ?? ""));
   const flags = {
     isBreach: type === "SlaBreached" || Boolean(event.details?.toLowerCase().includes("incumplimiento de sla")),
-    isCreated: type === "Created",
+    isCreated: type === "Created" && !matched,
     isStatusChange: type === "StatusChanged",
     isAssign: type === "Assigned" || type === "Reassigned",
     isPriority: type === "PriorityChanged",
@@ -122,6 +174,7 @@ export function eventPresentation(event: Pick<TicketEventResponse, "eventType" |
 
   if (flags.isBreach) return look("border-brand-red bg-red-50 text-brand-red", "alert", 2.5, "red", "Incumplimiento SLA");
   if (type === "SlaWarning") return look("border-amber-400 bg-amber-50 text-amber-700", "clock", 2.5, "amber", "Alerta SLA");
+  if (matched) return look(matched.nodeStyle, matched.icon, 2.25, matched.badgeTone, matched.badgeLabel);
   if (flags.isCreated) return look("border-emerald-500 bg-emerald-50 text-emerald-600", "plus", 2.5, "green", "Creación");
   if (flags.isStatusChange) {
     return look("border-blue-400 bg-blue-50 text-blue-600", "workflow", 2.25, "neutral", "Cambio de Estado");
@@ -136,7 +189,11 @@ export function eventPresentation(event: Pick<TicketEventResponse, "eventType" |
     );
   }
   if (flags.isPriority) return look("border-amber-400 bg-amber-50 text-amber-600", "tag", 2.25, "amber", "Prioridad");
-  if (type === "Closed") return look("border-emerald-600 bg-emerald-100 text-emerald-800", "check-circle", 2.5, "green", "Resolución");
+  if (type === "Closed") {
+    if (event.newValue === "Cancelado") return look("border-zinc-500 bg-zinc-100 text-zinc-700", "alert", 2.5, "slate", "Cancelación");
+    const label = event.newValue === "Cerrado" ? "Cierre" : "Resolución";
+    return look("border-emerald-600 bg-emerald-100 text-emerald-800", "check-circle", 2.5, "green", label);
+  }
   if (type === "Reopened") return look("border-orange-500 bg-orange-50 text-orange-600", "rotate", 2.5, "amber", "Reapertura");
   if (type === "TaskCreated" || type === "TaskCompleted" || type === "TaskUpdated") {
     return look("border-teal-500 bg-teal-50 text-teal-700", "check", 2.5, "neutral", "Tarea");

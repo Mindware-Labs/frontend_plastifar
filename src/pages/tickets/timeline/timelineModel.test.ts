@@ -80,6 +80,16 @@ describe("presentación", () => {
     assert.equal(unknown.iconStroke, 2.75);
   });
 
+  it("reconoce formularios, notas y cancelaciones por el título", () => {
+    const label = (eventType: string, details: string, newValue: string | null = null) =>
+      eventPresentation({ eventType, details, newValue } as TicketEventResponse).badgeLabel;
+    assert.equal(label("Updated", "Reclamación registrada\nLote: «L-1»"), "Reclamación");
+    assert.equal(label("Updated", "HCA HCA-000001 cerrada"), "HCA");
+    assert.equal(label("Created", "Nota interna registrada"), "Nota interna");
+    assert.equal(label("Updated", "Motivo cambiado de 'A' a 'B'"), "Motivo");
+    assert.equal(label("Closed", "Ticket cancelado: duplicado", "Cancelado"), "Cancelación");
+  });
+
   it("el mensaje de origen toma el autor del contacto y la etiqueta del canal", () => {
     const look = messagePresentation(
       { direction: "Entrante", isOrigin: true, authorContactName: null, authorStaffName: null },
