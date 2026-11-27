@@ -56,6 +56,15 @@ export const taskTemplatesApi = {
     apiRequest<TaskTemplate>(`/api/task-templates/${id}`, { method: "PUT", body: JSON.stringify(data) }),
 
   remove: (id: number) => apiRequest<void>(`/api/task-templates/${id}`, { method: "DELETE" }),
+
+  addAttachments: (id: number, files: File[]) => {
+    const body = new FormData();
+    for (const file of files) body.append("Files", file);
+    return apiRequest<TaskTemplate>(`/api/task-templates/${id}/attachments`, { method: "POST", body });
+  },
+
+  removeAttachment: (id: number, attachmentId: number) =>
+    apiRequest<TaskTemplate>(`/api/task-templates/${id}/attachments/${attachmentId}`, { method: "DELETE" }),
 };
 
 export const tasksApi = {

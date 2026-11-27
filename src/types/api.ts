@@ -928,25 +928,19 @@ export interface TicketTopicListResponse {
   counts: TicketTopicCounts;
 }
 
-export interface TicketTopicTaskTemplateAttachmentResponse {
-  id: number;
-  fileName: string;
-  contentType: string;
-  sizeBytes: number;
-}
-
 export interface TicketTopicTaskTemplateResponse {
   id: number;
   topicId: number;
   sortOrder: number;
+  taskTemplateId: number;
   title: string;
-  description: string | null;
+  departmentName: string | null;
+  slaPolicyName: string | null;
+  isActive: boolean;
+  attachmentCount: number;
   assigneeMode: string;
   assignedStaffId: number | null;
   assignedStaffName: string | null;
-  dueQty: number | null;
-  dueUnit: string | null;
-  attachments: TicketTopicTaskTemplateAttachmentResponse[];
   updatedAt: string;
 }
 

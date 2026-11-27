@@ -1,92 +1,67 @@
-import type { SlaTimeUnit } from "../../../../lib/sla";
 import { buildValidationItems, type ValidationItem } from "../../../../lib/validationItems";
-import type { SaveTaskTemplateInput } from "../../../../api/ticketTopicTaskTemplates";
+import type { SaveTopicTemplateInput, TaskTemplateAssigneeMode } from "../../../../api/ticketTopicTaskTemplates";
+import type { TicketTopicTaskTemplateResponse } from "../../../../types/api";
 
-export type TaskTemplateAssigneeMode = "TicketAssignee" | "Unassigned" | "SpecificStaff";
+export type { TaskTemplateAssigneeMode };
+
+export const ASSIGNEE_OPTIONS: { value: TaskTemplateAssigneeMode; label: string }[] = [
+  { value: "TicketAssignee", label: "Responsable del ticket" },
+  { value: "AutoQueue", label: "Cola automática del departamento" },
+  { value: "SpecificStaff", label: "Persona específica" },
+  { value: "Unassigned", label: "Sin asignar" },
+];
 
 export interface TaskTemplateDraft {
+  taskTemplateId: string;
+  /** Solo para mostrar el enlace antes de guardarlo. */
   title: string;
-  description: string;
   assigneeMode: TaskTemplateAssigneeMode;
   assignedStaffId: string;
-  dueQty: string;
-  dueUnit: SlaTimeUnit;
-  files: File[];
-  removeAttachmentIds: number[];
 }
 
 export const emptyTaskTemplateDraft = (): TaskTemplateDraft => ({
+  taskTemplateId: "",
   title: "",
-  description: "",
   assigneeMode: "TicketAssignee",
   assignedStaffId: "",
-  dueQty: "",
-  dueUnit: "dias",
-  files: [],
-  removeAttachmentIds: [],
 });
 
 export interface PendingTaskTemplate extends TaskTemplateDraft {
   clientKey: string;
 }
 
-export function taskTemplateMissingItems(
-  draft: TaskTemplateDraft,
-  /** Aviso si el responsable elegido no tiene acceso al departamento del motivo; null si no hay conflicto. */
-  assigneeConflict: string | null = null,
-): ValidationItem[] {
-  const dueQty = draft.dueQty.trim();
-  const dueValid =
-    dueQty === "" || (!Number.isNaN(Number(dueQty)) && Number(dueQty) >= 1 && Number(dueQty) <= 9999);
-  const staffValid =
-    draft.assigneeMode !== "SpecificStaff" || draft.assignedStaffId.trim().length > 0;
-
+export function taskTemplateMissingItems(draft: TaskTemplateDraft): ValidationItem[] {
   return buildValidationItems([
-    { id: "template-title", label: "Falta el título", short: "el título", valid: draft.title.trim().length > 0 },
-    { id: "template-due", label: "El plazo debe ser un entero positivo", short: "un plazo válido", valid: dueValid },
+    { id: "link-template", label: "Elige una plantilla", short: "la plantilla", valid: draft.taskTemplateId !== "" },
     {
-      id: "template-assignee",
+      id: "link-assignee",
       label: "Indica el responsable específico",
       short: "el responsable",
-      valid: staffValid,
-    },
-    {
-      id: "template-assignee",
-      label: assigneeConflict ?? "",
-      short: "un responsable con acceso al departamento",
-      valid: assigneeConflict === null,
+      valid: draft.assigneeMode !== "SpecificStaff" || draft.assignedStaffId !== "",
     },
   ]);
 }
 
-export function draftToSaveInput(draft: TaskTemplateDraft, sortOrder: number): SaveTaskTemplateInput {
+export function draftToSaveInput(draft: TaskTemplateDraft, sortOrder: number): SaveTopicTemplateInput {
   return {
-    title: draft.title,
-    description: draft.description,
+    taskTemplateId: Number(draft.taskTemplateId),
     assigneeMode: draft.assigneeMode,
     assignedStaffId:
-      draft.assigneeMode === "SpecificStaff" && draft.assignedStaffId
-        ? Number(draft.assignedStaffId)
-        : null,
-    dueQty: draft.dueQty.trim() ? Number(draft.dueQty) : null,
-    dueUnit: draft.dueQty.trim() ? draft.dueUnit : null,
+      draft.assigneeMode === "SpecificStaff" && draft.assignedStaffId ? Number(draft.assignedStaffId) : null,
     sortOrder,
-    files: draft.files,
-    removeAttachmentIds: draft.removeAttachmentIds,
   };
 }
 
-export function draftFromTemplateResponse(
-  item: import("../../../../types/api").TicketTopicTaskTemplateResponse,
-): TaskTemplateDraft {
+export function draftFromTemplateResponse(item: TicketTopicTaskTemplateResponse): TaskTemplateDraft {
   return {
+    taskTemplateId: String(item.taskTemplateId),
     title: item.title,
-    description: item.description ?? "",
     assigneeMode: (item.assigneeMode as TaskTemplateAssigneeMode) || "TicketAssignee",
     assignedStaffId: item.assignedStaffId ? String(item.assignedStaffId) : "",
-    dueQty: item.dueQty != null ? String(item.dueQty) : "",
-    dueUnit: (item.dueUnit as SlaTimeUnit) || "dias",
-    files: [],
-    removeAttachmentIds: [],
   };
+}
+
+export function assigneeLabel(mode: string, staffName?: string | null): string {
+  if (mode === "SpecificStaff" && staffName) return staffName;
+  return ASSIGNEE_OPTIONS.find((option) => option.value === mode)?.label ?? "Sin asignar";
 }

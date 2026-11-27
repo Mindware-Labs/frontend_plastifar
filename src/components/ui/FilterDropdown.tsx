@@ -26,6 +26,10 @@ export interface FilterDropdownProps {
   searchPlaceholder?: string;
   /** Ocupa todo el ancho de su contenedor, con un alto táctil (paneles de filtros en móvil). */
   block?: boolean;
+  /** Se encoge en una barra de una sola línea; en contenedores estrechos queda solo el icono. */
+  fluid?: boolean;
+  /** Texto del botón en lugar del de la opción elegida, p. ej. el nombre del filtro sin aplicar. */
+  triggerLabel?: string;
 }
 
 interface Anchor {
@@ -63,6 +67,8 @@ export function FilterDropdown({
   searchable = false,
   searchPlaceholder = "Buscar…",
   block = false,
+  fluid = false,
+  triggerLabel,
 }: FilterDropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -152,7 +158,7 @@ export function FilterDropdown({
   }, [isOpen, closeDropdown, panelRef]);
 
   return (
-    <div className={`relative ${block ? "w-full" : "shrink-0"} ${className}`}>
+    <div className={`relative ${block ? "w-full" : fluid ? "min-w-0" : "shrink-0"} ${className}`}>
       <button
         ref={triggerRef}
         type="button"
@@ -161,16 +167,21 @@ export function FilterDropdown({
         aria-expanded={isOpen}
         aria-controls={mounted ? panelId : undefined}
         aria-label={ariaLabel ?? activeOption?.label}
+        title={fluid ? activeOption?.label : undefined}
         data-open={isOpen}
-        className={triggerClasses(isOpen, block)}
+        className={`${triggerClasses(isOpen, block)} ${fluid ? "max-w-full" : ""}`}
       >
         <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center text-zinc-500 group-hover:text-zinc-800">
           {activeOption?.icon ?? defaultIcon}
         </span>
-        <span className={`truncate whitespace-nowrap ${block ? "min-w-0 flex-1 text-left" : "max-w-[240px]"}`}>
-          {activeOption?.label}
+        <span
+          className={`truncate whitespace-nowrap ${block ? "min-w-0 flex-1 text-left" : "max-w-[240px]"} ${
+            fluid ? "min-w-0 @max-[52rem]:hidden" : ""
+          }`}
+        >
+          {triggerLabel ?? activeOption?.label}
         </span>
-        {activeOption?.hint && (
+        {activeOption?.hint && !fluid && (
           <span className="inline-flex shrink-0 items-center gap-1 rounded-[5px] bg-zinc-100 px-1.5 py-0.5 font-heading text-[10px] font-semibold uppercase tracking-wider text-zinc-600 border border-zinc-200/80">
             <Building className="h-2.5 w-2.5 text-zinc-400" />
             {activeOption.hint}

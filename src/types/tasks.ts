@@ -165,6 +165,14 @@ export interface TaskTemplate {
   priority: TaskPriority | null;
   isActive: boolean;
   updatedAt: string;
+  attachments: TaskTemplateAttachment[];
+}
+
+export interface TaskTemplateAttachment {
+  id: number;
+  fileName: string;
+  contentType: string;
+  sizeBytes: number;
 }
 
 export interface TaskTemplatePage {

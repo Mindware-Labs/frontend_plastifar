@@ -45,8 +45,13 @@ export function useMotivoTaskTemplates(topicId: number | null) {
 
   async function remove(templateId: number) {
     if (topicId == null) return;
-    await ticketTopicTaskTemplatesApi.remove(topicId, templateId);
-    await refresh();
+    // La fila sale ya al terminar su animación; si el servidor falla, la recarga la devuelve.
+    setItems((current) => current.filter((item) => item.id !== templateId));
+    try {
+      await ticketTopicTaskTemplatesApi.remove(topicId, templateId);
+    } finally {
+      await refresh();
+    }
   }
 
   return { items, loading, error, refresh, saveDraft, remove };

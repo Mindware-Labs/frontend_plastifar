@@ -1,13 +1,13 @@
-import { CalendarClock, Mail, MapPin, Network, PenLine, Ticket } from "lucide-react";
+import { CalendarClock, CalendarPlus, Mail, MapPin, Network, PenLine, Ticket } from "lucide-react";
 import { TaskSlaBadge } from "../../../components/app/TaskSlaBadge";
-import { formatActivityDate } from "../../../lib/format";
+import { formatActivityDate, formatDateTime } from "../../../lib/format";
 import type { TaskListItem } from "../../../types/tasks";
 import { PRIORITY, normalize, splitDepartment } from "../../tickets/list/ticketCardModel";
 import { MetaPill, PlaceItem } from "../../tickets/list/TicketCardCompact";
 import { PriorityMeter, SelectChip, TicketCardFooter } from "../../tickets/list/ticketCardParts";
 import { clientDotColor } from "../../tickets/list/ticketListModel";
 import { TaskStatusCell } from "../taskCells";
-import { formatDue } from "./taskListModel";
+import { formatCreatedShort, formatDue } from "./taskListModel";
 
 interface TaskCardProps {
   task: TaskListItem;
@@ -106,6 +106,11 @@ export function TaskCard({ task, checked, department, onToggleSelect, onOpen }: 
           icon={fromEmail ? Mail : PenLine}
           text={fromEmail ? "Correo" : "Manual"}
           title={fromEmail ? "Creada desde un correo" : "Creada a mano"}
+        />
+        <PlaceItem
+          icon={CalendarPlus}
+          text={`Creada ${formatCreatedShort(task.createdAt)}`}
+          title={`Creada: ${formatDateTime(task.createdAt)}`}
         />
       </p>
 

@@ -88,6 +88,11 @@ export function TaskTemplateDrawer({ template, canManage, onClose, onEdit, onDel
             Descripción e instrucciones
           </h4>
           <p className="mt-3 whitespace-pre-wrap break-words text-[12.5px] leading-relaxed text-ink">{template.instructions}</p>
+          {template.attachments.length > 0 && (
+            <p className="mt-3 break-words text-[12px] text-subtle">
+              Adjuntos: {template.attachments.map((attachment) => attachment.fileName).join(", ")}
+            </p>
+          )}
         </div>
       </div>
     </Drawer>

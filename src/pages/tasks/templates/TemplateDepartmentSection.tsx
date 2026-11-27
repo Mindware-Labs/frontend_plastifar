@@ -44,7 +44,7 @@ export function TemplateDepartmentSection({
             <p className="mt-0.5 text-[11.5px] leading-relaxed text-subtle">
               {inherited
                 ? "La tarea queda en el departamento que atiende el ticket. Si se crea desde el menú Tareas sin ticket, habrá que elegirlo en ese momento."
-                : "Se usa al crear la tarea desde el menú Tareas. Dentro de un ticket siempre manda el departamento del ticket."}
+                : "Se usa en el menú Tareas y en las tareas que generan los motivos. Al crearla a mano dentro de un ticket manda el del ticket."}
             </p>
           </div>
         </div>

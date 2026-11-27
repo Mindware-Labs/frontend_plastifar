@@ -120,6 +120,14 @@ export function formatDue(value: string | null): string {
     : date.toLocaleDateString("es-DO", { day: "2-digit", month: "short", year: "numeric" });
 }
 
+/** Día de alta para la lista: el año solo aparece si no es el actual. */
+export function formatCreatedShort(value: string, now: Date = new Date()): string {
+  const date = new Date(value);
+  if (isNaN(date.getTime())) return "—";
+  const day = `${date.getDate()} ${date.toLocaleDateString("es-DO", { month: "short" }).replace(".", "")}`;
+  return date.getFullYear() === now.getFullYear() ? day : `${day} ${date.getFullYear()}`;
+}
+
 /** Versión corta para la tabla: sin el año en curso; con otro año se omite la hora para que quepa. */
 export function formatDueShort(value: string, now: Date = new Date()): string {
   const date = new Date(value);

@@ -4,6 +4,7 @@ import { taskTemplatesApi } from "../../../api/tasks";
 import { InstructionsField } from "../../../components/app/InstructionsField";
 import { SlaPolicyField } from "../../../components/app/SlaPolicyField";
 import { SubmitValidationButton } from "../../../components/app/SubmitValidationButton";
+import { TaskEvidenceUpload } from "../../../components/app/TaskEvidenceUpload";
 import { TextField } from "../../../components/ui/Field";
 import { FormDivider } from "../../../components/ui/FormDivider";
 import { FormErrorNotice } from "../../../components/ui/FormErrorNotice";
@@ -14,18 +15,23 @@ import { useActiveSlaPolicies } from "../../../lib/useActiveSlaPolicies";
 import { buildValidationItems, focusFormField } from "../../../lib/validationItems";
 import type { TaskTemplate } from "../../../types/tasks";
 import { useNewTaskForm } from "../create/useNewTaskForm";
+import { TemplateAttachmentList } from "./TemplateAttachmentList";
 import { TemplateAvailability } from "./TemplateAvailability";
 import { TemplateDepartmentSection, type DepartmentSource } from "./TemplateDepartmentSection";
 
 interface TaskTemplateModalProps {
   template?: TaskTemplate;
   onClose: () => void;
-  onSaved: () => void;
+  onSaved: (saved: TaskTemplate) => void;
 }
 
 /** Alta o edición de una plantilla de tarea. */
 export function TaskTemplateModal({ template, onClose, onSaved }: TaskTemplateModalProps) {
   const isEdit = template !== undefined;
+  // Si fallan los adjuntos de una plantilla nueva, reintentar la actualiza en vez de duplicarla.
+  const [savedId, setSavedId] = useState(template?.id);
+  const [files, setFiles] = useState<File[]>([]);
+  const [removed, setRemoved] = useState<number[]>([]);
   const { departments, error, setError } = useNewTaskForm(true);
   const { policies, loading: loadingPolicies } = useActiveSlaPolicies("Tarea");
   const { isExiting, requestClose } = useModalAnimation();
@@ -71,9 +77,14 @@ export function TaskTemplateModal({ template, onClose, onSaved }: TaskTemplateMo
       slaPolicyId: Number(values.slaPolicyId),
     };
     try {
-      if (template) await taskTemplatesApi.update(template.id, data);
-      else await taskTemplatesApi.create(data);
-      onSaved();
+      let saved = savedId ? await taskTemplatesApi.update(savedId, data) : await taskTemplatesApi.create(data);
+      setSavedId(saved.id);
+      for (const attachmentId of removed) {
+        saved = await taskTemplatesApi.removeAttachment(saved.id, attachmentId);
+        setRemoved((current) => current.filter((id) => id !== attachmentId));
+      }
+      if (files.length > 0) saved = await taskTemplatesApi.addAttachments(saved.id, files);
+      onSaved(saved);
       requestClose();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "No se pudo guardar la plantilla");
@@ -164,6 +175,19 @@ export function TaskTemplateModal({ template, onClose, onSaved }: TaskTemplateMo
             onChange={(slaPolicyId) => patch({ slaPolicyId })}
           />
         </div>
+
+        <FormDivider title="Material de apoyo" />
+        <TaskEvidenceUpload
+          files={files}
+          onFilesChange={setFiles}
+          onReportError={setError}
+          label="Documentos que se copian en cada tarea (opcional)"
+          dropzoneTitle="Adjuntar archivos"
+          dropzoneHint="Instrucciones, formatos o referencias. Máx. 10 MB por archivo"
+        />
+        {template && template.attachments.length > 0 && (
+          <TemplateAttachmentList attachments={template.attachments} removed={removed} onChange={setRemoved} />
+        )}
 
         <FormDivider title="Departamento" />
         <TemplateDepartmentSection

@@ -4,14 +4,17 @@ import { TaskSlaBadge } from "../../../components/app/TaskSlaBadge";
 import { Avatar } from "../../../components/ui/Avatar";
 import { DataTable, HeadRow, Row, Td, Th, type SortDir } from "../../../components/ui/DataTable";
 import { SelectBox } from "../../../components/ui/SelectBox";
+import { formatDateTime } from "../../../lib/format";
 import { taskHref } from "../../../lib/taskLinks";
 import type { TaskListItem } from "../../../types/tasks";
 import { PriorityCell } from "../../tickets/ticketCells";
 import { TaskStatusCell } from "../taskCells";
-import { formatDue, formatDueShort, type TaskSortKey } from "./taskListModel";
+import { formatCreatedShort, formatDue, formatDueShort, type TaskSortKey } from "./taskListModel";
 
-/** Anchos fijos en porcentaje: cada fila cabe en una línea y lo que no entra se recorta con su texto al pasar el cursor. */
-const COLUMNS = ["w-10", "w-[19%]", "w-[9%]", "w-[12%]", "w-[13%]", "w-[8%]", "w-[10%]", "w-[13%]", "w-[16%]"];
+/** La tabla se ajusta al ancho disponible: al estrecharse salen primero cliente, luego departamento y prioridad. */
+const HIDE_CLIENT = "@max-[76rem]:hidden";
+const HIDE_DEPARTMENT = "@max-[66rem]:hidden";
+const HIDE_PRIORITY = "@max-[54rem]:hidden";
 
 interface TaskTableProps {
   rows: TaskListItem[];
@@ -44,16 +47,11 @@ export function TaskTable({
   onOpen,
 }: TaskTableProps) {
   return (
-    <div className="plf-results-in">
-      <DataTable fixed tableClassName="min-w-[1180px]">
-        <colgroup>
-          {COLUMNS.map((width, index) => (
-            <col key={index} className={width} />
-          ))}
-        </colgroup>
+    <div className="plf-results-in @container">
+      <DataTable fixed>
         <thead>
           <HeadRow>
-            <Th className="px-2 text-center">
+            <Th className="w-10 px-2 text-center">
               <SelectBox
                 checked={pageState}
                 label={pageState === true ? "Quitar selección de la página" : "Seleccionar toda la página"}
@@ -61,13 +59,14 @@ export function TaskTable({
               />
             </Th>
             <Th sort={sortOf("titulo")}>Tarea</Th>
-            <Th>Ticket</Th>
-            <Th>Asignado</Th>
-            <Th sort={sortOf("departamento")}>Departamento</Th>
-            <Th sort={sortOf("prioridad")}>Prioridad</Th>
-            <Th sort={sortOf("estado")}>Estado</Th>
-            <Th>Cliente</Th>
-            <Th sort={sortOf("limite")}>Vencimiento</Th>
+            <Th className="w-[6.75rem]">Ticket</Th>
+            <Th className="w-[14%]">Asignado</Th>
+            <Th className={`w-[13%] ${HIDE_DEPARTMENT}`} sort={sortOf("departamento")}>Departamento</Th>
+            <Th className={`w-[6.75rem] ${HIDE_PRIORITY}`} sort={sortOf("prioridad")}>Prioridad</Th>
+            <Th className="w-[7.5rem]" sort={sortOf("estado")}>Estado</Th>
+            <Th className={`w-[12%] ${HIDE_CLIENT}`}>Cliente</Th>
+            <Th className="w-[5.75rem]" sort={sortOf("fecha")}>Creada</Th>
+            <Th className="w-[10.5rem]" sort={sortOf("limite")}>Vencimiento</Th>
           </HeadRow>
         </thead>
         <tbody>
@@ -124,17 +123,20 @@ export function TaskTable({
                     <span className="whitespace-nowrap text-[12.5px] text-zinc-400">Sin asignar</span>
                   )}
                 </Td>
-                <Td className="truncate text-zinc-700" title={department}>
+                <Td className={`truncate text-zinc-700 ${HIDE_DEPARTMENT}`} title={department}>
                   {department}
                 </Td>
-                <Td className="truncate">
+                <Td className={`truncate ${HIDE_PRIORITY}`}>
                   <PriorityCell priority={task.priority} />
                 </Td>
                 <Td className="whitespace-nowrap">
                   <TaskStatusCell status={task.status} />
                 </Td>
-                <Td className="truncate text-zinc-700" title={task.clientName ?? undefined}>
+                <Td className={`truncate text-zinc-700 ${HIDE_CLIENT}`} title={task.clientName ?? undefined}>
                   {task.clientName ?? "—"}
+                </Td>
+                <Td className="truncate text-[12.5px] tabular-nums text-zinc-600" title={`Creada: ${formatDateTime(task.createdAt)}`}>
+                  {formatCreatedShort(task.createdAt)}
                 </Td>
                 <Td>
                   <span

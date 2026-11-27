@@ -33,6 +33,7 @@ export function TemplateChooser({ templates, selectedId, inTicket, onSelect }: T
             const details = [
               inTicket ? null : (template.departmentName ?? "Departamento del ticket"),
               template.slaPolicyName ?? "Sin SLA asignado",
+              template.attachments.length > 0 ? `Adjuntos: ${template.attachments.length}` : null,
             ].filter(Boolean);
             return (
               <li key={template.id}>

@@ -136,7 +136,11 @@ export function TaskCardFooter({ task, isAssignedToMe, isCommentsActive, canComm
       >
         <span className="text-[10.5px] font-medium text-zinc-400">Por:</span>
         <strong className="font-semibold text-zinc-700 truncate max-w-[130px] sm:max-w-[170px]">{task.createdByStaffName}</strong>
-        <span className="text-zinc-400 font-normal">({formatShortDate(task.createdAt)})</span>
+      </div>
+
+      <div className={`${PILL} border-zinc-200/80 bg-zinc-50/80 text-zinc-600 shadow-2xs`}>
+        <span className="text-[10.5px] font-medium text-zinc-400">Creada:</span>
+        <span className="font-semibold tabular-nums text-zinc-700">{formatDateTime(task.createdAt)}</span>
       </div>
 
       <button
