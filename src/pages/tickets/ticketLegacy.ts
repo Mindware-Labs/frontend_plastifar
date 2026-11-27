@@ -30,6 +30,18 @@ export function lastTicketsListRoute(): string {
   return TICKETS_LIST_ROUTES.actuales;
 }
 
+/** Estado de navegación con el que una ficha sabe que se abrió desde Asignaciones, y a qué vista volver. */
+export function fromAssignmentsState(listUrl: string) {
+  return { plfBackTo: listUrl };
+}
+
+/** A dónde vuelve la ficha: a la vista de Asignaciones de la que se vino o, si no, al último listado de tickets. */
+export function ticketBackTarget(state: unknown): { to: string; label: string } {
+  const from = (state as { plfBackTo?: unknown } | null)?.plfBackTo;
+  if (typeof from === "string" && /^\/asignaciones(\?|$)/.test(from)) return { to: from, label: "Volver a Asignaciones" };
+  return { to: lastTicketsListRoute(), label: "Volver al listado de tickets" };
+}
+
 const TICKET_DETAIL_RESERVED_SLUGS = {
   historico: TICKETS_LIST_ROUTES.historico,
   motivos: "/tickets/motivos",

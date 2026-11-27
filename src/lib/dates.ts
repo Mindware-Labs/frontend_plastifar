@@ -28,3 +28,17 @@ export function formatInstant(value: string | null | undefined): string {
   const parsed = new Date(value);
   return Number.isNaN(parsed.getTime()) ? "—" : instantFormat.format(parsed);
 }
+
+const timeFormat = new Intl.DateTimeFormat("es-DO", { hour: "2-digit", minute: "2-digit" });
+
+/** Día local de un instante, sin la hora. */
+export function formatDayOfInstant(value: string): string {
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? "—" : dayFormat.format(parsed);
+}
+
+/** Hora local de un instante. */
+export function formatTime(value: string): string {
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? "—" : timeFormat.format(parsed);
+}

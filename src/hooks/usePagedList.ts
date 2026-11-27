@@ -24,6 +24,8 @@ interface Options<TQuery extends { page: number }, TData extends PagedData> {
   fallbackError: string;
   /** Si es false, no se dispara la peticion (p. ej. esperar pestañas de bandeja). */
   enabled?: boolean;
+  /** Pagina con la que se monta el listado, p. ej. la que quedo en la URL. */
+  initialPage?: number;
   /** Nombre del query param de pagina en la URL (reservado; compatibilidad con listados). */
   pageKey?: string;
 }
@@ -50,8 +52,9 @@ export function usePagedList<TQuery extends { page: number }, TData extends Page
   criteria,
   fallbackError,
   enabled = true,
+  initialPage = 1,
 }: Options<TQuery, TData>) {
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(initialPage);
 
   const criteriaKey = JSON.stringify(criteria);
   const [lastCriteria, setLastCriteria] = useState(criteriaKey);

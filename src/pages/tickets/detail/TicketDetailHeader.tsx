@@ -1,11 +1,12 @@
 import { Eye, FileText, History, LayoutGrid, ListChecks, Lock, MessageSquare, RotateCcw, Workflow, type LucideIcon } from "lucide-react";
+import { useLocation } from "react-router-dom";
 import { ModuleHeader, type ModuleHeaderSection } from "../../../components/app/ModuleHeader";
 import { Badge } from "../../../components/ui/Badge";
 import { Button } from "../../../components/ui/Button";
 import { useIsMobile } from "../../../hooks/useIsMobile";
 import type { TicketDetailResponse } from "../../../types/api";
 import { PriorityCell, StatusCell } from "../ticketCells";
-import { lastTicketsListRoute } from "../ticketLegacy";
+import { ticketBackTarget } from "../ticketLegacy";
 import type { TicketDetailTab } from "../TicketTimelineSheet";
 import type { TicketStatusFlags } from "./ticketDetailModel";
 
@@ -81,11 +82,12 @@ export function TicketDetailHeader(props: TicketDetailHeaderProps) {
   const { ticket, flags, readOnly, counts } = props;
   const phone = useIsMobile(639);
   const updateLabel = flags.isSolucionado ? "Reabrir ticket" : "Actualizar ticket";
+  const back = ticketBackTarget(useLocation().state);
 
   return (
     <ModuleHeader
-      backTo={lastTicketsListRoute()}
-      backLabel="Volver al listado de tickets"
+      backTo={back.to}
+      backLabel={back.label}
       title={ticket.number}
       badge={<TicketHeaderBadges ticket={ticket} flags={flags} readOnly={readOnly} className="max-sm:hidden" />}
       sections={phone ? buildPhoneSections(props) : buildSections(props)}

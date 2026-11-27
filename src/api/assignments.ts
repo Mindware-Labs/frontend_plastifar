@@ -1,8 +1,17 @@
-import { apiRequest } from "./client";
+import { apiRequest, toQuery } from "./client";
 import type { MyAssignmentsResponse } from "../types/assignments";
 
+export interface AssignmentQuery {
+  page: number;
+  pageSize: number;
+  view?: "todos" | "tickets" | "tareas";
+  state?: "pendientes" | "vencidas" | "terminadas";
+  search?: string;
+  dir?: "asc" | "desc";
+}
+
 export const assignmentsApi = {
-  /** Lo asignado a quien consulta; `done` trae lo cerrado o completado en vez de lo pendiente. */
-  mine: (done = false) =>
-    apiRequest<MyAssignmentsResponse>(`/api/assignments/mine${done ? "?done=true" : ""}`),
+  /** Una página de lo asignado a quien consulta. */
+  mine: (query: AssignmentQuery) =>
+    apiRequest<MyAssignmentsResponse>(`/api/assignments/mine${toQuery({ ...query })}`),
 };

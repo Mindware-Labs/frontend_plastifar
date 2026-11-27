@@ -1,33 +1,40 @@
-/** Ticket asignado a quien consulta, de cualquier departamento (GET /api/assignments/mine). */
-export interface AssignedTicketItem {
+/** Ticket o tarea de ticket a cargo de quien consulta (GET /api/assignments/mine). */
+export interface AssignmentItem {
+  kind: "ticket" | "task";
+  /** Id del ticket o de la tarea, según `kind`. */
   id: number;
-  number: string;
-  subject: string;
-  status: string;
-  priority: string;
-  departmentName: string;
-  clientName: string;
-  resolutionDueAt: string | null;
-  closedAt: string | null;
-  lastActivityAt: string;
-}
-
-/** Tarea de ticket asignada a quien consulta. */
-export interface AssignedTicketTaskItem {
-  id: number;
-  title: string;
-  status: string;
-  dueDate: string | null;
-  completedAt: string | null;
-  createdAt: string;
   ticketId: number;
   ticketNumber: string;
   ticketSubject: string;
+  /** Asunto del ticket o título de la tarea. */
+  title: string;
+  status: string;
+  /** Solo los tickets tienen prioridad. */
+  priority: string | null;
   departmentName: string;
+  clientName: string | null;
+  /** Quién asignó la tarea; los tickets no lo traen. */
   createdByName: string | null;
+  dueAt: string | null;
+  finishedAt: string | null;
+  isOverdue: boolean;
+}
+
+/** Pendientes, vencidas y terminadas de la pestaña; total, tickets y tareas del estado elegido. */
+export interface AssignmentCounts {
+  pending: number;
+  overdue: number;
+  done: number;
+  all: number;
+  tickets: number;
+  tasks: number;
 }
 
 export interface MyAssignmentsResponse {
-  tickets: AssignedTicketItem[];
-  tasks: AssignedTicketTaskItem[];
+  items: AssignmentItem[];
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
+  counts: AssignmentCounts;
 }
