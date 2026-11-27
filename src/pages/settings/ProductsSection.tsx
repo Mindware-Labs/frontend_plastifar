@@ -149,7 +149,7 @@ export function ProductsSection() {
         return current;
       },
       done: (current) => ({
-        action: current.isActive ? "reactivar-producto" : "desactivar-producto",
+        action: current.isActive ? "desactivar-producto" : "reactivar-producto",
         title: current.isActive ? "Producto desactivado" : "Producto reactivado",
         detail: `${current.code} · ${current.name}`,
       }),

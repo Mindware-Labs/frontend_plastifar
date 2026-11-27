@@ -224,7 +224,7 @@ export function SlaSection() {
             isDefault: current.isActive ? false : current.isDefault,
           });
           receipts.done({
-            action: current.isActive ? "reactivar-sla" : "desactivar-sla",
+            action: current.isActive ? "desactivar-sla" : "reactivar-sla",
             title: current.isActive ? "Política desactivada" : "Política reactivada",
             detail: current.name,
           });

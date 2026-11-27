@@ -97,7 +97,7 @@ export function TeamsSection() {
         return current;
       },
       done: (current) => ({
-        action: current.isActive ? "reactivar-equipo" : "desactivar-equipo",
+        action: current.isActive ? "desactivar-equipo" : "reactivar-equipo",
         title: current.isActive ? "Equipo desactivado" : "Equipo reactivado",
         detail: current.name,
       }),

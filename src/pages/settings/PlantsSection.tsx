@@ -106,7 +106,7 @@ export function PlantsSection() {
         return current;
       },
       done: (current) => ({
-        action: current.isActive ? "reactivar-planta" : "desactivar-planta",
+        action: current.isActive ? "desactivar-planta" : "reactivar-planta",
         title: current.isActive ? "Planta desactivada" : "Planta reactivada",
         detail: current.name,
       }),
