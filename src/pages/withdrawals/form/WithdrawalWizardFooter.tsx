@@ -1,6 +1,7 @@
 import { WizardFooter } from "../../../components/app/WizardFooter";
 import type { ValidationItem } from "../../../lib/validationItems";
 import { WITHDRAWAL_STEPS } from "./withdrawalOptions";
+import { submitShortcutLabel } from "../../../lib/hotkeys";
 
 interface WithdrawalWizardFooterProps {
   step: number;
@@ -61,7 +62,7 @@ export function WithdrawalWizardFooter({
           hintText: "Para emitir la solicitud, completa lo siguiente:",
           onSubmit,
           onInvalidClick: onInvalidSubmit,
-          shortcutLabel: "Ctrl + ↵",
+          shortcutLabel: submitShortcutLabel(),
         }}
       />
     </div>

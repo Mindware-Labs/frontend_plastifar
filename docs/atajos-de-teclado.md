@@ -30,8 +30,9 @@ En los compositores (responder un correo o un ticket, notas de la bandeja, respu
 ## Reglas
 
 - Los atajos de una letra no responden mientras se escribe en un campo o en el editor enriquecido.
-- Con un diálogo abierto, los atajos de página y la navegación se apagan. `Esc` cierra solo la capa de arriba.
-- La tecla que sigue a `G` es navegación y no dispara el atajo suelto de la página. Por ejemplo, `G` y luego `C` va a Clientes y no redacta un correo.
+- Con una capa abierta (diálogo, cajón, panel lateral o compositor de la pila `overlayStack`), los atajos de página y la navegación se apagan. `Esc` cierra solo la capa de arriba.
+- `Mod+S` nunca abre el «Guardar página» del navegador mientras hay un formulario con borrador montado, aunque el atajo esté apagado (guardando, sin borrador) o haya una confirmación encima.
+- La letra de navegación que sigue a `G` (con o sin Shift) no dispara el atajo suelto de la página. Por ejemplo, `G` y luego `C` va a Clientes y no redacta un correo. Otras teclas tras una `G` suelta funcionan normal.
 - Las letras se comparan por tecla física, así que funcionan igual en el teclado de EE. UU. y en el latinoamericano. `?` y `/` se comparan por el carácter que producen, porque cambian de lugar según la distribución.
 - Las pantallas guardadas por `KeepAliveOutlet` quedan dentro de `<Activity hidden>`. Ahí sus efectos se desmontan, así que sus atajos se apagan solos.
 
@@ -40,7 +41,8 @@ En los compositores (responder un correo o un ticket, notas de la bandeja, respu
 1. Decláralo en `src/lib/hotkeys.ts`, en `HOTKEYS` o en `NAV_HOTKEYS`. Esa entrada es también lo que muestra la ayuda.
 2. Regístralo con el hook que corresponda:
    - `useSubmitHotkey(onSubmit)` para Ctrl/⌘+Enter en un formulario. Devuelve la `ref` que se pone en el `<form>`. Si el elemento ya tiene una `ref`, pásala como `rootRef`. Usa `scope: "focus"` para los compositores en línea.
-   - `usePageHotkey(HOTKEYS.x, callback, { enabled })` para atajos de pantalla. Ya trae los filtros de campo, diálogo abierto y prefijo `G`.
+   - `usePageHotkey(HOTKEYS.x, callback, { enabled })` para atajos de pantalla. Ya trae los filtros de campo, capa abierta y prefijo `G`.
+   - Para un atajo que el navegador también usa (como `Mod+S`), pasa `blockBrowserDefault: true` a `useSubmitHotkey`.
    - `useClearSelectionHotkey` para soltar una selección.
 3. Si el atajo equivale a pulsar un botón que ya existe, márcalo con `data-hotkey="<nombre>"` y llama a `clickHotkeyTarget("<nombre>")`. El atajo hereda así el permiso y el estado deshabilitado del botón.
 

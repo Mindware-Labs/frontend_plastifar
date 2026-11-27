@@ -6,6 +6,7 @@ import { CLAIM_FORM_CONTROL } from "../../../lib/claims";
 import type { ValidationItem } from "../../../lib/validationItems";
 import type { ClaimDetail } from "../../../types/claims";
 import type { ClaimStep } from "./claimSteps";
+import { submitShortcutLabel } from "../../../lib/hotkeys";
 
 const KBD_CLASS = "rounded border border-zinc-200 bg-zinc-100 px-1 py-0.5 font-mono text-[10px] text-zinc-500";
 
@@ -59,7 +60,7 @@ export function ClaimFormFooter(props: ClaimFormFooterProps) {
         hintText: "Para registrar la reclamación, completa lo siguiente:",
         formId: "claim-form",
         onInvalidClick: props.onRevalidate,
-        shortcutLabel: "Ctrl + ↵",
+        shortcutLabel: submitShortcutLabel(),
       }}
     />
   );

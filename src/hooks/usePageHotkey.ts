@@ -1,5 +1,5 @@
 import { useHotkeys } from "react-hotkeys-hook";
-import { followsGoPrefix, hasCommandModifier, isDialogOpen, type HotkeyDef } from "../lib/hotkeys";
+import { continuesGoSequence, hasCommandModifier, isLayerOpen, type HotkeyDef } from "../lib/hotkeys";
 
 interface PageHotkeyOptions {
   enabled?: boolean;
@@ -10,8 +10,8 @@ interface PageHotkeyOptions {
 /**
  * Atajo de pantalla (una letra o una combinación) registrado con react-hotkeys-hook.
  *
- * No responde mientras se escribe en un campo, con un diálogo abierto encima
- * ni como segunda tecla de «g» + letra, que es navegación. Las pantallas
+ * No responde mientras se escribe en un campo, con una capa abierta encima
+ * (diálogo, cajón, panel) ni como segunda tecla de «g» + letra, que es navegación. Las pantallas
  * guardadas por `KeepAliveOutlet` quedan dentro de `<Activity hidden>`, que
  * desmonta sus efectos: sus atajos se apagan solos al salir de ellas.
  */
@@ -21,6 +21,6 @@ export function usePageHotkey(def: HotkeyDef, callback: () => void, { enabled = 
     preventDefault: true,
     description: def.description,
     ignoreEventWhen: (event) =>
-      event.repeat || isDialogOpen() || followsGoPrefix() || (!allowModifiers && hasCommandModifier(event)),
+      event.repeat || isLayerOpen() || continuesGoSequence(event) || (!allowModifiers && hasCommandModifier(event)),
   });
 }

@@ -304,9 +304,10 @@ export function WithdrawalFormModal({
     else void handleSubmit();
   });
 
-  // Ctrl/⌘ + S pide guardar borrador, igual que su botón (con la misma confirmación).
+  // Ctrl/⌘ + S pide guardar borrador, igual que su botón (con la misma confirmación); nunca abre el «Guardar página» del navegador.
   useSubmitHotkey(() => setSaveDraftConfirmOpen(true), {
     keys: HOTKEYS.saveDraft.keys,
+    blockBrowserDefault: true,
     description: HOTKEYS.saveDraft.description,
     rootRef: submitRef,
     enabled: Boolean(draftStorageKey) && !saving,

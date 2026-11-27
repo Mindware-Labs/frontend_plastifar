@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { useDisclosureMotion } from "../../hooks/useDisclosureMotion";
 import type { ValidationItem } from "../../lib/validationItems";
 import { Button, type ButtonTone } from "../ui/Button";
+import { submitShortcutLabel } from "../../lib/hotkeys";
 
 export interface SubmitValidationButtonProps {
   ready: boolean;
@@ -45,7 +46,7 @@ export function SubmitValidationButton({
   toneLabel,
   blockTitle = "No se puede guardar",
   hintText = "Para continuar, completa los siguientes requisitos:",
-  shortcutLabel = "Ctrl + ↵",
+  shortcutLabel = submitShortcutLabel(),
   className = "",
   appearance = "modal",
   sendIcon,

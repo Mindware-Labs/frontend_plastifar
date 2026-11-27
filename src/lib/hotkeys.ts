@@ -1,3 +1,4 @@
+import { hasOpenOverlay } from "../hooks/overlayStack";
 import type { PermissionKey } from "./permissions";
 
 /**
@@ -99,9 +100,20 @@ export function hasCommandModifier(event: KeyboardEvent): boolean {
   return event.ctrlKey || event.metaKey || event.altKey;
 }
 
-/** Hay un diálogo abierto: los atajos de página no actúan sobre lo que queda detrás. */
-export function isDialogOpen(): boolean {
-  return document.querySelector('[role="dialog"][aria-modal="true"], [role="alertdialog"]') !== null;
+/** Cualquier diálogo del DOM, modal o no. `useSubmitHotkey` lo usa para saber cuál quedó arriba. */
+export const DIALOG_SELECTOR = '[role="dialog"], [role="alertdialog"]';
+
+const MODAL_SELECTOR = '[role="dialog"][aria-modal="true"], [role="alertdialog"]';
+
+/**
+ * Hay una capa encima de la pantalla: los atajos de página no actúan sobre lo que queda detrás.
+ *
+ * La fuente es la pila de `overlayStack` (diálogos, cajón móvil, paneles laterales, compositor),
+ * la misma que decide qué capa cierra Escape. El selector cubre los diálogos modales que no
+ * pasan por esa pila.
+ */
+export function isLayerOpen(): boolean {
+  return hasOpenOverlay() || document.querySelector(MODAL_SELECTOR) !== null;
 }
 
 /**
@@ -113,9 +125,11 @@ export function isDialogOpen(): boolean {
 export type HotkeyTarget = "create" | "reply" | "note" | "status" | "edit";
 
 export function findHotkeyTarget(name: HotkeyTarget): HTMLElement | undefined {
+  // getClientRects y no offsetParent: un botón dentro de `position: fixed` no tiene offsetParent pero sí se ve.
+  // Las vistas ocultas por KeepAlive (display: none) no tienen cajas y quedan fuera igual.
   return [...document.querySelectorAll<HTMLElement>(`main [data-hotkey="${name}"]`)].find(
     (element) =>
-      element.offsetParent !== null &&
+      element.getClientRects().length > 0 &&
       !(element as HTMLButtonElement).disabled &&
       element.getAttribute("aria-disabled") !== "true",
   );
@@ -147,6 +161,17 @@ export function markGoPrefix(): void {
   goPrefixAt = performance.now();
 }
 
-export function followsGoPrefix(): boolean {
-  return performance.now() - goPrefixAt < SEQUENCE_TIMEOUT_MS;
+const NAV_CODES = new Set(NAV_HOTKEYS.map((def) => `Key${def.display[1]}`));
+
+/**
+ * La tecla es la segunda de «g» + letra: solo las letras de navegación, dentro de la ventana de la
+ * secuencia. Otra tecla tras una «g» suelta sigue disparando su atajo de página.
+ */
+export function continuesGoSequence(event: KeyboardEvent): boolean {
+  return performance.now() - goPrefixAt < SEQUENCE_TIMEOUT_MS && NAV_CODES.has(event.code);
+}
+
+/** Etiqueta de Ctrl/⌘ + Enter en los botones de enviar (⌘ en Mac). */
+export function submitShortcutLabel(): string {
+  return `${displayKey("Mod")} + ↵`;
 }

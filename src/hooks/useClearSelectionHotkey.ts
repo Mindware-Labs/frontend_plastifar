@@ -1,9 +1,9 @@
 import { useHotkeys } from "react-hotkeys-hook";
-import { HOTKEYS, isDialogOpen } from "../lib/hotkeys";
+import { HOTKEYS, isLayerOpen } from "../lib/hotkeys";
 
 /**
  * Escape suelta la selección de filas. Solo escucha mientras hay algo
- * marcado, y con un diálogo abierto Escape es del diálogo: la selección se
+ * marcado, y con una capa abierta Escape es de la capa: la selección se
  * conserva. `blocked` cubre las confirmaciones propias de cada listado.
  */
 export function useClearSelectionHotkey(hasSelection: boolean, onClear: () => void, blocked = false) {
@@ -11,6 +11,6 @@ export function useClearSelectionHotkey(hasSelection: boolean, onClear: () => vo
     enabled: hasSelection && !blocked,
     enableOnFormTags: true,
     description: HOTKEYS.clearSelection.description,
-    ignoreEventWhen: isDialogOpen,
+    ignoreEventWhen: isLayerOpen,
   });
 }

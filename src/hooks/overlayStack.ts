@@ -8,6 +8,11 @@ export interface OverlayHandle {
   close: () => void;
 }
 
+/** Hay al menos una capa abierta (diálogo, cajón, panel lateral, compositor): los atajos de página callan. */
+export function hasOpenOverlay(): boolean {
+  return stack.length > 0;
+}
+
 export function openOverlay(): OverlayHandle {
   const token = Symbol("overlay");
   stack.push(token);

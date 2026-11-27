@@ -1,6 +1,7 @@
 import { WizardFooter } from "../../../components/app/WizardFooter";
 import type { ValidationItem } from "../../../lib/validationItems";
 import type { HcaStep } from "./hcaSteps";
+import { submitShortcutLabel } from "../../../lib/hotkeys";
 
 interface HcaFormFooterProps {
   step: HcaStep;
@@ -51,7 +52,7 @@ export function HcaFormFooter(props: HcaFormFooterProps) {
         hintText: "Para registrar la HCA, completa lo siguiente:",
         formId: "hca-form",
         onInvalidClick: props.onRevalidate,
-        shortcutLabel: "Ctrl + ↵",
+        shortcutLabel: submitShortcutLabel(),
       }}
     />
   );

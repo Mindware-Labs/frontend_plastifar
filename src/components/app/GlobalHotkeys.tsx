@@ -9,7 +9,7 @@ import {
   SEQUENCE_TIMEOUT_MS,
   clickHotkeyTarget,
   hasCommandModifier,
-  isDialogOpen,
+  isLayerOpen,
   markGoPrefix,
   onOpenShortcutsHelp,
 } from "../../lib/hotkeys";
@@ -45,13 +45,13 @@ export function GlobalHotkeys() {
 
   useHotkeys(HOTKEYS.help.keys, () => setHelpOpen((open) => !open), {
     ...bySymbol,
-    ignoreEventWhen: (event) => hasCommandModifier(event) || (!helpOpen && isDialogOpen()),
+    ignoreEventWhen: (event) => hasCommandModifier(event) || (!helpOpen && isLayerOpen()),
     description: HOTKEYS.help.description,
   });
 
   useHotkeys(HOTKEYS.search.keys, () => visibleSearchField()?.focus(), {
     ...bySymbol,
-    ignoreEventWhen: (event) => hasCommandModifier(event) || isDialogOpen() || !visibleSearchField(),
+    ignoreEventWhen: (event) => hasCommandModifier(event) || isLayerOpen() || !visibleSearchField(),
     description: HOTKEYS.search.description,
   });
 
@@ -59,15 +59,17 @@ export function GlobalHotkeys() {
   usePageHotkey(HOTKEYS.create, () => clickHotkeyTarget("create"));
 
   // Marca el inicio de «g» + letra para que la segunda tecla no dispare también el atajo suelto de la página.
+  // Con o sin Shift: la secuencia de la librería no mira Shift, así que «Shift+G» también arranca la navegación.
   useHotkeys("g", markGoPrefix, {
-    ignoreEventWhen: (event) => hasCommandModifier(event) || event.shiftKey || isDialogOpen(),
+    ignoreModifiers: true,
+    ignoreEventWhen: (event) => hasCommandModifier(event) || isLayerOpen(),
   });
 
   useHotkeys(
     NAV_HOTKEYS.map((def) => def.keys).join(","),
     (event, hotkey) => {
       // En secuencias la librería no consulta `ignoreEventWhen`: se filtra aquí.
-      if (hasCommandModifier(event) || isDialogOpen()) return;
+      if (hasCommandModifier(event) || isLayerOpen()) return;
       const target = NAV_HOTKEYS.find((def) => def.keys === hotkey.hotkey);
       if (!target || (target.permission && !can(target.permission))) return;
       navigate(target.to);

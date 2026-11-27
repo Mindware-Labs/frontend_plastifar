@@ -1,8 +1,8 @@
 import { useRef, type RefObject } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
-import { HOTKEYS } from "../lib/hotkeys";
+import { DIALOG_SELECTOR, HOTKEYS } from "../lib/hotkeys";
 
-const DIALOG_SELECTOR = '[role="dialog"], [role="alertdialog"]';
+const noop = () => {};
 
 /**
  * Alcance del atajo:
@@ -23,6 +23,11 @@ interface SubmitHotkeyOptions {
   description?: string;
   /** Ref que ya existe en el elemento (p. ej. el panel animado); evita fusionar dos refs. */
   rootRef?: RefObject<HTMLElement | null>;
+  /**
+   * Mientras el formulario esté montado, la combinación nunca llega al navegador, aunque el atajo
+   * esté apagado o haya otra capa encima. Para `Mod+S`: si no, abre «Guardar página como…».
+   */
+  blockBrowserDefault?: boolean;
 }
 
 function topmostDialog(): Element | undefined {
@@ -55,9 +60,18 @@ export function useSubmitHotkey<T extends HTMLElement = HTMLElement>(
     keys = HOTKEYS.submit.keys,
     description = HOTKEYS.submit.description,
     rootRef: externalRef,
+    blockBrowserDefault = false,
   }: SubmitHotkeyOptions = {},
 ) {
   const ownRef = useRef<T | null>(null);
+
+  // Va aparte porque la librería solo hace preventDefault cuando el atajo de abajo responde.
+  useHotkeys(keys, noop, {
+    enabled: blockBrowserDefault,
+    enableOnFormTags: true,
+    enableOnContentEditable: true,
+    preventDefault: true,
+  });
 
   useHotkeys(keys, () => onSubmit(), {
     enabled,

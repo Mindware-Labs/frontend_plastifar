@@ -1,6 +1,7 @@
 import { WizardFooter } from "../../../components/app/WizardFooter";
 import type { ValidationItem } from "../../../lib/validationItems";
 import type { DiscrepancyStep } from "./useDiscrepancyDraft";
+import { submitShortcutLabel } from "../../../lib/hotkeys";
 
 const KBD_CLASS = "rounded border border-line bg-zinc-100 px-1 py-0.5 text-[10px] font-mono text-faint";
 
@@ -54,7 +55,7 @@ export function DiscrepancyFormFooter(props: DiscrepancyFormFooterProps) {
         hintText: "Para registrar la investigación, completa lo siguiente:",
         formId: "discrepancy-form",
         onInvalidClick: props.onRevalidate,
-        shortcutLabel: "Ctrl + ↵",
+        shortcutLabel: submitShortcutLabel(),
       }}
     />
   );
