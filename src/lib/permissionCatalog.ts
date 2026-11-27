@@ -55,7 +55,7 @@ export const DEFAULT_PERMISSION_GROUPS: PermissionGroup[] = [
       { key: "tickets.delete", label: "Eliminar tickets", hint: "Baja lógica auditada del ticket", requires: "tickets.read", reserved: false },
       { key: "tickets.assign", label: "Asignar o reasignar", hint: "Cambiar la persona responsable de un ticket", requires: "tickets.read", reserved: false },
       { key: "tickets.close", label: "Cerrar, cancelar o reabrir", hint: "Mover el ticket a un estado final y volver a abrirlo", requires: "tickets.read", reserved: false },
-      { key: "tickets.read_all", label: "Ver los tickets de todos los departamentos", hint: "Supervisión: amplía la lectura sin conceder escritura", requires: "tickets.read", reserved: false },
+      { key: "tickets.read_all", label: "Ver los tickets de todos los departamentos", hint: "Supervisión: amplía la lectura de tickets y tareas sin conceder escritura", requires: "tickets.read", reserved: false },
     ],
   },
   {

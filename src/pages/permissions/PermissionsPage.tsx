@@ -41,7 +41,7 @@ const TICKETS_READ_ALL_LABEL =
   DEFAULT_PERMISSION_GROUPS.flatMap((group) => group.permissions).find((p) => p.key === "tickets.read_all")
     ?.label ?? "Ver los tickets de todos los departamentos";
 
-const PERMISSION_SCOPE_NOTE = `Un permiso concede la acción, pero solo sobre los recursos de los departamentos donde esa persona tiene el rol que lo otorga. La única excepción es «${TICKETS_READ_ALL_LABEL}», pensada para supervisión: amplía la lectura a todos los departamentos sin conceder escritura. Dentro de la matriz se navega con las flechas del teclado.`;
+const PERMISSION_SCOPE_NOTE = `Un permiso concede la acción, pero solo sobre los recursos de los departamentos donde esa persona tiene el rol que lo otorga. La única excepción es «${TICKETS_READ_ALL_LABEL}», pensada para supervisión: amplía la lectura de tickets y tareas a todos los departamentos sin conceder escritura. Dentro de la matriz se navega con las flechas del teclado.`;
 
 /** Concesiones de un rol, siempre como lista nueva: nunca se muta el estado. */
 function withPermission(current: PermissionKey[], key: PermissionKey) {
@@ -578,7 +578,7 @@ export function PermissionsView({ headerExtra, title, onMatrixLoaded }: Permissi
             Un permiso concede la acción, pero solo sobre los recursos de los departamentos donde esa
             persona tiene el rol que lo otorga. La única excepción es{" "}
             <span className="font-medium text-ink">«{TICKETS_READ_ALL_LABEL}»</span>, pensada para
-            supervisión: amplía la lectura a todos los departamentos sin conceder escritura.
+            supervisión: amplía la lectura de tickets y tareas a todos los departamentos sin conceder escritura.
           </p>
           <p className="mt-3 text-[13px] leading-relaxed text-subtle">
             Dentro de la matriz se navega con las flechas del teclado.

@@ -8,29 +8,32 @@ import type { TaskProgressUpdate } from "./useTaskProgressUpdate";
 
 interface TaskProgressFormProps {
   progress: TaskProgressUpdate;
+  canEdit: boolean;
   onKeyDown: (event: React.KeyboardEvent<HTMLFormElement>) => void;
   onReportError: (message: string | null) => void;
 }
 
-/** Estado de la tarea, qué se hizo y adjuntos opcionales. */
-export function TaskProgressForm({ progress, onKeyDown, onReportError }: TaskProgressFormProps) {
+/** Qué se hizo; el estado y los adjuntos solo para quien puede editar la tarea. */
+export function TaskProgressForm({ progress, canEdit, onKeyDown, onReportError }: TaskProgressFormProps) {
   return (
     <form id="task-progress-form" onSubmit={progress.submit} onKeyDown={onKeyDown} noValidate className="flex flex-col gap-3">
-      <Controller
-        control={progress.control}
-        name="status"
-        render={({ field }) => (
-          <SelectField
-            id="task-update-status"
-            size="sm"
-            label="Estado de la tarea"
-            value={field.value}
-            onChange={field.onChange}
-            onBlur={field.onBlur}
-            options={TASK_STATUS_EDIT_OPTIONS}
-          />
-        )}
-      />
+      {canEdit && (
+        <Controller
+          control={progress.control}
+          name="status"
+          render={({ field }) => (
+            <SelectField
+              id="task-update-status"
+              size="sm"
+              label="Estado de la tarea"
+              value={field.value}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+              options={TASK_STATUS_EDIT_OPTIONS}
+            />
+          )}
+        />
+      )}
 
       <TextAreaField
         id="task-update-note"
@@ -46,14 +49,16 @@ export function TaskProgressForm({ progress, onKeyDown, onReportError }: TaskPro
         {...progress.register("note")}
       />
 
-      <TaskEvidenceUpload
-        files={progress.files}
-        onFilesChange={progress.setFiles}
-        onReportError={onReportError}
-        label="Adjuntos (opcional)"
-        dropzoneTitle="Adjuntar archivos"
-        dropzoneHint="Máx. 10 MB por archivo"
-      />
+      {canEdit && (
+        <TaskEvidenceUpload
+          files={progress.files}
+          onFilesChange={progress.setFiles}
+          onReportError={onReportError}
+          label="Adjuntos (opcional)"
+          dropzoneTitle="Adjuntar archivos"
+          dropzoneHint="Máx. 10 MB por archivo"
+        />
+      )}
     </form>
   );
 }

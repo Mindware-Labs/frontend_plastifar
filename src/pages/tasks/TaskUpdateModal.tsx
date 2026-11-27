@@ -82,7 +82,7 @@ export function TaskUpdateModal({ task, onClose, onUpdated }: TaskUpdateModalPro
         {formError && <FormErrorNotice message={formError} />}
 
         {mode === "progress" && showProgress ? (
-          <TaskProgressForm progress={progress} onKeyDown={handleKeyDown} onReportError={setFormError} />
+          <TaskProgressForm progress={progress} canEdit={task.canEdit} onKeyDown={handleKeyDown} onReportError={setFormError} />
         ) : showComplete ? (
           <TaskCompleteForm completion={completion} onKeyDown={handleKeyDown} onReportError={setFormError} />
         ) : null}
