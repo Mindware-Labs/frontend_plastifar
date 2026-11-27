@@ -36,4 +36,5 @@ export interface SedeQuery {
   /** todos | activos | inactivos */
   status?: string;
   includeInactive?: boolean;
+  sort?: string;
 }

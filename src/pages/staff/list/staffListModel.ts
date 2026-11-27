@@ -1,7 +1,7 @@
 import type { StaffResponse } from "../../../types/api";
 
 export type StaffFilterKey = "todos" | "activos" | "inactivos" | "administradores";
-export type StaffSortKey = "nombre" | "correo" | "departamento" | "rol" | "estado";
+export type StaffSortKey = "recientes" | "nombre" | "correo" | "departamento" | "rol" | "estado";
 
 export const FILTER_KEYS: StaffFilterKey[] = ["todos", "activos", "inactivos", "administradores"];
 

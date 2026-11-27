@@ -61,6 +61,7 @@ export function PlantsSection() {
       search: debouncedSearch || undefined,
       country: country === "todos" ? undefined : country,
       status: chip === "todas" ? undefined : chip,
+      sort: "recientes",
       manager: onlyWithoutManager ? ("sin-activo" as const) : undefined,
     },
     fallbackError: "No se pudieron cargar las plantas",

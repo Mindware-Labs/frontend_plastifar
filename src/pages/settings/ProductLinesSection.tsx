@@ -50,6 +50,7 @@ export function ProductLinesSection() {
       pageSize,
       search: debouncedSearch || undefined,
       status: chip === "todas" ? undefined : chip,
+      sort: "recientes",
     },
     fallbackError: "No se pudieron cargar las líneas de producto",
   });

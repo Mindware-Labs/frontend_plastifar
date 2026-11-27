@@ -19,6 +19,7 @@ export function useClientContactsList(clientId: number) {
       pageSize,
       search: debouncedSearch || undefined,
       status: contactStatusFilter(chip),
+      sort: "recientes",
     },
     fallbackError: "No se pudieron cargar los contactos",
   });

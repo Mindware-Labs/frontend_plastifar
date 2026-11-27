@@ -15,7 +15,7 @@ export function useStaffDirectory() {
   const [filter, setFilter] = useUrlState<StaffFilterKey>("estado", "todos", FILTER_KEYS);
   const [departmentParam, setDepartmentParam] = useUrlState<string>("departamento", "todos");
   const departmentId: number | "todos" = idParam(departmentParam) ?? "todos";
-  const { sort, sortOf } = useSort<StaffSortKey>("nombre", "asc");
+  const { sort, sortOf } = useSort<StaffSortKey>("recientes", "desc");
   const [pageSize, setPageSize] = useUrlNumber("tam", 10, PAGE_SIZES);
   const debouncedSearch = useDebouncedValue(search).trim();
 

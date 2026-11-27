@@ -33,6 +33,7 @@ export interface ContactQuery {
   search?: string;
   /** todos | activos | inactivos */
   status?: string;
+  sort?: string;
 }
 
 export interface ContactCounts {

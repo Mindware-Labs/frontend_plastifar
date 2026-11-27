@@ -64,7 +64,7 @@ export function RespuestasPage() {
       pageSize,
       search: debouncedSearch || undefined,
       categoryId: selectedCategory === "all" ? undefined : Number(selectedCategory),
-      sort: "updated",
+      sort: "recientes",
     },
     fallbackError: "No se pudieron cargar las plantillas de correo.",
   });

@@ -13,6 +13,7 @@ export interface RoleQuery {
   /** todos | activos | sistema | personalizados */
   status?: string;
   dir?: "asc" | "desc";
+  sort?: string;
 }
 
 export const rolesApi = {

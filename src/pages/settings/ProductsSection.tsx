@@ -89,6 +89,7 @@ export function ProductsSection() {
       pageSize,
       search: debouncedSearch || undefined,
       plantId: plantId === TODOS ? undefined : Number(plantId),
+      sort: "recientes",
       productLineId: productLineId === TODOS ? undefined : Number(productLineId),
       status: chip === "todos" ? undefined : chip,
     },

@@ -54,6 +54,7 @@ export function TeamsSection() {
       pageSize,
       search: debouncedSearch || undefined,
       status: chip === "todos" ? undefined : chip,
+      sort: "recientes",
       members: onlyWithoutMembers ? ("sin-activos" as const) : undefined,
     },
     fallbackError: "No se pudieron cargar los equipos",

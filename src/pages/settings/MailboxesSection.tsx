@@ -81,6 +81,7 @@ export function MailboxesSection() {
       pageSize,
       search: debouncedSearch || undefined,
       status: chip === "todos" ? undefined : chip,
+      sort: "recientes",
     },
     fallbackError: "No se pudieron cargar los buzones",
   });

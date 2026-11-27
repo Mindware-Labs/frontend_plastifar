@@ -16,6 +16,7 @@ export interface ProductLineQuery {
   /** todas | activas | inactivas */
   status?: string;
   dir?: "asc" | "desc";
+  sort?: string;
 }
 
 export const productLinesApi = {

@@ -77,6 +77,7 @@ export function SlaSection() {
       pageSize,
       search: debouncedSearch || undefined,
       status: chip === "todas" ? undefined : chip,
+      sort: "recientes",
       priority: priority === "todas" ? undefined : priority,
       type: typeFilter === "todas" ? undefined : typeFilter,
     },

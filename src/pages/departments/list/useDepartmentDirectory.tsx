@@ -34,6 +34,7 @@ export function useDepartmentDirectory() {
       pageSize,
       search: debouncedSearch || undefined,
       status: chip === "todos" ? undefined : chip,
+      sort: "recientes",
       sedeId: sedeFilterId(selectedSedeId),
       type: typeChip === "todos" ? undefined : typeChip,
       includeInactive: true,

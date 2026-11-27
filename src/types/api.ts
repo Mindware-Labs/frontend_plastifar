@@ -164,6 +164,7 @@ export interface DepartmentQuery {
   sedeId?: number;
   type?: DepartmentType;
   includeInactive?: boolean;
+  sort?: string;
 }
 
 export interface BulkDepartmentRequest {

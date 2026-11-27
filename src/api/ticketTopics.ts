@@ -13,6 +13,7 @@ export interface TicketTopicQuery {
   status?: string;
   departmentId?: number;
   priority?: string;
+  sort?: string;
 }
 
 /** Catálogo de motivos: cualquiera lo consulta, solo un administrador lo edita. */

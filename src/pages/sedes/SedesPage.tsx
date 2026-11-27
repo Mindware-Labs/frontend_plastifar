@@ -54,6 +54,7 @@ export function SedesPage() {
       search: debouncedSearch || undefined,
       status: chip === "todos" ? undefined : chip,
       includeInactive: true,
+      sort: "recientes",
     },
     fallbackError: "No se pudieron cargar las sedes",
   });

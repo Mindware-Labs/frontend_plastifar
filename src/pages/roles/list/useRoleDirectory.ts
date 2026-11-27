@@ -15,7 +15,7 @@ export function useRoleDirectory() {
 
   const { data, isStale, error, setPage, refresh } = usePagedList<RoleQuery, RoleListResponse>({
     fetch: rolesApi.list,
-    criteria: { pageSize, search: debouncedSearch || undefined, status: filter },
+    criteria: { pageSize, search: debouncedSearch || undefined, status: filter, sort: "recientes" },
     fallbackError: "No se pudieron cargar los roles",
   });
 

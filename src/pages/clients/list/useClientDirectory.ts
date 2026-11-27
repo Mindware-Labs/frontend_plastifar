@@ -24,7 +24,7 @@ export function useClientDirectory() {
   const [type, setType] = useUrlState<string>("tipo", "todos", TYPE_KEYS);
   const [chip, setChip] = useUrlState<ClientChipKey>("estado", "todos", CHIP_KEYS);
   const [focus, setFocus] = useUrlState<ClientFocusKey>("enfoque", "todos", FOCUS_KEYS);
-  const { sort, sortOf, setSort } = useSort<ClientSortKey>("actividad", "desc");
+  const { sort, sortOf, setSort } = useSort<ClientSortKey>("fecha", "desc");
   const [pageSize, setPageSize] = useUrlNumber("tam", 10, PAGE_SIZES);
   const debouncedSearch = useDebouncedValue(search).trim();
 

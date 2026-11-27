@@ -11,6 +11,7 @@ export interface TicketVerdictQuery {
   search?: string;
   /** todos | activos | inactivos */
   status?: string;
+  sort?: string;
 }
 
 /** Catálogo de veredictos: cualquiera lo consulta, solo un administrador lo edita. */

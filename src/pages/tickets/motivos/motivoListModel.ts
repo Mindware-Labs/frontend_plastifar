@@ -29,6 +29,7 @@ export function motivoCriteria(filters: MotivoFilters, debouncedSearch: string):
     status: filters.status,
     departmentId: filters.departmentId === "todos" ? undefined : filters.departmentId,
     priority: filters.priority === "todas" ? undefined : filters.priority,
+    sort: "recientes",
   };
 }
 

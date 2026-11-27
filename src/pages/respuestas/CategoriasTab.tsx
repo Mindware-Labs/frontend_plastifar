@@ -66,7 +66,7 @@ export function CategoriasTab({
 
   const { data, isStale, error, setPage, refresh } = usePagedList({
     fetch: cannedCategoriesApi.list,
-    criteria: { pageSize, search: debouncedSearch || undefined },
+    criteria: { pageSize, search: debouncedSearch || undefined, sort: "recientes" },
     fallbackError: "No se pudieron cargar las categorías.",
   });
 

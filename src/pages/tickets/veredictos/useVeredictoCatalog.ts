@@ -15,7 +15,7 @@ export function useVeredictoCatalog() {
 
   const { data, isStale, error, setPage, refresh } = usePagedList<TicketVerdictQuery, TicketVerdictListResponse>({
     fetch: ticketVerdictsApi.list,
-    criteria: { pageSize, search: debouncedSearch || undefined, status },
+    criteria: { pageSize, search: debouncedSearch || undefined, status, sort: "recientes" },
     fallbackError: "No se pudieron cargar los veredictos",
   });
 

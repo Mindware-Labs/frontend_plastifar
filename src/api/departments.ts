@@ -74,6 +74,7 @@ export const departmentsApi = {
         pageSize: query.pageSize ?? 10,
         search: query.search || undefined,
         status: query.status,
+        sort: query.sort,
         sedeId: query.sedeId,
         type: query.type,
         includeInactive: query.includeInactive ?? true,

@@ -11,13 +11,14 @@ export interface CannedQuery {
   pageSize: number;
   search?: string;
   categoryId?: number;
-  sort?: "updated" | "usage" | "title";
+  sort?: "recientes" | "updated" | "usage" | "title";
 }
 
 export interface CategoriaQuery {
   page: number;
   pageSize: number;
   search?: string;
+  sort?: "recientes";
 }
 
 function cannedQueryString(query: CannedQuery): string {
@@ -35,6 +36,7 @@ function categoriaQueryString(query: CategoriaQuery): string {
   params.set("page", String(query.page));
   params.set("pageSize", String(query.pageSize));
   if (query.search?.trim()) params.set("search", query.search.trim());
+  if (query.sort) params.set("sort", query.sort);
   return params.toString();
 }
 
