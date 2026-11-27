@@ -7,3 +7,6 @@ export const PortalHostContext = createContext<HTMLElement | null>(null);
 export function usePortalHost(): HTMLElement {
   return useContext(PortalHostContext) ?? document.body;
 }
+
+/** Marca de los portales de una vista viva que no van a document.body; KeepAliveOutlet los oculta con su vista. */
+export const KEPT_PORTAL_ATTR = "data-plf-kept-portal";

@@ -56,7 +56,7 @@ export function useReferenceData<T>(
  * cargada: con paginacion en servidor el registro casi nunca esta en memoria, y
  * la version anterior --que en ese caso escribia la copia vieja-- provocaba
  * justo el pisoton que existia para evitar. Si la relectura falla, el error
- * sube: el dialogo lo muestra y no se escribe nada.
+ * sube: termina en el recibo de error y no se escribe nada.
  */
 export function freshCopy<T extends { id: number }>(
   read: (id: number) => Promise<T>,

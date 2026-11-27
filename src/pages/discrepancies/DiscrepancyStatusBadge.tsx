@@ -9,7 +9,6 @@ export { normalizeDiscrepancyStatus };
 
 const styles: StatusStyles<string> = {
   Registrada: { tone: "neutral", icon: CheckCircle2 },
-  "En investigación": { tone: "neutral", icon: CheckCircle2 },
   Completada: { tone: "warn", icon: ShieldCheck },
   Aprobada: { tone: "green", icon: Check },
   Devuelta: { tone: "red", icon: RotateCcw },

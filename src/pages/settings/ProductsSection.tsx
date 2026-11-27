@@ -150,7 +150,7 @@ export function ProductsSection() {
         return current;
       },
       done: (current) => ({
-        action: current.isActive ? "reactivar-producto" : "desactivar-producto",
+        action: current.isActive ? "desactivar-producto" : "reactivar-producto",
         title: current.isActive ? "Producto desactivado" : "Producto reactivado",
         detail: `${current.code} · ${current.name}`,
       }),
@@ -160,7 +160,7 @@ export function ProductsSection() {
       }),
     },
     /* El servidor es quien sabe si algun formulario ya nombra el producto: su 409
-       sube al dialogo con el motivo, y la salida que ofrece es desactivarlo. */
+       sube al recibo de error con el motivo, y la salida que ofrece es desactivarlo. */
     remove: {
       confirm: (product) => ({
         tone: "danger",

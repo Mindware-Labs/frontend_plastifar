@@ -70,7 +70,7 @@ export function ProductLinesSection() {
   /**
    * RF-K5: no se desactiva la ultima linea en uso. La regla la aplica el
    * servidor, que es el unico que sabe cuantos motivos la exigen: su 409 sube al
-   * dialogo. Adelantarla aqui exigia contar sobre lo cargado, y lo cargado es
+   * recibo de error. Adelantarla aqui exigia contar sobre lo cargado, y lo cargado es
    * una pagina.
    */
   const { busyId, confirmation, closeConfirmation, askToggle } = useCatalogRowActions<ProductLine>({

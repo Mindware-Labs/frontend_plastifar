@@ -1,4 +1,4 @@
-import { ArrowRight, Building2, Mail, Phone } from "lucide-react";
+import { ArrowRight, Building2, Mail, Pencil, Phone } from "lucide-react";
 import { Link } from "react-router-dom";
 import { DetailCard } from "../../../../components/ui/DetailCard";
 import { formatPhoneNumber } from "../../../../lib/format";
@@ -8,17 +8,34 @@ import { TicketCopyButton } from "./TicketCopyButton";
 interface TicketClientCardProps {
   ticket: TicketDetailResponse;
   recipientEmail: string | null;
+  /** Sin él (ticket cerrado o sin permiso de edición) la tarjeta es de solo lectura. */
+  onEdit?: () => void;
 }
 
-export function TicketClientCard({ ticket, recipientEmail }: TicketClientCardProps) {
+export function TicketClientCard({ ticket, recipientEmail, onEdit }: TicketClientCardProps) {
   return (
     <DetailCard
       icon={Building2}
       title="Cliente y Contacto"
       aside={
-        ticket.clientCode && (
-          <span className="font-mono text-[11px] font-medium text-zinc-500 bg-white border border-zinc-200/80 px-2 py-0.5 rounded shadow-2xs tabular-nums">
-            #{ticket.clientCode}
+        (ticket.clientCode || onEdit) && (
+          <span className="flex items-center gap-1.5">
+            {ticket.clientCode && (
+              <span className="font-mono text-[11px] font-medium text-zinc-500 bg-white border border-zinc-200/80 px-2 py-0.5 rounded shadow-2xs tabular-nums">
+                #{ticket.clientCode}
+              </span>
+            )}
+            {onEdit && (
+              <button
+                type="button"
+                onClick={onEdit}
+                title={ticket.clientId ? "Cambiar cliente o contacto" : "Asignar cliente"}
+                className="inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-2.5 text-[11px] font-medium text-zinc-600 shadow-2xs outline-none transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900 active:scale-95 focus-visible:ring-2 focus-visible:ring-brand-red/25 motion-reduce:active:scale-100"
+              >
+                <Pencil className="size-3 text-zinc-400" />
+                <span>{ticket.clientId ? "Cambiar" : "Asignar"}</span>
+              </button>
+            )}
           </span>
         )
       }

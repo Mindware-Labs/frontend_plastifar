@@ -98,7 +98,7 @@ export function TeamsSection() {
         return current;
       },
       done: (current) => ({
-        action: current.isActive ? "reactivar-equipo" : "desactivar-equipo",
+        action: current.isActive ? "desactivar-equipo" : "reactivar-equipo",
         title: current.isActive ? "Equipo desactivado" : "Equipo reactivado",
         detail: current.name,
       }),
@@ -108,7 +108,7 @@ export function TeamsSection() {
       }),
     },
     /* El servidor es quien sabe si el equipo conserva integrantes: su 409 sube al
-       dialogo con el motivo, y las salidas que ofrece son quitarlos o desactivarlo. */
+       recibo de error con el motivo, y las salidas que ofrece son quitarlos o desactivarlo. */
     remove: {
       confirm: (team) => ({
         tone: "danger",

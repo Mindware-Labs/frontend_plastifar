@@ -3,8 +3,6 @@
 /** Se guardan como texto legible, nunca como numeros. */
 export type Priority = "Emergencia" | "Alta" | "Normal" | "Baja";
 
-export const PRIORITIES: Priority[] = ["Emergencia", "Alta", "Normal", "Baja"];
-
 /** Dias laborables por inicial, en el orden de la semana. */
 export type Weekday = "L" | "M" | "X" | "J" | "V" | "S" | "D";
 

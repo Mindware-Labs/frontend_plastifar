@@ -13,7 +13,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { SummaryReport as Summary } from "../../../api/reports";
 import { usePermissions } from "../../../hooks/usePermissions";
-import { Board } from "../../dashboard/board";
+import { Board } from "./Board";
 import { Delta, RankedBars, ShareBar } from "./charts";
 import { CHANNEL_COLORS, PRIORITY_COLORS } from "./palette";
 import {

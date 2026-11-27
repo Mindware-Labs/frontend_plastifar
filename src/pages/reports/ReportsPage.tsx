@@ -26,7 +26,7 @@ import { REPORT_CATALOG, type ReportDefinition } from "../../types/reports";
 import type { ProductLine } from "../../types/settings";
 import { ReportFilters, type ReferenceData, type ReportCriteria } from "./ReportFilters";
 import { AuditSliceResult, ClientsResult, QualityResult, SlaResult, VerdictsResult } from "./results";
-import { defaultRange, localIso, maxToFor } from "./useDateRange";
+import { defaultRange, maxToFor, presetRange } from "./useDateRange";
 import { SummaryReportView, SummarySkeleton } from "./summary/SummaryReport";
 import { SummaryPrintStyles } from "./summary/SummaryPrintStyles";
 
@@ -73,21 +73,12 @@ const PRESETS = [
   { key: "182", label: "Semestre", days: 182 },
 ] as const;
 
-function presetRange(days: number) {
-  const to = new Date();
-  to.setHours(12, 0, 0, 0);
-  const from = new Date(to);
-  from.setDate(from.getDate() - (days - 1));
-  return { from: localIso(from), to: localIso(to) };
-}
-
 /**
- * Criterios en reposo. El resumen arranca en el atajo «30 días» (30 dias
- * contando hoy) para que el atajo salga marcado; el resto de reportes conserva
- * `defaultRange()`, que es su rango de siempre.
+ * Criterios en reposo: los ultimos 30 dias contando hoy, el mismo rango que el
+ * atajo «30 días» del resumen, asi ese atajo sale marcado.
  */
-function emptyCriteria(report: ReportDefinition, urlRange?: { from: string; to: string }): ReportCriteria {
-  const range = urlRange ?? (report.id === SUMMARY_REPORT ? presetRange(30) : defaultRange());
+function emptyCriteria(urlRange?: { from: string; to: string }): ReportCriteria {
+  const range = urlRange ?? defaultRange();
   return {
     from: range.from,
     to: range.to,
@@ -153,7 +144,7 @@ export function ReportsPage() {
   const linked = searchParams.get("reporte");
 
   const [report, setReport] = useState<ReportDefinition>(() => findReport(linked, canAudit));
-  const [criteria, setCriteria] = useState<ReportCriteria>(() => emptyCriteria(report, rangeFromUrl(searchParams)));
+  const [criteria, setCriteria] = useState<ReportCriteria>(() => emptyCriteria(rangeFromUrl(searchParams)));
   const [isPanelOpen, setPanelOpen] = useState(false);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
@@ -268,7 +259,7 @@ export function ReportsPage() {
   useEffect(() => {
     if (canRead && linked !== null) {
       const target = findReport(linked, canAudit);
-      generate(target, emptyCriteria(target, rangeFromUrl(searchParams)), 1, 25);
+      generate(target, emptyCriteria(rangeFromUrl(searchParams)), 1, 25);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [canRead]);
@@ -297,7 +288,7 @@ export function ReportsPage() {
   /** Abre el resumen con un rango dado, sin pasar por el panel. */
   function openSummary(range: { from: string; to: string }) {
     const target = findReport(SUMMARY_REPORT, canAudit);
-    const values = emptyCriteria(target, range);
+    const values = emptyCriteria(range);
     setReport(target);
     setCriteria(values);
     setPage(1);
@@ -574,7 +565,7 @@ export function ReportsPage() {
           animated
           footer={
             <>
-              <Button variant="secondary" onClick={() => setCriteria(emptyCriteria(report))}>
+              <Button variant="secondary" onClick={() => setCriteria(emptyCriteria())}>
                 Limpiar
               </Button>
               <Button onClick={applyFromPanel} isLoading={isGenerating}>
@@ -592,7 +583,7 @@ export function ReportsPage() {
               // reporte de HCA no acota nada pero deja creer que si.
               const next = findReport(id, canAudit);
               setReport(next);
-              setCriteria(emptyCriteria(next));
+              setCriteria(emptyCriteria());
             }}
             criteria={criteria}
             onChange={setCriteria}
