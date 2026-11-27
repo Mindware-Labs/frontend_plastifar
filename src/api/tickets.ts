@@ -98,6 +98,16 @@ export const ticketsApi = {
       body: JSON.stringify(input),
     }),
 
+  /** Lo que pasará al cliente nuevo si se cambia el cliente del ticket. */
+  clientImpact: (id: number) => apiRequest<import("../types/api").TicketClientImpact>(`/api/tickets/${id}/client/impact`),
+
+  /** Cambia cliente y contacto; null es «sin cliente» o «sin contacto». Lo que apuntaba al cliente anterior se mueve con él. */
+  changeClient: (id: number, input: import("../types/api").ChangeTicketClientRequest) =>
+    apiRequest<unknown>(`/api/tickets/${id}/client`, {
+      method: "PUT",
+      body: JSON.stringify(input),
+    }),
+
   bulkAssign: (input: import("../types/api").BulkAssignTicketsRequest) =>
     apiRequest<import("../types/api").BulkActionResult>("/api/tickets/bulk/assign", {
       method: "POST",

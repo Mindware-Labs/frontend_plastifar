@@ -13,6 +13,7 @@ import type { TicketAttachmentResponse, TicketCreateOptionsResponse } from "../.
 import { AttachmentPreviewModal } from "../bandeja/AttachmentPreviewModal";
 import { TicketDataTab } from "./detail/data/TicketDataTab";
 import { TicketAssignModal } from "./detail/modals/TicketAssignModal";
+import { TicketClientModal } from "./detail/modals/TicketClientModal";
 import { TicketEditModal } from "./detail/modals/TicketEditModal";
 import { TicketNoteModal } from "./detail/modals/TicketNoteModal";
 import { TicketReplyComposer } from "./detail/reply/TicketReplyComposer";
@@ -43,7 +44,7 @@ import { TicketFormDocumentView } from "./TicketFormDocumentView";
 import { TicketFormsTab, type RegisteredFormItem } from "./TicketFormsTab";
 import { TicketTimelineSheet, type TicketDetailTab } from "./TicketTimelineSheet";
 
-type TicketDialog = "note" | "status" | "assign" | "edit";
+type TicketDialog = "note" | "status" | "assign" | "edit" | "client";
 
 interface AttachmentPreview {
   attachments: TicketAttachmentResponse[];
@@ -211,6 +212,9 @@ export function TicketDetailPage() {
                     onEditClassification={
                       !flags.isClosed && permissions.canEditTicket ? () => setDialog("edit") : undefined
                     }
+                    onEditClient={
+                      !flags.isClosed && permissions.canEditTicket ? () => setDialog("client") : undefined
+                    }
                     onShowConversation={() => selectTab("conversacion")}
                     onShowTasks={() => selectTab("tareas")}
                     onShowNotes={() => selectTab("notas")}
@@ -302,6 +306,8 @@ export function TicketDetailPage() {
           refreshTicket={refreshTicket}
         />
       )}
+
+      {dialog === "client" && <TicketClientModal ticket={ticket} onClose={closeDialog} refreshTicket={refreshTicket} />}
 
       {dialog === "edit" && (
         <TicketEditModal

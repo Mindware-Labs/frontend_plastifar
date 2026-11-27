@@ -871,6 +871,24 @@ export interface CreateManualTicketRequest {
   emailId?: number | null;
 }
 
+/** Par completo: null es «sin cliente» o «sin contacto», no «sin cambio». */
+export interface ChangeTicketClientRequest {
+  clientId: number | null;
+  contactId: number | null;
+}
+
+/** Espejo de TicketClientImpactResponse: cuántos registros pasarían al cliente nuevo. */
+export interface TicketClientImpact {
+  claims: number;
+  withdrawals: number;
+  discrepancyLines: number;
+  correctiveActionSheets: number;
+  creditRequests: number;
+  tasks: number;
+  /** Con alguno de estos registros, el ticket no puede quedar sin cliente. */
+  requiresClient: boolean;
+}
+
 export interface UpdateTicketDetailsRequest {
   subject?: string | null;
   topicId?: number | null;

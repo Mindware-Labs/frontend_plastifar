@@ -21,6 +21,7 @@ interface TicketDataTabProps {
   timelineCount: number;
   onAssign?: () => void;
   onEditClassification?: () => void;
+  onEditClient?: () => void;
   onShowConversation: () => void;
   onShowTasks: () => void;
   onShowNotes: () => void;
@@ -55,7 +56,7 @@ export function TicketDataTab(props: TicketDataTabProps) {
         </div>
 
         <div className="space-y-3.5">
-          <TicketClientCard ticket={ticket} recipientEmail={props.recipientEmail} />
+          <TicketClientCard ticket={ticket} recipientEmail={props.recipientEmail} onEdit={props.onEditClient} />
           <TicketSlaCard ticket={ticket} sla={sla} />
           <TicketActivityCard
             id={ACTIVITY_CARD_ID}
