@@ -1,4 +1,4 @@
-import { ListTodo, Plus, Trash2 } from "lucide-react";
+import { Eye, EyeOff, Layers, ListTodo, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { taskTemplatesApi, type TaskTemplateQuery } from "../../../api/tasks";
 import { PhoneCardList } from "../../../components/phone-list/PhoneCardList";
@@ -22,9 +22,9 @@ import { TaskTemplateTable } from "./TaskTemplateTable";
 import { TEMPLATE_NO_SLA, TemplateStatusBadge } from "./templateCells";
 
 const STATUS_OPTIONS = [
-  { value: "todas", label: "Todos los estados" },
-  { value: "activas", label: "Disponibles" },
-  { value: "inactivas", label: "Ocultas" },
+  { value: "todas", label: "Todos los estados", icon: <Layers className="h-3.5 w-3.5 text-zinc-500" /> },
+  { value: "activas", label: "Disponibles", icon: <Eye className="h-3.5 w-3.5 text-emerald-600" /> },
+  { value: "inactivas", label: "Ocultas", icon: <EyeOff className="h-3.5 w-3.5 text-zinc-400" /> },
 ];
 
 /** Catálogo paginado de plantillas de tareas; solo con permiso se crean, editan o borran. */

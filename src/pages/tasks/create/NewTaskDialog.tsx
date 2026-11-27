@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { ApiError } from "../../../api/client";
+import { InstructionsField } from "../../../components/app/InstructionsField";
 import { AssigneeStaffSelect } from "../../../components/app/AssigneeStaffSelect";
 import { SlaPolicyField } from "../../../components/app/SlaPolicyField";
 import { SubmitValidationButton } from "../../../components/app/SubmitValidationButton";
 import { TicketPicker, type PickedTicket } from "../../../components/app/TicketPicker";
 import { Button } from "../../../components/ui/Button";
-import { SelectField, TextAreaField, TextField } from "../../../components/ui/Field";
+import { SelectField, TextField } from "../../../components/ui/Field";
 import { FormErrorNotice } from "../../../components/ui/FormErrorNotice";
 import { Modal } from "../../../components/ui/Modal";
 import { SegmentedTabs } from "../../../components/ui/SegmentedTabs";
@@ -142,16 +143,10 @@ export function NewTaskDialog({ inTicket = false, onClose, onCreate }: NewTaskDi
                   value={values.title}
                   onChange={(event) => patch({ title: event.target.value })}
                 />
-                <TextAreaField
+                <InstructionsField
                   id="new-task-instructions"
-                  label="Descripción e instrucciones"
-                  required
-                  autoGrow
-                  minHeightPx={60}
-                  maxLength={8000}
-                  placeholder="Detalla qué debe ejecutarse…"
                   value={values.instructions}
-                  onChange={(event) => patch({ instructions: event.target.value })}
+                  onChange={(instructions) => patch({ instructions })}
                 />
                 <div id="new-task-sla">
                   <SlaPolicyField

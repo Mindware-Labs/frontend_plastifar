@@ -5,7 +5,8 @@ import { FilterDropdown } from "../../../components/ui/FilterDropdown";
 import { buildDepartmentFilterOptions } from "../../../lib/departmentFilterOptions";
 import { priorityFilterDefaultIcon, priorityFilterOptions } from "../../../lib/priorityFilterOptions";
 import { TASK_OPEN_STATUS_FILTER_OPTIONS } from "../taskCells";
-import { TASK_PAGE_SIZES, TASK_SORT_OPTIONS, taskScopeOptions, type TaskChipKey } from "./taskListModel";
+import { TASK_PAGE_SIZES, TASK_SORT_OPTIONS, type TaskChipKey } from "./taskListModel";
+import { taskScopeFilterOptions } from "./taskScopeFilterOptions";
 import type { TaskDirectory } from "./useTaskDirectory";
 
 /** Panel de filtros y orden para teléfonos: cada criterio ocupa una fila entera, sin menús pegados a la barra. */
@@ -70,7 +71,7 @@ export function TaskFiltersSheet({ directory, onClose }: { directory: TaskDirect
           value={directory.filters.chip}
           onChange={(value) => directory.selectChip(value as TaskChipKey)}
           defaultIcon={<ListFilter className="h-4 w-4 text-zinc-500" />}
-          options={taskScopeOptions(directory.filters.view, directory.counts)}
+          options={taskScopeFilterOptions(directory.filters.view, directory.counts, "h-4 w-4")}
         />
       </SheetField>
 

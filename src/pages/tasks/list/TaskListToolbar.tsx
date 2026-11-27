@@ -6,7 +6,8 @@ import { SearchInput } from "../../../components/ui/SearchInput";
 import { buildDepartmentFilterOptions } from "../../../lib/departmentFilterOptions";
 import { priorityFilterDefaultIcon, priorityFilterOptions } from "../../../lib/priorityFilterOptions";
 import { TASK_OPEN_STATUS_FILTER_OPTIONS } from "../taskCells";
-import { TASK_SORT_OPTIONS, taskScopeOptions, type TaskChipKey } from "./taskListModel";
+import { TASK_SORT_OPTIONS, type TaskChipKey } from "./taskListModel";
+import { taskScopeFilterOptions } from "./taskScopeFilterOptions";
 import type { TaskDirectory } from "./useTaskDirectory";
 
 /** Búsqueda, departamento, prioridad, estado y limpiar a la izquierda; el orden a la derecha. */
@@ -57,7 +58,7 @@ export function TaskListToolbar({ directory }: { directory: TaskDirectory }) {
           value={directory.filters.chip}
           onChange={(value) => directory.selectChip(value as TaskChipKey)}
           defaultIcon={<ListFilter className="h-3.5 w-3.5 text-zinc-500" />}
-          options={taskScopeOptions(directory.filters.view, directory.counts)}
+          options={taskScopeFilterOptions(directory.filters.view, directory.counts)}
         />
         {(search || directory.narrowCount > 0) && <ClearFiltersButton onClick={directory.clearToolbarFilters} />}
       </div>

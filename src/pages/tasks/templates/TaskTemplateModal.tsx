@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { ApiError } from "../../../api/client";
 import { taskTemplatesApi } from "../../../api/tasks";
+import { InstructionsField } from "../../../components/app/InstructionsField";
 import { SlaPolicyField } from "../../../components/app/SlaPolicyField";
 import { SubmitValidationButton } from "../../../components/app/SubmitValidationButton";
-import { TextAreaField, TextField } from "../../../components/ui/Field";
+import { TextField } from "../../../components/ui/Field";
 import { FormDivider } from "../../../components/ui/FormDivider";
 import { FormErrorNotice } from "../../../components/ui/FormErrorNotice";
 import { FormModalFooter } from "../../../components/ui/FormModalFooter";
@@ -15,8 +16,6 @@ import type { TaskTemplate } from "../../../types/tasks";
 import { useNewTaskForm } from "../create/useNewTaskForm";
 import { TemplateAvailability } from "./TemplateAvailability";
 import { TemplateDepartmentSection, type DepartmentSource } from "./TemplateDepartmentSection";
-
-const MAX_INSTRUCTIONS = 8000;
 
 interface TaskTemplateModalProps {
   template?: TaskTemplate;
@@ -148,25 +147,10 @@ export function TaskTemplateModal({ template, onClose, onSaved }: TaskTemplateMo
           value={values.title}
           onChange={(event) => patch({ title: event.target.value })}
         />
-        <TextAreaField
+        <InstructionsField
           id="template-instructions"
-          label="Descripción e instrucciones"
-          required
-          autoGrow
-          minHeightPx={60}
-          maxLength={MAX_INSTRUCTIONS}
-          className="text-[12.5px] py-2 leading-relaxed"
-          placeholder="Detalla qué debe hacer quien reciba la tarea…"
-          hint={
-            <span className="flex items-center justify-between text-[11px] text-faint">
-              <span>Se copian tal cual a cada tarea nueva</span>
-              <span className="tabular-nums">
-                {values.instructions.length} / {MAX_INSTRUCTIONS}
-              </span>
-            </span>
-          }
           value={values.instructions}
-          onChange={(event) => patch({ instructions: event.target.value })}
+          onChange={(instructions) => patch({ instructions })}
         />
 
         <div id="template-sla">
