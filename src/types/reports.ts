@@ -123,9 +123,6 @@ export const REPORT_CATALOG: ReportDefinition[] = [
   { id: "cambios-estado-tickets", family: "auditoria", name: "Cambios de estado de tickets", description: "Todo tránsito de estado, con actor.", blockedBy: TICKETS, filters: [] },
 ];
 
-/** Los que se pueden generar hoy. */
-export const AVAILABLE_REPORTS = REPORT_CATALOG.filter((r) => r.blockedBy === null);
-
 export interface DateRange {
   from: string;
   to: string;
