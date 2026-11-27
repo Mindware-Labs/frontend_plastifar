@@ -958,6 +958,12 @@ input::-ms-clear {
   transform-origin: bottom right;
   will-change: transform, opacity, filter;
 }
+/* Espera del panel de lectura: el esqueleto solo asoma si el correo tarda, para no parpadear antes de su entrada. */
+@keyframes plf-pane-wait {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.animate-plf-pane-wait { animation: plf-pane-wait 200ms ease-out 180ms both; }
 .animate-plf-seal-pop { animation: plf-seal-pop 0.42s var(--ease-plf-spring) both; }
 
 /* La campana se mece al llegar una notificación: atrae la mirada sin parpadear en bucle. */
@@ -1430,6 +1436,7 @@ input::-ms-clear {
   .animate-plf-seal-pop,
   .animate-plf-bell-ring,
   .animate-plf-receipt-in,
+  .animate-plf-pane-wait,
   .animate-plf-check-in,
   .animate-plf-check-breathe,
   .animate-plf-check-stroke,

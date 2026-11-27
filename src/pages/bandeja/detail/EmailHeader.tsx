@@ -2,7 +2,7 @@ import { PencilLine } from "lucide-react";
 import type { Ref } from "react";
 import { Avatar, AvatarFallback } from "../../../components/shadcn/avatar";
 import { formatDateTime, initialsFromName } from "../../../lib/format";
-import type { ComposingPresence, EmailDetailResponse } from "../../../types/api";
+import type { ComposingPresence, EmailDetailResponse, EmailNoteResponse } from "../../../types/api";
 import { ConversationNotes, type ConversationNotesHandle } from "../ConversationNotes";
 
 interface EmailHeaderProps {
@@ -10,12 +10,14 @@ interface EmailHeaderProps {
   displayName: string;
   notesRef: Ref<ConversationNotesHandle>;
   onNotesCountChange: (count: number) => void;
+  /** Notas traídas junto con el correo. */
+  initialNotes?: EmailNoteResponse[];
   /** Otras personas que están respondiendo este correo ahora mismo. */
   composers: ComposingPresence[];
 }
 
 /** Asunto, remitente y destinatarios, notas internas, fecha y aviso de quién más está respondiendo. */
-export function EmailHeader({ email, displayName, notesRef, onNotesCountChange, composers }: EmailHeaderProps) {
+export function EmailHeader({ email, displayName, notesRef, onNotesCountChange, initialNotes, composers }: EmailHeaderProps) {
   return (
     <div className="px-4 pb-2.5 pt-2">
       <div className="flex items-start justify-between gap-3 max-sm:flex-col max-sm:gap-2">
@@ -44,7 +46,7 @@ export function EmailHeader({ email, displayName, notesRef, onNotesCountChange, 
         </div>
 
         <div className="ml-auto flex shrink-0 flex-col items-end gap-1 max-sm:ml-0 max-sm:w-full max-sm:flex-col-reverse max-sm:items-stretch max-sm:gap-2">
-          <ConversationNotes ref={notesRef} emailId={email.id} onNotesCountChange={onNotesCountChange} />
+          <ConversationNotes ref={notesRef} emailId={email.id} onNotesCountChange={onNotesCountChange} initialNotes={initialNotes} />
           <span className="whitespace-nowrap text-[11px] font-medium text-zinc-400 max-sm:self-start max-sm:pl-11 max-sm:text-[12px]">
             {formatDateTime(email.createdAt)}
           </span>

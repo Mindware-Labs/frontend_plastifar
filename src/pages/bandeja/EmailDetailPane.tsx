@@ -110,7 +110,14 @@ export function EmailDetailPane({ emailId, starred: starredProp, onTicketCreated
       </div>
     );
   }
-  if (!email) return <MailReadingPaneSkeleton />;
+  // El esqueleto solo asoma si la carga tarda: lo normal es que el correo entre directo y completo.
+  if (!email || !detail.ready) {
+    return (
+      <div className="flex h-full min-h-0 flex-col animate-plf-pane-wait">
+        <MailReadingPaneSkeleton />
+      </div>
+    );
+  }
 
   const displayName = email.fromName ?? email.fromEmail;
   // El correo abierto ya se ve completo arriba: en la tira va el resto de la conversación.
@@ -156,6 +163,7 @@ export function EmailDetailPane({ emailId, starred: starredProp, onTicketCreated
       displayName={displayName}
       notesRef={conversationNotesRef}
       onNotesCountChange={detail.setNotesCount}
+      initialNotes={detail.notes ?? undefined}
       composers={composers}
     />
   );
@@ -326,8 +334,9 @@ export function EmailDetailPane({ emailId, starred: starredProp, onTicketCreated
     );
   }
 
+  // La entrada se hace aquí, con el correo ya completo, y no en el marco del panel: así no se posa y luego se reacomoda.
   return (
-    <div className="relative flex h-full w-full flex-1 min-h-0 flex-col overflow-hidden bg-white">
+    <div className="relative flex h-full w-full flex-1 min-h-0 flex-col overflow-hidden bg-white animate-plf-receipt-in">
       {composer.sensitiveDialog}
       {successLayer}
 

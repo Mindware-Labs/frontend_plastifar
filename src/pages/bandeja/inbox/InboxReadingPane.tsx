@@ -52,7 +52,10 @@ export function InboxReadingPane({
   onSelectTicketFilter,
 }: InboxReadingPaneProps) {
   return (
-    <MailReadingPaneShell key={selectedId != null ? `detail-${selectedId}` : "reading-pane"}>
+    <MailReadingPaneShell
+      key={selectedId != null ? `detail-${selectedId}` : "reading-pane"}
+      animate={composeMounted || !selectedId}
+    >
       {composeMounted ? (
         <div
           ref={composePanelRef}

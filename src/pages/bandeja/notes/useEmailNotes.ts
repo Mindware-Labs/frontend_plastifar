@@ -5,11 +5,18 @@ import type { EmailNoteResponse } from "../../../types/api";
 import { mergeNotes, withNote } from "./conversationNotesModel";
 
 /** Notas internas del correo; cada cambio informa la nueva cantidad a quien la necesite. */
-export function useEmailNotes(emailId: number, onNotesCountChange?: (count: number) => void) {
+export function useEmailNotes(
+  emailId: number,
+  onNotesCountChange?: (count: number) => void,
+  initialNotes?: EmailNoteResponse[],
+) {
   const receipts = useReceipts();
-  const [notes, setNotes] = useState<EmailNoteResponse[] | null>(null);
+  const [notes, setNotes] = useState<EmailNoteResponse[] | null>(initialNotes ?? null);
+  // Las que trae el panel con el correo no se piden otra vez: así llegan juntas y la cabecera no salta.
+  const [preloaded] = useState(initialNotes !== undefined);
 
   useEffect(() => {
+    if (preloaded) return;
     let cancelled = false;
     emailsApi
       .notes(emailId)
@@ -31,7 +38,7 @@ export function useEmailNotes(emailId: number, onNotesCountChange?: (count: numb
     return () => {
       cancelled = true;
     };
-  }, [emailId, onNotesCountChange]);
+  }, [emailId, onNotesCountChange, preloaded]);
 
   /** Suma una nota creada fuera de este componente, como el creador del pie. */
   const appendNote = useCallback(

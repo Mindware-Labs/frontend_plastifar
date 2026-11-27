@@ -2,16 +2,17 @@ import { useEffect, useState } from "react";
 import { ApiError } from "../../../api/client";
 import { emailsApi } from "../../../api/emails";
 import { useEmailCounts } from "../../../context/useEmailCounts";
-import type { EmailDetailResponse } from "../../../types/api";
+import type { EmailDetailResponse, EmailNoteResponse } from "../../../types/api";
 import type { EmailLinkedTask } from "../../../types/tasks";
 
-/** El correo abierto, su número de notas y sus tareas ligadas; se recarga cuando la bandeja avisa de cambios. */
+/** El correo abierto, sus notas y sus tareas ligadas; se recarga cuando la bandeja avisa de cambios. */
 export function useEmailDetail(emailId: number, canSeeLinkedTasks: boolean) {
   const [email, setEmail] = useState<EmailDetailResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [notes, setNotes] = useState<EmailNoteResponse[] | null>(null);
   const [notesCount, setNotesCount] = useState(0);
   const [reloadKey, setReloadKey] = useState(0);
-  const [linkedTasks, setLinkedTasks] = useState<EmailLinkedTask[]>([]);
+  const [linkedTasks, setLinkedTasks] = useState<EmailLinkedTask[] | null>(null);
   const [linkedTasksKey, setLinkedTasksKey] = useState(0);
   const { onInboxChanged } = useEmailCounts();
 
@@ -27,11 +28,15 @@ export function useEmailDetail(emailId: number, canSeeLinkedTasks: boolean) {
       });
     emailsApi
       .notes(emailId)
-      .then((notes) => {
-        if (!cancelled) setNotesCount(notes.length);
+      .then((list) => {
+        if (cancelled) return;
+        setNotes(list);
+        setNotesCount(list.length);
       })
       .catch(() => {
-        if (!cancelled) setNotesCount(0);
+        if (cancelled) return;
+        setNotes([]);
+        setNotesCount(0);
       });
     return () => {
       cancelled = true;
@@ -60,10 +65,13 @@ export function useEmailDetail(emailId: number, canSeeLinkedTasks: boolean) {
     email,
     setEmail,
     error,
+    // Todo lo que pinta la primera vista ya llegó: el panel entra una sola vez, sin reacomodarse después.
+    ready: email !== null && notes !== null && (!canSeeLinkedTasks || linkedTasks !== null),
+    notes,
     notesCount,
     setNotesCount,
     // Sin permiso no se piden ni se muestran: la lista se trata como vacía.
-    linkedTasks: canSeeLinkedTasks ? linkedTasks : [],
+    linkedTasks: canSeeLinkedTasks ? (linkedTasks ?? []) : [],
     refreshLinkedTasks: () => setLinkedTasksKey((key) => key + 1),
   };
 }

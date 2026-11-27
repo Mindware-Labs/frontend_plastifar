@@ -28,6 +28,8 @@ interface ConversationNotesProps {
   emailId: number;
   /** Permite sincronizar la cantidad de notas con el exterior si se necesita. */
   onNotesCountChange?: (count: number) => void;
+  /** Notas ya traídas con el correo: se pintan de entrada en vez de pedirlas aparte. */
+  initialNotes?: EmailNoteResponse[];
   ref?: Ref<ConversationNotesHandle>;
 }
 
@@ -38,9 +40,9 @@ export interface ConversationNotesHandle {
 const ADD_FORM_KEY = "popover-add-form";
 
 /** Notas internas sobre la fecha del correo; el panel desplegado muestra el hilo y permite agregar más. */
-export function ConversationNotes({ emailId, onNotesCountChange, ref }: ConversationNotesProps) {
+export function ConversationNotes({ emailId, onNotesCountChange, initialNotes, ref }: ConversationNotesProps) {
   const { user } = useAuth();
-  const { notes, appendNote, addNote, reply } = useEmailNotes(emailId, onNotesCountChange);
+  const { notes, appendNote, addNote, reply } = useEmailNotes(emailId, onNotesCountChange, initialNotes);
   const { draft, setDraft, busy, error, submit } = useNoteDraft();
   const [open, setOpen] = useState(false);
   const [originX, setOriginX] = useState(0);
