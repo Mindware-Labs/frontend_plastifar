@@ -1,6 +1,6 @@
 import { Check, ChevronsUpDown, Lock, SlidersHorizontal } from "lucide-react";
 import type { ReactNode } from "react";
-import { Button } from "../../../components/ui/Button";
+import { PhoneFilterSheet } from "../../../components/phone-list/PhoneFilterSheet";
 import { Drawer } from "../../../components/ui/Drawer";
 import { REPORT_CATALOG, REPORT_FAMILIES, type ReportDefinition } from "../../../types/reports";
 import { ReportFilters, type ReferenceData, type ReportCriteria } from "../ReportFilters";
@@ -174,21 +174,13 @@ export function ReportCriteriaSheet({
   onClose: () => void;
 }) {
   return (
-    <Drawer
+    <PhoneFilterSheet
       title="Criterios del reporte"
       eyebrow={report.name}
-      size="md"
+      doneLabel="Ver reporte"
+      canClear={activeCount > 0}
+      onClear={onClear}
       onClose={onClose}
-      footer={({ requestClose }) => (
-        <>
-          <Button type="button" variant="secondary" disabled={activeCount === 0} onClick={onClear} className="max-sm:h-11">
-            Limpiar
-          </Button>
-          <Button type="button" onClick={requestClose} className="max-sm:h-11">
-            Ver reporte
-          </Button>
-        </>
-      )}
     >
       <ReportFilters
         report={report}
@@ -199,6 +191,6 @@ export function ReportCriteriaSheet({
         onChange={onChange}
         reference={reference}
       />
-    </Drawer>
+    </PhoneFilterSheet>
   );
 }

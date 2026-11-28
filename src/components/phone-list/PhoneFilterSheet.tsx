@@ -15,6 +15,8 @@ export function SheetField({ label, children }: { label: string; children: React
 }
 
 interface PhoneFilterSheetProps {
+  /** Defaults to «Filtros y orden»; screens without ordering name their own criteria. */
+  title?: string;
   eyebrow: string;
   /** Texto del botón de cierre, p. ej. «Ver 23 tareas». */
   doneLabel: string;
@@ -25,10 +27,18 @@ interface PhoneFilterSheetProps {
 }
 
 /** Panel de filtros y orden para teléfonos: cada criterio ocupa una fila entera, sin menús pegados a la barra. */
-export function PhoneFilterSheet({ eyebrow, doneLabel, canClear, onClear, onClose, children }: PhoneFilterSheetProps) {
+export function PhoneFilterSheet({
+  title = "Filtros y orden",
+  eyebrow,
+  doneLabel,
+  canClear,
+  onClear,
+  onClose,
+  children,
+}: PhoneFilterSheetProps) {
   return (
     <Drawer
-      title="Filtros y orden"
+      title={title}
       eyebrow={eyebrow}
       size="md"
       onClose={onClose}
