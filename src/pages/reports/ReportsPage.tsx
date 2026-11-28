@@ -1,5 +1,5 @@
 import { BarChart3, Download, FileDown, Lock, ShieldAlert, SlidersHorizontal } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { ApiError } from "../../api/client";
 import { fetchAllPages } from "../../api/paging";
@@ -186,8 +186,12 @@ export function ReportsPage() {
 
   const num = (value: string) => (value === "" ? undefined : Number(value));
 
+  // Only the latest request may write: a slower earlier response must not replace a newer report.
+  const requestSeq = useRef(0);
+
   const generate = useCallback(
     (target: ReportDefinition, values: ReportCriteria, atPage: number, size: number) => {
+      const seq = ++requestSeq.current;
       setError(null);
       setIsGenerating(true);
       setHasRun(true);
@@ -243,15 +247,20 @@ export function ReportsPage() {
       };
 
       run()
-        .then(setPayload)
-        .catch((err) =>
+        .then((data) => {
+          if (seq === requestSeq.current) setPayload(data);
+        })
+        .catch((err) => {
+          if (seq !== requestSeq.current) return;
           setError(
             err instanceof ApiError
               ? err.message
               : "No se pudo generar el reporte. Vuelve a intentarlo.",
-          ),
-        )
-        .finally(() => setIsGenerating(false));
+          );
+        })
+        .finally(() => {
+          if (seq === requestSeq.current) setIsGenerating(false);
+        });
     },
     [],
   );
@@ -295,6 +304,8 @@ export function ReportsPage() {
 
   /** Abre un reporte con criterios dados, sin pasar por el panel. */
   function openReport(target: ReportDefinition, values: ReportCriteria) {
+    // Another report's data must never sit under this report's title while it loads.
+    if (target.id !== report.id) setPayload(null);
     setReport(target);
     setCriteria(values);
     setPage(1);
