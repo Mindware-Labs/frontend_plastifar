@@ -2,7 +2,7 @@ import type { ClientsReport } from "../../../api/reports";
 import { DataTable, HeadRow, Row, Td, Th } from "../../../components/ui/DataTable";
 import type { ReportDefinition } from "../../../types/reports";
 import { StatTile } from "../StatTile";
-import { Empty } from "./shared";
+import { Empty, TILE_GRID_PHONE } from "./shared";
 
 export function ClientsResult({
   data,
@@ -12,7 +12,7 @@ export function ClientsResult({
 }) {
   return (
     <>
-      <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className={`mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3 ${TILE_GRID_PHONE}`}>
         <StatTile label="Clientes en el recorte" value={String(data.total)} />
         <StatTile
           label="Activos"

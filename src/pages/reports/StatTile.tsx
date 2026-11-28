@@ -23,13 +23,13 @@ const toneClasses: Record<NonNullable<StatTileProps["tone"]>, string> = {
  */
 export function StatTile({ label, value, tone = "neutral", hint }: StatTileProps) {
   return (
-    <div className="flex flex-col gap-1 rounded-card border border-line bg-white px-4 py-3.5 shadow-card">
+    <div className="flex min-w-0 flex-col gap-1 rounded-card border border-line bg-white px-4 py-3.5 shadow-card max-sm:px-3.5">
       <span className="font-heading text-[10px] font-semibold uppercase tracking-[0.08em] text-faint">
         {label}
       </span>
       {/* tabular-nums: la cifra cambia con cada recarga y no debe bailar de ancho. */}
       <span
-        className={`font-heading text-[20px] font-bold leading-none tracking-[-0.02em] tabular-nums ${toneClasses[tone]}`}
+        className={`break-words font-heading text-[20px] font-bold leading-none tracking-[-0.02em] tabular-nums max-sm:text-[18px] max-sm:leading-tight ${toneClasses[tone]}`}
       >
         {value}
       </span>

@@ -16,6 +16,7 @@ import {
 } from "../../api/reports";
 import { ModuleHeader } from "../../components/app/ModuleHeader";
 import { useActionErrorReceipt, useLoadErrorReceipt } from "../../hooks/useNoticeReceipts";
+import { useIsMobile } from "../../hooks/useIsMobile";
 import { Button } from "../../components/ui/Button";
 import { Drawer } from "../../components/ui/Drawer";
 import { ErrorRetry } from "../../components/ui/ErrorRetry";
@@ -29,6 +30,8 @@ import { AuditSliceResult, ClientsResult, QualityResult, SlaResult, VerdictsResu
 import { defaultRange, maxToFor, presetRange } from "./useDateRange";
 import { SummaryReportView, SummarySkeleton } from "./summary/SummaryReport";
 import { SummaryPrintStyles } from "./summary/SummaryPrintStyles";
+import { activeCriteriaCount } from "./phone/activeCriteriaCount";
+import { PhoneReportBar, ReportCriteriaSheet, ReportPickerSheet } from "./phone/PhoneReportControls";
 
 /**
  * Generador de reportes.
@@ -138,6 +141,8 @@ export function ReportsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const canRead = can("reports.read");
   const canAudit = can("audit.read");
+  // Phones (<= 639px) split the panel: a report picker and a criteria sheet.
+  const phone = useIsMobile(639);
 
   // Un `?reporte=` en la direccion abre ya generado; sin el, la pantalla arranca
   // vacia. Es la diferencia entre entrar al modulo y abrir un enlace compartido.
@@ -146,6 +151,9 @@ export function ReportsPage() {
   const [report, setReport] = useState<ReportDefinition>(() => findReport(linked, canAudit));
   const [criteria, setCriteria] = useState<ReportCriteria>(() => emptyCriteria(rangeFromUrl(searchParams)));
   const [isPanelOpen, setPanelOpen] = useState(false);
+  const [isPickerOpen, setPickerOpen] = useState(false);
+  /** Criteria when the phone sheet opened: closing it regenerates only if they changed. */
+  const [criteriaAtOpen, setCriteriaAtOpen] = useState<ReportCriteria | null>(null);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const [payload, setPayload] = useState<Payload | null>(null);
@@ -285,15 +293,34 @@ export function ReportsPage() {
     generate(report, criteria, 1, pageSize);
   }
 
-  /** Abre el resumen con un rango dado, sin pasar por el panel. */
-  function openSummary(range: { from: string; to: string }) {
-    const target = findReport(SUMMARY_REPORT, canAudit);
-    const values = emptyCriteria(range);
+  /** Abre un reporte con criterios dados, sin pasar por el panel. */
+  function openReport(target: ReportDefinition, values: ReportCriteria) {
     setReport(target);
     setCriteria(values);
     setPage(1);
     syncUrl(target, values);
     generate(target, values, 1, pageSize);
+  }
+
+  /** Abre el resumen con un rango dado, sin pasar por el panel. */
+  function openSummary(range: { from: string; to: string }) {
+    openReport(findReport(SUMMARY_REPORT, canAudit), emptyCriteria(range));
+  }
+
+  /** Phone picker: a tap is the decision, so it generates with fresh criteria right away. */
+  function pickFromSheet(id: string) {
+    setPickerOpen(false);
+    openReport(findReport(id, canAudit), emptyCriteria());
+  }
+
+  function openCriteriaSheet() {
+    setCriteriaAtOpen(criteria);
+  }
+
+  function closeCriteriaSheet() {
+    const before = criteriaAtOpen;
+    setCriteriaAtOpen(null);
+    if (before !== null && JSON.stringify(before) !== JSON.stringify(criteria)) applyFromPanel();
   }
 
   const isSummary = report.family === "resumen";
@@ -421,13 +448,39 @@ export function ReportsPage() {
     </>
   );
 
+  /* Phones: one export at a time, 44 px tall, next to the criteria. */
+  const phoneExport = summaryData ? (
+    <Button
+      onClick={() => window.print()}
+      aria-label="Descargar PDF"
+      title="Abre la hoja de impresión en A4: elige «Guardar como PDF»"
+      className="!h-11 shrink-0 !px-3"
+    >
+      <FileDown aria-hidden className="h-4 w-4" />
+      PDF
+    </Button>
+  ) : payload !== null && !isSummary ? (
+    <Button
+      variant="secondary"
+      onClick={() => void exportCsv()}
+      isLoading={isExporting}
+      aria-label={isExporting ? "Exportando CSV" : "Exportar CSV"}
+      className="!h-11 shrink-0 !px-3"
+    >
+      {!isExporting && <Download aria-hidden className="h-4 w-4" />}
+      CSV
+    </Button>
+  ) : undefined;
+
   return (
     <div data-report-root className="flex min-h-0 flex-1 flex-col">
       {/* En papel el informe trae su propio encabezado: el de la pantalla, con
           sus botones, no se imprime. */}
       <div className="no-print print:hidden">
         <ModuleHeader
-          title={hasRun ? report.name : "Reportes"}
+          /* On phones the picker below carries the report name; the header keeps the module. */
+          title={hasRun && !phone ? report.name : "Reportes"}
+          navToggle={phone}
           summary={
             <span className="hidden sm:inline">
               {hasRun
@@ -438,7 +491,7 @@ export function ReportsPage() {
             </span>
           }
           action={
-            hasRun ? (
+            phone ? undefined : hasRun ? (
               /* La cabecera mide 56 px y no envuelve: bajo `md` los controles
                  viven en la barra de herramientas del contenido. */
               <div className="hidden items-center justify-end gap-2 md:flex">
@@ -460,7 +513,33 @@ export function ReportsPage() {
       {/* El scroll vive aca: AppLayout pone `overflow-hidden` en `main` y cada
           pantalla declara su propia zona. El resumen es mas alto que la ventana. */}
       <div className="-mx-1 flex min-h-0 flex-1 flex-col overflow-y-auto px-1 pb-8 print:block print:overflow-visible print:p-0">
-        {hasRun && (
+        {hasRun && phone && (
+          <div className="no-print contents print:hidden">
+            <PhoneReportBar
+              report={report}
+              onOpenPicker={() => setPickerOpen(true)}
+              activeFilters={activeCriteriaCount(report, criteria)}
+              onOpenFilters={report.filters.length > 0 ? openCriteriaSheet : undefined}
+              exportAction={phoneExport}
+            />
+            <div className="mb-3 flex flex-col gap-2">
+              <p className="text-[12px] text-subtle">
+                {report.filters.includes("range") ? rangeLabel(criteria.from, criteria.to) : report.family}
+              </p>
+              {isSummary && (
+                <SegmentedFilter
+                  aria-label="Período del resumen"
+                  items={PRESETS.map((p) => ({ key: p.key, label: p.label }))}
+                  value={activePreset}
+                  onChange={(key) => openSummary(presetRange(PRESETS.find((p) => p.key === key)!.days))}
+                  fullWidth
+                  className="!h-11 whitespace-nowrap [&>button]:!h-10"
+                />
+              )}
+            </div>
+          </div>
+        )}
+        {hasRun && !phone && (
           <div className="no-print mb-3 flex flex-col gap-2 lg:hidden print:hidden">
             <p className="text-[12px] text-subtle sm:hidden">
               {report.filters.includes("range") ? rangeLabel(criteria.from, criteria.to) : report.family}
@@ -474,7 +553,7 @@ export function ReportsPage() {
              que quedaba como texto suelto sobre el lienzo gris, y sobre un fondo
              tintado un bloque sin superficie no se lee como «vacio a proposito»
              sino como «algo no cargo». */
-          <div className="flex flex-col items-center justify-center gap-4 rounded-card border border-line bg-white px-6 py-20 text-center shadow-card">
+          <div className="flex flex-col items-center justify-center gap-4 rounded-card border border-line bg-white px-6 py-20 text-center shadow-card max-sm:px-4 max-sm:py-12">
             <span
               aria-hidden
               className="flex h-12 w-12 items-center justify-center rounded-inset bg-fill text-faint"
@@ -490,9 +569,15 @@ export function ReportsPage() {
                 panel lo calcula sobre los datos de hoy.
               </p>
             </div>
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              <Button onClick={() => openSummary(presetRange(30))}>Ver el resumen de los últimos 30 días</Button>
-              <Button variant="secondary" onClick={() => setPanelOpen(true)}>
+            <div className="flex flex-wrap items-center justify-center gap-2 max-sm:w-full max-sm:flex-col max-sm:items-stretch">
+              <Button onClick={() => openSummary(presetRange(30))} className="max-sm:h-11">
+                Ver el resumen de los últimos 30 días
+              </Button>
+              <Button
+                variant="secondary"
+                onClick={() => (phone ? setPickerOpen(true) : setPanelOpen(true))}
+                className="max-sm:h-11"
+              >
                 Elegir otro reporte
               </Button>
             </div>
@@ -547,6 +632,7 @@ export function ReportsPage() {
                         onPageSizeChange={changePageSize}
                         noun="entradas"
                         nounSingular="entrada"
+                        layout={phone ? "compact" : undefined}
                       />
                     </div>
                   )}
@@ -556,6 +642,27 @@ export function ReportsPage() {
           </>
         )}
       </div>
+
+      {isPickerOpen && (
+        <ReportPickerSheet
+          current={report}
+          canAudit={canAudit}
+          onPick={pickFromSheet}
+          onClose={() => setPickerOpen(false)}
+        />
+      )}
+
+      {criteriaAtOpen !== null && (
+        <ReportCriteriaSheet
+          report={report}
+          criteria={criteria}
+          onChange={setCriteria}
+          reference={reference}
+          activeCount={activeCriteriaCount(report, criteria)}
+          onClear={() => setCriteria(emptyCriteria())}
+          onClose={closeCriteriaSheet}
+        />
+      )}
 
       {isPanelOpen && (
         <Drawer

@@ -1,10 +1,11 @@
 import type { VerdictsReport } from "../../../api/reports";
 import { DataTable, HeadRow, Row, Td, Th } from "../../../components/ui/DataTable";
+import { useIsMobile } from "../../../hooks/useIsMobile";
 import type { ReportDefinition } from "../../../types/reports";
 import type { ReportCriteria } from "../ReportFilters";
 import { StatTile } from "../StatTile";
 import { fmtPct } from "../summary/format";
-import { Empty, ReportScopeNotice, SectionTitle } from "./shared";
+import { Empty, MetricCardList, ReportScopeNotice, SectionTitle, TILE_GRID_PHONE } from "./shared";
 
 export function VerdictsResult({
   data,
@@ -14,6 +15,7 @@ export function VerdictsResult({
   data: VerdictsReport;
   criteria: ReportCriteria;
 }) {
+  const phone = useIsMobile(639);
   if (data.resolved === 0) {
     return (
       <Empty>
@@ -33,7 +35,7 @@ export function VerdictsResult({
           detail="Solo cuenta los tickets de los departamentos que puedes ver en la bandeja."
         />
       )}
-      <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className={`mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3 ${TILE_GRID_PHONE}`}>
         <StatTile label="Resueltos en el período" value={String(data.resolved)} />
         <StatTile
           label="Veredictos usados"
@@ -53,7 +55,7 @@ export function VerdictsResult({
           <HeadRow>
             <Th>Veredicto</Th>
             <Th className="text-right">Tickets</Th>
-            <Th className="text-right">% de los resueltos</Th>
+            <Th className="text-right">{phone ? "% resueltos" : "% de los resueltos"}</Th>
           </HeadRow>
         </thead>
         <tbody>
@@ -72,34 +74,50 @@ export function VerdictsResult({
       </DataTable>
 
       <SectionTitle>Por motivo</SectionTitle>
-      <DataTable>
-        <thead>
-          <HeadRow>
-            <Th>Motivo</Th>
-            <Th className="text-right">Resueltos</Th>
-            <Th>Veredictos</Th>
-          </HeadRow>
-        </thead>
-        <tbody>
-          {data.byTopic.map((topic) => (
-            <Row key={topic.id ?? "none"}>
-              <Td className="text-[12.5px] text-brand-gray">{topic.name}</Td>
-              <Td className="text-right text-[12.5px] tabular-nums text-brand-gray">{topic.resolved}</Td>
-              <Td className="text-[12.5px] text-brand-gray">
-                {topic.verdicts.map((verdict, index) => (
-                  <span key={verdict.id ?? "none"}>
-                    {index > 0 && <span className="text-faint"> · </span>}
-                    <span className={verdict.id === null ? "text-faint" : undefined}>{verdict.name}</span>{" "}
-                    <span className="tabular-nums text-faint">
-                      {verdict.count} ({share(verdict.count, topic.resolved)})
+      {phone ? (
+        /* The verdict mix is free-length text: as a third column it squeezed the topic to a sliver. */
+        <MetricCardList
+          label="Veredictos por motivo"
+          items={data.byTopic.map((topic) => ({
+            key: String(topic.id ?? "none"),
+            title: topic.name,
+            aside: `${topic.resolved} ${topic.resolved === 1 ? "resuelto" : "resueltos"}`,
+            metrics: topic.verdicts.map((verdict) => ({
+              label: verdict.name,
+              value: `${verdict.count} (${share(verdict.count, topic.resolved)})`,
+            })),
+          }))}
+        />
+      ) : (
+        <DataTable>
+          <thead>
+            <HeadRow>
+              <Th>Motivo</Th>
+              <Th className="text-right">Resueltos</Th>
+              <Th>Veredictos</Th>
+            </HeadRow>
+          </thead>
+          <tbody>
+            {data.byTopic.map((topic) => (
+              <Row key={topic.id ?? "none"}>
+                <Td className="text-[12.5px] text-brand-gray">{topic.name}</Td>
+                <Td className="text-right text-[12.5px] tabular-nums text-brand-gray">{topic.resolved}</Td>
+                <Td className="text-[12.5px] text-brand-gray">
+                  {topic.verdicts.map((verdict, index) => (
+                    <span key={verdict.id ?? "none"}>
+                      {index > 0 && <span className="text-faint"> · </span>}
+                      <span className={verdict.id === null ? "text-faint" : undefined}>{verdict.name}</span>{" "}
+                      <span className="tabular-nums text-faint">
+                        {verdict.count} ({share(verdict.count, topic.resolved)})
+                      </span>
                     </span>
-                  </span>
-                ))}
-              </Td>
-            </Row>
-          ))}
-        </tbody>
-      </DataTable>
+                  ))}
+                </Td>
+              </Row>
+            ))}
+          </tbody>
+        </DataTable>
+      )}
 
       <p className="mt-2 text-[12px] text-faint">
         Cuenta los tickets resueltos en el período, con el veredicto que tienen hoy. Un ticket reabierto

@@ -52,6 +52,8 @@ interface ReportFiltersProps {
   criteria: ReportCriteria;
   onChange: (criteria: ReportCriteria) => void;
   reference: ReferenceData;
+  /** Phones pick the report in a sheet of its own; the criteria sheet then omits the picker. */
+  showPicker?: boolean;
 }
 
 const ANY = "";
@@ -70,6 +72,7 @@ export function ReportFilters({
   criteria,
   onChange,
   reference,
+  showPicker = true,
 }: ReportFiltersProps) {
   const id = useId();
   const has = (key: ReportFilterKey) => report.filters.includes(key);
@@ -112,6 +115,7 @@ export function ReportFilters({
         descripcion debajo: se lee como una decision tomada, no como el primero
         de una lista de cinco.
       */}
+      {showPicker && (
       <div className="rounded-inset border border-line bg-fill/50 p-3.5">
         {family && (
           <p className="mb-2 font-heading text-[10px] font-semibold uppercase tracking-[0.07em] text-faint">
@@ -127,6 +131,7 @@ export function ReportFilters({
         />
         <p className="mt-2 text-[12.5px] leading-relaxed text-brand-gray">{report.description}</p>
       </div>
+      )}
 
       {/* Un rotulo antes de los recortes. Sin el, «Cliente» y «Territorio» se
           leian como datos que el reporte PIDE, cuando son opcionales: en blanco

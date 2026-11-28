@@ -1,10 +1,11 @@
 import type { SlaDeadline, SlaReport, SlaRow } from "../../../api/reports";
 import { DataTable, HeadRow, Row, Td, Th } from "../../../components/ui/DataTable";
+import { useIsMobile } from "../../../hooks/useIsMobile";
 import type { ReportDefinition } from "../../../types/reports";
 import type { ReportCriteria } from "../ReportFilters";
 import { StatTile } from "../StatTile";
 import { fmtHours, fmtPct } from "../summary/format";
-import { Empty, ReportScopeNotice, SectionTitle } from "./shared";
+import { Empty, MetricCardList, ReportScopeNotice, SectionTitle, TILE_GRID_PHONE } from "./shared";
 
 interface SlaColumn {
   label: string;
@@ -58,6 +59,27 @@ function SlaTable({
   totals: SlaRow;
   columns: SlaColumn[];
 }) {
+  // Up to six columns: on phones each department or topic becomes a card with labelled figures.
+  const phone = useIsMobile(639);
+  if (phone) {
+    const card = (row: SlaRow, key: string, total = false) => ({
+      key,
+      title: total ? "Total del período" : row.name,
+      aside: `${row.tickets} ${row.tickets === 1 ? "ticket" : "tickets"}`,
+      metrics: columns.map((column) => ({ label: column.label, value: column.value(row) })),
+      total,
+    });
+    return (
+      <MetricCardList
+        label={label}
+        items={[
+          ...rows.map((row) => card(row, String(row.id ?? "none"))),
+          card(totals, "__total", true),
+        ]}
+      />
+    );
+  }
+
   return (
     <DataTable>
       <thead>
@@ -211,7 +233,7 @@ export function SlaResult({
           detail="Solo cuenta los tickets de los departamentos que puedes ver en la bandeja."
         />
       )}
-      <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className={`mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4 ${TILE_GRID_PHONE}`}>
         <SlaTiles reportId={report.id} totals={data.totals} />
       </div>
 

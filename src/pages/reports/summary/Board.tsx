@@ -38,7 +38,8 @@ export function Board({
           <h2 className="truncate font-heading text-[10px] font-semibold uppercase leading-none tracking-[0.08em] text-faint">
             {title}
           </h2>
-          {hint && <p className="truncate text-[11.5px] leading-tight text-subtle">{hint}</p>}
+          {/* Phones wrap the hint: truncated, «Los 10 con más tickets · …» lost what the box counts. */}
+          {hint && <p className="text-[11.5px] leading-tight text-subtle sm:truncate">{hint}</p>}
         </span>
         {/* `basis-full` en angosto: sin el, el titulo se encogia hasta los puntos
             suspensivos para dejarle la linea a la leyenda. Bajando de renglon,

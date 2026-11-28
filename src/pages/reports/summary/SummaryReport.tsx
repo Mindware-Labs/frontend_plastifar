@@ -13,6 +13,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { SummaryReport as Summary } from "../../../api/reports";
 import { usePermissions } from "../../../hooks/usePermissions";
+import { MetricCardList } from "../results/shared";
 import { Board } from "./Board";
 import { Delta, RankedBars, ShareBar } from "./charts";
 import { CHANNEL_COLORS, PRIORITY_COLORS } from "./palette";
@@ -392,7 +393,7 @@ function Kpi({
   tone?: "good" | "bad";
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-2 border-b border-r border-line-soft px-4 py-3.5 print:px-3 print:py-2.5">
+    <div className="flex min-w-0 flex-col gap-2 border-b border-r border-line-soft px-4 py-3.5 max-sm:px-3 max-sm:py-3 print:px-3 print:py-2.5">
       <dt className="flex min-w-0 items-center gap-1.5">
         <Icon aria-hidden className="h-[13px] w-[13px] shrink-0 text-faint" />
         <span className="font-heading text-[10px] font-semibold uppercase leading-tight tracking-[0.08em] text-faint">
@@ -401,7 +402,7 @@ function Kpi({
       </dt>
       <dd className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
         <span
-          className={`font-heading text-[26px] font-bold leading-none tracking-[-0.03em] tabular-nums print:text-[21px] ${
+          className={`font-heading text-[26px] font-bold leading-none tracking-[-0.03em] tabular-nums max-sm:text-[22px] print:text-[21px] ${
             tone === "bad"
               ? "text-brand-red-dark"
               : tone === "good"
@@ -461,7 +462,19 @@ function Ledger({
     );
   }
   return (
-    <div className="overflow-x-auto">
+    <div>
+      {/* Phones get one card per row; the table stays for wider screens and for
+          paper, which prints the same A4 sheet from any device. */}
+      <MetricCardList
+        bare
+        className="sm:hidden print:hidden"
+        items={rows.map((row, r) => ({
+          key: String(r),
+          title: row[0],
+          metrics: row.slice(1).map((cell, i) => ({ label: head[i + 1], value: cell })),
+        }))}
+      />
+      <div className="overflow-x-auto max-sm:hidden print:block">
       <table className="w-full border-collapse text-left print:!min-w-0" style={{ minWidth }}>
         <thead>
           <tr className="border-b border-line">
@@ -495,6 +508,7 @@ function Ledger({
           ))}
         </tbody>
       </table>
+      </div>
       {foot && (
         <p className="border-t border-line-soft px-4 py-2 text-[11.5px] text-faint">{foot}</p>
       )}
