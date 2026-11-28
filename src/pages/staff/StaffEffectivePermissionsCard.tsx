@@ -51,7 +51,7 @@ export function StaffEffectivePermissionsCard({
       icon={ShieldCheck}
       title={`Permisos efectivos y restricciones (${allowedCount} permitidos · ${deniedCount} no permitidos)`}
       aside={
-        <span className="text-[11.5px] text-faint font-medium">
+        <span className="text-[11.5px] text-faint font-medium max-sm:hidden">
           {staff.isAdmin ? "Acceso total de administrador" : `${allowedCount} de ${totalCount} permisos habilitados`}
         </span>
       }

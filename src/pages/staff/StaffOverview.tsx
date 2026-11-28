@@ -35,7 +35,9 @@ interface StaffOverviewProps {
   accessesTo: string;
 }
 
-const rowClass = "flex items-center justify-between gap-3 py-2 text-[12.5px]";
+// Below sm the label sits above its value: a 390 px row cannot hold both without clipping the value.
+const rowClass =
+  "flex items-center justify-between gap-3 py-2 text-[12.5px] max-sm:flex-col max-sm:items-start max-sm:gap-0.5 max-sm:py-2.5";
 const rowLabelClass = "shrink-0 font-medium text-faint";
 
 /**
@@ -149,7 +151,7 @@ export function StaffOverview({ staff, fullName, departmentLabel, formatDate, ac
                   <Mail className="size-3 text-faint" />
                   Correo
                 </span>
-                <div className="flex min-w-0 max-w-[70%] items-center gap-1.5">
+                <div className="flex min-w-0 max-w-[70%] items-center gap-1.5 max-sm:max-w-full">
                   <a
                     href={`mailto:${staff.email}`}
                     title={staff.email}
@@ -157,7 +159,7 @@ export function StaffOverview({ staff, fullName, departmentLabel, formatDate, ac
                   >
                     {staff.email}
                   </a>
-                  <CopyButton text={staff.email} label="Copiar correo" className="cursor-pointer" />
+                  <CopyButton text={staff.email} label="Copiar correo" className="cursor-pointer max-sm:size-10" />
                 </div>
               </div>
 
@@ -169,7 +171,7 @@ export function StaffOverview({ staff, fullName, departmentLabel, formatDate, ac
                 {staff.phoneExt ? (
                   <div className="flex items-center gap-1.5">
                     <span className="font-mono font-semibold tabular-nums text-ink">{staff.phoneExt}</span>
-                    <CopyButton text={staff.phoneExt} label="Copiar extensión" className="cursor-pointer" />
+                    <CopyButton text={staff.phoneExt} label="Copiar extensión" className="cursor-pointer max-sm:size-10" />
                   </div>
                 ) : (
                   <span className="text-faint">Sin extensión</span>
@@ -193,7 +195,7 @@ export function StaffOverview({ staff, fullName, departmentLabel, formatDate, ac
             aside={
               <Link
                 to={accessesTo}
-                className="inline-flex items-center gap-1 text-[11.5px] font-medium text-brand-red hover:underline"
+                className="inline-flex items-center gap-1 text-[11.5px] font-medium text-brand-red hover:underline max-sm:-my-2.5 max-sm:h-10 max-sm:text-[12.5px]"
               >
                 Ver accesos
                 <ArrowRight className="size-3" />
@@ -256,7 +258,7 @@ export function StaffOverview({ staff, fullName, departmentLabel, formatDate, ac
               <div className={rowClass}>
                 <span className={rowLabelClass}>Departamento</span>
                 <span
-                  className="max-w-[65%] truncate text-right font-medium text-ink"
+                  className="max-w-[65%] truncate text-right font-medium text-ink max-sm:max-w-full max-sm:whitespace-normal max-sm:text-left"
                   title={primary ? departmentLabel(primary) : undefined}
                 >
                   {primary ? departmentLabel(primary) : <span className="text-faint">—</span>}
@@ -264,7 +266,7 @@ export function StaffOverview({ staff, fullName, departmentLabel, formatDate, ac
               </div>
               <div className={rowClass}>
                 <span className={rowLabelClass}>Rol</span>
-                <span className="max-w-[65%] truncate text-right font-medium text-ink">
+                <span className="max-w-[65%] truncate text-right font-medium text-ink max-sm:max-w-full max-sm:text-left">
                   {primary?.roleName ?? <span className="text-faint">—</span>}
                 </span>
               </div>
@@ -323,7 +325,7 @@ export function StaffOverview({ staff, fullName, departmentLabel, formatDate, ac
 
               <Link
                 to={`/staff/${staff.id}/actividad`}
-                className="flex w-full items-center justify-between rounded-lg border border-line bg-zinc-50/60 px-3 py-2 text-[12px] font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-100/70"
+                className="flex w-full items-center justify-between rounded-lg border border-line bg-zinc-50/60 px-3 py-2 text-[12px] max-sm:min-h-11 font-medium text-zinc-700 transition-colors hover:border-zinc-300 hover:bg-zinc-100/70"
               >
                 <span className="flex items-center gap-1.5">
                   <History className="size-3.5 text-faint" />

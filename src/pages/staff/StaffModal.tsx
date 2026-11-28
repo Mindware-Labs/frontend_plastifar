@@ -57,6 +57,7 @@ export function StaffModal({ departments, staff, onClose, onSaved }: StaffModalP
         onClose={onClose}
         isExiting={isExiting}
         onRequestClose={requestClose}
+        touchFields
         footer={
           <FormModalFooter
             formId="staff-form"

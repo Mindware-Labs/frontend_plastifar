@@ -6,6 +6,7 @@ import { departmentsApi } from "../../api/departments";
 import { permissionsApi } from "../../api/permissions";
 import { staffApi } from "../../api/staff";
 import { DetailLoadError } from "../../components/app/DetailLoadError";
+import { NavToggleClaim } from "../../components/app/HeaderNavToggle";
 import { ModuleHeader } from "../../components/app/ModuleHeader";
 import { Alert } from "../../components/ui/Alert";
 import { Badge } from "../../components/ui/Badge";
@@ -20,10 +21,12 @@ import { RowAction } from "../../components/ui/RowAction";
 import { useDynamicBreadcrumb } from "../../context/useBreadcrumb";
 import { useReceipts } from "../../context/useReceipts";
 import { useConfigNoticeReceipt } from "../../hooks/useNoticeReceipts";
+import { useIsMobile } from "../../hooks/useIsMobile";
 import { usePermissions } from "../../hooks/usePermissions";
 import { departmentPaths } from "../../lib/departments";
 import type { DepartmentResponse } from "../../types/api";
 import type { DepartmentAccess, PermissionGroup, StaffDetail } from "../../types/permissions";
+import { StaffAccessPhoneList } from "./StaffAccessPhoneList";
 import { StaffActivityTab } from "./StaffActivityTab";
 import { StaffEffectivePermissionsCard } from "./StaffEffectivePermissionsCard";
 import { StaffOverview } from "./StaffOverview";
@@ -48,6 +51,7 @@ export function StaffDetailPage({ section }: StaffDetailPageProps) {
   const { id } = useParams();
   const { staffAdmin } = usePermissions();
   const canWrite = staffAdmin;
+  const phone = useIsMobile(639);
 
   const [staff, setStaff] = useState<StaffDetail | null>(null);
   const { hash } = useLocation();
@@ -126,6 +130,7 @@ export function StaffDetailPage({ section }: StaffDetailPageProps) {
   );
 
   const primary = staff?.accesses.find((access) => access.isPrimary) ?? null;
+  const identityLine = staff ? `${staff.email} · ${primary ? primary.departmentName : "Sin departamento principal"}` : "";
   const departmentPathById = departmentPaths(departments);
   const departmentLabel = (access: { departmentId: number; departmentName: string }) =>
     departmentPathById.get(access.departmentId) ?? access.departmentName;
@@ -203,7 +208,12 @@ export function StaffDetailPage({ section }: StaffDetailPageProps) {
   }
 
   if (staff === null) {
-    return <StaffDetailSkeleton section={section} />;
+    return (
+      <>
+        <NavToggleClaim />
+        <StaffDetailSkeleton section={section} />
+      </>
+    );
   }
 
   return (
@@ -211,13 +221,20 @@ export function StaffDetailPage({ section }: StaffDetailPageProps) {
       <ModuleHeader
         backTo="/staff"
         backLabel="Volver al listado de personal"
-        title={fullName}
-        summary={`${staff.email} · ${primary ? primary.departmentName : "Sin departamento principal"}`}
+        title={<span className="max-sm:line-clamp-1 max-sm:text-[18px] max-sm:leading-tight">{fullName}</span>}
+        // On phones the email and department leave the header row, which only has room for the name.
+        summary={phone ? undefined : identityLine}
         sections={sections}
+        stackBelowLg
+        navToggle
+        fillTabsBelowLg={phone}
+        tabsClassName={phone ? "!h-11" : undefined}
       />
 
       <div className="min-h-0 flex-1 overflow-y-auto pb-8 pr-0.5">
-        <div className="mx-auto mt-3.5 max-w-6xl px-3 lg:px-4">
+        <div className="mx-auto mt-3.5 max-w-6xl sm:px-3 lg:px-4">
+          {phone && <p className="-mt-1 mb-3 break-all text-[12.5px] leading-snug text-faint">{identityLine}</p>}
+
           {error !== null && (
             <ErrorRetry className="mb-3.5" onRetry={() => void load()}>
               {error}
@@ -257,7 +274,7 @@ export function StaffDetailPage({ section }: StaffDetailPageProps) {
                   icon={Building2}
                   title={`Departamentos y roles asignados (${staff.accesses.length})`}
                   aside={
-                    primary ? (
+                    primary && !phone ? (
                       <span className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-faint">
                         <Star className="size-3.5 fill-brand-gray text-brand-gray" />
                         <span>Principal: {departmentLabel(primary)}</span>
@@ -272,6 +289,16 @@ export function StaffDetailPage({ section }: StaffDetailPageProps) {
                       filteredTitle=""
                       emptyTitle="Sin departamentos asignados"
                       emptyDescription="Este colaborador no tiene acceso configurado a ningún departamento."
+                    />
+                  ) : phone ? (
+                    <StaffAccessPhoneList
+                      accesses={staff.accesses}
+                      canWrite={canWrite}
+                      busyDepartmentId={busyDepartmentId}
+                      departmentLabel={departmentLabel}
+                      formatDate={formatDate}
+                      onMakePrimary={(access) => void makePrimary(access)}
+                      onRevoke={askRevoke}
                     />
                   ) : (
                     <DataTable bare>

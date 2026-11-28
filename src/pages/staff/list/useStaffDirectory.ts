@@ -7,7 +7,7 @@ import { useUrlNumber, useUrlState } from "../../../hooks/useUrlState";
 import { idParam } from "../../../lib/idParam";
 import { PAGE_SIZES } from "../../../lib/pageSizes";
 import type { StaffListResponse } from "../../../types/api";
-import { FILTER_KEYS, type StaffFilterKey, type StaffSortKey } from "./staffListModel";
+import { FILTER_KEYS, parseStaffSortValue, type StaffFilterKey, type StaffSortKey } from "./staffListModel";
 
 /** Personal paginado con criterios en la URL, para que volver desde la ficha deje el listado como estaba. */
 export function useStaffDirectory() {
@@ -15,7 +15,7 @@ export function useStaffDirectory() {
   const [filter, setFilter] = useUrlState<StaffFilterKey>("estado", "todos", FILTER_KEYS);
   const [departmentParam, setDepartmentParam] = useUrlState<string>("departamento", "todos");
   const departmentId: number | "todos" = idParam(departmentParam) ?? "todos";
-  const { sort, sortOf } = useSort<StaffSortKey>("recientes", "desc");
+  const { sort, sortOf, setSort } = useSort<StaffSortKey>("recientes", "desc");
   const [pageSize, setPageSize] = useUrlNumber("tam", 10, PAGE_SIZES);
   const debouncedSearch = useDebouncedValue(search).trim();
 
@@ -44,6 +44,7 @@ export function useStaffDirectory() {
     departmentId,
     setDepartmentParam,
     sortOf,
+    sortValue: `${sort.key}:${sort.dir}`,
     pageSize,
     setPageSize,
     data,
@@ -56,6 +57,10 @@ export function useStaffDirectory() {
     unfiltered: filter === "todos" && departmentId === "todos" && !debouncedSearch,
     selectFilter: (next: StaffFilterKey) => {
       setFilter(next);
+      setPage(1);
+    },
+    changeSort: (value: string) => {
+      setSort(parseStaffSortValue(value));
       setPage(1);
     },
     clearToolbarFilters: () => {

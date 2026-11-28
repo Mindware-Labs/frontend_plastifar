@@ -42,6 +42,7 @@ export function StaffSalesRepClientModal({
       onClose={onClose}
       isExiting={isExiting}
       onRequestClose={requestClose}
+      touchFields
       footer={
         <FormModalFooter
           formId="staff-sales-rep-client-form"
