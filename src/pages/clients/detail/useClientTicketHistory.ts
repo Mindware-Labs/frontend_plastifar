@@ -1,4 +1,4 @@
-import { useState, type MouseEvent } from "react";
+import { useState, type SyntheticEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { ticketsApi } from "../../../api/tickets";
 import { useDebouncedValue } from "../../../hooks/useDebouncedValue";
@@ -67,8 +67,11 @@ export function useClientTicketHistory(clientId: number, clientName: string | un
     });
   };
 
-  /** El enlace del número o asunto abre la ficha completa en vez del resumen lateral. */
-  const openFullView = (event: MouseEvent, ticket: TicketListItemResponse) => {
+  /** El enlace del número o asunto (o la tarjeta en teléfono) abre la ficha completa en vez del resumen lateral. */
+  const openFullView = (
+    event: Pick<SyntheticEvent, "stopPropagation" | "preventDefault">,
+    ticket: TicketListItemResponse,
+  ) => {
     event.stopPropagation();
     event.preventDefault();
     const snapshot = clientHistoryReturnSnapshot({

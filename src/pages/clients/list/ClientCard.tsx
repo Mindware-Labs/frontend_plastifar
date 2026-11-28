@@ -23,7 +23,7 @@ interface ClientCardProps {
 }
 
 /** 44 px card action: big enough for a thumb, never hover-only. */
-function ClientCardAction({
+export function ClientCardAction({
   label,
   icon: Icon,
   onClick,
