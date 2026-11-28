@@ -1,4 +1,5 @@
 import { FormLineTabStrip, formLineTabIndexAttr } from "../../../components/ui/FormLineTabStrip";
+import { useIsMobile } from "../../../hooks/useIsMobile";
 import type { PermissionGroup, PermissionKey } from "../../../types/permissions";
 import { ModuleTabIcon } from "./moduleIcons";
 import type { ModuleTab } from "./permissionModel";
@@ -42,6 +43,7 @@ export function PermissionModuleTabs({
   totalCatalogCount,
   isSystem,
 }: PermissionModuleTabsProps) {
+  const phone = useIsMobile(639);
   const activeTabIndex = Math.max(
     0,
     moduleTabs.findIndex((t) => t.module === selectedModule),
@@ -71,7 +73,7 @@ export function PermissionModuleTabs({
             type="button"
             {...formLineTabIndexAttr(index)}
             onClick={() => onSelect(tab.module)}
-            className={rolePermissionTabClass(isSelected)}
+            className={phone ? `${rolePermissionTabClass(isSelected)} !h-9 !px-3 !text-[12.5px]` : rolePermissionTabClass(isSelected)}
           >
             <ModuleTabIcon module={tab.module} selected={isSelected} />
             <span>{tab.label}</span>

@@ -1,5 +1,6 @@
 import { Check, Lock } from "lucide-react";
 import type { Permission, PermissionGroup, PermissionKey } from "../../../types/permissions";
+import { useIsMobile } from "../../../hooks/useIsMobile";
 import { ModuleHeaderIcon } from "./moduleIcons";
 import type { PermissionMap } from "./permissionModel";
 
@@ -22,6 +23,7 @@ interface PermissionRowProps {
 }
 
 function PermissionRow({ p, isSystem, isGranted, requiredLabel, onToggle }: PermissionRowProps) {
+  const phone = useIsMobile(639);
   const labelId = `perm-${p.key}-label`;
   const hintId = `perm-${p.key}-hint`;
 
@@ -41,7 +43,7 @@ function PermissionRow({ p, isSystem, isGranted, requiredLabel, onToggle }: Perm
           onToggle(p.key);
         }
       }}
-      className={`group flex items-start gap-3 px-4 py-3 outline-none transition-colors focus-visible:bg-fill focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-red/25 ${
+      className={`group flex items-start gap-3 ${phone ? "px-3" : "px-4"} py-3 outline-none transition-colors focus-visible:bg-fill focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-red/25 ${
         isSystem
           ? "cursor-default"
           : "cursor-pointer hover:bg-fill"
@@ -111,6 +113,7 @@ export function PermissionGroupCard({
   onGrantModule,
   onRevokeModule,
 }: PermissionGroupCardProps) {
+  const phone = useIsMobile(639);
   const groupGrantedCount = isSystem
     ? group.permissions.length
     : group.permissions.filter((p) => grants.includes(p.key)).length;
@@ -120,8 +123,12 @@ export function PermissionGroupCard({
   return (
     <div className="overflow-hidden rounded-xl border border-line bg-white shadow-2xs">
       {/* Cabecera del Módulo */}
-      <div className="flex items-center justify-between border-b border-line bg-fill px-4 py-2.5">
-        <div className="flex items-center gap-2">
+      <div
+        className={`flex items-center justify-between border-b border-line bg-fill ${
+          phone ? "flex-wrap gap-x-2 gap-y-1.5 px-3 py-2" : "px-4 py-2.5"
+        }`}
+      >
+        <div className={`flex items-center gap-2 ${phone ? "min-w-0 flex-wrap" : ""}`}>
           <div className="flex h-6 w-6 items-center justify-center rounded-md bg-white border border-line shadow-2xs">
             <ModuleHeaderIcon module={group.module} />
           </div>
@@ -146,7 +153,9 @@ export function PermissionGroupCard({
             <button
               type="button"
               onClick={() => (isAllGranted ? onRevokeModule(group) : onGrantModule(group))}
-              className="inline-flex items-center gap-1 rounded-edge px-2 py-1 text-[11px] font-semibold text-subtle outline-none transition-colors hover:bg-white hover:text-ink focus-visible:ring-2 focus-visible:ring-brand-red/25 cursor-pointer"
+              className={`inline-flex items-center gap-1 rounded-edge font-semibold text-subtle outline-none ${
+                phone ? "h-9 px-2.5 text-[12px]" : "px-2 py-1 text-[11px]"
+              } transition-colors hover:bg-white hover:text-ink focus-visible:ring-2 focus-visible:ring-brand-red/25 cursor-pointer`}
             >
               {isAllGranted ? (
                 <span>Revocar módulo</span>

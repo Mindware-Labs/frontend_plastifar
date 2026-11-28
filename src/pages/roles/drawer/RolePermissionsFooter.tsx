@@ -1,5 +1,6 @@
 import { Lock } from "lucide-react";
 import { Button } from "../../../components/ui/Button";
+import { useIsMobile } from "../../../hooks/useIsMobile";
 
 interface RolePermissionsFooterProps {
   isSystem: boolean;
@@ -18,9 +19,12 @@ export function RolePermissionsFooter({
   onCloseRequest,
   onSave,
 }: RolePermissionsFooterProps) {
+  const phone = useIsMobile(639);
+  const buttonClass = phone ? "!h-11 flex-1" : undefined;
+
   return (
     <div className="flex w-full flex-wrap items-center justify-between gap-3">
-      <div className="min-w-0 text-[12px] text-subtle">
+      <div className={`min-w-0 text-[12px] text-subtle ${phone ? "w-full" : ""}`}>
         {isSystem ? (
           <span className="inline-flex items-center gap-1.5">
             <Lock className="h-3.5 w-3.5 shrink-0 text-faint" />
@@ -36,8 +40,8 @@ export function RolePermissionsFooter({
         )}
       </div>
 
-      <div className="flex shrink-0 items-center gap-2">
-        <Button type="button" variant="secondary" size="sm" onClick={onCloseRequest}>
+      <div className={`flex items-center gap-2 ${phone ? "w-full" : "shrink-0"}`}>
+        <Button type="button" variant="secondary" size="sm" onClick={onCloseRequest} className={buttonClass}>
           {hasChanges ? "Cancelar" : "Cerrar"}
         </Button>
         {!isSystem && (
@@ -47,6 +51,7 @@ export function RolePermissionsFooter({
             onClick={onSave}
             isLoading={isSaving}
             disabled={!hasChanges}
+            className={buttonClass}
           >
             Guardar permisos
           </Button>

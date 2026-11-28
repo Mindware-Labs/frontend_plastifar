@@ -21,6 +21,7 @@ import { HeaderTag } from "../../components/ui/HeaderTag";
 import { SearchInput } from "../../components/ui/SearchInput";
 import { Spinner } from "../../components/ui/Spinner";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
+import { useIsMobile } from "../../hooks/useIsMobile";
 import { usePermissions } from "../../hooks/usePermissions";
 import { useUrlState } from "../../hooks/useUrlState";
 import { DEFAULT_PERMISSION_GROUPS, flattenPermissions } from "../../lib/permissionCatalog";
@@ -54,11 +55,18 @@ function withoutPermission(current: PermissionKey[], key: PermissionKey) {
 
 export interface PermissionsViewProps {
   headerExtra?: React.ReactNode;
+  /** Rendered right under the header, e.g. the host page's phone tab rail. */
+  belowHeader?: React.ReactNode;
   title?: string;
   onMatrixLoaded?: (matrix: PermissionMatrixResponse) => void;
 }
 
-export function PermissionsView({ headerExtra, title, onMatrixLoaded }: PermissionsViewProps = {}) {
+export function PermissionsView({
+  headerExtra,
+  belowHeader,
+  title,
+  onMatrixLoaded,
+}: PermissionsViewProps = {}) {
   const [matrix, setMatrix] = useState<PermissionMatrixResponse | null>(null);
   const [grants, setGrants] = useState<Record<number, PermissionKey[]>>({});
   const [original, setOriginal] = useState<Record<number, PermissionKey[]>>({});
@@ -76,6 +84,7 @@ export function PermissionsView({ headerExtra, title, onMatrixLoaded }: Permissi
   const [scopeNoteOpen, setScopeNoteOpen] = useState(false);
 
   const debouncedSearch = useDebouncedValue(search).trim().toLowerCase();
+  const phone = useIsMobile(639);
 
   // Sin roles.write la matriz sigue siendo util para consultar la politica: se
   // muestra entera, pero las celdas no se tocan y no hay nada que guardar.
@@ -332,54 +341,89 @@ export function PermissionsView({ headerExtra, title, onMatrixLoaded }: Permissi
   const catalogIsEmpty = catalog.length === 0;
   const unfiltered = chip === "todos" && module === "todos" && debouncedSearch === "";
 
+  const moduleOptions = [
+    { value: "todos", label: "Todos los módulos" },
+    ...(matrix?.groups ?? []).map((group) => ({ value: group.module, label: group.module })),
+  ];
+  const roleColumns = (matrix?.roles ?? []).map((role) => ({ id: String(role.id), label: role.name }));
+
+  // Una columna de permisos sin ningun rol enfrente no cruza nada: se
+  // conserva siempre al menos un rol a la vista.
+  function pickRoles(next: string[]) {
+    if (next.length === 0) return;
+    setVisibleRoles(next);
+  }
+
   function clearFilters() {
     setSearch("");
     setModule("todos");
     setChip("todos");
   }
 
+  /*
+   * The count tags. On phones they leave the title row --a 56 px row cannot
+   * hold a title and three tags at 390 px-- and drop below it finger-sized,
+   * the way the Roles tab shows its own.
+   */
+  function renderTags(touch: boolean) {
+    const touchClass = touch ? "!h-8 !px-3 !text-[12.5px]" : undefined;
+    return (
+      <>
+        <HeaderTag
+          label={catalog.length === 1 ? "permiso" : "permisos"}
+          count={counts.todos}
+          active={chip === "todos"}
+          onClick={() => setChip("todos")}
+          tone="neutral"
+          title="Mostrar todos los permisos"
+          className={touchClass}
+        />
+        <HeaderTag
+          label="sin asignar"
+          count={counts.sinAsignar}
+          active={chip === "sinAsignar"}
+          onClick={() => setChip("sinAsignar")}
+          tone={counts.sinAsignar > 0 ? "amber" : "neutral"}
+          dot={counts.sinAsignar > 0}
+          title="Filtrar por permisos no asignados a ningún rol"
+          className={touchClass}
+        />
+        <HeaderTag
+          label="con cambios"
+          count={counts.conCambios}
+          active={chip === "conCambios"}
+          onClick={() => setChip("conCambios")}
+          tone={counts.conCambios > 0 ? "blue" : "neutral"}
+          dot={counts.conCambios > 0}
+          title="Filtrar por permisos modificados sin guardar"
+          className={touchClass}
+        />
+      </>
+    );
+  }
+
+  const isDirty = canWrite && dirtyCells > 0;
+  const saveLabel = `Guardar ${dirtyCells} ${dirtyCells === 1 ? "cambio" : "cambios"}`;
+
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    /* On phones the whole view scrolls vertically and the matrix keeps its own
+       two-axis window; the bottom bar sticks to this scroller. */
+    <div className={`flex min-h-0 flex-1 flex-col ${phone ? "-mx-3 overflow-y-auto px-3" : ""}`}>
       <ModuleHeader
         title={title ?? "Permisos"}
+        // Phones: the page claims the menu toggle like the Roles tab does, so the global strip goes away.
+        navToggle={phone}
         summary={
-          <HeaderCounts counts={matrix} loadingLabel="Cargando el catálogo de permisos…">
-            {() => (
-              <>
-                <HeaderTag
-                  label={catalog.length === 1 ? "permiso" : "permisos"}
-                  count={counts.todos}
-                  active={chip === "todos"}
-                  onClick={() => setChip("todos")}
-                  tone="neutral"
-                  title="Mostrar todos los permisos"
-                />
-                <HeaderTag
-                  label="sin asignar"
-                  count={counts.sinAsignar}
-                  active={chip === "sinAsignar"}
-                  onClick={() => setChip("sinAsignar")}
-                  tone={counts.sinAsignar > 0 ? "amber" : "neutral"}
-                  dot={counts.sinAsignar > 0}
-                  title="Filtrar por permisos no asignados a ningún rol"
-                />
-                <HeaderTag
-                  label="con cambios"
-                  count={counts.conCambios}
-                  active={chip === "conCambios"}
-                  onClick={() => setChip("conCambios")}
-                  tone={counts.conCambios > 0 ? "blue" : "neutral"}
-                  dot={counts.conCambios > 0}
-                  title="Filtrar por permisos modificados sin guardar"
-                />
-              </>
-            )}
-          </HeaderCounts>
+          phone ? undefined : (
+            <HeaderCounts counts={matrix} loadingLabel="Cargando el catálogo de permisos…">
+              {() => renderTags(false)}
+            </HeaderCounts>
+          )
         }
         action={
           <div className="flex items-center gap-2">
             {headerExtra}
-            {canWrite && dirtyCells > 0 && (
+            {isDirty && !phone && (
               <div className="flex items-center gap-2">
                 <Button
                   size="sm"
@@ -390,7 +434,7 @@ export function PermissionsView({ headerExtra, title, onMatrixLoaded }: Permissi
                   Descartar
                 </Button>
                 <Button size="sm" onClick={save} isLoading={isSaving}>
-                  {`Guardar ${dirtyCells} ${dirtyCells === 1 ? "cambio" : "cambios"}`}
+                  {saveLabel}
                 </Button>
               </div>
             )}
@@ -398,6 +442,64 @@ export function PermissionsView({ headerExtra, title, onMatrixLoaded }: Permissi
         }
       />
 
+      {belowHeader}
+
+      {phone && (
+        <div className="mb-3">
+          {matrix === null ? (
+            <span className="inline-flex items-center gap-1.5 text-[12px] text-faint">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-zinc-300" />
+              Cargando el catálogo de permisos…
+            </span>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2 tabular-nums">{renderTags(true)}</div>
+          )}
+        </div>
+      )}
+
+      {phone ? (
+        <div className="mb-3 flex flex-col gap-2">
+          <SearchInput
+            value={search}
+            onChange={setSearch}
+            placeholder="Buscar permiso…"
+            className="w-full"
+            inputClassName="max-sm:h-10 max-sm:text-base"
+          />
+          <div className="grid grid-cols-2 gap-2">
+            <FilterDropdown
+              title="Seleccionar módulo"
+              aria-label="Filtrar por módulo"
+              value={module}
+              onChange={setModule}
+              searchable
+              searchPlaceholder="Buscar módulo…"
+              block
+              defaultIcon={<Layers className="h-3.5 w-3.5 text-zinc-500" />}
+              options={moduleOptions}
+            />
+            {/* ColumnPicker has no width prop: its trigger is stretched from here. */}
+            <div className="flex min-w-0 [&>button]:h-10 [&>button]:w-full [&>button]:justify-center">
+              <ColumnPicker
+                columns={roleColumns}
+                visible={visibleRoles}
+                onChange={pickRoles}
+                label="Mostrar roles"
+              />
+            </div>
+          </div>
+          {(search || module !== "todos") && (
+            <div className="flex [&>button]:h-10 [&>button]:w-full [&>button]:justify-center">
+              <ClearFiltersButton
+                onClick={() => {
+                  setSearch("");
+                  setModule("todos");
+                }}
+              />
+            </div>
+          )}
+        </div>
+      ) : (
       <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div className="flex flex-wrap items-center gap-2">
           <SearchInput
@@ -415,10 +517,7 @@ export function PermissionsView({ headerExtra, title, onMatrixLoaded }: Permissi
             searchable
             searchPlaceholder="Buscar módulo…"
             defaultIcon={<Layers className="h-3.5 w-3.5 text-zinc-500" />}
-            options={[
-              { value: "todos", label: "Todos los módulos" },
-              ...(matrix?.groups ?? []).map((group) => ({ value: group.module, label: group.module })),
-            ]}
+            options={moduleOptions}
           />
 
           {(search || module !== "todos") && (
@@ -432,17 +531,13 @@ export function PermissionsView({ headerExtra, title, onMatrixLoaded }: Permissi
         </div>
 
         <ColumnPicker
-          columns={(matrix?.roles ?? []).map((role) => ({ id: String(role.id), label: role.name }))}
+          columns={roleColumns}
           visible={visibleRoles}
-          // Una columna de permisos sin ningun rol enfrente no cruza nada: se
-          // conserva siempre al menos un rol a la vista.
-          onChange={(next) => {
-            if (next.length === 0) return;
-            setVisibleRoles(next);
-          }}
+          onChange={pickRoles}
           label="Mostrar roles"
         />
       </div>
+      )}
 
       {/* La matriz es la unica pantalla del panel que vivia a la intemperie: la
           cabecera blanca, las bandas de modulo grises y las filas blancas se
@@ -452,8 +547,12 @@ export function PermissionsView({ headerExtra, title, onMatrixLoaded }: Permissi
           `ListPanel`, porque la rejilla trae su propio desbordamiento en dos ejes
           con cabecera y columna congeladas, y meterla dentro de otro contenedor
           con scroll despega justamente eso. */}
-      <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-card border border-line bg-white shadow-card">
-      <div className="flex min-h-0 flex-1 flex-col px-4 pt-3">
+      <section
+        className={`flex flex-col overflow-hidden rounded-card border border-line bg-white shadow-card ${
+          phone ? "flex-none" : "min-h-0 flex-1"
+        }`}
+      >
+      <div className={`flex min-h-0 flex-1 flex-col pt-3 ${phone ? "px-3" : "px-4"}`}>
       <p className="mb-3 shrink-0 text-[12.5px] leading-relaxed text-subtle">
         Las capacidades de tickets, tareas y formularios se configuran <span className="font-medium text-zinc-800">solo aquí</span>.
         Los cambios se aplican a cada rol y al personal cuando renueva sesión; no hace falta desplegar código.
@@ -479,7 +578,12 @@ export function PermissionsView({ headerExtra, title, onMatrixLoaded }: Permissi
           />
         )
       ) : (
-        <div className={`flex min-h-[min(420px,calc(100vh-18rem))] flex-1 flex-col transition-opacity ${isRefetching ? "opacity-60" : ""}`}>
+        <div
+          className={`flex flex-col transition-opacity ${
+            // Phones: a window close to the screen height, reached by scrolling the page past the chrome.
+            phone ? "h-[max(320px,calc(100dvh-15rem))] flex-none" : "min-h-[min(420px,calc(100vh-18rem))] flex-1"
+          } ${isRefetching ? "opacity-60" : ""}`}
+        >
           {/* Con una sola columna esto no es una tabulacion cruzada, y la
               pantalla se lee como si estuviera rota: media hoja en blanco al
               lado de una columna sola. Decirlo es mas honesto que dejar que
@@ -534,7 +638,7 @@ export function PermissionsView({ headerExtra, title, onMatrixLoaded }: Permissi
         {/* El guardado vivia arriba del todo y apagado: ocupaba el mejor sitio de
             la pantalla para no decir nada durante el 95 % del tiempo. Aparece
             cuando hay algo que guardar, al pie de lo que se estuvo tocando. */}
-        {canWrite && dirtyCells > 0 && (
+        {isDirty && !phone && (
           <span className="ml-auto flex items-center gap-2">
             <span className="text-[12px] font-medium tabular-nums text-ink">
               {dirtyCells} sin guardar
@@ -563,6 +667,24 @@ export function PermissionsView({ headerExtra, title, onMatrixLoaded }: Permissi
       >
         {PERMISSION_SCOPE_NOTE}
       </button>
+
+      {/* Phones: the save pair leaves the cramped header for a bar pinned to
+          the bottom of the scroller, at thumb reach, only while something is dirty. */}
+      {phone && isDirty && (
+        <div className="sticky bottom-0 z-50 -mx-3 mt-auto flex shrink-0 items-center gap-2 border-t border-line bg-white/95 px-3 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] backdrop-blur-sm">
+          <Button
+            variant="secondary"
+            onClick={() => setConfirmingDiscard(true)}
+            disabled={isSaving}
+            className="!h-11 flex-1"
+          >
+            Descartar
+          </Button>
+          <Button onClick={save} isLoading={isSaving} className="!h-11 flex-[2]">
+            {saveLabel}
+          </Button>
+        </div>
+      )}
 
       {scopeNoteOpen && (
         <Modal

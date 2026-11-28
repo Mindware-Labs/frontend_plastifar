@@ -322,11 +322,11 @@ export function RolesPage() {
       >
         {currentTab === "permisos" ? (
           <>
-            {phone && phoneTabRail}
             {/* The matrix keeps its own two-axis scroll on phones; only the page chrome adapts here. */}
             <PermissionsView
               title={phone ? "Permisos" : "Roles y permisos"}
               headerExtra={phone ? undefined : tabSwitcher}
+              belowHeader={phone ? phoneTabRail : undefined}
               onMatrixLoaded={setMatrix}
             />
           </>

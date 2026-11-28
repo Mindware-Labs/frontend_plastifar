@@ -1,7 +1,8 @@
 import { Check, Lock, Minus } from "lucide-react";
-import { Fragment, useId, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Badge } from "../../components/ui/Badge";
 import { Tooltip } from "../../components/ui/Tooltip";
+import { useIsMobile } from "../../hooks/useIsMobile";
 import type { PermissionGroup, PermissionKey, RoleSummary } from "../../types/permissions";
 
 /** RF-O5: lo que se le dice a quien pasa por una clave reservada. */
@@ -60,6 +61,35 @@ export function PermissionMatrix({
 
   const [cursor, setCursor] = useState({ row: 0, column: 0 });
   const cellRefs = useRef(new Map<string, HTMLButtonElement | null>());
+
+  /*
+   * Phones: the grid keeps every role column at a real width and scrolls
+   * sideways inside its own card. Without a cue, the columns past the edge
+   * read as missing, so the scroll position drives an edge fade on the right
+   * and a shadow under the frozen permission column once it covers content.
+   */
+  const phone = useIsMobile(639);
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ left: false, right: false });
+  const updateEdges = useCallback(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const max = el.scrollWidth - el.clientWidth;
+    const left = el.scrollLeft > 1;
+    const right = max > 1 && el.scrollLeft < max - 1;
+    setEdges((prev) => (prev.left === left && prev.right === right ? prev : { left, right }));
+  }, []);
+
+  useEffect(() => {
+    if (!phone) return;
+    const el = scrollerRef.current;
+    if (!el) return;
+    updateEdges();
+    const observer = new ResizeObserver(updateEdges);
+    observer.observe(el);
+    if (el.firstElementChild) observer.observe(el.firstElementChild);
+    return () => observer.disconnect();
+  }, [phone, updateEdges, roles.length]);
 
   /**
    * Columnas por las que pasa el cursor de la rejilla. Solo queda fuera la del
@@ -162,17 +192,22 @@ export function PermissionMatrix({
   // que la cabecera se pegue de verdad, el scroll vertical vive en este bloque.
   const roleCount = roles.length;
   /** Pocos roles: reparten el ancho de la tarjeta; muchos: ancho fijo y scroll horizontal. */
-  const fluidRoles = roleCount > 0 && roleCount <= 10;
+  const fluidRoles = !phone && roleCount > 0 && roleCount <= 10;
   const permissionColWidth = roleCount <= 4 ? 248 : roleCount <= 8 ? 272 : 256;
-  const permissionCol = fluidRoles
+  /** Frozen column shadow on phones, only while it actually covers scrolled content. */
+  const frozenShadow = phone && edges.left ? "shadow-[6px_0_8px_-6px_rgba(24,24,27,0.18)]" : "";
+  const permissionCol = phone
+    ? `sticky left-0 w-[160px] min-w-[160px] max-w-[160px] pr-2.5 transition-shadow ${frozenShadow}`
+    : fluidRoles
     ? "sticky left-0 pr-4 sm:pr-5"
     : roleCount <= 4
       ? "sticky left-0 w-[220px] min-w-[220px] pr-4 sm:w-[260px] sm:min-w-[260px] sm:pr-5"
       : roleCount <= 8
         ? "sticky left-0 w-[210px] min-w-[210px] pr-4 sm:w-[300px] sm:min-w-[300px] sm:pr-5"
         : "sticky left-0 w-[200px] min-w-[200px] pr-3 sm:w-[260px] sm:min-w-[260px] sm:pr-4";
-  const roleCol =
-    roleCount <= 3
+  const roleCol = phone
+    ? "w-[72px] min-w-[72px] max-w-[72px]"
+    : roleCount <= 3
       ? "w-[118px] min-w-[118px]"
       : roleCount <= 6
         ? "w-[104px] min-w-[104px]"
@@ -181,11 +216,16 @@ export function PermissionMatrix({
           : "w-[84px] min-w-[84px]";
   const roleHeaderClass = fluidRoles
     ? "sticky top-0 z-20 border-b border-line px-2 py-2.5 align-bottom transition-colors"
-    : `sticky top-0 z-20 ${roleCol} border-b border-line px-1.5 py-2.5 align-bottom transition-colors`;
+    : phone
+      ? `sticky top-0 z-20 ${roleCol} border-b border-line px-1 py-2 align-bottom transition-colors`
+      : `sticky top-0 z-20 ${roleCol} border-b border-line px-1.5 py-2.5 align-bottom transition-colors`;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
+      <div className="relative flex min-h-0 flex-1 flex-col">
       <div
+        ref={scrollerRef}
+        onScroll={phone ? updateEdges : undefined}
         /* La ventana con alto tope y cabecera fija solo a partir de sm: en 390 px
            la fila de criterios ocupa cuatro lineas, el tope dejaba el borde
            inferior del bloque fuera de pantalla y obligaba a desplazar la pagina
@@ -198,7 +238,7 @@ export function PermissionMatrix({
         aria-label="Matriz de permisos por rol"
         tabIndex={0}
         className={`min-h-0 flex-1 outline-none focus-visible:ring-3 focus-visible:ring-brand-red/20 ${
-          fluidRoles ? "overflow-x-hidden overflow-y-auto" : "overflow-auto"
+          fluidRoles ? "overflow-x-hidden overflow-y-auto" : phone ? "overflow-auto overscroll-x-contain" : "overflow-auto"
         }`}
         onBlur={(event) => {
           // Al salir de la rejilla con el teclado, la cruz no puede quedarse encendida.
@@ -210,7 +250,7 @@ export function PermissionMatrix({
         onMouseLeave={() => setHint(null)}
       >
         <table
-          className={`border-collapse text-left ${fluidRoles ? "w-full table-fixed" : "w-max max-w-full"}`}
+          className={`border-collapse text-left ${fluidRoles ? "w-full table-fixed" : phone ? "w-max" : "w-max max-w-full"}`}
         >
           {fluidRoles && (
             <colgroup>
@@ -240,14 +280,29 @@ export function PermissionMatrix({
                     onMouseEnter={() => setCrosshair((state) => ({ ...state, column: role.id }))}
                     className={`${roleHeaderClass} ${isColumnActive ? "bg-canvas" : "bg-white"}`}
                   >
-                    <span className="flex flex-col items-center gap-1 text-center">
+                    <span
+                      title={phone ? role.name : undefined}
+                      className={`flex flex-col items-center text-center ${phone ? "gap-0.5" : "gap-1"}`}
+                    >
                       {/* Regla de la versalita: toda cabecera de columna del panel
                           va en «faint». Un rol inactivo lo dice con su subtitulo,
                           no con un segundo color de cabecera. */}
-                      <span className="font-heading text-[11px] font-semibold uppercase leading-tight tracking-[0.08em] text-faint">
+                      <span
+                        className={
+                          phone
+                            ? "line-clamp-2 w-full hyphens-auto break-words font-heading text-[10px] font-semibold uppercase leading-[1.2] tracking-[0.04em] text-faint"
+                            : "font-heading text-[11px] font-semibold uppercase leading-tight tracking-[0.08em] text-faint"
+                        }
+                      >
                         {role.name}
                       </span>
-                      <span className="text-[11px] font-normal normal-case tracking-normal text-faint">
+                      <span
+                        className={
+                          phone
+                            ? "line-clamp-2 text-[10px] font-normal normal-case leading-tight tracking-normal text-faint"
+                            : "text-[11px] font-normal normal-case tracking-normal text-faint"
+                        }
+                      >
                         {/* Lo que se anuncia aqui es el alcance real del rol
                             (`grantsAll`), no si se puede editar: un rol del
                             sistema con lista parcial decia «todo el catálogo»
@@ -256,7 +311,8 @@ export function PermissionMatrix({
                           ? "todo el catálogo"
                           : role.isActive
                             ? `${role.assignedStaff} ${role.assignedStaff === 1 ? "persona" : "personas"}${
-                                role.assignedStaffElsewhere ? ` · ${role.assignedStaffElsewhere} de otras regiones` : ""
+                                // A 72 px column cannot carry the cross-region detail.
+                                role.assignedStaffElsewhere && !phone ? ` · ${role.assignedStaffElsewhere} de otras regiones` : ""
                               }`
                             : "inactivo"}
                       </span>
@@ -312,7 +368,14 @@ export function PermissionMatrix({
                       >
                         <span className="flex flex-col gap-0.5">
                           <span className="flex items-center gap-2">
-                            <span className="text-[13px] font-medium leading-tight text-ink">
+                            <span
+                              title={phone ? permission.label : undefined}
+                              className={
+                                phone
+                                  ? "line-clamp-2 min-w-0 break-words text-[12.5px] font-medium leading-tight text-ink"
+                                  : "text-[13px] font-medium leading-tight text-ink"
+                              }
+                            >
                               {permission.label}
                             </span>
                             {/* Un punto, no una pastilla. En una instalacion
@@ -360,7 +423,7 @@ export function PermissionMatrix({
                               setCrosshair({ row: permission.key, column: role.id });
                               setHint(explanation);
                             }}
-                            className={`px-2 py-1 text-center transition-colors
+                            className={`${phone ? "px-0 py-0.5" : "px-2 py-1"} text-center transition-colors
                               ${isRowActive || isColumnActive ? "bg-canvas" : ""}`}
                           >
                             <button
@@ -400,23 +463,28 @@ export function PermissionMatrix({
                                  un punto en `line-strong` (~1,2:1) que no se
                                  distinguia de una celda vacia. El patron de
                                  concesiones sigue saltando solo. */
-                              className={`group inline-flex h-6 w-6 items-center justify-center rounded-edge
+                              className={
+                                phone
+                                  ? /* Phones: a 40 px hit area around the same mark, a little larger. */
+                                    `group inline-flex h-10 w-10 items-center justify-center rounded-edge outline-none
+                                      focus-visible:ring-3 focus-visible:ring-brand-red/25
+                                      ${locked ? "cursor-not-allowed" : ""}`
+                                  : `group inline-flex h-6 w-6 items-center justify-center rounded-edge
                                 outline-none transition-[background-color,border-color,color]
                                 focus-visible:ring-3 focus-visible:ring-brand-red/25
-                                ${locked ? "cursor-not-allowed" : ""}
-                                ${
-                                  granted
-                                    ? "border border-brand-red/35 bg-brand-red/8 text-brand-red"
-                                    : `text-faint ${locked ? "" : "hover:bg-fill hover:text-subtle"}`
-                                }
-                                ${changed ? "ring-2 ring-inset ring-warn/45" : ""}`}
+                                ${cellMarkClass(granted, locked, changed)}`
+                              }
                             >
-                              {showsLock(role) ? (
-                                <Lock aria-hidden className="h-3 w-3" />
-                              ) : granted ? (
-                                <Check aria-hidden className="h-3.5 w-3.5" strokeWidth={2.75} />
+                              {phone ? (
+                                <span
+                                  aria-hidden
+                                  className={`inline-flex h-[26px] w-[26px] items-center justify-center rounded-edge
+                                    transition-[background-color,border-color,color] ${cellMarkClass(granted, locked, changed)}`}
+                                >
+                                  <CellGlyph lock={showsLock(role)} granted={granted} />
+                                </span>
                               ) : (
-                                <Minus aria-hidden className="h-3 w-3" strokeWidth={2.25} />
+                                <CellGlyph lock={showsLock(role)} granted={granted} />
                               )}
                             </button>
 
@@ -436,6 +504,13 @@ export function PermissionMatrix({
           </tbody>
         </table>
       </div>
+      {phone && edges.right && (
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 right-0 z-40 w-8 bg-gradient-to-l from-white via-white/70 to-transparent"
+        />
+      )}
+      </div>
 
       {/* El motivo de cada celda vivia en un `title` nativo, que el teclado no
           alcanza. Aqui se lee al pasar el mouse y al enfocar, y quien usa lector
@@ -445,4 +520,19 @@ export function PermissionMatrix({
       </p>
     </div>
   );
+}
+
+/** Ink of a cell mark: only a grant carries a box; "no" is a bare dash. */
+function cellMarkClass(granted: boolean, locked: boolean, changed: boolean) {
+  return `${locked ? "cursor-not-allowed" : ""} ${
+    granted
+      ? "border border-brand-red/35 bg-brand-red/8 text-brand-red"
+      : `text-faint ${locked ? "" : "hover:bg-fill hover:text-subtle"}`
+  } ${changed ? "ring-2 ring-inset ring-warn/45" : ""}`;
+}
+
+function CellGlyph({ lock, granted }: { lock: boolean; granted: boolean }) {
+  if (lock) return <Lock aria-hidden className="h-3 w-3" />;
+  if (granted) return <Check aria-hidden className="h-3.5 w-3.5" strokeWidth={2.75} />;
+  return <Minus aria-hidden className="h-3 w-3" strokeWidth={2.25} />;
 }
