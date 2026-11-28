@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Button } from "../../../../components/ui/Button";
 import { CopyButton } from "../../../../components/ui/CopyButton";
 import { formatPhoneNumber } from "../../../../lib/format";
+import { CHANNEL_LINK_TOUCH, COPY_BUTTON_TOUCH } from "./clientDataParts";
 import type { Contact } from "../../../../types/clients";
 
 interface PrimaryContactCardProps {
@@ -50,25 +51,25 @@ export function PrimaryContactCard({ contact, basePath, totalContacts, canWrite,
                     Teléfono
                   </span>
                   <div className="flex items-center gap-1 font-mono text-ink">
-                    <a href={`tel:${contact.phone}`} className="hover:text-brand-red">
+                    <a href={`tel:${contact.phone}`} className={`hover:text-brand-red ${CHANNEL_LINK_TOUCH}`}>
                       {formatPhoneNumber(contact.phone)}
                     </a>
-                    <CopyButton text={contact.phone} label="Copiar teléfono" />
+                    <CopyButton text={contact.phone} label="Copiar teléfono" className={COPY_BUTTON_TOUCH} />
                   </div>
                 </div>
               )}
 
               {contact.email && (
-                <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start justify-between gap-3 max-sm:items-center">
                   <span className="flex shrink-0 items-center gap-1.5 text-subtle">
                     <Mail className="h-3 w-3 text-faint" />
                     Correo
                   </span>
-                  <div className="flex min-w-0 items-start justify-end gap-1 text-right text-ink">
-                    <a href={`mailto:${contact.email}`} className="break-all hover:text-brand-red">
+                  <div className="flex min-w-0 items-start justify-end gap-1 text-right text-ink max-sm:items-center">
+                    <a href={`mailto:${contact.email}`} className={`break-all hover:text-brand-red ${CHANNEL_LINK_TOUCH}`}>
                       {contact.email}
                     </a>
-                    <CopyButton text={contact.email} label="Copiar correo" />
+                    <CopyButton text={contact.email} label="Copiar correo" className={`shrink-0 ${COPY_BUTTON_TOUCH}`} />
                   </div>
                 </div>
               )}
@@ -77,7 +78,7 @@ export function PrimaryContactCard({ contact, basePath, totalContacts, canWrite,
             <div className="pt-2">
               <Link
                 to={`${basePath}/contactos`}
-                className="flex items-center justify-center gap-1.5 w-full py-1.5 text-[12px] font-semibold text-ink bg-white border border-line rounded-edge hover:bg-canvas transition-colors shadow-2xs"
+                className="flex items-center justify-center gap-1.5 w-full py-1.5 max-sm:min-h-11 text-[12px] font-semibold text-ink bg-white border border-line rounded-edge hover:bg-canvas transition-colors shadow-2xs"
               >
                 Ver todos los contactos ({totalContacts})
                 <ArrowRight className="h-3.5 w-3.5 text-faint" />

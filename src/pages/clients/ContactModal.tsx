@@ -175,6 +175,7 @@ export function ContactModal({ clientId, contact, isFirst, onClose, onSaved }: C
       onClose={onClose}
       isExiting={isExiting}
       onRequestClose={requestClose}
+      touchFields
       footer={
         <FormModalFooter
           formId="contact-form"

@@ -2,7 +2,7 @@ import { Building2 } from "lucide-react";
 import { CopyButton } from "../../../../components/ui/CopyButton";
 import { DetailCard } from "../../../../components/ui/DetailCard";
 import type { Client } from "../../../../types/clients";
-import { ClientInfoRow, ClientTypeIcon } from "./clientDataParts";
+import { COPY_BUTTON_TOUCH, ClientInfoRow, ClientTypeIcon } from "./clientDataParts";
 import { useCurrentRegion } from "../../../../hooks/useCurrentRegion";
 
 /** Razón social, RNC o NIT, tipo y vendedor asignado. */
@@ -24,9 +24,9 @@ export function ClientIdentificationCard({ client, salesRepName }: { client: Cli
         </ClientInfoRow>
 
         <ClientInfoRow label={taxIdFieldLabel}>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 max-sm:-my-2 max-sm:gap-0.5">
             <span className="font-mono text-ink tabular-nums">{client.taxId ?? "—"}</span>
-            {client.taxId && <CopyButton text={client.taxId} label={`Copiar ${taxIdLabel}`} />}
+            {client.taxId && <CopyButton text={client.taxId} label={`Copiar ${taxIdLabel}`} className={COPY_BUTTON_TOUCH} />}
           </div>
         </ClientInfoRow>
 
