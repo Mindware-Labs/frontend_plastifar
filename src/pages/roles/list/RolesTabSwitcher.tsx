@@ -6,13 +6,17 @@ export type RolesTab = "roles" | "permisos";
 interface RolesTabSwitcherProps {
   currentTab: RolesTab;
   onChange: (tab: RolesTab) => void;
+  /** Phones: the rail spans the row and each tab takes half, tall enough for a thumb. */
+  fullWidth?: boolean;
 }
 
 /** Selector segmentado de vista (Roles / Matriz de permisos). */
-export function RolesTabSwitcher({ currentTab, onChange }: RolesTabSwitcherProps) {
+export function RolesTabSwitcher({ currentTab, onChange, fullWidth = false }: RolesTabSwitcherProps) {
   return (
     <SegmentedTabs
       className="shrink-0 shadow-2xs"
+      fullWidth={fullWidth}
+      size={fullWidth ? "md" : "sm"}
       ariaLabel="Vistas de roles y permisos"
       activeKey={currentTab}
       items={[

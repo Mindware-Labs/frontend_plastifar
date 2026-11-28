@@ -112,6 +112,7 @@ export function RoleModal({ role, onClose, onSaved }: RoleModalProps) {
   return (
     <Modal
       maxWidth="max-w-xl"
+      touchFields
       eyebrow={
         isEdit
           ? `Rol #${role.id}${role.isSystem ? " · Sistema" : ""}`
