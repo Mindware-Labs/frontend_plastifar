@@ -39,7 +39,7 @@ export const ControlInput = forwardRef<HTMLInputElement, ControlInputProps>(func
       // El ancho lo decide quien lo coloca: la fila de criterios usa medidas
       // fijas por columna, de ahi la base sin w-full.
       className={`${controlBaseUnsized} ${stateClasses[state]} ${controlSizes[size]}
-        ${size === "sm" ? "px-2.5" : "px-3"} placeholder:text-faint ${className}`}
+        ${size === "sm" ? "px-2.5" : "px-3"} placeholder:text-faint max-sm:text-base ${className}`}
       {...props}
     />
   );

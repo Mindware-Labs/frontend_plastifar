@@ -1,5 +1,6 @@
-import { Building2, LogOut, Pencil, Trash2, UserCheck, UserX, type LucideIcon } from "lucide-react";
+import { Building2, LogOut, Pencil, Trash2, UserCheck, UserX } from "lucide-react";
 import type { KeyboardEvent } from "react";
+import { PhoneCardAction } from "../../../components/phone-list/PhoneCardAction";
 import { CardCheckbox } from "../../../components/phone-list/PhoneCatalogCard";
 import { Avatar } from "../../../components/ui/Avatar";
 import { Badge } from "../../../components/ui/Badge";
@@ -25,39 +26,6 @@ interface StaffCardProps {
   onDeactivate: (member: StaffResponse) => void;
   onActivate: (member: StaffResponse) => void;
   onDelete: (member: StaffResponse) => void;
-}
-
-/** 44 px card action: big enough for a thumb, never hover-only. */
-function StaffCardAction({
-  label,
-  icon: Icon,
-  onClick,
-  disabled,
-  danger = false,
-}: {
-  label: string;
-  icon: LucideIcon;
-  onClick: () => void;
-  disabled: boolean;
-  danger?: boolean;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={(event) => {
-        event.stopPropagation();
-        onClick();
-      }}
-      disabled={disabled}
-      aria-label={label}
-      title={label}
-      className={`inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-zinc-200 bg-white shadow-2xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand-red/25 active:scale-[0.97] active:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 ${
-        danger ? "text-brand-red" : "text-zinc-600"
-      }`}
-    >
-      <Icon className="size-[18px]" />
-    </button>
-  );
 }
 
 /** Phone staff card: initials and name, email, department and role, status; the whole card opens the file. */
@@ -130,16 +98,16 @@ export function StaffCard({
 
       {isAdmin && (
         <footer className="mt-3 flex items-center justify-end gap-1.5 border-t border-line-soft pt-2.5">
-          <StaffCardAction label={`Editar a ${name}`} icon={Pencil} onClick={() => onEdit(member)} disabled={busy} />
+          <PhoneCardAction label={`Editar a ${name}`} icon={Pencil} onClick={() => onEdit(member)} disabled={busy} />
           {member.isActive && manageable && (
             <>
-              <StaffCardAction
+              <PhoneCardAction
                 label={`Cerrar las sesiones de ${name}`}
                 icon={LogOut}
                 onClick={() => onRevokeSessions(member)}
                 disabled={busy}
               />
-              <StaffCardAction
+              <PhoneCardAction
                 label={`Desactivar a ${name}`}
                 icon={UserX}
                 onClick={() => onDeactivate(member)}
@@ -149,7 +117,7 @@ export function StaffCard({
             </>
           )}
           {!member.isActive && manageable && (
-            <StaffCardAction
+            <PhoneCardAction
               label={`Reactivar a ${name}`}
               icon={UserCheck}
               onClick={() => onActivate(member)}
@@ -157,7 +125,7 @@ export function StaffCard({
             />
           )}
           {manageable && (
-            <StaffCardAction
+            <PhoneCardAction
               label={`Eliminar a ${name}`}
               icon={Trash2}
               onClick={() => onDelete(member)}

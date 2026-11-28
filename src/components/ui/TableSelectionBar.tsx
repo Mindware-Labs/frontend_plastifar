@@ -53,6 +53,8 @@ export function TableSelectionBar({
         checked={pageState}
         label={pageState === true ? "Quitar la selección de esta página" : "Seleccionar toda la página"}
         onToggle={onTogglePage}
+        // Phones: the 18 px box keeps its look, an invisible 40 px hit area surrounds it.
+        className={compactOnPhone ? "max-sm:relative max-sm:before:absolute max-sm:before:-inset-[11px]" : ""}
       />
 
       <div className="ml-2.5 flex items-center gap-1.5">
@@ -66,7 +68,8 @@ export function TableSelectionBar({
         </span>
       </div>
 
-      <div className="ml-auto flex items-center gap-1.5">
+      {/* Phones: 32 px buttons inside a 40 px bar, each with an invisible 40 px hit area; the 8 px gap keeps the areas apart. */}
+      <div className={`ml-auto flex items-center gap-1.5 ${compactOnPhone ? "max-sm:gap-2" : ""}`}>
         {actions.map((action) => (
           <button
             key={action.key}
@@ -74,7 +77,7 @@ export function TableSelectionBar({
             disabled={busy || isExiting || action.disabled}
             onClick={action.onClick}
             title={compactOnPhone ? action.label : undefined}
-            className={`${actionButtonClass} ${compactOnPhone ? "max-sm:size-8 max-sm:justify-center max-sm:px-0" : ""}`}
+            className={`${actionButtonClass} ${compactOnPhone ? "max-sm:size-8 max-sm:justify-center max-sm:px-0 max-sm:relative max-sm:before:absolute max-sm:before:-inset-1" : ""}`}
           >
             {action.icon}
             <span className={compactOnPhone ? "max-sm:sr-only" : ""}>{action.label}</span>
@@ -90,7 +93,7 @@ export function TableSelectionBar({
           aria-label="Quitar la selección (Esc)"
           title="Quitar la selección (Esc)"
           className={`flex h-6.5 w-6.5 items-center justify-center rounded-md text-faint outline-none transition-colors hover:bg-zinc-100 hover:text-zinc-700 focus-visible:ring-2 focus-visible:ring-brand-red/25 ${
-            compactOnPhone ? "max-sm:size-8" : ""
+            compactOnPhone ? "max-sm:size-8 max-sm:relative max-sm:before:absolute max-sm:before:-inset-1" : ""
           }`}
         >
           <X className="h-4 w-4" />

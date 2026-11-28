@@ -1,6 +1,7 @@
-import { Ban, Check, CheckCircle2, Pencil, Trash2, type LucideIcon } from "lucide-react";
+import { Ban, Check, CheckCircle2, Pencil, Trash2 } from "lucide-react";
 import type { KeyboardEvent, ReactNode } from "react";
 import { StatusDot } from "../ui/StatusDot";
+import { PhoneCardAction } from "./PhoneCardAction";
 
 interface PhoneCatalogCardProps {
   name: string;
@@ -13,46 +14,14 @@ interface PhoneCatalogCardProps {
   onToggleSelect: () => void;
   onEdit: () => void;
   onToggleActive: () => void;
-  onDelete: () => void;
+  /** Without it the card shows no delete action. */
+  onDelete?: () => void;
   /** Línea tenue bajo el nombre: departamento, descripción… */
   subtitle?: ReactNode;
   /** Píldoras de dato: prioridad, formulario, tickets. */
   pills?: ReactNode;
   /** Pie a la izquierda: última actualización. */
   meta: ReactNode;
-}
-
-/** Botón de acción de una tarjeta: cuadrado de 36 px con borde, pensado para el dedo. */
-export function CardAction({
-  label,
-  icon: Icon,
-  onClick,
-  disabled,
-  danger = false,
-}: {
-  label: string;
-  icon: LucideIcon;
-  onClick: () => void;
-  disabled: boolean;
-  danger?: boolean;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={(event) => {
-        event.stopPropagation();
-        onClick();
-      }}
-      disabled={disabled}
-      aria-label={label}
-      title={label}
-      className={`inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-zinc-200 bg-white shadow-2xs outline-none transition-colors hover:border-zinc-300 hover:bg-zinc-50 focus-visible:ring-2 focus-visible:ring-brand-red/25 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 ${
-        danger ? "text-brand-red" : "text-zinc-600"
-      }`}
-    >
-      <Icon className="size-4" />
-    </button>
-  );
 }
 
 /** Casilla de selección de una tarjeta: se ve de 24 px pero su zona táctil es de 40. */
@@ -145,14 +114,16 @@ export function PhoneCatalogCard({
         <div className="min-w-0 flex-1 text-[11.5px] leading-4 text-subtle">{meta}</div>
         {isAdmin && (
           <div className="flex shrink-0 items-center gap-1.5">
-            <CardAction label={`Editar ${name}`} icon={Pencil} onClick={onEdit} disabled={busy} />
-            <CardAction
+            <PhoneCardAction label={`Editar ${name}`} icon={Pencil} onClick={onEdit} disabled={busy} />
+            <PhoneCardAction
               label={active ? `Desactivar ${name}` : `Activar ${name}`}
               icon={active ? Ban : CheckCircle2}
               onClick={onToggleActive}
               disabled={busy}
             />
-            <CardAction label={`Eliminar ${name}`} icon={Trash2} onClick={onDelete} disabled={busy} danger />
+            {onDelete && (
+              <PhoneCardAction label={`Eliminar ${name}`} icon={Trash2} onClick={onDelete} disabled={busy} danger />
+            )}
           </div>
         )}
       </footer>

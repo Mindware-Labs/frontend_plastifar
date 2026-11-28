@@ -1,5 +1,6 @@
-import { KeyRound, Lock, Pencil, Trash2, type LucideIcon } from "lucide-react";
+import { KeyRound, Lock, Pencil, Trash2 } from "lucide-react";
 import type { KeyboardEvent } from "react";
+import { PhoneCardAction } from "../../../components/phone-list/PhoneCardAction";
 import { CardCheckbox } from "../../../components/phone-list/PhoneCatalogCard";
 import { Badge } from "../../../components/ui/Badge";
 import { StatusDot } from "../../../components/ui/StatusDot";
@@ -18,39 +19,6 @@ interface RoleCardProps {
   onOpenPermissions: (role: RoleResponse) => void;
   onEdit: (role: RoleResponse) => void;
   onDelete: (role: RoleResponse) => void;
-}
-
-/** 44 px card action: big enough for a thumb, never hover-only. */
-function RoleCardAction({
-  label,
-  icon: Icon,
-  onClick,
-  disabled,
-  danger = false,
-}: {
-  label: string;
-  icon: LucideIcon;
-  onClick: () => void;
-  disabled: boolean;
-  danger?: boolean;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={(event) => {
-        event.stopPropagation();
-        onClick();
-      }}
-      disabled={disabled}
-      aria-label={label}
-      title={label}
-      className={`inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-zinc-200 bg-white shadow-2xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand-red/25 active:scale-[0.97] active:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 ${
-        danger ? "text-brand-red" : "text-zinc-600"
-      }`}
-    >
-      <Icon className="size-[18px]" />
-    </button>
-  );
 }
 
 /** Phone role card: name and status, kind and permission count; the whole card opens its permissions, like the table row. */
@@ -114,13 +82,13 @@ export function RoleCard({ role, isAdmin, checked, busy, onToggleSelect, onOpenP
 
       {manageable && (
         <footer className="mt-3 flex items-center justify-end gap-1.5 border-t border-line-soft pt-2.5">
-          <RoleCardAction
+          <PhoneCardAction
             label={`Editar datos de ${role.name}`}
             icon={Pencil}
             onClick={() => onEdit(role)}
             disabled={busy}
           />
-          <RoleCardAction
+          <PhoneCardAction
             label={`Eliminar ${role.name}`}
             icon={Trash2}
             onClick={() => onDelete(role)}

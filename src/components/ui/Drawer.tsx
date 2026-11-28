@@ -119,7 +119,8 @@ export function Drawer({
             aria-label="Cerrar"
             className="-mr-1.5 -mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-edge
               text-subtle transition-colors hover:bg-fill hover:text-ink
-              focus-visible:ring-3 focus-visible:ring-brand-red/20 outline-none cursor-pointer"
+              focus-visible:ring-3 focus-visible:ring-brand-red/20 outline-none cursor-pointer
+              max-sm:relative max-sm:before:absolute max-sm:before:-inset-1"
           >
             <X className="h-4 w-4" />
           </button>

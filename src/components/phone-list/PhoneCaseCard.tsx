@@ -81,7 +81,7 @@ export function PhoneCaseCard({
           }}
           aria-label={documentLabel}
           title={documentLabel}
-          className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 text-[12px] font-medium text-zinc-700 shadow-2xs outline-none transition-colors hover:border-zinc-300 hover:bg-zinc-50 focus-visible:ring-2 focus-visible:ring-brand-red/25 active:scale-[0.97]"
+          className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border max-sm:h-11 border-zinc-200 bg-white px-2.5 text-[12px] font-medium text-zinc-700 shadow-2xs outline-none transition-colors hover:border-zinc-300 hover:bg-zinc-50 focus-visible:ring-2 focus-visible:ring-brand-red/25 active:scale-[0.97]"
         >
           <FileText className="size-3.5 text-zinc-500" />
           Documento

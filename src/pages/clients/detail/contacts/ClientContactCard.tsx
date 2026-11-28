@@ -1,8 +1,8 @@
 import { Ban, CheckCircle2, Mail, Pencil, Phone, Star } from "lucide-react";
+import { PhoneCardAction } from "../../../../components/phone-list/PhoneCardAction";
 import { StatusDot } from "../../../../components/ui/StatusDot";
 import { formatPhoneNumber } from "../../../../lib/format";
 import type { Contact } from "../../../../types/clients";
-import { ClientCardAction } from "../../list/ClientCard";
 import { contactFullName, contactToggleLabel, isContactToggleLocked } from "../clientDetailModel";
 
 interface ClientContactCardProps {
@@ -88,8 +88,8 @@ export function ClientContactCard({ contact, canWrite, busy, onMakePrimary, onEd
             <span aria-hidden />
           )}
           <div className="flex shrink-0 items-center gap-1.5">
-            <ClientCardAction label={`Editar a ${name}`} icon={Pencil} onClick={() => onEdit(contact)} disabled={busy} />
-            <ClientCardAction
+            <PhoneCardAction label={`Editar a ${name}`} icon={Pencil} onClick={() => onEdit(contact)} disabled={busy} />
+            <PhoneCardAction
               label={contactToggleLabel(contact)}
               icon={contact.isActive ? Ban : CheckCircle2}
               onClick={() => onToggle(contact)}

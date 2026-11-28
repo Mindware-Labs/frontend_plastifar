@@ -480,7 +480,7 @@ export function LookupSelect({
                 placeholder={searchPlaceholder}
                 className="h-8 w-full rounded-edge border border-transparent bg-transparent pl-7 pr-2
                   text-[13px] text-ink outline-none placeholder:text-faint
-                  focus:border-line-strong"
+                  focus:border-line-strong max-sm:text-base"
               />
             </div>
 

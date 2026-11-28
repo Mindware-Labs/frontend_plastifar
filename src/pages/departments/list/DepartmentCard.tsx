@@ -1,5 +1,6 @@
-import { Building, CornerDownRight, Lock, Pencil, Power, Shield, Trash2, UserCheck, Users, type LucideIcon } from "lucide-react";
+import { Building, CornerDownRight, Lock, Pencil, Power, Shield, Trash2, UserCheck, Users } from "lucide-react";
 import type { ReactNode } from "react";
+import { PhoneCardAction } from "../../../components/phone-list/PhoneCardAction";
 import { CardCheckbox } from "../../../components/phone-list/PhoneCatalogCard";
 import { Badge } from "../../../components/ui/Badge";
 import { StatusDot } from "../../../components/ui/StatusDot";
@@ -26,36 +27,6 @@ interface DepartmentCardProps {
 /** Lets a pill shrink to the card width so a long name truncates instead of pushing the page sideways. */
 function PillFit({ children }: { children: ReactNode }) {
   return <span className="flex min-w-0 max-w-full">{children}</span>;
-}
-
-/** 44 px card action: big enough for a thumb, never hover-only. */
-function DepartmentCardAction({
-  label,
-  icon: Icon,
-  onClick,
-  disabled,
-  danger = false,
-}: {
-  label: string;
-  icon: LucideIcon;
-  onClick: () => void;
-  disabled: boolean;
-  danger?: boolean;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      aria-label={label}
-      title={label}
-      className={`inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-zinc-200 bg-white shadow-2xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand-red/25 active:scale-[0.97] active:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 ${
-        danger ? "text-brand-red" : "text-zinc-600"
-      }`}
-    >
-      <Icon className="size-[18px]" />
-    </button>
-  );
 }
 
 /**
@@ -162,8 +133,8 @@ export function DepartmentCard({
 
       {canWrite && (
         <footer className="mt-3 flex items-center justify-end gap-1.5 border-t border-line-soft pt-2.5">
-          <DepartmentCardAction label={`Editar ${d.name}`} icon={Pencil} onClick={() => onEdit(d)} disabled={busy} />
-          <DepartmentCardAction
+          <PhoneCardAction label={`Editar ${d.name}`} icon={Pencil} onClick={() => onEdit(d)} disabled={busy} />
+          <PhoneCardAction
             label={d.isActive ? `Desactivar ${d.name}` : `Reactivar ${d.name}`}
             icon={Power}
             onClick={() => onToggle(d)}
@@ -171,7 +142,7 @@ export function DepartmentCard({
           />
           {/* Same rule as the table: a department with its own staff cannot be deleted. */}
           {ownStaff === 0 && (
-            <DepartmentCardAction
+            <PhoneCardAction
               label={`Eliminar ${d.name}`}
               icon={Trash2}
               onClick={() => onDelete(d)}

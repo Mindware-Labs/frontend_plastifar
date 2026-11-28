@@ -34,10 +34,18 @@ export function PhoneFilterSheet({ eyebrow, doneLabel, canClear, onClear, onClos
       onClose={onClose}
       footer={({ requestClose }) => (
         <>
-          <Button type="button" variant="secondary" size="sm" disabled={!canClear} onClick={onClear}>
+          {/* Phones: 44 px buttons that share the row, wrapping only when a long count does not fit. */}
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            disabled={!canClear}
+            onClick={onClear}
+            className="max-sm:h-11 max-sm:flex-auto"
+          >
             Limpiar filtros
           </Button>
-          <Button type="button" size="sm" onClick={requestClose}>
+          <Button type="button" size="sm" onClick={requestClose} className="max-sm:h-11 max-sm:flex-auto">
             {doneLabel}
           </Button>
         </>

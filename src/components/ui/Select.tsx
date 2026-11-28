@@ -430,7 +430,7 @@ export function Select({
                     aria-controls={listId}
                     className="w-full rounded-md border border-zinc-200 bg-zinc-50/60 py-1.5 pl-8 pr-2 text-[12px]
                       text-zinc-800 outline-none transition-colors placeholder:text-faint focus:border-zinc-400
-                      focus:bg-white focus:ring-2 focus:ring-zinc-400/20"
+                      focus:bg-white focus:ring-2 focus:ring-zinc-400/20 max-sm:text-base"
                   />
                 </div>
               )}

@@ -11,7 +11,7 @@ interface PaginationProps {
   onPageSizeChange: (pageSize: number) => void;
   noun: string;
   nounSingular?: string;
-  /** `compact`: dos filas con botones táctiles de 36 px y sin selector de tamaño (teléfonos). */
+  /** `compact`: dos filas con botones táctiles de 40 px y sin selector de tamaño (teléfonos). */
   layout?: "toolbar" | "panel" | "compact";
   pageSizes?: number[];
   rowsLabel?: string;
@@ -95,7 +95,7 @@ function PageNav({
   const large = size === "lg";
 
   const cell = `flex ${
-    large ? "h-9 min-w-9 text-[13px]" : "h-7 min-w-7 text-[12px]"
+    large ? "h-10 min-w-10 text-[13px]" : "h-7 min-w-7 text-[12px]"
   } shrink-0 cursor-pointer items-center justify-center px-1 font-medium leading-none tabular-nums outline-none transition-colors focus-visible:relative focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-brand-red/30`;
 
   const arrow = `${cell} text-subtle hover:bg-canvas hover:text-ink disabled:cursor-not-allowed disabled:text-line-strong disabled:hover:bg-transparent`;
@@ -146,7 +146,7 @@ function PageNav({
             key={slot}
             aria-hidden="true"
             className={`flex shrink-0 select-none items-center justify-center text-[12px] leading-none text-faint ${
-              large ? "h-9 w-9" : "h-7 w-7"
+              large ? "h-10 w-10" : "h-7 w-7"
             }`}
           >
             …

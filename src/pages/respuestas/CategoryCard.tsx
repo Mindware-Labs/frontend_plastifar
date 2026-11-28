@@ -1,6 +1,7 @@
 import { MessageSquareText, Pencil, Trash2 } from "lucide-react";
 import type { KeyboardEvent } from "react";
-import { CardAction, CardCheckbox } from "../../components/phone-list/PhoneCatalogCard";
+import { PhoneCardAction } from "../../components/phone-list/PhoneCardAction";
+import { CardCheckbox } from "../../components/phone-list/PhoneCatalogCard";
 import { formatDateTime } from "../../lib/format";
 import type { CategoriaResponseItem } from "../../types/api";
 import { MetaPill } from "../tickets/list/TicketCardCompact";
@@ -74,8 +75,8 @@ export function CategoryCard({ item, canMailSend, checked, busy, onToggleSelect,
         <div className="min-w-0 flex-1 text-[11.5px] leading-4 text-subtle">Actualizada {formatDateTime(item.updatedAt)}</div>
         {canMailSend && (
           <div className="flex shrink-0 items-center gap-1.5">
-            <CardAction label={`Editar ${item.name}`} icon={Pencil} onClick={() => onEdit(item)} disabled={busy} />
-            <CardAction label={`Eliminar ${item.name}`} icon={Trash2} onClick={() => onDelete(item)} disabled={busy} danger />
+            <PhoneCardAction label={`Editar ${item.name}`} icon={Pencil} onClick={() => onEdit(item)} disabled={busy} />
+            <PhoneCardAction label={`Eliminar ${item.name}`} icon={Trash2} onClick={() => onDelete(item)} disabled={busy} danger />
           </div>
         )}
       </footer>

@@ -1,5 +1,6 @@
-import { Ban, CheckCircle2, Pencil, Ticket, Trash2, UserCheck, UserCog, Users, type LucideIcon } from "lucide-react";
+import { Ban, CheckCircle2, Pencil, Ticket, Trash2, UserCheck, UserCog, Users } from "lucide-react";
 import type { KeyboardEvent } from "react";
+import { PhoneCardAction } from "../../../components/phone-list/PhoneCardAction";
 import { CardCheckbox } from "../../../components/phone-list/PhoneCatalogCard";
 import { Badge } from "../../../components/ui/Badge";
 import { StatusDot } from "../../../components/ui/StatusDot";
@@ -20,39 +21,6 @@ interface ClientCardProps {
   onEdit: (client: Client) => void;
   onToggleActive: (client: Client) => void;
   onDelete: (client: Client) => void;
-}
-
-/** 44 px card action: big enough for a thumb, never hover-only. */
-export function ClientCardAction({
-  label,
-  icon: Icon,
-  onClick,
-  disabled,
-  danger = false,
-}: {
-  label: string;
-  icon: LucideIcon;
-  onClick: () => void;
-  disabled: boolean;
-  danger?: boolean;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={(event) => {
-        event.stopPropagation();
-        onClick();
-      }}
-      disabled={disabled}
-      aria-label={label}
-      title={label}
-      className={`inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-zinc-200 bg-white shadow-2xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand-red/25 active:scale-[0.97] active:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 ${
-        danger ? "text-brand-red" : "text-zinc-600"
-      }`}
-    >
-      <Icon className="size-[18px]" />
-    </button>
-  );
 }
 
 /** Phone client card: name and status, code and type, sales rep, tickets and contacts; the whole card opens the file. */
@@ -144,21 +112,21 @@ export function ClientCard({
 
       {canWrite && (
         <footer className="mt-3 flex items-center justify-end gap-1.5 border-t border-line-soft pt-2.5">
-          <ClientCardAction
+          <PhoneCardAction
             label={`Reasignar vendedor de ${client.name}`}
             icon={UserCog}
             onClick={() => onReassign(client)}
             disabled={busy}
           />
-          <ClientCardAction label={`Editar ${client.name}`} icon={Pencil} onClick={() => onEdit(client)} disabled={busy} />
-          <ClientCardAction
+          <PhoneCardAction label={`Editar ${client.name}`} icon={Pencil} onClick={() => onEdit(client)} disabled={busy} />
+          <PhoneCardAction
             label={client.isActive ? `Desactivar ${client.name}` : `Reactivar ${client.name}`}
             icon={client.isActive ? Ban : CheckCircle2}
             onClick={() => onToggleActive(client)}
             disabled={busy}
             danger={client.isActive}
           />
-          <ClientCardAction
+          <PhoneCardAction
             label={`Eliminar ${client.name}`}
             icon={Trash2}
             onClick={() => onDelete(client)}

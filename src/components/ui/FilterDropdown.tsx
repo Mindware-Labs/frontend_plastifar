@@ -231,8 +231,8 @@ export function FilterDropdown({
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     placeholder={searchPlaceholder}
-                    className={`w-full rounded-md border border-zinc-200 bg-zinc-50/70 py-1 pl-7 pr-6 text-[12px] text-zinc-900 placeholder:text-faint outline-none focus:border-brand-red focus:bg-white focus:ring-1 focus:ring-brand-red/20 transition-all ${
-                      block ? "max-sm:py-2 max-sm:text-base" : ""
+                    className={`w-full rounded-md border border-zinc-200 bg-zinc-50/70 py-1 pl-7 pr-6 text-[12px] text-zinc-900 placeholder:text-faint outline-none focus:border-brand-red focus:bg-white focus:ring-1 focus:ring-brand-red/20 transition-all max-sm:text-base ${
+                      block ? "max-sm:py-2" : ""
                     }`}
                     autoFocus
                     onKeyDown={(e) => {
@@ -554,8 +554,8 @@ export function LookupFilterDropdown({
                 onChange={(event) => setTerm(event.target.value)}
                 placeholder={searchPlaceholder}
                 aria-label={searchPlaceholder}
-                className={`h-7 w-full rounded-md border border-transparent bg-zinc-50/80 pl-7 pr-2 text-[12.5px] text-zinc-800 outline-none placeholder:text-faint focus:border-zinc-200 focus:bg-white ${
-                  block ? "max-sm:h-10 max-sm:text-base" : ""
+                className={`h-7 w-full rounded-md border border-transparent bg-zinc-50/80 pl-7 pr-2 text-[12.5px] text-zinc-800 outline-none placeholder:text-faint focus:border-zinc-200 focus:bg-white max-sm:text-base ${
+                  block ? "max-sm:h-10" : ""
                 }`}
               />
             </div>

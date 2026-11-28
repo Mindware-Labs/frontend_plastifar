@@ -83,7 +83,10 @@ export function SelectChip({
         });
       }}
       className={`group/chip inline-flex ${
-        large ? "h-7 px-2 text-[12px]" : "h-5 px-1.5 text-[11px]"
+        // Large (phone cards): the 28 px chip gets an invisible 40 px-tall hit area on phones.
+        large
+          ? "h-7 px-2 text-[12px] max-sm:relative max-sm:before:absolute max-sm:before:-inset-x-1 max-sm:before:-inset-y-1.5"
+          : "h-5 px-1.5 text-[11px]"
       } min-w-0 shrink-0 items-center whitespace-nowrap rounded-[6px] border font-heading font-semibold leading-none tabular-nums outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-brand-red/25 active:scale-[0.97] ${
         checked ? "border-brand-red bg-brand-red text-white" : "border-line bg-canvas text-subtle hover:border-zinc-300 hover:bg-white hover:text-ink"
       }`}

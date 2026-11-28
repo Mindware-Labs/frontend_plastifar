@@ -66,8 +66,16 @@ export function ConfirmDialog({
       isExiting={isExiting}
       onRequestClose={handleCancel}
       footer={
-        <>
-          <Button type="button" variant="secondary" onClick={handleCancel} disabled={isRunning}>
+        // Desktop: `contents` leaves both buttons in the modal's own footer row, untouched.
+        // Phones: 44 px buttons sharing the full width; a long label wraps the row, confirm on top.
+        <div className="contents max-sm:flex max-sm:w-full max-sm:flex-wrap-reverse max-sm:gap-2">
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={handleCancel}
+            disabled={isRunning}
+            className="max-sm:h-11 max-sm:flex-auto"
+          >
             {cancelLabel}
           </Button>
           {/* Lo destructivo va delineado en rojo sobre blanco; el rojo pleno se
@@ -78,10 +86,11 @@ export function ConfirmDialog({
             variant={tone === "danger" ? "danger" : "primary"}
             onClick={handleConfirm}
             isLoading={isRunning}
+            className="max-sm:h-11 max-sm:flex-auto"
           >
             {confirmLabel}
           </Button>
-        </>
+        </div>
       }
     >
       <div className="flex gap-4">

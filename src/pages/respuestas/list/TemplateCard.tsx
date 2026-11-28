@@ -1,6 +1,7 @@
 import { Bookmark, Clock, MessageSquareText, Pencil, Trash2 } from "lucide-react";
 import type { KeyboardEvent } from "react";
-import { CardAction, CardCheckbox } from "../../../components/phone-list/PhoneCatalogCard";
+import { PhoneCardAction } from "../../../components/phone-list/PhoneCardAction";
+import { CardCheckbox } from "../../../components/phone-list/PhoneCatalogCard";
 import { templateToReadablePlain } from "../../../lib/cannedVariables";
 import { formatDateTime } from "../../../lib/format";
 import type { CannedResponseResponse, CategoriaResponseItem } from "../../../types/api";
@@ -111,8 +112,8 @@ export function TemplateCard({
         </div>
         {canMailSend && manageable && (
           <div className="flex shrink-0 items-center gap-1.5">
-            <CardAction label={`Editar ${cleanTitle}`} icon={Pencil} onClick={() => onEdit(item)} disabled={busy} />
-            <CardAction label={`Eliminar ${cleanTitle}`} icon={Trash2} onClick={() => onDelete(item)} disabled={busy} danger />
+            <PhoneCardAction label={`Editar ${cleanTitle}`} icon={Pencil} onClick={() => onEdit(item)} disabled={busy} />
+            <PhoneCardAction label={`Eliminar ${cleanTitle}`} icon={Trash2} onClick={() => onDelete(item)} disabled={busy} danger />
           </div>
         )}
       </footer>

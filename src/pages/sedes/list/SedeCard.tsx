@@ -1,4 +1,5 @@
-import { Building, Building2, MapPin, Pencil, Power, Trash2, type LucideIcon } from "lucide-react";
+import { Building, Building2, MapPin, Pencil, Power, Trash2 } from "lucide-react";
+import { PhoneCardAction } from "../../../components/phone-list/PhoneCardAction";
 import { CardCheckbox } from "../../../components/phone-list/PhoneCatalogCard";
 import { StatusDot } from "../../../components/ui/StatusDot";
 import type { Sede } from "../../../types/sedes";
@@ -15,36 +16,6 @@ interface SedeCardProps {
   onEdit: (sede: Sede) => void;
   onToggle: (sede: Sede) => void;
   onDelete: (sede: Sede) => void;
-}
-
-/** 44 px card action: big enough for a thumb, never hover-only. */
-function SedeCardAction({
-  label,
-  icon: Icon,
-  onClick,
-  disabled,
-  danger = false,
-}: {
-  label: string;
-  icon: LucideIcon;
-  onClick: () => void;
-  disabled: boolean;
-  danger?: boolean;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      aria-label={label}
-      title={label}
-      className={`inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-zinc-200 bg-white shadow-2xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand-red/25 active:scale-[0.97] active:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 ${
-        danger ? "text-brand-red" : "text-zinc-600"
-      }`}
-    >
-      <Icon className="size-[18px]" />
-    </button>
-  );
 }
 
 /** Phone sede card: name and status, address and linked departments, actions within thumb reach. */
@@ -95,8 +66,8 @@ export function SedeCard({ sede, canWrite, checked, busy, onToggleSelect, onEdit
 
       {canWrite && (
         <footer className="mt-3 flex items-center justify-end gap-1.5 border-t border-line-soft pt-2.5">
-          <SedeCardAction label={`Editar ${sede.name}`} icon={Pencil} onClick={() => onEdit(sede)} disabled={busy} />
-          <SedeCardAction
+          <PhoneCardAction label={`Editar ${sede.name}`} icon={Pencil} onClick={() => onEdit(sede)} disabled={busy} />
+          <PhoneCardAction
             label={sede.isActive ? `Desactivar ${sede.name}` : `Reactivar ${sede.name}`}
             icon={Power}
             onClick={() => onToggle(sede)}
@@ -104,7 +75,7 @@ export function SedeCard({ sede, canWrite, checked, busy, onToggleSelect, onEdit
           />
           {/* Same rule as the table: a sede still holding departments cannot be deleted. */}
           {sede.departmentCount === 0 && (
-            <SedeCardAction
+            <PhoneCardAction
               label={`Eliminar ${sede.name}`}
               icon={Trash2}
               onClick={() => onDelete(sede)}

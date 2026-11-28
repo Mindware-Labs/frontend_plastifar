@@ -1,4 +1,5 @@
 import type { ComponentType, KeyboardEvent, ReactNode } from "react";
+import { PhoneCardAction } from "../../../components/phone-list/PhoneCardAction";
 import { CardCheckbox } from "../../../components/phone-list/PhoneCatalogCard";
 import { StatusDot } from "../../../components/ui/StatusDot";
 
@@ -28,27 +29,6 @@ interface SettingsPhoneCardProps {
   /** Footer, left side: last sync, schedule… */
   meta?: ReactNode;
   actions: SettingsCardAction[];
-}
-
-/** 44 px card action: thumb-sized and never hover-only. */
-function CardActionButton({ label, icon: Icon, onClick, disabled = false, danger = false }: Omit<SettingsCardAction, "key">) {
-  return (
-    <button
-      type="button"
-      onClick={(event) => {
-        event.stopPropagation();
-        onClick();
-      }}
-      disabled={disabled}
-      aria-label={label}
-      title={label}
-      className={`inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-zinc-200 bg-white shadow-2xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand-red/25 active:scale-[0.97] active:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 ${
-        danger ? "text-brand-red" : "text-zinc-600"
-      }`}
-    >
-      <Icon className="size-[18px]" />
-    </button>
-  );
 }
 
 /** Phone card for a Configuración catalog row: name and status, data pills, and the row actions within thumb reach. */
@@ -120,7 +100,7 @@ export function SettingsPhoneCard({
           {actions.length > 0 && (
             <div className="ml-auto flex shrink-0 items-center gap-1.5">
               {actions.map(({ key, ...action }) => (
-                <CardActionButton key={key} {...action} />
+                <PhoneCardAction key={key} {...action} />
               ))}
             </div>
           )}

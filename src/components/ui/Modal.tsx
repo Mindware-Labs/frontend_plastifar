@@ -146,7 +146,7 @@ export function Modal({
               onClick={requestClose}
               aria-label="Cerrar"
               title="Cerrar (Esc)"
-              className="-mr-1.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-subtle outline-none transition-colors hover:bg-zinc-200/60 hover:text-ink active:scale-95 focus-visible:ring-2 focus-visible:ring-brand-red/25 cursor-pointer"
+              className="-mr-1.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-subtle outline-none transition-colors hover:bg-zinc-200/60 hover:text-ink active:scale-95 focus-visible:ring-2 focus-visible:ring-brand-red/25 cursor-pointer max-sm:relative max-sm:before:absolute max-sm:before:-inset-1.5"
             >
               <X className="h-4 w-4" />
             </button>

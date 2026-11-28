@@ -121,7 +121,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
           aria-invalid={resolved === "error"}
           aria-describedby={describedBy(fieldId, error, hint)}
           className={`${controlBase} ${stateClasses[resolved]} ${controlSizes[size]} px-3
-            placeholder:text-faint ${resolved === "valid" ? "pr-9" : ""} ${className}`}
+            placeholder:text-faint max-sm:text-base ${resolved === "valid" ? "pr-9" : ""} ${className}`}
           {...props}
         />
         {resolved === "valid" && (
@@ -163,7 +163,7 @@ export const PasswordField = forwardRef<HTMLInputElement, PasswordFieldProps>(
             aria-invalid={resolved === "error"}
             aria-describedby={describedBy(fieldId, error, hint)}
             className={`${controlBase} ${stateClasses[resolved]} ${controlSizes.md} pl-3 pr-10
-              placeholder:text-faint ${className}`}
+              placeholder:text-faint max-sm:text-base ${className}`}
             {...props}
           />
           <button
@@ -404,7 +404,7 @@ export const TextAreaField = forwardRef<HTMLTextAreaElement, TextAreaFieldProps>
             resize(event.target);
           }}
           className={`w-full rounded-edge border bg-white px-3 py-2.5 text-[13px] leading-relaxed
-            text-ink outline-none transition-colors placeholder:text-faint
+            text-ink outline-none transition-colors placeholder:text-faint max-sm:text-base
             ${
               error
                 ? "border-brand-red bg-brand-red/[0.02] focus:ring-3 focus:ring-brand-red/10"
