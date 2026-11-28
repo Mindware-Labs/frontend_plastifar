@@ -1,7 +1,8 @@
-import { Ban, Building, CheckCircle2, Lock, Trash2, Users } from "lucide-react";
+import { Building, Users } from "lucide-react";
 import { ClearFiltersButton, FilterDropdown, type FilterOption } from "../../../components/ui/FilterDropdown";
 import { SearchInput } from "../../../components/ui/SearchInput";
 import { TableSelectionBar } from "../../../components/ui/TableSelectionBar";
+import { DEPARTMENT_TYPE_OPTIONS, departmentBulkActions } from "./departmentListOptions";
 import type { ChipKey, TypeKey } from "./departmentListModel";
 
 interface DepartmentsToolbarProps {
@@ -56,32 +57,12 @@ export function DepartmentsToolbar({
             busy={bulkBusy}
             onTogglePage={onTogglePage}
             onClear={onClearSelection}
-            actions={[
-              {
-                key: "activate",
-                label: "Activar",
-                icon: <CheckCircle2 aria-hidden className="h-3.5 w-3.5 text-emerald-600" />,
-                onClick: onBulkActivate,
-              },
-              {
-                key: "deactivate",
-                label: "Desactivar",
-                icon: <Ban aria-hidden className="h-3.5 w-3.5 text-amber-600" />,
-                onClick: onBulkDeactivate,
-              },
-              {
-                key: "sede",
-                label: "Cambiar sede",
-                icon: <Building aria-hidden className="h-3.5 w-3.5 text-faint" />,
-                onClick: onBulkSede,
-              },
-              {
-                key: "delete",
-                label: "Eliminar",
-                icon: <Trash2 aria-hidden className="h-3.5 w-3.5 text-rose-600" />,
-                onClick: onBulkDelete,
-              },
-            ]}
+            actions={departmentBulkActions({
+              onActivate: onBulkActivate,
+              onDeactivate: onBulkDeactivate,
+              onSede: onBulkSede,
+              onDelete: onBulkDelete,
+            })}
           />
         </div>
       ) : (
@@ -98,11 +79,7 @@ export function DepartmentsToolbar({
             value={typeChip}
             onChange={(next) => onTypeChange(next as TypeKey)}
             defaultIcon={<Users className="h-3.5 w-3.5 text-faint" />}
-            options={[
-              { value: "todos", label: "Todos los tipos", icon: <Users className="h-4 w-4 text-faint" /> },
-              { value: "Publico", label: "Públicos", icon: <Users className="h-4 w-4 text-blue-600" /> },
-              { value: "Privado", label: "Privados", icon: <Lock className="h-4 w-4 text-amber-600" /> },
-            ]}
+            options={DEPARTMENT_TYPE_OPTIONS}
           />
           <FilterDropdown
             title="Seleccionar sede"

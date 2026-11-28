@@ -201,6 +201,7 @@ export function DepartmentModal({ department, onClose, onSaved }: DepartmentModa
   return (
     <Modal
       maxWidth="max-w-xl"
+      touchFields
       eyebrow={
         isEdit
           ? `Departamento #${department.id} · ${department.sedeName ?? "Sin sede"}`

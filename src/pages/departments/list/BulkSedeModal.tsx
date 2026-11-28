@@ -17,6 +17,7 @@ export function BulkSedeModal({ selectedCount, busy, sedeId, options, onSedeChan
   return (
     <Modal
       size="sm"
+      touchFields
       title={`Cambiar sede (${selectedCount} departamentos)`}
       description="Elige la sede a la que deseas asignar los departamentos seleccionados."
       onClose={onClose}
