@@ -1191,6 +1191,9 @@ function sessionMainSkeleton(pathname: string) {
   return <GenericModuleSessionSkeleton />;
 }
 
+const PHONE_NAV_TOGGLE_ROUTES =
+  /^\/(clientes|staff|roles|permisos|sedes|departamentos|reportes|configuracion|tareas|reclamaciones|discrepancias|retiros|asignaciones|calidad\/hca|tickets\/(motivos|veredictos))(\/|$)/i;
+
 /**
  * Silueta del armazón (Sidebar + main) mientras llega el usuario en rutas protegidas.
  * El área principal imita bandeja, listado de tickets o ficha según `pathname`.
@@ -1198,6 +1201,8 @@ function sessionMainSkeleton(pathname: string) {
 export function AppShellSessionSkeleton({ pathname = "/" }: { pathname?: string } = {}) {
   // La lista de tickets lleva la hamburguesa en su propia fila superior: no hay franja global.
   const ownsNavToggle = /^\/tickets(\/(historico|\d+))?\/?$/i.test(pathname);
+  // Phone lists and detail headers claim the toggle below `sm`; on tablets the global strip stays.
+  const phoneOwnsNavToggle = PHONE_NAV_TOGGLE_ROUTES.test(pathname);
   return (
     <div
       className="flex h-dvh bg-canvas print:block print:h-auto"
@@ -1234,7 +1239,9 @@ export function AppShellSessionSkeleton({ pathname = "/" }: { pathname?: string 
       </aside>
       <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden print:block print:h-auto">
         {!ownsNavToggle && (
-          <div className="grid h-12 shrink-0 grid-cols-[1fr_auto_1fr] items-center border-b border-zinc-200/80 bg-white px-1.5 lg:hidden">
+          <div
+            className={`grid h-12 shrink-0 grid-cols-[1fr_auto_1fr] items-center border-b border-zinc-200/80 bg-white px-1.5 lg:hidden ${phoneOwnsNavToggle ? "max-sm:hidden" : ""}`}
+          >
             <Skeleton className="size-10 rounded-full" />
             <Skeleton className="size-7 rounded-full" delay={30} />
             <span aria-hidden />
