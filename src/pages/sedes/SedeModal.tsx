@@ -116,6 +116,7 @@ export function SedeModal({ sede, onClose, onSaved }: SedeModalProps) {
   return (
     <Modal
       maxWidth="max-w-xl"
+      touchFields
       eyebrow={
         isEdit
           ? `Sede #${sede.id} · ${sede.departmentCount} ${sede.departmentCount === 1 ? "departamento" : "departamentos"}`
