@@ -78,6 +78,7 @@ export function ReassignSalesRepModal({ client, onClose, onSaved }: ReassignSale
       title="Reasignar vendedor"
       description={`Actualiza quién atiende comercialmente a ${client.name}.`}
       onClose={onClose}
+      touchFields
       isExiting={isExiting}
       onRequestClose={requestClose}
       footer={

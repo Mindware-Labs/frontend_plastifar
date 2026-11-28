@@ -24,6 +24,9 @@ export const CLIENT_SORT_OPTIONS = [
   { value: "estado:desc", label: "Activos primero" },
 ];
 
+/** The directory's starting sort (useClientDirectory): newest clients first. */
+export const DEFAULT_CLIENT_SORT_VALUE = "fecha:desc";
+
 export const CLIENT_FOCUS_OPTIONS = [
   { value: "todos", label: "Todos los clientes" },
   { value: "contickets", label: "Con tickets" },

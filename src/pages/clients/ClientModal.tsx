@@ -46,6 +46,7 @@ export function ClientModal({ client, onClose, onSaved }: ClientModalProps) {
           : "El código se asignará de forma automática al guardar."
       }
       onClose={onClose}
+      touchFields
       isExiting={isExiting}
       onRequestClose={requestClose}
       footer={

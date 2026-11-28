@@ -63,6 +63,7 @@ export function BulkReassignSalesRepModal({ clients, onClose, onSaved }: BulkRea
           : `Cambia quién atiende comercialmente a los ${clients.length} clientes seleccionados.`
       }
       onClose={onClose}
+      touchFields
       isExiting={isExiting}
       onRequestClose={requestClose}
       footer={
