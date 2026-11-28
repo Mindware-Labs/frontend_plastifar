@@ -1,4 +1,4 @@
-import { Pencil, Plus, Power, Trash2, Users } from "lucide-react";
+import { Factory, Pencil, Plus, Power, Trash2, Users } from "lucide-react";
 import { useState } from "react";
 import { settingsApi } from "../../api/settings";
 import { ModuleHeader } from "../../components/app/ModuleHeader";
@@ -9,7 +9,6 @@ import { Button } from "../../components/ui/Button";
 import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { DataTable, HeadRow, Row, Td, Th } from "../../components/ui/DataTable";
 import { ClearFiltersButton } from "../../components/ui/FilterDropdown";
-import { HeaderTag } from "../../components/ui/HeaderTag";
 import { ListPanel } from "../../components/ui/ListPanel";
 import { Pagination } from "../../components/ui/Pagination";
 import { RowAction } from "../../components/ui/RowAction";
@@ -20,9 +19,14 @@ import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { useLoadErrorReceipt } from "../../hooks/useNoticeReceipts";
 import { useReceipts } from "../../context/useReceipts";
 import { usePagedList } from "../../hooks/usePagedList";
+import { useIsMobile } from "../../hooks/useIsMobile";
 import { usePermissions } from "../../hooks/usePermissions";
 import type { Team } from "../../types/settings";
+import { MetaPill } from "../tickets/list/TicketCardCompact";
 import { freshCopy } from "./catalogState";
+import { SettingsPhoneCard } from "./phone/SettingsPhoneCard";
+import { SettingsPhoneList } from "./phone/SettingsPhoneList";
+import { SettingsTagSummary } from "./phone/SettingsTagSummary";
 import { TeamModal } from "./TeamModal";
 import { useCatalogRowActions } from "./useCatalogRowActions";
 
@@ -31,6 +35,7 @@ type ChipKey = "todos" | "activos" | "inactivos";
 export function TeamsSection() {
   const { can } = usePermissions();
   const canWrite = can("settings.write");
+  const phone = useIsMobile(639);
 
   const receipts = useReceipts();
 
@@ -132,81 +137,203 @@ export function TeamsSection() {
     },
   });
 
-  return (
-    <>
-      <ModuleHeader
-        title="Equipos"
-        summary={
-          counts ? (
-            <div className="flex flex-wrap items-center gap-1.5 tabular-nums">
-              <HeaderTag
-                label={counts.all === 1 ? "equipo" : "equipos"}
-                count={counts.all}
-                active={chip === "todos" && !onlyWithoutMembers}
-                onClick={() => {
-                  setChip("todos");
+  function selectChip(next: ChipKey) {
+    setChip(next);
+    setPage(1);
+  }
+
+  function clearAll() {
+    setSearch("");
+    setChip("todos");
+    setOnlyWithoutMembers(false);
+    setPage(1);
+  }
+
+  // On phones the tags leave the header and drop, finger-sized, above the cards.
+  const summary = (
+    <SettingsTagSummary
+      touch={phone}
+      loadingLabel="Cargando los equipos de trabajo…"
+      tags={
+        counts
+          ? [
+              {
+                key: "todos",
+                label: counts.all === 1 ? "equipo" : "equipos",
+                count: counts.all,
+                active: chip === "todos" && !onlyWithoutMembers,
+                onClick: () => {
                   setOnlyWithoutMembers(false);
-                  setPage(1);
-                }}
-                tone="neutral"
-                title="Mostrar todos los equipos"
-              />
-              <span aria-hidden className="text-zinc-300">·</span>
-              <HeaderTag
-                label={counts.active === 1 ? "activo" : "activos"}
-                count={counts.active}
-                active={chip === "activos"}
-                onClick={() => {
-                  setChip("activos");
-                  setPage(1);
-                }}
-                tone="emerald"
-                dot
-                title="Filtrar por equipos activos"
-              />
-              <span aria-hidden className="text-zinc-300">·</span>
-              <HeaderTag
-                label={counts.inactive === 1 ? "inactivo" : "inactivos"}
-                count={counts.inactive}
-                active={chip === "inactivos"}
-                onClick={() => {
-                  setChip("inactivos");
-                  setPage(1);
-                }}
-                tone="red"
-                dot
-                title="Filtrar por equipos inactivos"
-              />
-              <span aria-hidden className="text-zinc-300">·</span>
-              <HeaderTag
-                label="sin integrantes"
-                count={counts.withoutActiveMembers}
-                active={onlyWithoutMembers}
-                onClick={() => {
+                  selectChip("todos");
+                },
+                tone: "neutral",
+                title: "Mostrar todos los equipos",
+              },
+              {
+                key: "activos",
+                label: counts.active === 1 ? "activo" : "activos",
+                count: counts.active,
+                active: chip === "activos",
+                onClick: () => selectChip("activos"),
+                tone: "emerald",
+                dot: true,
+                title: "Filtrar por equipos activos",
+              },
+              {
+                key: "inactivos",
+                label: counts.inactive === 1 ? "inactivo" : "inactivos",
+                count: counts.inactive,
+                active: chip === "inactivos",
+                onClick: () => selectChip("inactivos"),
+                tone: "red",
+                dot: true,
+                title: "Filtrar por equipos inactivos",
+              },
+              {
+                key: "sin-integrantes",
+                label: "sin integrantes",
+                count: counts.withoutActiveMembers,
+                active: onlyWithoutMembers,
+                onClick: () => {
                   setOnlyWithoutMembers((current) => !current);
                   setPage(1);
-                }}
-                tone="amber"
-                dot
-                title="Filtrar por equipos sin integrantes activos"
-              />
-            </div>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 text-[12px] text-faint">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-zinc-300" />
-              Cargando los equipos de trabajo…
-            </span>
-          )
-        }
-        action={
-          canWrite && (
-            <Button size="sm" onClick={() => setModal("nuevo")} disabled={busyId !== null}>
-              <Plus className="h-[15px] w-[15px]" />
-              Nuevo equipo
-            </Button>
-          )
-        }
-      />
+                },
+                tone: "amber",
+                dot: true,
+                title: "Filtrar por equipos sin integrantes activos",
+              },
+            ]
+          : null
+      }
+    />
+  );
+  const header = (
+    <ModuleHeader
+      title="Equipos"
+      summary={phone ? undefined : summary}
+      action={
+        !phone &&
+        canWrite && (
+          <Button size="sm" onClick={() => setModal("nuevo")} disabled={busyId !== null}>
+            <Plus className="h-[15px] w-[15px]" />
+            Nuevo equipo
+          </Button>
+        )
+      }
+    />
+  );
+  const dialogs = (
+    <>
+      {modal !== null && (
+        <TeamModal
+          team={modal === "nuevo" ? undefined : modal}
+          onClose={() => setModal(null)}
+          onSaved={(saved) => {
+            const isEdit = modal !== "nuevo";
+            receipts.done({
+              action: isEdit ? "editar-equipo" : "crear-equipo",
+              title: isEdit ? "Equipo actualizado" : "Equipo creado exitosamente",
+              detail: saved.name,
+            });
+            refresh();
+          }}
+          onMembersChanged={refresh}
+        />
+      )}
+
+      {confirmation && <ConfirmDialog {...confirmation} onClose={closeConfirmation} />}
+    </>
+  );
+
+  if (phone) {
+    return (
+      <>
+        <SettingsPhoneList
+          header={header}
+          summary={summary}
+          search={search}
+          onSearch={setSearch}
+          placeholder="Buscar equipo…"
+          create={
+            canWrite ? { label: "Nuevo equipo", onClick: () => setModal("nuevo"), disabled: busyId !== null } : undefined
+          }
+          error={error}
+          onRetry={refresh}
+          rows={rows}
+          data={data}
+          loading={listLoading}
+          pageSize={pageSize}
+          skeletonLabel="Cargando los equipos"
+          hasCriteria={isFiltering}
+          onClearCriteria={clearAll}
+          empty={{
+            icon: Users,
+            filteredTitle: "Ningún equipo coincide con este filtro o búsqueda.",
+            emptyTitle: "Todavía no hay ningún equipo registrado.",
+            emptyDescription: canWrite
+              ? "Crea el primero con el botón «+» de arriba."
+              : "Cuando un administrador registre equipos, aparecerán aquí.",
+          }}
+          noun="equipos"
+          nounSingular="equipo"
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+          renderCard={(team) => (
+            <SettingsPhoneCard
+              key={team.id}
+              title={team.name}
+              active={team.isActive}
+              busy={busyId === team.id}
+              onOpen={canWrite ? () => setModal(team) : undefined}
+              pills={
+                <>
+                  <MetaPill tone="none" title="Planta">
+                    <Factory aria-hidden className="size-3.5 shrink-0 text-faint" strokeWidth={2.25} />
+                    <span className={`truncate font-medium ${team.plantName ? "text-ink" : "text-faint"}`}>
+                      {team.plantName ?? "Sin planta"}
+                    </span>
+                  </MetaPill>
+                  <MetaPill tone={team.memberCount === 0 ? "warn" : "none"} title="Integrantes">
+                    <Users aria-hidden className="size-3.5 shrink-0 text-faint" strokeWidth={2.25} />
+                    <span className="truncate font-semibold tabular-nums text-ink">
+                      {team.memberCount === 0
+                        ? "Sin integrantes"
+                        : `${team.memberCount} ${team.memberCount === 1 ? "integrante" : "integrantes"}`}
+                    </span>
+                  </MetaPill>
+                </>
+              }
+              actions={
+                canWrite
+                  ? [
+                      { key: "edit", label: `Editar ${team.name}`, icon: Pencil, onClick: () => setModal(team) },
+                      {
+                        key: "toggle",
+                        label: team.isActive ? `Desactivar ${team.name}` : `Reactivar ${team.name}`,
+                        icon: Power,
+                        onClick: () => askToggle(team),
+                      },
+                      {
+                        key: "delete",
+                        label: `Eliminar ${team.name}`,
+                        icon: Trash2,
+                        onClick: () => askDelete(team),
+                        danger: true,
+                      },
+                    ]
+                  : []
+              }
+            />
+          )}
+        />
+        {dialogs}
+      </>
+    );
+  }
+
+  return (
+    <>
+      {header}
 
       <ListPanel
         toolbar={
@@ -332,24 +459,7 @@ export function TeamsSection() {
         )}
       </ListPanel>
 
-      {modal !== null && (
-        <TeamModal
-          team={modal === "nuevo" ? undefined : modal}
-          onClose={() => setModal(null)}
-          onSaved={(saved) => {
-            const isEdit = modal !== "nuevo";
-            receipts.done({
-              action: isEdit ? "editar-equipo" : "crear-equipo",
-              title: isEdit ? "Equipo actualizado" : "Equipo creado exitosamente",
-              detail: saved.name,
-            });
-            refresh();
-          }}
-          onMembersChanged={refresh}
-        />
-      )}
-
-      {confirmation && <ConfirmDialog {...confirmation} onClose={closeConfirmation} />}
+      {dialogs}
     </>
   );
 }

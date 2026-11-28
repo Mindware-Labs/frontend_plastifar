@@ -96,6 +96,7 @@ export function MailboxModal({ mailbox, departments, onClose, onSaved }: Mailbox
 
   return (
     <Modal
+      touchFields
       title={isEdit ? "Editar buzón" : "Nuevo buzón"}
       description="Registro de la dirección y del departamento al que pertenece. El correo de la bandeja entra y sale por la dirección de cada región."
       onClose={onClose}

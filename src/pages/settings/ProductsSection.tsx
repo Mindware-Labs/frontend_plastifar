@@ -3,6 +3,7 @@ import { useState } from "react";
 import { settingsApi } from "../../api/settings";
 import { catalogs, fetchCatalog } from "../../lib/catalogQueries";
 import { ModuleHeader } from "../../components/app/ModuleHeader";
+import { SheetField } from "../../components/phone-list/PhoneFilterSheet";
 import { StatusTagSummary } from "../../components/app/StatusTagSummary";
 import { ListEmptyState } from "../../components/ui/ListEmptyState";
 import { EmptyResult } from "../../components/ui/EmptyResult";
@@ -21,6 +22,7 @@ import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { useLoadErrorReceipt } from "../../hooks/useNoticeReceipts";
 import { useReceipts } from "../../context/useReceipts";
 import { usePagedList } from "../../hooks/usePagedList";
+import { useIsMobile } from "../../hooks/useIsMobile";
 import { usePermissions } from "../../hooks/usePermissions";
 import {
   PLANT_COUNTRIES,
@@ -29,7 +31,11 @@ import {
   type Product,
   type ProductLine,
 } from "../../types/settings";
+import { MetaPill } from "../tickets/list/TicketCardCompact";
 import { freshCopy, useReferenceData } from "./catalogState";
+import { SettingsFiltersSheet } from "./phone/SettingsFiltersSheet";
+import { SettingsPhoneCard } from "./phone/SettingsPhoneCard";
+import { SettingsPhoneList } from "./phone/SettingsPhoneList";
 import { ProductImportModal } from "./ProductImportModal";
 import { ProductModal } from "./ProductModal";
 import { useCatalogRowActions } from "./useCatalogRowActions";
@@ -51,6 +57,7 @@ function plantLabel(name: string, country: PlantCountry | null) {
 export function ProductsSection() {
   const { can } = usePermissions();
   const canWrite = can("settings.write");
+  const phone = useIsMobile(639);
 
   const receipts = useReceipts();
 
@@ -190,69 +197,262 @@ export function ProductsSection() {
     },
   });
 
+  function clearAll() {
+    setSearch("");
+    setChip("todos");
+    setPlantId(TODOS);
+    setProductLineId(TODOS);
+    setPage(1);
+  }
+
+  // Built once: the desktop toolbar and the phone sheet offer the same plants and lines.
+  const plantDropdown = (block: boolean) => (
+    <FilterDropdown
+      block={block}
+      title="Seleccionar planta"
+      aria-label="Filtrar por planta"
+      value={plantId}
+      onChange={setPlantId}
+      defaultIcon={<Factory className={block ? "h-4 w-4 text-zinc-500" : "h-3.5 w-3.5 text-faint"} />}
+      options={[
+        { value: TODOS, label: "Todas las plantas" },
+        ...plantsRef.data.map((plant) => ({
+          value: String(plant.id),
+          label: plantLabel(plant.name, plant.country),
+        })),
+      ]}
+    />
+  );
+  const lineDropdown = (block: boolean) => (
+    <FilterDropdown
+      block={block}
+      title="Seleccionar línea de producto"
+      aria-label="Filtrar por línea de producto"
+      value={productLineId}
+      onChange={setProductLineId}
+      defaultIcon={<Layers className={block ? "h-4 w-4 text-zinc-500" : "h-3.5 w-3.5 text-faint"} />}
+      options={[
+        { value: TODOS, label: "Todas las líneas" },
+        ...linesRef.data.map((line) => ({ value: String(line.id), label: line.name })),
+      ]}
+    />
+  );
+
+  // On phones the tags leave the header and drop, finger-sized, above the cards.
+  const summary = (
+    <StatusTagSummary
+      touch={phone}
+      tags={
+        counts
+          ? [
+              {
+                key: "todos",
+                label: counts.all === 1 ? "producto" : "productos",
+                count: counts.all,
+                tone: "neutral",
+                title: "Mostrar todos los productos",
+              },
+              {
+                key: "activos",
+                label: counts.active === 1 ? "activo" : "activos",
+                count: counts.active,
+                tone: "emerald",
+                dot: true,
+                title: "Filtrar por productos activos",
+              },
+              {
+                key: "inactivos",
+                label: counts.inactive === 1 ? "inactivo" : "inactivos",
+                count: counts.inactive,
+                tone: "red",
+                dot: true,
+                title: "Filtrar por productos inactivos",
+              },
+            ]
+          : null
+      }
+      active={chip}
+      onSelect={(key) => {
+        setChip(key);
+        setPage(1);
+      }}
+      loadingLabel="Cargando el catálogo de productos…"
+    />
+  );
+  const importButton = (
+    <Button size="sm" variant="secondary" onClick={() => setIsImporting(true)} disabled={busyId !== null}>
+      <FileUp className="h-[15px] w-[15px]" />
+      Cargar archivo
+    </Button>
+  );
+  const header = (
+    <ModuleHeader
+      title="Productos"
+      summary={phone ? undefined : summary}
+      action={
+        canWrite &&
+        (phone ? (
+          // On phones "+" lives in the controls row; the file upload stays on the title row.
+          importButton
+        ) : (
+          <div className="flex items-center gap-2">
+            {importButton}
+            <Button size="sm" onClick={() => setModal("nuevo")} disabled={busyId !== null}>
+              <Plus className="h-[15px] w-[15px]" />
+              Nuevo producto
+            </Button>
+          </div>
+        ))
+      }
+    />
+  );
+  const dialogs = (
+    <>
+      {modal !== null && (
+        <ProductModal
+          product={modal === "nuevo" ? undefined : modal}
+          productLines={linesRef.data}
+          plants={plantsRef.data}
+          referencesFailed={referencesFailed}
+          onClose={() => setModal(null)}
+          onSaved={(saved) => {
+            const isEdit = modal !== "nuevo";
+            receipts.done({
+              action: isEdit ? "editar-producto" : "crear-producto",
+              title: isEdit ? "Producto actualizado" : "Producto creado exitosamente",
+              detail: `${saved.code} · ${saved.name}`,
+            });
+            refresh();
+          }}
+        />
+      )}
+
+      {isImporting && <ProductImportModal onClose={() => setIsImporting(false)} onImported={refresh} />}
+
+      {confirmation && <ConfirmDialog {...confirmation} onClose={closeConfirmation} />}
+    </>
+  );
+
+  if (phone) {
+    const sheetActiveCount = (plantId !== TODOS ? 1 : 0) + (productLineId !== TODOS ? 1 : 0);
+
+    return (
+      <>
+        <SettingsPhoneList
+          header={header}
+          summary={summary}
+          search={search}
+          onSearch={setSearch}
+          placeholder="Buscar productos…"
+          filters={{
+            activeCount: sheetActiveCount,
+            render: (close) => (
+              <SettingsFiltersSheet
+                eyebrow="Productos"
+                total={data?.total}
+                noun="productos"
+                nounSingular="producto"
+                activeCount={sheetActiveCount}
+                onClear={() => {
+                  setPlantId(TODOS);
+                  setProductLineId(TODOS);
+                }}
+                pageSize={pageSize}
+                onPageSizeChange={setPageSize}
+                onClose={close}
+              >
+                <SheetField label="Planta">{plantDropdown(true)}</SheetField>
+                <SheetField label="Línea de producto">{lineDropdown(true)}</SheetField>
+              </SettingsFiltersSheet>
+            ),
+          }}
+          create={
+            canWrite ? { label: "Nuevo producto", onClick: () => setModal("nuevo"), disabled: busyId !== null } : undefined
+          }
+          error={error}
+          onRetry={refresh}
+          rows={rows}
+          data={data}
+          loading={listLoading}
+          pageSize={pageSize}
+          skeletonLabel="Cargando los productos"
+          hasCriteria={isFiltering}
+          onClearCriteria={clearAll}
+          empty={{
+            icon: Package,
+            filteredTitle: "Ningún producto coincide con este filtro o búsqueda.",
+            emptyTitle: "Todavía no hay ningún producto registrado.",
+            emptyDescription: canWrite
+              ? "Crea uno con el botón «+» de arriba o carga el catálogo desde un archivo."
+              : "Cuando un administrador registre productos, aparecerán aquí.",
+          }}
+          noun="productos"
+          nounSingular="producto"
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+          renderCard={(product) => (
+            <SettingsPhoneCard
+              key={product.id}
+              title={product.name}
+              active={product.isActive}
+              busy={busyId === product.id}
+              onOpen={canWrite ? () => setModal(product) : undefined}
+              subtitle={product.nameEn ? <span lang="en">{product.nameEn}</span> : undefined}
+              pills={
+                <>
+                  <MetaPill tone="none" title="Código">
+                    <span className="truncate font-mono text-[12px] text-brand-gray">{product.code}</span>
+                  </MetaPill>
+                  {product.codePfi && (
+                    <MetaPill tone="none" title="Código PFI · mercado internacional">
+                      <span className="truncate font-mono text-[12px] text-brand-gray">PFI {product.codePfi}</span>
+                    </MetaPill>
+                  )}
+                  <MetaPill tone="none" title="Línea de producto">
+                    <Layers aria-hidden className="size-3.5 shrink-0 text-faint" strokeWidth={2.25} />
+                    <span className={`truncate font-medium ${product.productLineName ? "text-ink" : "text-faint"}`}>
+                      {product.productLineName ?? "Sin línea"}
+                    </span>
+                  </MetaPill>
+                  <MetaPill tone="none" title="Planta">
+                    <Factory aria-hidden className="size-3.5 shrink-0 text-faint" strokeWidth={2.25} />
+                    <span className={`truncate font-medium ${product.plantName !== null ? "text-ink" : "text-faint"}`}>
+                      {product.plantName !== null ? plantLabel(product.plantName, product.plantCountry) : "Sin planta"}
+                    </span>
+                  </MetaPill>
+                </>
+              }
+              actions={
+                canWrite
+                  ? [
+                      { key: "edit", label: `Editar ${product.name}`, icon: Pencil, onClick: () => setModal(product) },
+                      {
+                        key: "toggle",
+                        label: product.isActive ? `Desactivar ${product.name}` : `Reactivar ${product.name}`,
+                        icon: Power,
+                        onClick: () => askToggle(product),
+                      },
+                      {
+                        key: "delete",
+                        label: `Eliminar ${product.name}`,
+                        icon: Trash2,
+                        onClick: () => askDelete(product),
+                        danger: true,
+                      },
+                    ]
+                  : []
+              }
+            />
+          )}
+        />
+        {dialogs}
+      </>
+    );
+  }
+
   return (
     <>
-      <ModuleHeader
-        title="Productos"
-        summary={
-          <StatusTagSummary
-            tags={
-              counts
-                ? [
-                    {
-                      key: "todos",
-                      label: counts.all === 1 ? "producto" : "productos",
-                      count: counts.all,
-                      tone: "neutral",
-                      title: "Mostrar todos los productos",
-                    },
-                    {
-                      key: "activos",
-                      label: counts.active === 1 ? "activo" : "activos",
-                      count: counts.active,
-                      tone: "emerald",
-                      dot: true,
-                      title: "Filtrar por productos activos",
-                    },
-                    {
-                      key: "inactivos",
-                      label: counts.inactive === 1 ? "inactivo" : "inactivos",
-                      count: counts.inactive,
-                      tone: "red",
-                      dot: true,
-                      title: "Filtrar por productos inactivos",
-                    },
-                  ]
-                : null
-            }
-            active={chip}
-            onSelect={(key) => {
-              setChip(key);
-              setPage(1);
-            }}
-            loadingLabel="Cargando el catálogo de productos…"
-          />
-        }
-        action={
-          canWrite && (
-            <div className="flex items-center gap-2">
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() => setIsImporting(true)}
-                disabled={busyId !== null}
-              >
-                <FileUp className="h-[15px] w-[15px]" />
-                Cargar archivo
-              </Button>
-              <Button size="sm" onClick={() => setModal("nuevo")} disabled={busyId !== null}>
-                <Plus className="h-[15px] w-[15px]" />
-                Nuevo producto
-              </Button>
-            </div>
-          )
-        }
-      />
+      {header}
 
       <ListPanel
         toolbar={
@@ -264,32 +464,9 @@ export function ProductsSection() {
               className="w-full sm:w-[260px]"
             />
 
-            <FilterDropdown
-              title="Seleccionar planta"
-              aria-label="Filtrar por planta"
-              value={plantId}
-              onChange={setPlantId}
-              defaultIcon={<Factory className="h-3.5 w-3.5 text-faint" />}
-              options={[
-                { value: TODOS, label: "Todas las plantas" },
-                ...plantsRef.data.map((plant) => ({
-                  value: String(plant.id),
-                  label: plantLabel(plant.name, plant.country),
-                })),
-              ]}
-            />
+            {plantDropdown(false)}
 
-            <FilterDropdown
-              title="Seleccionar línea de producto"
-              aria-label="Filtrar por línea de producto"
-              value={productLineId}
-              onChange={setProductLineId}
-              defaultIcon={<Layers className="h-3.5 w-3.5 text-faint" />}
-              options={[
-                { value: TODOS, label: "Todas las líneas" },
-                ...linesRef.data.map((line) => ({ value: String(line.id), label: line.name })),
-              ]}
-            />
+            {lineDropdown(false)}
 
             {(search || plantId !== TODOS || productLineId !== TODOS) && (
               <ClearFiltersButton
@@ -439,30 +616,7 @@ export function ProductsSection() {
         )}
       </ListPanel>
 
-      {modal !== null && (
-        <ProductModal
-          product={modal === "nuevo" ? undefined : modal}
-          productLines={linesRef.data}
-          plants={plantsRef.data}
-          referencesFailed={referencesFailed}
-          onClose={() => setModal(null)}
-          onSaved={(saved) => {
-            const isEdit = modal !== "nuevo";
-            receipts.done({
-              action: isEdit ? "editar-producto" : "crear-producto",
-              title: isEdit ? "Producto actualizado" : "Producto creado exitosamente",
-              detail: `${saved.code} · ${saved.name}`,
-            });
-            refresh();
-          }}
-        />
-      )}
-
-      {isImporting && (
-        <ProductImportModal onClose={() => setIsImporting(false)} onImported={refresh} />
-      )}
-
-      {confirmation && <ConfirmDialog {...confirmation} onClose={closeConfirmation} />}
+      {dialogs}
     </>
   );
 }

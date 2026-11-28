@@ -112,6 +112,7 @@ export function PlantModal({ plant, onClose, onSaved }: PlantModalProps) {
 
   return (
     <Modal
+      touchFields
       title={isEdit ? "Editar planta" : "Nueva planta"}
       description="Una planta de producción. El nombre puede repetirse en otro país, no dentro del mismo."
       onClose={onClose}

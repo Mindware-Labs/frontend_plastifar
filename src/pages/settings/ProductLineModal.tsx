@@ -107,6 +107,7 @@ export function ProductLineModal({ line, onClose, onSaved }: ProductLineModalPro
 
   return (
     <Modal
+      touchFields
       size="sm"
       title={isEdit ? `Editar ${line.name}` : "Nueva línea de producto"}
       description={

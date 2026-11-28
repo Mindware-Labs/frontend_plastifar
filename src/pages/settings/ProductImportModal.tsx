@@ -105,6 +105,7 @@ export function ProductImportModal({ onClose, onImported }: ProductImportModalPr
 
   return (
     <Modal
+      touchFields
       title="Cargar productos por archivo"
       description="Crea los códigos que no existen y corrige la descripción, el código PFI y la descripción en inglés de los que sí. Nunca elimina productos."
       onClose={onClose}

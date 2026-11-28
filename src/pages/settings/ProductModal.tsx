@@ -190,6 +190,7 @@ export function ProductModal({
 
   return (
     <Modal
+      touchFields
       title={isEdit ? "Editar producto" : "Nuevo producto"}
       description="Un artículo que se vende, se reclama o se retira. El código lo identifica y no puede repetirse."
       onClose={onClose}

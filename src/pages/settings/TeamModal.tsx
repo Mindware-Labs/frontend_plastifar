@@ -145,6 +145,7 @@ export function TeamModal({ team, onClose, onSaved, onMembersChanged }: TeamModa
 
   return (
     <Modal
+      touchFields
       title={isEdit ? "Editar equipo" : "Nuevo equipo"}
       description="Un grupo de personas de trabajo. Puede pertenecer a una planta o a ninguna."
       onClose={onClose}
@@ -316,6 +317,7 @@ function TeamMembers({ teamId, onChanged }: TeamMembersProps) {
                 icon={Trash2}
                 danger
                 disabled={busy}
+                className="max-sm:size-11 max-sm:text-brand-red"
                 onClick={() =>
                   write(
                     () => settingsApi.teams.members.remove(teamId, member.staffId),

@@ -100,6 +100,7 @@ export function SlaModal({ policy, holidays, onClose, onSaved }: SlaModalProps) 
   return (
     <>
       <Modal
+        touchFields
         maxWidth="max-w-xl"
         eyebrow={isEdit ? `Política #${policy.id} · ${policy.type}` : "Configuración de nivel de servicio"}
         title={isEdit ? `Editar ${policy.name}` : "Nueva política de SLA"}

@@ -20,9 +20,13 @@ import { useReceipts } from "../../context/useReceipts";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { useLoadErrorReceipt } from "../../hooks/useNoticeReceipts";
 import { usePagedList } from "../../hooks/usePagedList";
+import { useIsMobile } from "../../hooks/useIsMobile";
 import { usePermissions } from "../../hooks/usePermissions";
 import type { ProductLine } from "../../types/settings";
+import { MetaPill } from "../tickets/list/TicketCardCompact";
 import { freshCopy } from "./catalogState";
+import { SettingsPhoneCard } from "./phone/SettingsPhoneCard";
+import { SettingsPhoneList } from "./phone/SettingsPhoneList";
 import { ProductLineModal } from "./ProductLineModal";
 import { useCatalogRowActions } from "./useCatalogRowActions";
 
@@ -31,6 +35,7 @@ type ChipKey = "todas" | "activas" | "inactivas";
 export function ProductLinesSection() {
   const { can } = usePermissions();
   const canWrite = can("settings.write");
+  const phone = useIsMobile(639);
   const receipts = useReceipts();
 
   const [search, setSearch] = useState("");
@@ -120,58 +125,160 @@ export function ProductLinesSection() {
     },
   });
 
+  function clearAll() {
+    setSearch("");
+    setChip("todas");
+    setPage(1);
+  }
+
+  // On phones the tags leave the header and drop, finger-sized, above the cards.
+  const summary = (
+    <StatusTagSummary
+      touch={phone}
+      tags={
+        counts
+          ? [
+              {
+                key: "todas",
+                label: counts.all === 1 ? "línea" : "líneas",
+                count: counts.all,
+                tone: "neutral",
+                title: "Mostrar todas las líneas de producto",
+              },
+              {
+                key: "activas",
+                label: counts.active === 1 ? "activa" : "activas",
+                count: counts.active,
+                tone: "emerald",
+                dot: true,
+                title: "Filtrar por líneas activas",
+              },
+              {
+                key: "inactivas",
+                label: counts.inactive === 1 ? "inactiva" : "inactivas",
+                count: counts.inactive,
+                tone: "red",
+                dot: true,
+                title: "Filtrar por líneas inactivas",
+              },
+            ]
+          : null
+      }
+      active={chip}
+      onSelect={(key) => {
+        setChip(key);
+        setPage(1);
+      }}
+      loadingLabel="Cargando las líneas de producto…"
+    />
+  );
+  const header = (
+    <ModuleHeader
+      title="Líneas de productos"
+      summary={phone ? undefined : summary}
+      action={
+        !phone &&
+        canWrite && (
+          <Button size="sm" onClick={() => setModal("nueva")} disabled={busyId !== null}>
+            <Plus className="h-[15px] w-[15px]" />
+            Nueva línea
+          </Button>
+        )
+      }
+    />
+  );
+  const dialogs = (
+    <>
+      {modal !== null && (
+        <ProductLineModal
+          line={modal === "nueva" ? undefined : modal}
+          onClose={() => setModal(null)}
+          onSaved={(saved) => {
+            const isEdit = modal !== "nueva";
+            receipts.done({
+              action: isEdit ? "editar-linea" : "crear-linea",
+              title: isEdit ? "Línea actualizada" : "Línea creada exitosamente",
+              detail: `${saved.name} (${saved.code})`,
+            });
+            refresh();
+          }}
+        />
+      )}
+
+      {confirmation && <ConfirmDialog {...confirmation} onClose={closeConfirmation} />}
+    </>
+  );
+
+  if (phone) {
+    return (
+      <>
+        <SettingsPhoneList
+          header={header}
+          summary={summary}
+          search={search}
+          onSearch={setSearch}
+          placeholder="Buscar líneas…"
+          create={
+            canWrite ? { label: "Nueva línea", onClick: () => setModal("nueva"), disabled: busyId !== null } : undefined
+          }
+          error={error}
+          onRetry={refresh}
+          rows={rows}
+          data={data}
+          loading={listLoading}
+          pageSize={pageSize}
+          skeletonLabel="Cargando las líneas de producto"
+          hasCriteria={isFiltering}
+          onClearCriteria={clearAll}
+          empty={{
+            icon: Layers,
+            filteredTitle: "Ninguna línea coincide con este filtro o búsqueda.",
+            emptyTitle: "Todavía no hay ninguna línea de producto configurada.",
+            emptyDescription: canWrite
+              ? "Crea la primera con el botón «+» de arriba."
+              : "Cuando un administrador configure líneas de producto, aparecerán aquí.",
+          }}
+          noun="líneas"
+          nounSingular="línea"
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+          renderCard={(line) => (
+            <SettingsPhoneCard
+              key={line.id}
+              title={line.name}
+              active={line.isActive}
+              busy={busyId === line.id}
+              onOpen={canWrite ? () => setModal(line) : undefined}
+              pills={
+                <MetaPill tone="none" title="Código">
+                  <span className="truncate font-mono text-[12px] text-brand-gray">{line.code}</span>
+                </MetaPill>
+              }
+              actions={
+                canWrite
+                  ? [
+                      { key: "edit", label: `Editar ${line.name}`, icon: Pencil, onClick: () => setModal(line) },
+                      {
+                        key: "toggle",
+                        label: line.isActive ? `Desactivar ${line.name}` : `Reactivar ${line.name}`,
+                        icon: line.isActive ? Ban : CheckCircle2,
+                        onClick: () => askToggle(line),
+                        danger: line.isActive,
+                      },
+                    ]
+                  : []
+              }
+            />
+          )}
+        />
+        {dialogs}
+      </>
+    );
+  }
+
   return (
     <>
-      <ModuleHeader
-        title="Líneas de productos"
-        summary={
-          <StatusTagSummary
-            tags={
-              counts
-                ? [
-                    {
-                      key: "todas",
-                      label: counts.all === 1 ? "línea" : "líneas",
-                      count: counts.all,
-                      tone: "neutral",
-                      title: "Mostrar todas las líneas de producto",
-                    },
-                    {
-                      key: "activas",
-                      label: counts.active === 1 ? "activa" : "activas",
-                      count: counts.active,
-                      tone: "emerald",
-                      dot: true,
-                      title: "Filtrar por líneas activas",
-                    },
-                    {
-                      key: "inactivas",
-                      label: counts.inactive === 1 ? "inactiva" : "inactivas",
-                      count: counts.inactive,
-                      tone: "red",
-                      dot: true,
-                      title: "Filtrar por líneas inactivas",
-                    },
-                  ]
-                : null
-            }
-            active={chip}
-            onSelect={(key) => {
-              setChip(key);
-              setPage(1);
-            }}
-            loadingLabel="Cargando las líneas de producto…"
-          />
-        }
-        action={
-          canWrite && (
-            <Button size="sm" onClick={() => setModal("nueva")} disabled={busyId !== null}>
-              <Plus className="h-[15px] w-[15px]" />
-              Nueva línea
-            </Button>
-          )
-        }
-      />
+      {header}
 
       <ListPanel
         toolbar={
@@ -282,23 +389,7 @@ export function ProductLinesSection() {
         )}
       </ListPanel>
 
-      {modal !== null && (
-        <ProductLineModal
-          line={modal === "nueva" ? undefined : modal}
-          onClose={() => setModal(null)}
-          onSaved={(saved) => {
-            const isEdit = modal !== "nueva";
-            receipts.done({
-              action: isEdit ? "editar-linea" : "crear-linea",
-              title: isEdit ? "Línea actualizada" : "Línea creada exitosamente",
-              detail: `${saved.name} (${saved.code})`,
-            });
-            refresh();
-          }}
-        />
-      )}
-
-      {confirmation && <ConfirmDialog {...confirmation} onClose={closeConfirmation} />}
+      {dialogs}
     </>
   );
 }

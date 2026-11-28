@@ -1,4 +1,4 @@
-import { CheckCircle2, Inbox, Pencil, Plug, Plus, Power, Trash2, XCircle } from "lucide-react";
+import { Building2, CheckCircle2, Inbox, Pencil, Plug, Plus, Power, Trash2, XCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { departmentsApi } from "../../api/departments";
 import { settingsApi } from "../../api/settings";
@@ -9,7 +9,6 @@ import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import { DataTable, HeadRow, Row, Td, Th } from "../../components/ui/DataTable";
-import { HeaderTag } from "../../components/ui/HeaderTag";
 import { ListEmptyState } from "../../components/ui/ListEmptyState";
 import { ListPanel } from "../../components/ui/ListPanel";
 import { RowAction } from "../../components/ui/RowAction";
@@ -21,10 +20,15 @@ import { useReceipts } from "../../context/useReceipts";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 import { useLoadErrorReceipt } from "../../hooks/useNoticeReceipts";
 import { usePagedList } from "../../hooks/usePagedList";
+import { useIsMobile } from "../../hooks/useIsMobile";
 import { usePermissions } from "../../hooks/usePermissions";
 import type { DepartmentResponse } from "../../types/api";
 import { providerLabel, type Mailbox } from "../../types/settings";
+import { MetaPill } from "../tickets/list/TicketCardCompact";
 import { freshCopy, useReferenceData } from "./catalogState";
+import { SettingsPhoneCard } from "./phone/SettingsPhoneCard";
+import { SettingsPhoneList } from "./phone/SettingsPhoneList";
+import { SettingsTagSummary } from "./phone/SettingsTagSummary";
 import { MailboxModal } from "./MailboxModal";
 import { useCatalogRowActions } from "./useCatalogRowActions";
 import { departmentPath } from "../../lib/departments";
@@ -60,6 +64,7 @@ function TestingRing({ className = "" }: { className?: string }) {
 export function MailboxesSection() {
   const { can } = usePermissions();
   const canWrite = can("settings.write");
+  const phone = useIsMobile(639);
   // Las funciones, no el contexto: el contexto cambia con cada aviso y
   // volvia a disparar el efecto de abajo con el mismo resultado.
   const { done, failed } = useReceipts();
@@ -234,58 +239,195 @@ export function MailboxesSection() {
     setModal("nuevo");
   }
 
+  function openEdit(mailbox: Mailbox) {
+    setTestResult(null);
+    setModal(mailbox);
+  }
+
+  // The test icon reports the last result for that row until it expires.
+  function testIcon(mailbox: Mailbox) {
+    if (testingId === mailbox.id) return TestingRing;
+    if (testResult?.id === mailbox.id) return testResult.result.ok ? CheckCircle2 : XCircle;
+    return Plug;
+  }
+
+  // On phones the tags leave the header and drop, finger-sized, above the cards.
+  const summary = (
+    <SettingsTagSummary
+      touch={phone}
+      loadingLabel="Cargando los buzones registrados…"
+      tags={
+        counts
+          ? [
+              {
+                key: "todos",
+                label: counts.all === 1 ? "buzón" : "buzones",
+                count: counts.all,
+                active: chip === "todos",
+                onClick: () => selectChip("todos"),
+                tone: "neutral",
+                title: "Mostrar todos los buzones",
+              },
+              {
+                key: "activos",
+                label: counts.active === 1 ? "activo" : "activos",
+                count: counts.active,
+                active: chip === "activos",
+                onClick: () => selectChip("activos"),
+                tone: "emerald",
+                dot: true,
+                title: "Filtrar por buzones activos",
+              },
+              {
+                key: "inactivos",
+                label: counts.inactive === 1 ? "inactivo" : "inactivos",
+                count: counts.inactive,
+                active: chip === "inactivos",
+                onClick: () => selectChip("inactivos"),
+                tone: "red",
+                dot: true,
+                title: "Filtrar por buzones inactivos",
+              },
+            ]
+          : null
+      }
+    />
+  );
+  const header = (
+    <ModuleHeader
+      title="Buzones"
+      summary={phone ? undefined : summary}
+      action={
+        !phone &&
+        canWrite && (
+          <Button size="sm" onClick={openNew} disabled={busyId !== null || testingId !== null}>
+            <Plus className="h-[15px] w-[15px]" />
+            Nuevo buzón
+          </Button>
+        )
+      }
+    />
+  );
+  const dialogs = (
+    <>
+      {modal !== null && (
+        <MailboxModal
+          mailbox={modal === "nuevo" ? undefined : modal}
+          departments={departments}
+          onClose={() => setModal(null)}
+          onSaved={(saved) => {
+            const isEdit = modal !== "nuevo";
+            done({
+              action: isEdit ? "editar-buzon" : "crear-buzon",
+              title: isEdit ? "Buzón actualizado" : "Buzón creado exitosamente",
+              detail: saved.displayName,
+            });
+            refresh();
+          }}
+        />
+      )}
+
+      {confirmation && <ConfirmDialog {...confirmation} onClose={closeConfirmation} />}
+    </>
+  );
+
+  if (phone) {
+    return (
+      <>
+        <SettingsPhoneList
+          header={header}
+          summary={summary}
+          search={search}
+          onSearch={(value) => changeCriteria(() => setSearch(value))}
+          placeholder="Buscar buzones…"
+          create={
+            canWrite
+              ? { label: "Nuevo buzón", onClick: openNew, disabled: busyId !== null || testingId !== null }
+              : undefined
+          }
+          error={error}
+          onRetry={refresh}
+          rows={rows}
+          data={data}
+          loading={listLoading}
+          pageSize={pageSize}
+          skeletonLabel="Cargando los buzones"
+          hasCriteria={isFiltering}
+          onClearCriteria={clearFilters}
+          empty={{
+            icon: Inbox,
+            filteredTitle: "Ningún buzón coincide con este filtro o búsqueda.",
+            emptyTitle: "Todavía no hay ningún buzón registrado.",
+            emptyDescription:
+              "Registra aquí las direcciones de correo de cada departamento. El correo de la bandeja entra y sale por la dirección de cada región.",
+          }}
+          noun="buzones"
+          nounSingular="buzón"
+          onPageChange={(next) => changeCriteria(() => setPage(next))}
+          onPageSizeChange={(size) => changeCriteria(() => setPageSize(size))}
+          renderCard={(mailbox) => (
+            <SettingsPhoneCard
+              key={mailbox.id}
+              title={mailbox.displayName}
+              active={mailbox.isActive}
+              busy={busyId === mailbox.id}
+              onOpen={canWrite ? () => openEdit(mailbox) : undefined}
+              subtitle={<span className="break-all">{mailbox.address}</span>}
+              pills={
+                <>
+                  <Badge>{providerLabel(mailbox.provider)}</Badge>
+                  <MetaPill tone="none" title="Departamento">
+                    <Building2 aria-hidden className="size-3.5 shrink-0 text-faint" strokeWidth={2.25} />
+                    <span className="truncate font-medium text-ink">{departmentName(mailbox.departmentId)}</span>
+                  </MetaPill>
+                </>
+              }
+              meta={
+                <>
+                  Sincronizado{" "}
+                  <span className="tabular-nums">
+                    {mailbox.lastSyncedAt ? syncFormat.format(new Date(mailbox.lastSyncedAt)) : "nunca"}
+                  </span>
+                </>
+              }
+              actions={
+                canWrite
+                  ? [
+                      {
+                        key: "test",
+                        label: `Probar ${mailbox.displayName}`,
+                        icon: testIcon(mailbox),
+                        onClick: () => handleTest(mailbox),
+                        disabled: testingId === mailbox.id || busyId === mailbox.id,
+                      },
+                      { key: "edit", label: `Editar ${mailbox.displayName}`, icon: Pencil, onClick: () => openEdit(mailbox) },
+                      {
+                        key: "toggle",
+                        label: mailbox.isActive ? `Desactivar ${mailbox.displayName}` : `Reactivar ${mailbox.displayName}`,
+                        icon: Power,
+                        onClick: () => askToggle(mailbox),
+                      },
+                      {
+                        key: "delete",
+                        label: `Eliminar ${mailbox.displayName}`,
+                        icon: Trash2,
+                        onClick: () => askDelete(mailbox),
+                        danger: true,
+                      },
+                    ]
+                  : []
+              }
+            />
+          )}
+        />
+        {dialogs}
+      </>
+    );
+  }
+
   return (
     <>
-      <ModuleHeader
-        title="Buzones"
-        summary={
-          counts ? (
-            <div className="flex flex-wrap items-center gap-1.5 tabular-nums">
-              <HeaderTag
-                label={counts.all === 1 ? "buzón" : "buzones"}
-                count={counts.all}
-                active={chip === "todos"}
-                onClick={() => selectChip("todos")}
-                tone="neutral"
-                title="Mostrar todos los buzones"
-              />
-              <span aria-hidden className="text-zinc-300">·</span>
-              <HeaderTag
-                label={counts.active === 1 ? "activo" : "activos"}
-                count={counts.active}
-                active={chip === "activos"}
-                onClick={() => selectChip("activos")}
-                tone="emerald"
-                dot
-                title="Filtrar por buzones activos"
-              />
-              <span aria-hidden className="text-zinc-300">·</span>
-              <HeaderTag
-                label={counts.inactive === 1 ? "inactivo" : "inactivos"}
-                count={counts.inactive}
-                active={chip === "inactivos"}
-                onClick={() => selectChip("inactivos")}
-                tone="red"
-                dot
-                title="Filtrar por buzones inactivos"
-              />
-            </div>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 text-[12px] text-faint">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-zinc-300" />
-              Cargando los buzones registrados…
-            </span>
-          )
-        }
-        action={
-          canWrite && (
-            <Button size="sm" onClick={openNew} disabled={busyId !== null || testingId !== null}>
-              <Plus className="h-[15px] w-[15px]" />
-              Nuevo buzón
-            </Button>
-          )
-        }
-      />
+      {header}
 
       <ListPanel
         toolbar={
@@ -382,25 +524,14 @@ export function MailboxesSection() {
                         <div className="flex items-center justify-end gap-1">
                           <RowAction
                             label={`Probar ${mailbox.displayName}`}
-                            icon={
-                              testingId === mailbox.id
-                                ? TestingRing
-                                : testResult?.id === mailbox.id
-                                  ? testResult.result.ok
-                                    ? CheckCircle2
-                                    : XCircle
-                                  : Plug
-                            }
+                            icon={testIcon(mailbox)}
                             onClick={() => handleTest(mailbox)}
                             disabled={testingId === mailbox.id || busyId === mailbox.id}
                           />
                           <RowAction
                             label={`Editar ${mailbox.displayName}`}
                             icon={Pencil}
-                            onClick={() => {
-                              setTestResult(null);
-                              setModal(mailbox);
-                            }}
+                            onClick={() => openEdit(mailbox)}
                             disabled={busyId === mailbox.id}
                           />
                           <RowAction
@@ -431,24 +562,7 @@ export function MailboxesSection() {
         )}
       </ListPanel>
 
-      {modal !== null && (
-        <MailboxModal
-          mailbox={modal === "nuevo" ? undefined : modal}
-          departments={departments}
-          onClose={() => setModal(null)}
-          onSaved={(saved) => {
-            const isEdit = modal !== "nuevo";
-            done({
-              action: isEdit ? "editar-buzon" : "crear-buzon",
-              title: isEdit ? "Buzón actualizado" : "Buzón creado exitosamente",
-              detail: saved.displayName,
-            });
-            refresh();
-          }}
-        />
-      )}
-
-      {confirmation && <ConfirmDialog {...confirmation} onClose={closeConfirmation} />}
+      {dialogs}
     </>
   );
 }

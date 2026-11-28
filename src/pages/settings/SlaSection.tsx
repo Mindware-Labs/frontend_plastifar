@@ -4,13 +4,13 @@ import { ApiError } from "../../api/client";
 import { settingsApi } from "../../api/settings";
 import { catalogs, fetchCatalog } from "../../lib/catalogQueries";
 import { ModuleHeader } from "../../components/app/ModuleHeader";
+import { SheetField } from "../../components/phone-list/PhoneFilterSheet";
 import { ErrorRetry } from "../../components/ui/ErrorRetry";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { ConfirmDialog, type ConfirmDialogProps } from "../../components/ui/ConfirmDialog";
 import { DataTable, HeadRow, Row, Td, Th } from "../../components/ui/DataTable";
 import { ClearFiltersButton, FilterDropdown } from "../../components/ui/FilterDropdown";
-import { HeaderTag } from "../../components/ui/HeaderTag";
 import { ListPanel } from "../../components/ui/ListPanel";
 import { RowAction } from "../../components/ui/RowAction";
 import { SearchInput } from "../../components/ui/SearchInput";
@@ -24,12 +24,17 @@ import { useTablePageSelection } from "../../hooks/useTablePageSelection";
 import { useActionErrorReceipt, useLoadErrorReceipt } from "../../hooks/useNoticeReceipts";
 import { useReceipts } from "../../context/useReceipts";
 import { usePagedList } from "../../hooks/usePagedList";
+import { useIsMobile } from "../../hooks/useIsMobile";
 import { usePermissions } from "../../hooks/usePermissions";
 import { humanizeMinutes, workdayMinutes } from "../../lib/sla";
 import { invalidateActiveSlaPoliciesCache } from "../../lib/useActiveSlaPolicies";
 import { priorityFilterDefaultIcon, priorityFilterOptions } from "../../lib/priorityFilterOptions";
 import type { Holiday, Priority, SlaPolicy, SlaPolicyType } from "../../types/settings";
 import { freshCopy, useReferenceData } from "./catalogState";
+import { SettingsFiltersSheet } from "./phone/SettingsFiltersSheet";
+import { SettingsPhoneCard } from "./phone/SettingsPhoneCard";
+import { SettingsPhoneList } from "./phone/SettingsPhoneList";
+import { SettingsTagSummary } from "./phone/SettingsTagSummary";
 import { SlaModal } from "./SlaModal";
 
 type ChipKey = "todas" | "activas" | "inactivas";
@@ -50,9 +55,26 @@ function toRequest(policy: SlaPolicy): Omit<SlaPolicy, "id"> {
   };
 }
 
+/** Ticket or task policy, in the same chip on the table and on the phone card. */
+function SlaTypeBadge({ type }: { type: SlaPolicyType }) {
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-semibold tracking-wide border ${
+        type === "Tarea"
+          ? "border-blue-200/80 bg-blue-50/70 text-blue-700"
+          : "border-purple-200/80 bg-purple-50/70 text-purple-700"
+      }`}
+    >
+      {type === "Tarea" ? <ListTodo className="h-3 w-3 shrink-0" /> : <Ticket className="h-3 w-3 shrink-0" />}
+      <span>{type === "Tarea" ? "Tarea" : "Ticket"}</span>
+    </span>
+  );
+}
+
 export function SlaSection() {
   const { can } = usePermissions();
   const canWrite = can("settings.write");
+  const phone = useIsMobile(639);
 
   const [busyId, setBusyId] = useState<number | null>(null);
   const receipts = useReceipts();
@@ -243,67 +265,302 @@ export function SlaSection() {
     });
   }
 
+  function selectChip(next: ChipKey) {
+    setChip(next);
+    setPage(1);
+  }
+
+  function clearSheetFilters() {
+    setPriority("todas");
+    setTypeFilter("todas");
+    setPage(1);
+  }
+
+  function clearAll() {
+    setSearch("");
+    setChip("todas");
+    clearSheetFilters();
+  }
+
+  const bulkActions = [
+    {
+      key: "activate",
+      label: "Reactivar",
+      icon: <CheckCircle2 aria-hidden className="h-3.5 w-3.5 text-emerald-600" />,
+      onClick: askBulkActivate,
+    },
+    {
+      key: "deactivate",
+      label: "Desactivar",
+      icon: <Ban aria-hidden className="h-3.5 w-3.5 text-amber-600" />,
+      onClick: askBulkDeactivate,
+    },
+  ];
+
+  // Built once: the desktop toolbar and the phone sheet offer the same filters.
+  const typeDropdown = (block: boolean) => (
+    <FilterDropdown
+      block={block}
+      title="Tipo de política"
+      aria-label="Filtrar por tipo"
+      value={typeFilter}
+      onChange={(value) => {
+        setTypeFilter(value as SlaPolicyType | "todas");
+        setPage(1);
+      }}
+      defaultIcon={<Layers className={block ? "h-4 w-4 text-zinc-500" : "h-3.5 w-3.5 text-faint"} />}
+      options={[
+        { value: "todas", label: "Todos los tipos" },
+        { value: "Ticket", label: "Tickets" },
+        { value: "Tarea", label: "Tareas" },
+      ]}
+    />
+  );
+  const priorityDropdown = (block: boolean) => (
+    <FilterDropdown
+      block={block}
+      title="Prioridad"
+      aria-label="Filtrar por prioridad"
+      value={priority}
+      onChange={(value) => {
+        setPriority(value as Priority | "todas");
+        setPage(1);
+      }}
+      defaultIcon={priorityFilterDefaultIcon}
+      options={priorityFilterOptions()}
+    />
+  );
+
+  // On phones the tags leave the header and drop, finger-sized, above the cards.
+  const summary = (
+    <SettingsTagSummary
+      touch={phone}
+      loadingLabel="Cargando las políticas de SLA…"
+      tags={
+        counts
+          ? [
+              {
+                key: "todas",
+                label: counts.all === 1 ? "política" : "políticas",
+                count: counts.all,
+                active: chip === "todas",
+                onClick: () => selectChip("todas"),
+                tone: "neutral",
+                title: "Mostrar todas las políticas de SLA",
+              },
+              {
+                key: "activas",
+                label: counts.active === 1 ? "activa" : "activas",
+                count: counts.active,
+                active: chip === "activas",
+                onClick: () => selectChip("activas"),
+                tone: "emerald",
+                dot: true,
+                title: "Filtrar por políticas activas",
+              },
+              {
+                key: "inactivas",
+                label: counts.inactive === 1 ? "inactiva" : "inactivas",
+                count: counts.inactive,
+                active: chip === "inactivas",
+                onClick: () => selectChip("inactivas"),
+                tone: "red",
+                dot: true,
+                title: "Filtrar por políticas inactivas",
+              },
+            ]
+          : null
+      }
+    />
+  );
+  const header = (
+    <ModuleHeader
+      title="Políticas de SLA"
+      summary={phone ? undefined : summary}
+      action={
+        !phone &&
+        canWrite && (
+          <Button size="sm" onClick={() => setModal("nueva")} disabled={tableBusy}>
+            <Plus className="h-[15px] w-[15px]" />
+            Nueva política
+          </Button>
+        )
+      }
+    />
+  );
+  const dialogs = (
+    <>
+      {modal !== null && (
+        <SlaModal
+          policy={modal === "nueva" ? undefined : modal}
+          holidays={holidays}
+          onClose={() => setModal(null)}
+          onSaved={(saved) => {
+            const isEdit = modal !== "nueva";
+            receipts.done({
+              action: isEdit ? "editar-politica" : "crear-politica",
+              title: isEdit ? "Política actualizada" : "Política creada exitosamente",
+              detail: saved.name,
+            });
+            reloadAll();
+          }}
+        />
+      )}
+
+      {confirmation && <ConfirmDialog {...confirmation} onClose={() => setConfirmation(null)} />}
+    </>
+  );
+
+  if (phone) {
+    const sheetActiveCount = (priority !== "todas" ? 1 : 0) + (typeFilter !== "todas" ? 1 : 0);
+
+    return (
+      <>
+        <SettingsPhoneList
+          header={header}
+          summary={summary}
+          search={search}
+          onSearch={setSearch}
+          placeholder="Buscar política…"
+          filters={{
+            activeCount: sheetActiveCount,
+            render: (close) => (
+              <SettingsFiltersSheet
+                eyebrow="Políticas de SLA"
+                total={data?.total}
+                noun="políticas"
+                nounSingular="política"
+                activeCount={sheetActiveCount}
+                onClear={clearSheetFilters}
+                pageSize={pageSize}
+                onPageSizeChange={setPageSize}
+                onClose={close}
+              >
+                <SheetField label="Tipo">{typeDropdown(true)}</SheetField>
+                <SheetField label="Prioridad">{priorityDropdown(true)}</SheetField>
+              </SettingsFiltersSheet>
+            ),
+          }}
+          selection={{
+            count: canWrite ? selectedIds.size : 0,
+            pageState,
+            busy: tableBusy,
+            onTogglePage: togglePage,
+            onClear: clearSelection,
+            actions: bulkActions,
+          }}
+          create={canWrite ? { label: "Nueva política", onClick: () => setModal("nueva"), disabled: tableBusy } : undefined}
+          error={error}
+          onRetry={refresh}
+          rows={rows}
+          data={data}
+          loading={listLoading}
+          pageSize={pageSize}
+          skeletonLabel="Cargando las políticas de SLA"
+          hasCriteria={isFiltering}
+          onClearCriteria={clearAll}
+          empty={{
+            icon: Clock,
+            filteredTitle: "Ninguna política coincide con este filtro o búsqueda.",
+            emptyTitle: "Todavía no hay ninguna política de SLA configurada.",
+            emptyDescription: "Crea una política para definir plazos de respuesta y resolución en tickets y tareas.",
+          }}
+          noun="políticas"
+          nounSingular="política"
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+          renderCard={(policy) => {
+            const workday = workdayMinutes(policy);
+            const sameDeadline = policy.type === "Tarea" && policy.firstResponseMinutes === policy.resolutionMinutes;
+            return (
+              <SettingsPhoneCard
+                key={policy.id}
+                title={policy.name}
+                active={policy.isActive}
+                busy={busyId === policy.id || bulkBusy}
+                onOpen={canWrite ? () => setModal(policy) : undefined}
+                selection={
+                  canWrite ? { checked: selectedIds.has(policy.id), onToggle: () => toggleSelect(policy.id) } : undefined
+                }
+                pills={
+                  <>
+                    <SlaTypeBadge type={policy.type} />
+                    <Badge tone={policy.priority === "Emergencia" ? "red" : "neutral"}>{policy.priority}</Badge>
+                    {policy.isDefault && (
+                      <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-ink">
+                        <Star aria-hidden className="h-3.5 w-3.5 fill-amber-400 text-amber-500" />
+                        Predeterminada
+                      </span>
+                    )}
+                  </>
+                }
+                subtitle={
+                  // Commitments as label/value rows: a wrapped table cell would hide which number is which.
+                  <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[12.5px]">
+                    <dt className="text-faint">1ª respuesta</dt>
+                    <dd className="tabular-nums text-ink">
+                      {sameDeadline ? "—" : humanizeMinutes(policy.firstResponseMinutes, workday)}
+                    </dd>
+                    <dt className="text-faint">Resolución</dt>
+                    <dd className="tabular-nums text-ink">{humanizeMinutes(policy.resolutionMinutes, workday)}</dd>
+                    <dt className="text-faint">Reloj</dt>
+                    <dd className="text-ink">
+                      {policy.businessHoursOnly ? (
+                        <>
+                          Solo jornada{" "}
+                          <span className="tabular-nums text-faint">
+                            {policy.workdayStart}–{policy.workdayEnd} · {policy.workDays.join("")}
+                          </span>
+                        </>
+                      ) : (
+                        "Continuo (24/7)"
+                      )}
+                    </dd>
+                  </dl>
+                }
+                actions={
+                  canWrite
+                    ? [
+                        ...(!policy.isDefault && policy.isActive
+                          ? [
+                              {
+                                key: "default",
+                                label: `Hacer predeterminada de ${policy.priority.toLowerCase()} (${policy.type.toLowerCase()}): ${policy.name}`,
+                                icon: Star,
+                                onClick: () => makeDefault(policy),
+                                disabled: tableBusy,
+                              },
+                            ]
+                          : []),
+                        {
+                          key: "edit",
+                          label: `Editar ${policy.name}`,
+                          icon: Pencil,
+                          onClick: () => setModal(policy),
+                          disabled: tableBusy,
+                        },
+                        {
+                          key: "toggle",
+                          label: policy.isActive ? `Desactivar ${policy.name}` : `Reactivar ${policy.name}`,
+                          icon: Power,
+                          onClick: () => askToggle(policy),
+                          disabled: tableBusy,
+                        },
+                      ]
+                    : []
+                }
+              />
+            );
+          }}
+        />
+        {dialogs}
+      </>
+    );
+  }
+
   return (
     <>
-      <ModuleHeader
-        title="Políticas de SLA"
-        summary={
-          counts ? (
-            <div className="flex flex-wrap items-center gap-1.5 tabular-nums">
-              <HeaderTag
-                label={counts.all === 1 ? "política" : "políticas"}
-                count={counts.all}
-                active={chip === "todas"}
-                onClick={() => {
-                  setChip("todas");
-                  setPage(1);
-                }}
-                tone="neutral"
-                title="Mostrar todas las políticas de SLA"
-              />
-              <span aria-hidden className="text-zinc-300">·</span>
-              <HeaderTag
-                label={counts.active === 1 ? "activa" : "activas"}
-                count={counts.active}
-                active={chip === "activas"}
-                onClick={() => {
-                  setChip("activas");
-                  setPage(1);
-                }}
-                tone="emerald"
-                dot
-                title="Filtrar por políticas activas"
-              />
-              <span aria-hidden className="text-zinc-300">·</span>
-              <HeaderTag
-                label={counts.inactive === 1 ? "inactiva" : "inactivas"}
-                count={counts.inactive}
-                active={chip === "inactivas"}
-                onClick={() => {
-                  setChip("inactivas");
-                  setPage(1);
-                }}
-                tone="red"
-                dot
-                title="Filtrar por políticas inactivas"
-              />
-            </div>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 text-[12px] text-faint">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-zinc-300" />
-              Cargando las políticas de SLA…
-            </span>
-          )
-        }
-        action={
-          canWrite && (
-            <Button size="sm" onClick={() => setModal("nueva")} disabled={tableBusy}>
-              <Plus className="h-[15px] w-[15px]" />
-              Nueva política
-            </Button>
-          )
-        }
-      />
+      {header}
 
       <ListPanel
         selection={
@@ -314,20 +571,7 @@ export function SlaSection() {
                 busy: tableBusy,
                 onTogglePage: togglePage,
                 onClear: clearSelection,
-                actions: [
-                  {
-                    key: "activate",
-                    label: "Reactivar",
-                    icon: <CheckCircle2 aria-hidden className="h-3.5 w-3.5 text-emerald-600" />,
-                    onClick: askBulkActivate,
-                  },
-                  {
-                    key: "deactivate",
-                    label: "Desactivar",
-                    icon: <Ban aria-hidden className="h-3.5 w-3.5 text-amber-600" />,
-                    onClick: askBulkDeactivate,
-                  },
-                ],
+                actions: bulkActions,
               }
             : undefined
         }
@@ -340,33 +584,9 @@ export function SlaSection() {
               className="w-full sm:w-[220px]"
             />
 
-            <FilterDropdown
-              title="Tipo de política"
-              aria-label="Filtrar por tipo"
-              value={typeFilter}
-              onChange={(value) => {
-                setTypeFilter(value as SlaPolicyType | "todas");
-                setPage(1);
-              }}
-              defaultIcon={<Layers className="h-3.5 w-3.5 text-faint" />}
-              options={[
-                { value: "todas", label: "Todos los tipos" },
-                { value: "Ticket", label: "Tickets" },
-                { value: "Tarea", label: "Tareas" },
-              ]}
-            />
+            {typeDropdown(false)}
 
-            <FilterDropdown
-              title="Prioridad"
-              aria-label="Filtrar por prioridad"
-              value={priority}
-              onChange={(value) => {
-                setPriority(value as Priority | "todas");
-                setPage(1);
-              }}
-              defaultIcon={priorityFilterDefaultIcon}
-              options={priorityFilterOptions()}
-            />
+            {priorityDropdown(false)}
 
             {(search || priority !== "todas" || typeFilter !== "todas") && (
               <ClearFiltersButton
@@ -467,20 +687,7 @@ export function SlaSection() {
                     )}
                     <Td className="text-[12.5px] font-medium text-ink">{policy.name}</Td>
                     <Td>
-                      <span
-                        className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-semibold tracking-wide border ${
-                          policy.type === "Tarea"
-                            ? "border-blue-200/80 bg-blue-50/70 text-blue-700"
-                            : "border-purple-200/80 bg-purple-50/70 text-purple-700"
-                        }`}
-                      >
-                        {policy.type === "Tarea" ? (
-                          <ListTodo className="h-3 w-3 shrink-0" />
-                        ) : (
-                          <Ticket className="h-3 w-3 shrink-0" />
-                        )}
-                        <span>{policy.type === "Tarea" ? "Tarea" : "Ticket"}</span>
-                      </span>
+                      <SlaTypeBadge type={policy.type} />
                     </Td>
                     <Td>
                       <Badge tone={policy.priority === "Emergencia" ? "red" : "neutral"}>
@@ -561,24 +768,7 @@ export function SlaSection() {
         )}
       </ListPanel>
 
-      {modal !== null && (
-        <SlaModal
-          policy={modal === "nueva" ? undefined : modal}
-          holidays={holidays}
-          onClose={() => setModal(null)}
-          onSaved={(saved) => {
-            const isEdit = modal !== "nueva";
-            receipts.done({
-              action: isEdit ? "editar-politica" : "crear-politica",
-              title: isEdit ? "Política actualizada" : "Política creada exitosamente",
-              detail: saved.name,
-            });
-            reloadAll();
-          }}
-        />
-      )}
-
-      {confirmation && <ConfirmDialog {...confirmation} onClose={() => setConfirmation(null)} />}
+      {dialogs}
     </>
   );
 }

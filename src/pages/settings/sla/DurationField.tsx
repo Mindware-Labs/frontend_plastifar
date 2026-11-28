@@ -47,7 +47,7 @@ export function DurationField({
             title="Ver simulación en vivo"
             disabled={simulationControl.disabled}
             onClick={simulationControl.onToggle}
-            className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${
+            className={`inline-flex h-7 w-7 shrink-0 max-sm:-my-1.5 max-sm:size-10 items-center justify-center rounded-lg border transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${
               simulationControl.active
                 ? "border-brand-red/35 bg-brand-red/10 text-brand-red shadow-2xs"
                 : "border-line bg-white text-faint hover:border-zinc-300 hover:bg-zinc-50 hover:text-ink"
@@ -60,7 +60,7 @@ export function DurationField({
 
       <div
         ref={inputAnchorRef}
-        className={`flex h-9 rounded-lg border bg-white transition-colors overflow-hidden ${
+        className={`flex h-9 max-sm:h-11 rounded-lg border bg-white transition-colors overflow-hidden ${
           error
             ? "border-brand-red ring-1 ring-brand-red/20"
             : "border-line hover:border-zinc-300 focus-within:border-zinc-400"
