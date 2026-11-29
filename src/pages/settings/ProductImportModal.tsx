@@ -127,15 +127,19 @@ export function ProductImportModal({ onClose, onImported }: ProductImportModalPr
 
         <div className="flex flex-col gap-2">
           <p className="text-[12.5px] leading-relaxed text-subtle">
-            Excel (.xlsx, se lee la primera hoja) o CSV en UTF-8, de hasta 5 MB y{" "}
-            {MAX_ROWS.toLocaleString("es")} filas, con una primera fila de cabecera que incluya las
-            columnas <strong className="font-semibold text-ink">Code</strong> y{" "}
-            <strong className="font-semibold text-ink">Name</strong> (también se aceptan «Código» o
-            «Código PF» y «Descripción»). Opcionales:{" "}
-            <strong className="font-semibold text-ink">Código PFI</strong> y{" "}
-            <strong className="font-semibold text-ink">Descripción en inglés</strong>; una celda vacía
-            no borra lo ya guardado. El maestro de productos terminados se carga tal cual. Las demás
-            columnas se ignoran.
+            <strong className="font-semibold text-ink">Sube tu lista de productos en Excel o CSV.</strong>{" "}
+            Los productos nuevos se agregan y los que ya existen se actualizan. No se borra nada.
+          </p>
+          <p className="text-[12.5px] leading-relaxed text-subtle">
+            El archivo necesita dos columnas:{" "}
+            <strong className="font-semibold text-ink">Código</strong> y{" "}
+            <strong className="font-semibold text-ink">Descripción</strong>. Si tienes{" "}
+            <strong className="font-semibold text-ink">Código PFI</strong> o{" "}
+            <strong className="font-semibold text-ink">Descripción en inglés</strong>, también se
+            cargan. Las demás columnas no se tocan.
+          </p>
+          <p className="text-[11.5px] text-faint">
+            Hasta 5 MB o {MAX_ROWS.toLocaleString("es")} filas.
           </p>
 
           <input
