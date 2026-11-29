@@ -429,138 +429,140 @@ export function MailboxesSection() {
     <>
       {header}
 
-      <ListPanel
-        toolbar={
-          <SearchInput
-            value={search}
-            onChange={(value) => changeCriteria(() => setSearch(value))}
-            placeholder="Buscar por correo o nombre…"
-            className="w-full sm:w-[260px]"
-          />
-        }
-        footer={
-          data !== null &&
-          data.total > 0 && (
-            <Pagination
-              loading={listLoading}
-              page={page}
-              pageSize={pageSize}
-              total={data.total}
-              totalPages={data.totalPages}
-              onPageChange={(next) => changeCriteria(() => setPage(next))}
-              onPageSizeChange={(size) => changeCriteria(() => setPageSize(size))}
-              noun="buzones"
+      <div className="min-h-0 flex-1 overflow-y-auto pb-8">
+        <ListPanel
+          toolbar={
+            <SearchInput
+              value={search}
+              onChange={(value) => changeCriteria(() => setSearch(value))}
+              placeholder="Buscar por correo o nombre…"
+              className="w-full sm:w-[260px]"
             />
-          )
-        }
-      >
-        {listLoading ? (
-          error !== null ? (
-            <ErrorRetry className="p-4" onRetry={refresh}>{error}</ErrorRetry>
+          }
+          footer={
+            data !== null &&
+            data.total > 0 && (
+              <Pagination
+                loading={listLoading}
+                page={page}
+                pageSize={pageSize}
+                total={data.total}
+                totalPages={data.totalPages}
+                onPageChange={(next) => changeCriteria(() => setPage(next))}
+                onPageSizeChange={(size) => changeCriteria(() => setPageSize(size))}
+                noun="buzones"
+              />
+            )
+          }
+        >
+          {listLoading ? (
+            error !== null ? (
+              <ErrorRetry className="p-4" onRetry={refresh}>{error}</ErrorRetry>
+            ) : (
+              <TableSkeleton rows={pageSize} columns={6} />
+            )
+          ) : rows.length === 0 ? (
+            isFiltering ? (
+              <EmptyResult message="Ningún buzón coincide con este filtro o búsqueda." onClear={clearFilters} />
+            ) : (
+              <ListEmptyState
+                icon={Inbox}
+                isFiltered={false}
+                filteredTitle=""
+                emptyTitle="Todavía no hay ningún buzón registrado."
+                emptyDescription="Registra aquí las direcciones de correo de cada departamento. El correo de la bandeja entra y sale por la dirección de cada región."
+                action={
+                  canWrite && (
+                    <Button size="sm" onClick={openNew}>
+                      <Plus className="h-[15px] w-[15px]" />
+                      Nuevo buzón
+                    </Button>
+                  )
+                }
+              />
+            )
           ) : (
-            <TableSkeleton rows={pageSize} columns={6} />
-          )
-        ) : rows.length === 0 ? (
-          isFiltering ? (
-            <EmptyResult message="Ningún buzón coincide con este filtro o búsqueda." onClear={clearFilters} />
-          ) : (
-            <ListEmptyState
-              icon={Inbox}
-              isFiltered={false}
-              filteredTitle=""
-              emptyTitle="Todavía no hay ningún buzón registrado."
-              emptyDescription="Registra aquí las direcciones de correo de cada departamento. El correo de la bandeja entra y sale por la dirección de cada región."
-              action={
-                canWrite && (
-                  <Button size="sm" onClick={openNew}>
-                    <Plus className="h-[15px] w-[15px]" />
-                    Nuevo buzón
-                  </Button>
-                )
-              }
-            />
-          )
-        ) : (
-          <div className="plf-results-in">
-            <DataTable>
-              <thead>
-                <HeadRow>
-                  <Th>Buzón</Th>
-                  <Th>Proveedor</Th>
-                  <Th>Departamento</Th>
-                  <Th>Última sincronización</Th>
-                  <Th>Estado</Th>
-                  {canWrite && <Th className="w-32 text-right">Acciones</Th>}
-                </HeadRow>
-              </thead>
+            <div className="plf-results-in">
+              <DataTable>
+                <thead>
+                  <HeadRow>
+                    <Th>Buzón</Th>
+                    <Th>Proveedor</Th>
+                    <Th>Departamento</Th>
+                    <Th>Última sincronización</Th>
+                    <Th>Estado</Th>
+                    {canWrite && <Th className="w-32 text-right">Acciones</Th>}
+                  </HeadRow>
+                </thead>
 
-              <tbody>
-                {rows.map((mailbox) => (
-                  <Row key={mailbox.id} busy={busyId === mailbox.id}>
-                    <Td>
-                      <span className="flex flex-col gap-0.5">
-                        <span className="text-[12.5px] font-medium leading-tight text-ink">
-                          {mailbox.displayName}
-                        </span>
-                        <span className="text-[11px] leading-tight text-faint">{mailbox.address}</span>
-                      </span>
-                    </Td>
-                    <Td>
-                      <Badge>{providerLabel(mailbox.provider)}</Badge>
-                    </Td>
-                    <Td className="text-[12.5px] text-subtle">{departmentName(mailbox.departmentId)}</Td>
-                    <Td className="text-[12.5px] tabular-nums text-subtle">
-                      {mailbox.lastSyncedAt ? (
-                        syncFormat.format(new Date(mailbox.lastSyncedAt))
-                      ) : (
-                        <span className="text-faint">Nunca</span>
-                      )}
-                    </Td>
-                    <Td>
-                      <StatusDot active={mailbox.isActive} />
-                    </Td>
-                    {canWrite && (
+                <tbody>
+                  {rows.map((mailbox) => (
+                    <Row key={mailbox.id} busy={busyId === mailbox.id}>
                       <Td>
-                        <div className="flex items-center justify-end gap-1">
-                          <RowAction
-                            label={`Probar ${mailbox.displayName}`}
-                            icon={testIcon(mailbox)}
-                            onClick={() => handleTest(mailbox)}
-                            disabled={testingId === mailbox.id || busyId === mailbox.id}
-                          />
-                          <RowAction
-                            label={`Editar ${mailbox.displayName}`}
-                            icon={Pencil}
-                            onClick={() => openEdit(mailbox)}
-                            disabled={busyId === mailbox.id}
-                          />
-                          <RowAction
-                            label={
-                              mailbox.isActive
-                                ? `Desactivar ${mailbox.displayName}`
-                                : `Reactivar ${mailbox.displayName}`
-                            }
-                            icon={Power}
-                            onClick={() => askToggle(mailbox)}
-                            disabled={busyId === mailbox.id}
-                          />
-                          <RowAction
-                            label={`Eliminar ${mailbox.displayName}`}
-                            icon={Trash2}
-                            danger
-                            onClick={() => askDelete(mailbox)}
-                            disabled={busyId === mailbox.id}
-                          />
-                        </div>
+                        <span className="flex flex-col gap-0.5">
+                          <span className="text-[12.5px] font-medium leading-tight text-ink">
+                            {mailbox.displayName}
+                          </span>
+                          <span className="text-[11px] leading-tight text-faint">{mailbox.address}</span>
+                        </span>
                       </Td>
-                    )}
-                  </Row>
-                ))}
-              </tbody>
-            </DataTable>
-          </div>
-        )}
-      </ListPanel>
+                      <Td>
+                        <Badge>{providerLabel(mailbox.provider)}</Badge>
+                      </Td>
+                      <Td className="text-[12.5px] text-subtle">{departmentName(mailbox.departmentId)}</Td>
+                      <Td className="text-[12.5px] tabular-nums text-subtle">
+                        {mailbox.lastSyncedAt ? (
+                          syncFormat.format(new Date(mailbox.lastSyncedAt))
+                        ) : (
+                          <span className="text-faint">Nunca</span>
+                        )}
+                      </Td>
+                      <Td>
+                        <StatusDot active={mailbox.isActive} />
+                      </Td>
+                      {canWrite && (
+                        <Td>
+                          <div className="flex items-center justify-end gap-1">
+                            <RowAction
+                              label={`Probar ${mailbox.displayName}`}
+                              icon={testIcon(mailbox)}
+                              onClick={() => handleTest(mailbox)}
+                              disabled={testingId === mailbox.id || busyId === mailbox.id}
+                            />
+                            <RowAction
+                              label={`Editar ${mailbox.displayName}`}
+                              icon={Pencil}
+                              onClick={() => openEdit(mailbox)}
+                              disabled={busyId === mailbox.id}
+                            />
+                            <RowAction
+                              label={
+                                mailbox.isActive
+                                  ? `Desactivar ${mailbox.displayName}`
+                                  : `Reactivar ${mailbox.displayName}`
+                              }
+                              icon={Power}
+                              onClick={() => askToggle(mailbox)}
+                              disabled={busyId === mailbox.id}
+                            />
+                            <RowAction
+                              label={`Eliminar ${mailbox.displayName}`}
+                              icon={Trash2}
+                              danger
+                              onClick={() => askDelete(mailbox)}
+                              disabled={busyId === mailbox.id}
+                            />
+                          </div>
+                        </Td>
+                      )}
+                    </Row>
+                  ))}
+                </tbody>
+              </DataTable>
+            </div>
+          )}
+        </ListPanel>
+      </div>
 
       {dialogs}
     </>

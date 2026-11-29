@@ -280,114 +280,116 @@ export function ProductLinesSection() {
     <>
       {header}
 
-      <ListPanel
-        toolbar={
-          <>
-            <SearchInput
-              value={search}
-              onChange={setSearch}
-              placeholder="Buscar por nombre o código…"
-              className="w-full sm:w-[260px]"
-            />
-            {search && <ClearFiltersButton onClick={() => setSearch("")} title="Limpiar búsqueda" />}
-          </>
-        }
-        footer={
-          data !== null &&
-          data.total > 0 && (
-            <Pagination
-              loading={listLoading}
-              page={page}
-              pageSize={pageSize}
-              total={data.total}
-              totalPages={data.totalPages}
-              onPageChange={setPage}
-              onPageSizeChange={setPageSize}
-              noun="líneas"
-            />
-          )
-        }
-      >
-        {listLoading ? (
-          error !== null ? (
-            <ErrorRetry className="p-4" onRetry={refresh}>{error}</ErrorRetry>
+      <div className="min-h-0 flex-1 overflow-y-auto pb-8">
+        <ListPanel
+          toolbar={
+            <>
+              <SearchInput
+                value={search}
+                onChange={setSearch}
+                placeholder="Buscar por nombre o código…"
+                className="w-full sm:w-[260px]"
+              />
+              {search && <ClearFiltersButton onClick={() => setSearch("")} title="Limpiar búsqueda" />}
+            </>
+          }
+          footer={
+            data !== null &&
+            data.total > 0 && (
+              <Pagination
+                loading={listLoading}
+                page={page}
+                pageSize={pageSize}
+                total={data.total}
+                totalPages={data.totalPages}
+                onPageChange={setPage}
+                onPageSizeChange={setPageSize}
+                noun="líneas"
+              />
+            )
+          }
+        >
+          {listLoading ? (
+            error !== null ? (
+              <ErrorRetry className="p-4" onRetry={refresh}>{error}</ErrorRetry>
+            ) : (
+              <TableSkeleton rows={pageSize} columns={4} />
+            )
+          ) : rows.length === 0 ? (
+            isFiltering ? (
+              <EmptyResult
+                message="Ninguna línea coincide con este filtro o búsqueda."
+                onClear={() => {
+                  setSearch("");
+                  setChip("todas");
+                  setPage(1);
+                }}
+              />
+            ) : (
+              <ListEmptyState
+                icon={Layers}
+                isFiltered={false}
+                filteredTitle=""
+                emptyTitle="Todavía no hay ninguna línea de producto configurada."
+                action={
+                  canWrite && (
+                    <Button size="sm" onClick={() => setModal("nueva")}>
+                      <Plus className="h-[15px] w-[15px]" />
+                      Nueva línea
+                    </Button>
+                  )
+                }
+              />
+            )
           ) : (
-            <TableSkeleton rows={pageSize} columns={4} />
-          )
-        ) : rows.length === 0 ? (
-          isFiltering ? (
-            <EmptyResult
-              message="Ninguna línea coincide con este filtro o búsqueda."
-              onClear={() => {
-                setSearch("");
-                setChip("todas");
-                setPage(1);
-              }}
-            />
-          ) : (
-            <ListEmptyState
-              icon={Layers}
-              isFiltered={false}
-              filteredTitle=""
-              emptyTitle="Todavía no hay ninguna línea de producto configurada."
-              action={
-                canWrite && (
-                  <Button size="sm" onClick={() => setModal("nueva")}>
-                    <Plus className="h-[15px] w-[15px]" />
-                    Nueva línea
-                  </Button>
-                )
-              }
-            />
-          )
-        ) : (
-          <div className="plf-results-in">
-            <DataTable>
-              <thead>
-                <HeadRow>
-                  <Th>Código</Th>
-                  <Th>Línea</Th>
-                  <Th>Estado</Th>
-                  {canWrite && <Th className="w-24 text-right">Acciones</Th>}
-                </HeadRow>
-              </thead>
+            <div className="plf-results-in">
+              <DataTable>
+                <thead>
+                  <HeadRow>
+                    <Th>Código</Th>
+                    <Th>Línea</Th>
+                    <Th>Estado</Th>
+                    {canWrite && <Th className="w-24 text-right">Acciones</Th>}
+                  </HeadRow>
+                </thead>
 
-              <tbody>
-                {rows.map((line) => (
-                  <Row key={line.id} busy={busyId === line.id}>
-                    <Td>
-                      <span className="font-mono text-[12px] text-brand-gray">{line.code}</span>
-                    </Td>
-                    <Td className="text-[12.5px] font-medium text-ink">{line.name}</Td>
-                    <Td>
-                      <StatusDot active={line.isActive} />
-                    </Td>
-                    {canWrite && (
+                <tbody>
+                  {rows.map((line) => (
+                    <Row key={line.id} busy={busyId === line.id}>
                       <Td>
-                        <div className="flex items-center justify-end gap-1">
-                          <RowAction
-                            label={`Editar ${line.name}`}
-                            icon={Pencil}
-                            onClick={() => setModal(line)}
-                            disabled={busyId === line.id}
-                          />
-                          <RowAction
-                            label={line.isActive ? `Desactivar ${line.name}` : `Reactivar ${line.name}`}
-                            icon={line.isActive ? Ban : CheckCircle2}
-                            onClick={() => askToggle(line)}
-                            disabled={busyId === line.id}
-                            danger={line.isActive}
-                          />
-                        </div>
+                        <span className="font-mono text-[12px] text-brand-gray">{line.code}</span>
                       </Td>
-                    )}
-                  </Row>
-                ))}
-              </tbody>
-            </DataTable>
-          </div>
-        )}
-      </ListPanel>
+                      <Td className="text-[12.5px] font-medium text-ink">{line.name}</Td>
+                      <Td>
+                        <StatusDot active={line.isActive} />
+                      </Td>
+                      {canWrite && (
+                        <Td>
+                          <div className="flex items-center justify-end gap-1">
+                            <RowAction
+                              label={`Editar ${line.name}`}
+                              icon={Pencil}
+                              onClick={() => setModal(line)}
+                              disabled={busyId === line.id}
+                            />
+                            <RowAction
+                              label={line.isActive ? `Desactivar ${line.name}` : `Reactivar ${line.name}`}
+                              icon={line.isActive ? Ban : CheckCircle2}
+                              onClick={() => askToggle(line)}
+                              disabled={busyId === line.id}
+                              danger={line.isActive}
+                            />
+                          </div>
+                        </Td>
+                      )}
+                    </Row>
+                  ))}
+                </tbody>
+              </DataTable>
+            </div>
+          )}
+        </ListPanel>
+      </div>
 
       {dialogs}
     </>

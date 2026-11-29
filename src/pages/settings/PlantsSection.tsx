@@ -382,143 +382,145 @@ export function PlantsSection() {
     <>
       {header}
 
-      <ListPanel
-        toolbar={
-          <>
-            <SearchInput
-              value={search}
-              onChange={setSearch}
-              placeholder="Buscar planta…"
-              className="w-full sm:w-[240px]"
-            />
+      <div className="min-h-0 flex-1 overflow-y-auto pb-8">
+        <ListPanel
+          toolbar={
+            <>
+              <SearchInput
+                value={search}
+                onChange={setSearch}
+                placeholder="Buscar planta…"
+                className="w-full sm:w-[240px]"
+              />
 
-            {countryDropdown(false)}
+              {countryDropdown(false)}
 
-            {(search || country !== "todos") && (
-              <ClearFiltersButton
-                onClick={() => {
+              {(search || country !== "todos") && (
+                <ClearFiltersButton
+                  onClick={() => {
+                    setSearch("");
+                    setCountry("todos");
+                  }}
+                />
+              )}
+            </>
+          }
+          footer={
+            data !== null &&
+            data.total > 0 && (
+              <Pagination
+                loading={listLoading}
+                page={page}
+                pageSize={pageSize}
+                total={data.total}
+                totalPages={data.totalPages}
+                onPageChange={setPage}
+                onPageSizeChange={setPageSize}
+                noun="plantas"
+              />
+            )
+          }
+        >
+          {listLoading ? (
+            error !== null ? (
+              <ErrorRetry className="p-4" onRetry={refresh}>{error}</ErrorRetry>
+            ) : (
+              <TableSkeleton rows={pageSize} columns={4} />
+            )
+          ) : rows.length === 0 ? (
+            isFiltering ? (
+              <EmptyResult
+                message="Ninguna planta coincide con este filtro o búsqueda."
+                onClear={() => {
                   setSearch("");
+                  setChip("todas");
                   setCountry("todos");
+                  setOnlyWithoutManager(false);
+                  setPage(1);
                 }}
               />
-            )}
-          </>
-        }
-        footer={
-          data !== null &&
-          data.total > 0 && (
-            <Pagination
-              loading={listLoading}
-              page={page}
-              pageSize={pageSize}
-              total={data.total}
-              totalPages={data.totalPages}
-              onPageChange={setPage}
-              onPageSizeChange={setPageSize}
-              noun="plantas"
-            />
-          )
-        }
-      >
-        {listLoading ? (
-          error !== null ? (
-            <ErrorRetry className="p-4" onRetry={refresh}>{error}</ErrorRetry>
+            ) : (
+              <ListEmptyState
+                icon={Factory}
+                isFiltered={false}
+                filteredTitle=""
+                emptyTitle="Todavía no hay ninguna planta registrada."
+                action={
+                  canWrite && (
+                    <Button size="sm" onClick={() => setModal("nueva")}>
+                      <Plus className="h-[15px] w-[15px]" />
+                      Nueva planta
+                    </Button>
+                  )
+                }
+              />
+            )
           ) : (
-            <TableSkeleton rows={pageSize} columns={4} />
-          )
-        ) : rows.length === 0 ? (
-          isFiltering ? (
-            <EmptyResult
-              message="Ninguna planta coincide con este filtro o búsqueda."
-              onClear={() => {
-                setSearch("");
-                setChip("todas");
-                setCountry("todos");
-                setOnlyWithoutManager(false);
-                setPage(1);
-              }}
-            />
-          ) : (
-            <ListEmptyState
-              icon={Factory}
-              isFiltered={false}
-              filteredTitle=""
-              emptyTitle="Todavía no hay ninguna planta registrada."
-              action={
-                canWrite && (
-                  <Button size="sm" onClick={() => setModal("nueva")}>
-                    <Plus className="h-[15px] w-[15px]" />
-                    Nueva planta
-                  </Button>
-                )
-              }
-            />
-          )
-        ) : (
-          <div className="plf-results-in">
-            <DataTable>
-              <thead>
-                <HeadRow>
-                  <Th>Planta</Th>
-                  <Th>País</Th>
-                  <Th>Administrador</Th>
-                  <Th>Estado</Th>
-                  {canWrite && <Th className="w-32 text-right">Acciones</Th>}
-                </HeadRow>
-              </thead>
+            <div className="plf-results-in">
+              <DataTable>
+                <thead>
+                  <HeadRow>
+                    <Th>Planta</Th>
+                    <Th>País</Th>
+                    <Th>Administrador</Th>
+                    <Th>Estado</Th>
+                    {canWrite && <Th className="w-32 text-right">Acciones</Th>}
+                  </HeadRow>
+                </thead>
 
-              <tbody>
-                {rows.map((plant) => (
-                  <Row key={plant.id} busy={busyId === plant.id}>
-                    <Td className="text-[12.5px] font-medium text-ink">{plant.name}</Td>
-                    <Td className="text-[12.5px] text-subtle">
-                      {COUNTRY_LABEL[plant.country] ?? plant.country}
-                    </Td>
-                    <Td className="text-[12.5px] text-subtle">
-                      {plant.managerName === null ? (
-                        <span className="text-faint">Sin administrador</span>
-                      ) : (
-                        <span className="inline-flex items-center gap-2">
-                          {plant.managerName}
-                          {plant.managerIsActive === false && <Badge tone="neutral">Inactivo</Badge>}
-                        </span>
-                      )}
-                    </Td>
-                    <Td>
-                      <StatusDot active={plant.isActive} />
-                    </Td>
-                    {canWrite && (
-                      <Td>
-                        <div className="flex items-center justify-end gap-1">
-                          <RowAction
-                            label={`Editar ${plant.name}`}
-                            icon={Pencil}
-                            onClick={() => setModal(plant)}
-                            disabled={busyId === plant.id}
-                          />
-                          <RowAction
-                            label={plant.isActive ? `Desactivar ${plant.name}` : `Reactivar ${plant.name}`}
-                            icon={Power}
-                            onClick={() => askToggle(plant)}
-                            disabled={busyId === plant.id}
-                          />
-                          <RowAction
-                            label={`Eliminar ${plant.name}`}
-                            icon={Trash2}
-                            danger
-                            onClick={() => askDelete(plant)}
-                            disabled={busyId === plant.id}
-                          />
-                        </div>
+                <tbody>
+                  {rows.map((plant) => (
+                    <Row key={plant.id} busy={busyId === plant.id}>
+                      <Td className="text-[12.5px] font-medium text-ink">{plant.name}</Td>
+                      <Td className="text-[12.5px] text-subtle">
+                        {COUNTRY_LABEL[plant.country] ?? plant.country}
                       </Td>
-                    )}
-                  </Row>
-                ))}
-              </tbody>
-            </DataTable>
-          </div>
-        )}
-      </ListPanel>
+                      <Td className="text-[12.5px] text-subtle">
+                        {plant.managerName === null ? (
+                          <span className="text-faint">Sin administrador</span>
+                        ) : (
+                          <span className="inline-flex items-center gap-2">
+                            {plant.managerName}
+                            {plant.managerIsActive === false && <Badge tone="neutral">Inactivo</Badge>}
+                          </span>
+                        )}
+                      </Td>
+                      <Td>
+                        <StatusDot active={plant.isActive} />
+                      </Td>
+                      {canWrite && (
+                        <Td>
+                          <div className="flex items-center justify-end gap-1">
+                            <RowAction
+                              label={`Editar ${plant.name}`}
+                              icon={Pencil}
+                              onClick={() => setModal(plant)}
+                              disabled={busyId === plant.id}
+                            />
+                            <RowAction
+                              label={plant.isActive ? `Desactivar ${plant.name}` : `Reactivar ${plant.name}`}
+                              icon={Power}
+                              onClick={() => askToggle(plant)}
+                              disabled={busyId === plant.id}
+                            />
+                            <RowAction
+                              label={`Eliminar ${plant.name}`}
+                              icon={Trash2}
+                              danger
+                              onClick={() => askDelete(plant)}
+                              disabled={busyId === plant.id}
+                            />
+                          </div>
+                        </Td>
+                      )}
+                    </Row>
+                  ))}
+                </tbody>
+              </DataTable>
+            </div>
+          )}
+        </ListPanel>
+      </div>
 
       {dialogs}
     </>

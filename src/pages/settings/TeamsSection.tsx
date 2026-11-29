@@ -335,129 +335,131 @@ export function TeamsSection() {
     <>
       {header}
 
-      <ListPanel
-        toolbar={
-          <>
-            <SearchInput
-              value={search}
-              onChange={setSearch}
-              placeholder="Buscar equipo…"
-              className="w-full sm:w-[260px]"
-            />
-            {search && <ClearFiltersButton onClick={() => setSearch("")} title="Limpiar búsqueda" />}
-          </>
-        }
-        footer={
-          data !== null &&
-          data.total > 0 && (
-            <Pagination
-              loading={listLoading}
-              page={page}
-              pageSize={pageSize}
-              total={data.total}
-              totalPages={data.totalPages}
-              onPageChange={setPage}
-              onPageSizeChange={setPageSize}
-              noun="equipos"
-            />
-          )
-        }
-      >
-        {listLoading ? (
-          error !== null ? (
-            <ErrorRetry className="p-4" onRetry={refresh}>{error}</ErrorRetry>
+      <div className="min-h-0 flex-1 overflow-y-auto pb-8">
+        <ListPanel
+          toolbar={
+            <>
+              <SearchInput
+                value={search}
+                onChange={setSearch}
+                placeholder="Buscar equipo…"
+                className="w-full sm:w-[260px]"
+              />
+              {search && <ClearFiltersButton onClick={() => setSearch("")} title="Limpiar búsqueda" />}
+            </>
+          }
+          footer={
+            data !== null &&
+            data.total > 0 && (
+              <Pagination
+                loading={listLoading}
+                page={page}
+                pageSize={pageSize}
+                total={data.total}
+                totalPages={data.totalPages}
+                onPageChange={setPage}
+                onPageSizeChange={setPageSize}
+                noun="equipos"
+              />
+            )
+          }
+        >
+          {listLoading ? (
+            error !== null ? (
+              <ErrorRetry className="p-4" onRetry={refresh}>{error}</ErrorRetry>
+            ) : (
+              <TableSkeleton rows={pageSize} columns={4} />
+            )
+          ) : rows.length === 0 ? (
+            isFiltering ? (
+              <EmptyResult
+                message="Ningún equipo coincide con este filtro o búsqueda."
+                onClear={() => {
+                  setSearch("");
+                  setChip("todos");
+                  setOnlyWithoutMembers(false);
+                  setPage(1);
+                }}
+              />
+            ) : (
+              <ListEmptyState
+                icon={Users}
+                isFiltered={false}
+                filteredTitle=""
+                emptyTitle="Todavía no hay ningún equipo registrado."
+                action={
+                  canWrite && (
+                    <Button size="sm" onClick={() => setModal("nuevo")}>
+                      <Plus className="h-[15px] w-[15px]" />
+                      Nuevo equipo
+                    </Button>
+                  )
+                }
+              />
+            )
           ) : (
-            <TableSkeleton rows={pageSize} columns={4} />
-          )
-        ) : rows.length === 0 ? (
-          isFiltering ? (
-            <EmptyResult
-              message="Ningún equipo coincide con este filtro o búsqueda."
-              onClear={() => {
-                setSearch("");
-                setChip("todos");
-                setOnlyWithoutMembers(false);
-                setPage(1);
-              }}
-            />
-          ) : (
-            <ListEmptyState
-              icon={Users}
-              isFiltered={false}
-              filteredTitle=""
-              emptyTitle="Todavía no hay ningún equipo registrado."
-              action={
-                canWrite && (
-                  <Button size="sm" onClick={() => setModal("nuevo")}>
-                    <Plus className="h-[15px] w-[15px]" />
-                    Nuevo equipo
-                  </Button>
-                )
-              }
-            />
-          )
-        ) : (
-          <div className="plf-results-in">
-            <DataTable>
-              <thead>
-                <HeadRow>
-                  <Th>Equipo</Th>
-                  <Th>Planta</Th>
-                  <Th>Integrantes</Th>
-                  <Th>Estado</Th>
-                  {canWrite && <Th className="w-32 text-right">Acciones</Th>}
-                </HeadRow>
-              </thead>
+            <div className="plf-results-in">
+              <DataTable>
+                <thead>
+                  <HeadRow>
+                    <Th>Equipo</Th>
+                    <Th>Planta</Th>
+                    <Th>Integrantes</Th>
+                    <Th>Estado</Th>
+                    {canWrite && <Th className="w-32 text-right">Acciones</Th>}
+                  </HeadRow>
+                </thead>
 
-              <tbody>
-                {rows.map((team) => (
-                  <Row key={team.id} busy={busyId === team.id}>
-                    <Td className="text-[12.5px] font-medium text-ink">{team.name}</Td>
-                    <Td className="text-[12.5px] text-subtle">
-                      {team.plantName ?? <span className="text-faint">Sin planta</span>}
-                    </Td>
-                    <Td className="text-[12.5px] text-subtle">
-                      {team.memberCount === 0 ? (
-                        <span className="text-faint">Sin integrantes</span>
-                      ) : (
-                        team.memberCount
-                      )}
-                    </Td>
-                    <Td>
-                      <StatusDot active={team.isActive} />
-                    </Td>
-                    {canWrite && (
-                      <Td>
-                        <div className="flex items-center justify-end gap-1">
-                          <RowAction
-                            label={`Editar ${team.name}`}
-                            icon={Pencil}
-                            onClick={() => setModal(team)}
-                            disabled={busyId === team.id}
-                          />
-                          <RowAction
-                            label={team.isActive ? `Desactivar ${team.name}` : `Reactivar ${team.name}`}
-                            icon={Power}
-                            onClick={() => askToggle(team)}
-                            disabled={busyId === team.id}
-                          />
-                          <RowAction
-                            label={`Eliminar ${team.name}`}
-                            icon={Trash2}
-                            danger
-                            onClick={() => askDelete(team)}
-                            disabled={busyId === team.id}
-                          />
-                        </div>
+                <tbody>
+                  {rows.map((team) => (
+                    <Row key={team.id} busy={busyId === team.id}>
+                      <Td className="text-[12.5px] font-medium text-ink">{team.name}</Td>
+                      <Td className="text-[12.5px] text-subtle">
+                        {team.plantName ?? <span className="text-faint">Sin planta</span>}
                       </Td>
-                    )}
-                  </Row>
-                ))}
-              </tbody>
-            </DataTable>
-          </div>
-        )}
-      </ListPanel>
+                      <Td className="text-[12.5px] text-subtle">
+                        {team.memberCount === 0 ? (
+                          <span className="text-faint">Sin integrantes</span>
+                        ) : (
+                          team.memberCount
+                        )}
+                      </Td>
+                      <Td>
+                        <StatusDot active={team.isActive} />
+                      </Td>
+                      {canWrite && (
+                        <Td>
+                          <div className="flex items-center justify-end gap-1">
+                            <RowAction
+                              label={`Editar ${team.name}`}
+                              icon={Pencil}
+                              onClick={() => setModal(team)}
+                              disabled={busyId === team.id}
+                            />
+                            <RowAction
+                              label={team.isActive ? `Desactivar ${team.name}` : `Reactivar ${team.name}`}
+                              icon={Power}
+                              onClick={() => askToggle(team)}
+                              disabled={busyId === team.id}
+                            />
+                            <RowAction
+                              label={`Eliminar ${team.name}`}
+                              icon={Trash2}
+                              danger
+                              onClick={() => askDelete(team)}
+                              disabled={busyId === team.id}
+                            />
+                          </div>
+                        </Td>
+                      )}
+                    </Row>
+                  ))}
+                </tbody>
+              </DataTable>
+            </div>
+          )}
+        </ListPanel>
+      </div>
 
       {dialogs}
     </>

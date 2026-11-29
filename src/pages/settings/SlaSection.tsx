@@ -562,211 +562,213 @@ export function SlaSection() {
     <>
       {header}
 
-      <ListPanel
-        selection={
-          canWrite
-            ? {
-                count: selectedIds.size,
-                pageState,
-                busy: tableBusy,
-                onTogglePage: togglePage,
-                onClear: clearSelection,
-                actions: bulkActions,
-              }
-            : undefined
-        }
-        toolbar={
-          <>
-            <SearchInput
-              value={search}
-              onChange={setSearch}
-              placeholder="Buscar política…"
-              className="w-full sm:w-[220px]"
-            />
-
-            {typeDropdown(false)}
-
-            {priorityDropdown(false)}
-
-            {(search || priority !== "todas" || typeFilter !== "todas") && (
-              <ClearFiltersButton
-                onClick={() => {
-                  setSearch("");
-                  setPriority("todas");
-                  setTypeFilter("todas");
-                  setPage(1);
-                }}
+      <div className="min-h-0 flex-1 overflow-y-auto pb-8">
+        <ListPanel
+          selection={
+            canWrite
+              ? {
+                  count: selectedIds.size,
+                  pageState,
+                  busy: tableBusy,
+                  onTogglePage: togglePage,
+                  onClear: clearSelection,
+                  actions: bulkActions,
+                }
+              : undefined
+          }
+          toolbar={
+            <>
+              <SearchInput
+                value={search}
+                onChange={setSearch}
+                placeholder="Buscar política…"
+                className="w-full sm:w-[220px]"
               />
-            )}
-          </>
-        }
-        footer={
-          data !== null &&
-          data.total > 0 && (
-            <Pagination
-              loading={listLoading}
-              page={page}
-              pageSize={pageSize}
-              total={data.total}
-              totalPages={data.totalPages}
-              onPageChange={setPage}
-              onPageSizeChange={setPageSize}
-              noun="políticas"
-            />
-          )
-        }
-      >
-        {listLoading ? (
-          error !== null ? (
-            <ErrorRetry className="p-4" onRetry={refresh}>{error}</ErrorRetry>
-          ) : (
-            <TableSkeleton rows={pageSize} columns={canWrite ? 10 : 9} />
-          )
-        ) : rows.length === 0 ? (
-          <ListEmptyState
-            icon={Clock}
-            isFiltered={isFiltering}
-            filteredTitle="Ninguna política coincide con este filtro o búsqueda."
-            onClearFilters={() => {
-              setSearch("");
-              setPriority("todas");
-              setTypeFilter("todas");
-              setChip("todas");
-              setPage(1);
-            }}
-            emptyTitle="Todavía no hay ninguna política de SLA configurada."
-            emptyDescription="Crea una política para definir plazos de respuesta y resolución en tickets y tareas."
-          />
-        ) : (
-          <div className="plf-results-in">
-            <DataTable>
-              <thead>
-                <HeadRow>
-                  {canWrite && (
-                    <Th className="w-10 text-center">
-                      <div className="flex items-center justify-center">
-                        <SelectBox
-                          checked={pageState}
-                          onToggle={togglePage}
-                          label={
-                            pageState === true
-                              ? "Quitar la selección de esta página"
-                              : "Seleccionar toda la página"
-                          }
-                        />
-                      </div>
-                    </Th>
-                  )}
-                  <Th>Política</Th>
-                  <Th>Tipo</Th>
-                  <Th>Prioridad</Th>
-                  <Th>1ª respuesta</Th>
-                  <Th>Resolución</Th>
-                  <Th>Reloj</Th>
-                  <Th>Predeterminada</Th>
-                  <Th>Estado</Th>
-                  {canWrite && <Th className="w-24 text-right">Acciones</Th>}
-                </HeadRow>
-              </thead>
 
-              <tbody>
-                {rows.map((policy) => {
-                  const checked = selectedIds.has(policy.id);
-                  return (
-                  <Row key={policy.id} busy={busyId === policy.id || bulkBusy} data-checked={checked}>
+              {typeDropdown(false)}
+
+              {priorityDropdown(false)}
+
+              {(search || priority !== "todas" || typeFilter !== "todas") && (
+                <ClearFiltersButton
+                  onClick={() => {
+                    setSearch("");
+                    setPriority("todas");
+                    setTypeFilter("todas");
+                    setPage(1);
+                  }}
+                />
+              )}
+            </>
+          }
+          footer={
+            data !== null &&
+            data.total > 0 && (
+              <Pagination
+                loading={listLoading}
+                page={page}
+                pageSize={pageSize}
+                total={data.total}
+                totalPages={data.totalPages}
+                onPageChange={setPage}
+                onPageSizeChange={setPageSize}
+                noun="políticas"
+              />
+            )
+          }
+        >
+          {listLoading ? (
+            error !== null ? (
+              <ErrorRetry className="p-4" onRetry={refresh}>{error}</ErrorRetry>
+            ) : (
+              <TableSkeleton rows={pageSize} columns={canWrite ? 10 : 9} />
+            )
+          ) : rows.length === 0 ? (
+            <ListEmptyState
+              icon={Clock}
+              isFiltered={isFiltering}
+              filteredTitle="Ninguna política coincide con este filtro o búsqueda."
+              onClearFilters={() => {
+                setSearch("");
+                setPriority("todas");
+                setTypeFilter("todas");
+                setChip("todas");
+                setPage(1);
+              }}
+              emptyTitle="Todavía no hay ninguna política de SLA configurada."
+              emptyDescription="Crea una política para definir plazos de respuesta y resolución en tickets y tareas."
+            />
+          ) : (
+            <div className="plf-results-in">
+              <DataTable>
+                <thead>
+                  <HeadRow>
                     {canWrite && (
-                      <Td className="w-10 text-center">
+                      <Th className="w-10 text-center">
                         <div className="flex items-center justify-center">
                           <SelectBox
-                            checked={checked}
-                            onToggle={() => toggleSelect(policy.id)}
-                            label={`Seleccionar ${policy.name}`}
+                            checked={pageState}
+                            onToggle={togglePage}
+                            label={
+                              pageState === true
+                                ? "Quitar la selección de esta página"
+                                : "Seleccionar toda la página"
+                            }
                           />
                         </div>
-                      </Td>
+                      </Th>
                     )}
-                    <Td className="text-[12.5px] font-medium text-ink">{policy.name}</Td>
-                    <Td>
-                      <SlaTypeBadge type={policy.type} />
-                    </Td>
-                    <Td>
-                      <Badge tone={policy.priority === "Emergencia" ? "red" : "neutral"}>
-                        {policy.priority}
-                      </Badge>
-                    </Td>
-                    <Td className="text-[12.5px] tabular-nums text-brand-gray">
-                      {policy.type === "Tarea" && policy.firstResponseMinutes === policy.resolutionMinutes ? (
-                        <span className="text-faint text-[11.5px]">—</span>
-                      ) : (
-                        humanizeMinutes(policy.firstResponseMinutes, workdayMinutes(policy))
+                    <Th>Política</Th>
+                    <Th>Tipo</Th>
+                    <Th>Prioridad</Th>
+                    <Th>1ª respuesta</Th>
+                    <Th>Resolución</Th>
+                    <Th>Reloj</Th>
+                    <Th>Predeterminada</Th>
+                    <Th>Estado</Th>
+                    {canWrite && <Th className="w-24 text-right">Acciones</Th>}
+                  </HeadRow>
+                </thead>
+
+                <tbody>
+                  {rows.map((policy) => {
+                    const checked = selectedIds.has(policy.id);
+                    return (
+                    <Row key={policy.id} busy={busyId === policy.id || bulkBusy} data-checked={checked}>
+                      {canWrite && (
+                        <Td className="w-10 text-center">
+                          <div className="flex items-center justify-center">
+                            <SelectBox
+                              checked={checked}
+                              onToggle={() => toggleSelect(policy.id)}
+                              label={`Seleccionar ${policy.name}`}
+                            />
+                          </div>
+                        </Td>
                       )}
-                    </Td>
-                    <Td className="text-[12.5px] tabular-nums text-brand-gray">
-                      {humanizeMinutes(policy.resolutionMinutes, workdayMinutes(policy))}
-                    </Td>
-                    <Td className="text-[12.5px] text-brand-gray">
-                      {policy.businessHoursOnly ? (
-                        <span className="flex flex-col gap-0.5">
-                          <span className="leading-tight">Solo jornada</span>
-                          <span className="text-[11px] leading-tight tabular-nums text-faint">
-                            {policy.workdayStart}–{policy.workdayEnd} · {policy.workDays.join("")}
-                          </span>
-                        </span>
-                      ) : (
-                        "Continuo (24/7)"
-                      )}
-                    </Td>
-                    <Td>
-                      {policy.isDefault ? (
-                        <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[12px] font-medium text-ink">
-                          <Star aria-hidden className="h-3.5 w-3.5 fill-amber-400 text-amber-500" />
-                          De {policy.priority.toLowerCase()} ({policy.type.toLowerCase()})
-                        </span>
-                      ) : (
-                        <span className="text-[12.5px] text-faint">—</span>
-                      )}
-                    </Td>
-                    <Td>
-                      <StatusDot active={policy.isActive} />
-                    </Td>
-                    {canWrite && (
+                      <Td className="text-[12.5px] font-medium text-ink">{policy.name}</Td>
                       <Td>
-                        <div className="flex items-center justify-end gap-1">
-                          {!policy.isDefault && policy.isActive && (
+                        <SlaTypeBadge type={policy.type} />
+                      </Td>
+                      <Td>
+                        <Badge tone={policy.priority === "Emergencia" ? "red" : "neutral"}>
+                          {policy.priority}
+                        </Badge>
+                      </Td>
+                      <Td className="text-[12.5px] tabular-nums text-brand-gray">
+                        {policy.type === "Tarea" && policy.firstResponseMinutes === policy.resolutionMinutes ? (
+                          <span className="text-faint text-[11.5px]">—</span>
+                        ) : (
+                          humanizeMinutes(policy.firstResponseMinutes, workdayMinutes(policy))
+                        )}
+                      </Td>
+                      <Td className="text-[12.5px] tabular-nums text-brand-gray">
+                        {humanizeMinutes(policy.resolutionMinutes, workdayMinutes(policy))}
+                      </Td>
+                      <Td className="text-[12.5px] text-brand-gray">
+                        {policy.businessHoursOnly ? (
+                          <span className="flex flex-col gap-0.5">
+                            <span className="leading-tight">Solo jornada</span>
+                            <span className="text-[11px] leading-tight tabular-nums text-faint">
+                              {policy.workdayStart}–{policy.workdayEnd} · {policy.workDays.join("")}
+                            </span>
+                          </span>
+                        ) : (
+                          "Continuo (24/7)"
+                        )}
+                      </Td>
+                      <Td>
+                        {policy.isDefault ? (
+                          <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[12px] font-medium text-ink">
+                            <Star aria-hidden className="h-3.5 w-3.5 fill-amber-400 text-amber-500" />
+                            De {policy.priority.toLowerCase()} ({policy.type.toLowerCase()})
+                          </span>
+                        ) : (
+                          <span className="text-[12.5px] text-faint">—</span>
+                        )}
+                      </Td>
+                      <Td>
+                        <StatusDot active={policy.isActive} />
+                      </Td>
+                      {canWrite && (
+                        <Td>
+                          <div className="flex items-center justify-end gap-1">
+                            {!policy.isDefault && policy.isActive && (
+                              <RowAction
+                                label={`Hacer predeterminada de ${policy.priority.toLowerCase()} (${policy.type.toLowerCase()}): ${policy.name}`}
+                                icon={Star}
+                                onClick={() => makeDefault(policy)}
+                                disabled={tableBusy}
+                              />
+                            )}
                             <RowAction
-                              label={`Hacer predeterminada de ${policy.priority.toLowerCase()} (${policy.type.toLowerCase()}): ${policy.name}`}
-                              icon={Star}
-                              onClick={() => makeDefault(policy)}
+                              label={`Editar ${policy.name}`}
+                              icon={Pencil}
+                              onClick={() => setModal(policy)}
                               disabled={tableBusy}
                             />
-                          )}
-                          <RowAction
-                            label={`Editar ${policy.name}`}
-                            icon={Pencil}
-                            onClick={() => setModal(policy)}
-                            disabled={tableBusy}
-                          />
-                          <RowAction
-                            label={
-                              policy.isActive
-                                ? `Desactivar ${policy.name}`
-                                : `Reactivar ${policy.name}`
-                            }
-                            icon={Power}
-                            onClick={() => askToggle(policy)}
-                            disabled={tableBusy}
-                          />
-                        </div>
-                      </Td>
-                    )}
-                  </Row>
-                  );
-                })}
-              </tbody>
-            </DataTable>
-          </div>
-        )}
-      </ListPanel>
+                            <RowAction
+                              label={
+                                policy.isActive
+                                  ? `Desactivar ${policy.name}`
+                                  : `Reactivar ${policy.name}`
+                              }
+                              icon={Power}
+                              onClick={() => askToggle(policy)}
+                              disabled={tableBusy}
+                            />
+                          </div>
+                        </Td>
+                      )}
+                    </Row>
+                    );
+                  })}
+                </tbody>
+              </DataTable>
+            </div>
+          )}
+        </ListPanel>
+      </div>
 
       {dialogs}
     </>

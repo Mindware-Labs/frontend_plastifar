@@ -454,167 +454,169 @@ export function ProductsSection() {
     <>
       {header}
 
-      <ListPanel
-        toolbar={
-          <>
-            <SearchInput
-              value={search}
-              onChange={setSearch}
-              placeholder="Buscar por código, PFI o descripción…"
-              className="w-full sm:w-[260px]"
-            />
+      <div className="min-h-0 flex-1 overflow-y-auto pb-8">
+        <ListPanel
+          toolbar={
+            <>
+              <SearchInput
+                value={search}
+                onChange={setSearch}
+                placeholder="Buscar por código, PFI o descripción…"
+                className="w-full sm:w-[260px]"
+              />
 
-            {plantDropdown(false)}
+              {plantDropdown(false)}
 
-            {lineDropdown(false)}
+              {lineDropdown(false)}
 
-            {(search || plantId !== TODOS || productLineId !== TODOS) && (
-              <ClearFiltersButton
-                onClick={() => {
+              {(search || plantId !== TODOS || productLineId !== TODOS) && (
+                <ClearFiltersButton
+                  onClick={() => {
+                    setSearch("");
+                    setPlantId(TODOS);
+                    setProductLineId(TODOS);
+                  }}
+                />
+              )}
+            </>
+          }
+          footer={
+            data !== null &&
+            data.total > 0 && (
+              <Pagination
+                loading={listLoading}
+                page={page}
+                pageSize={pageSize}
+                total={data.total}
+                totalPages={data.totalPages}
+                onPageChange={setPage}
+                onPageSizeChange={setPageSize}
+                noun="productos"
+              />
+            )
+          }
+        >
+          {listLoading ? (
+            error !== null ? (
+              <ErrorRetry className="p-4" onRetry={refresh}>{error}</ErrorRetry>
+            ) : (
+              <TableSkeleton rows={pageSize} columns={5} />
+            )
+          ) : rows.length === 0 ? (
+            isFiltering ? (
+              <EmptyResult
+                message="Ningún producto coincide con este filtro o búsqueda."
+                onClear={() => {
                   setSearch("");
+                  setChip("todos");
                   setPlantId(TODOS);
                   setProductLineId(TODOS);
+                  setPage(1);
                 }}
               />
-            )}
-          </>
-        }
-        footer={
-          data !== null &&
-          data.total > 0 && (
-            <Pagination
-              loading={listLoading}
-              page={page}
-              pageSize={pageSize}
-              total={data.total}
-              totalPages={data.totalPages}
-              onPageChange={setPage}
-              onPageSizeChange={setPageSize}
-              noun="productos"
-            />
-          )
-        }
-      >
-        {listLoading ? (
-          error !== null ? (
-            <ErrorRetry className="p-4" onRetry={refresh}>{error}</ErrorRetry>
+            ) : (
+              <ListEmptyState
+                icon={Package}
+                isFiltered={false}
+                filteredTitle=""
+                emptyTitle="Todavía no hay ningún producto registrado."
+                emptyDescription="Crea uno o carga el catálogo desde un archivo."
+                action={
+                  canWrite && (
+                    <Button size="sm" onClick={() => setModal("nuevo")}>
+                      <Plus className="h-[15px] w-[15px]" />
+                      Nuevo producto
+                    </Button>
+                  )
+                }
+              />
+            )
           ) : (
-            <TableSkeleton rows={pageSize} columns={5} />
-          )
-        ) : rows.length === 0 ? (
-          isFiltering ? (
-            <EmptyResult
-              message="Ningún producto coincide con este filtro o búsqueda."
-              onClear={() => {
-                setSearch("");
-                setChip("todos");
-                setPlantId(TODOS);
-                setProductLineId(TODOS);
-                setPage(1);
-              }}
-            />
-          ) : (
-            <ListEmptyState
-              icon={Package}
-              isFiltered={false}
-              filteredTitle=""
-              emptyTitle="Todavía no hay ningún producto registrado."
-              emptyDescription="Crea uno o carga el catálogo desde un archivo."
-              action={
-                canWrite && (
-                  <Button size="sm" onClick={() => setModal("nuevo")}>
-                    <Plus className="h-[15px] w-[15px]" />
-                    Nuevo producto
-                  </Button>
-                )
-              }
-            />
-          )
-        ) : (
-          <div className="plf-results-in">
-            <DataTable>
-              <thead>
-                <HeadRow>
-                  <Th>Código</Th>
-                  <Th>Descripción</Th>
-                  <Th>Línea de producto</Th>
-                  <Th>Planta</Th>
-                  <Th>Estado</Th>
-                  {canWrite && <Th className="w-32 text-right">Acciones</Th>}
-                </HeadRow>
-              </thead>
+            <div className="plf-results-in">
+              <DataTable>
+                <thead>
+                  <HeadRow>
+                    <Th>Código</Th>
+                    <Th>Descripción</Th>
+                    <Th>Línea de producto</Th>
+                    <Th>Planta</Th>
+                    <Th>Estado</Th>
+                    {canWrite && <Th className="w-32 text-right">Acciones</Th>}
+                  </HeadRow>
+                </thead>
 
-              <tbody>
-                {rows.map((product) => (
-                  <Row key={product.id} busy={busyId === product.id}>
-                    <Td>
-                      <span className="font-mono text-[12px] text-brand-gray">{product.code}</span>
-                      {product.codePfi && (
-                        <span
-                          className="mt-0.5 block font-mono text-[11px] text-faint"
-                          title="Código PFI · mercado internacional"
-                        >
-                          PFI {product.codePfi}
-                        </span>
-                      )}
-                    </Td>
-                    <Td className="text-[12.5px] font-medium text-ink">
-                      {product.name}
-                      {product.nameEn && (
-                        <span className="mt-0.5 block text-[11.5px] font-normal text-faint" lang="en">
-                          {product.nameEn}
-                        </span>
-                      )}
-                    </Td>
-                    <Td className="text-[12.5px] text-subtle">
-                      {product.productLineName ?? <span className="text-faint">Sin línea</span>}
-                    </Td>
-                    <Td className="text-[12.5px] text-subtle">
-                      {product.plantName !== null ? (
-                        plantLabel(product.plantName, product.plantCountry)
-                      ) : (
-                        <span className="text-faint">Sin planta</span>
-                      )}
-                    </Td>
-                    <Td>
-                      <StatusDot active={product.isActive} />
-                    </Td>
-                    {canWrite && (
-                      <Td>
-                        <div className="flex items-center justify-end gap-1">
-                          <RowAction
-                            label={`Editar ${product.name}`}
-                            icon={Pencil}
-                            onClick={() => setModal(product)}
-                            disabled={busyId === product.id}
-                          />
-                          <RowAction
-                            label={
-                              product.isActive
-                                ? `Desactivar ${product.name}`
-                                : `Reactivar ${product.name}`
-                            }
-                            icon={Power}
-                            onClick={() => askToggle(product)}
-                            disabled={busyId === product.id}
-                          />
-                          <RowAction
-                            label={`Eliminar ${product.name}`}
-                            icon={Trash2}
-                            danger
-                            onClick={() => askDelete(product)}
-                            disabled={busyId === product.id}
-                          />
-                        </div>
+                <tbody>
+                  {rows.map((product) => (
+                    <Row key={product.id} busy={busyId === product.id}>
+                      <Td className="leading-tight">
+                        <span className="font-mono text-[12px] text-brand-gray">{product.code}</span>
+                        {product.codePfi && (
+                          <span
+                            className="mt-0.5 block font-mono text-[11px] text-faint"
+                            title="Código PFI · mercado internacional"
+                          >
+                            PFI {product.codePfi}
+                          </span>
+                        )}
                       </Td>
-                    )}
-                  </Row>
-                ))}
-              </tbody>
-            </DataTable>
-          </div>
-        )}
-      </ListPanel>
+                      <Td className="text-[12.5px] font-medium leading-tight text-ink">
+                        {product.name}
+                        {product.nameEn && (
+                          <span className="mt-0.5 block text-[11.5px] font-normal text-faint" lang="en">
+                            {product.nameEn}
+                          </span>
+                        )}
+                      </Td>
+                      <Td className="text-[12.5px] text-subtle">
+                        {product.productLineName ?? <span className="text-faint">Sin línea</span>}
+                      </Td>
+                      <Td className="text-[12.5px] text-subtle">
+                        {product.plantName !== null ? (
+                          plantLabel(product.plantName, product.plantCountry)
+                        ) : (
+                          <span className="text-faint">Sin planta</span>
+                        )}
+                      </Td>
+                      <Td>
+                        <StatusDot active={product.isActive} />
+                      </Td>
+                      {canWrite && (
+                        <Td>
+                          <div className="flex items-center justify-end gap-1">
+                            <RowAction
+                              label={`Editar ${product.name}`}
+                              icon={Pencil}
+                              onClick={() => setModal(product)}
+                              disabled={busyId === product.id}
+                            />
+                            <RowAction
+                              label={
+                                product.isActive
+                                  ? `Desactivar ${product.name}`
+                                  : `Reactivar ${product.name}`
+                              }
+                              icon={Power}
+                              onClick={() => askToggle(product)}
+                              disabled={busyId === product.id}
+                            />
+                            <RowAction
+                              label={`Eliminar ${product.name}`}
+                              icon={Trash2}
+                              danger
+                              onClick={() => askDelete(product)}
+                              disabled={busyId === product.id}
+                            />
+                          </div>
+                        </Td>
+                      )}
+                    </Row>
+                  ))}
+                </tbody>
+              </DataTable>
+            </div>
+          )}
+        </ListPanel>
+      </div>
 
       {dialogs}
     </>
