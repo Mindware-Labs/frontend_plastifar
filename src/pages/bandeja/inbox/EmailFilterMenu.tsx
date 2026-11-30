@@ -12,12 +12,11 @@ interface EmailFilterMenuProps {
   options: TicketFilterOption[];
   activeKey: TicketFilter;
   counts?: EmailListResponse["counts"];
-  assignedUnseen?: number;
   onSelect: (key: TicketFilter) => void;
 }
 
 /** Menú «Más» con las vistas secundarias; si una está activa, el botón la muestra con su conteo. */
-export function EmailFilterMenu({ options, activeKey, counts, assignedUnseen, onSelect }: EmailFilterMenuProps) {
+export function EmailFilterMenu({ options, activeKey, counts, onSelect }: EmailFilterMenuProps) {
   const [open, setOpen] = useState(false);
   const [anchor, setAnchor] = useState<{ top: number; left: number; originX: number } | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -72,7 +71,6 @@ export function EmailFilterMenu({ options, activeKey, counts, assignedUnseen, on
 
   const active = options.find((option) => option.key === activeKey);
   const activeCount = active && counts ? counts[active.countKey] : 0;
-  const hasUnseen = Boolean(assignedUnseen && assignedUnseen > 0);
 
   return (
     <div className="relative min-w-0 w-full">
@@ -93,14 +91,10 @@ export function EmailFilterMenu({ options, activeKey, counts, assignedUnseen, on
       >
         <span className="flex items-center gap-1 min-w-0 truncate">
           <span className="truncate">{active ? active.label : "Más"}</span>
-          {active ? (
+          {active && (
             <span className="rounded-full bg-zinc-200 px-1.5 py-0.2 text-[10px] font-bold text-zinc-800 tabular-nums">
               {activeCount}
             </span>
-          ) : (
-            hasUnseen && (
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand-red" title="Tienes correos asignados sin ver" />
-            )
           )}
         </span>
         <ChevronDown
@@ -136,7 +130,6 @@ export function EmailFilterMenu({ options, activeKey, counts, assignedUnseen, on
             {options.map(({ key, label, countKey }) => {
               const isActive = key === activeKey;
               const count = counts?.[countKey] ?? 0;
-              const showDot = key === "mios" && hasUnseen;
               return (
                 <button
                   key={key}
@@ -156,12 +149,7 @@ export function EmailFilterMenu({ options, activeKey, counts, assignedUnseen, on
                         : "font-medium text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900"
                     }`}
                 >
-                  <span className="inline-flex items-center gap-1.5">
-                    {showDot && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-brand-red shadow-[0_0_6px_rgba(228,0,43,0.5)]" />
-                    )}
-                    <span>{label}</span>
-                  </span>
+                  <span>{label}</span>
                   <span
                     className={`rounded-full px-1.5 py-0.2 text-[10.5px] font-bold tabular-nums ${
                       isActive ? "bg-zinc-200 text-zinc-800" : "bg-zinc-100 text-zinc-500"

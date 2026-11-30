@@ -29,12 +29,11 @@ describe("reflowPlainText", () => {
 });
 
 describe("valores y validación", () => {
-  it("parte del asunto y responsable del correo", () => {
-    const defaults = createTicketDefaults({ initialSubject: "Pedido", initialAssignedStaffId: 7, initialMessage: "Texto" });
+  it("parte del asunto del correo y sin responsable", () => {
+    const defaults = createTicketDefaults({ initialSubject: "Pedido", initialMessage: "Texto" });
     assert.equal(defaults.subject, "Pedido");
-    assert.equal(defaults.assignedStaffId, "7");
+    assert.equal(defaults.assignedStaffId, "");
     assert.equal(defaults.initialMessage, "Texto");
-    assert.equal(createTicketDefaults({ initialMessage: "" }).assignedStaffId, "");
   });
 
   it("exige asunto de al menos 3 caracteres y política SLA", () => {

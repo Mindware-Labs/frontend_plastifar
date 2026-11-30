@@ -217,21 +217,6 @@ export function PhoneMailRow({
           </div>
         )}
 
-        {email.assignedStaffName && (
-          <p
-            className={`mt-1.5 flex items-center gap-1.5 text-[11.5px] font-medium ${
-              email.assignedUnseen ? "font-semibold text-brand-red" : "text-zinc-400"
-            }`}
-          >
-            {email.assignedUnseen && (
-              <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-brand-red shadow-[0_0_6px_rgba(228,0,43,0.5)]" />
-            )}
-            <span className="truncate">
-              {email.assignedUnseen ? "Te asignaron · " : "Atiende "}
-              {email.assignedStaffName}
-            </span>
-          </p>
-        )}
       </div>
     </div>
   );

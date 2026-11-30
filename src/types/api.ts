@@ -244,10 +244,6 @@ export interface EmailSummaryResponse {
   answered: boolean;
   /** Solo en lo nuestro (Enviados): Queued | Sent | Delayed | Delivered | Bounced | Complained | Failed. */
   deliveryStatus: string | null;
-  assignedStaffId: number | null;
-  assignedStaffName: string | null;
-  /** Se la asignaron a quien consulta y todavia no la abrio desde entonces. */
-  assignedUnseen: boolean;
   starred: boolean;
 }
 
@@ -271,8 +267,6 @@ export interface EmailDetailResponse {
   otherRecipients: string[];
   attachments: EmailAttachmentResponse[];
   thread: EmailThreadMessageResponse[];
-  assignedStaffId: number | null;
-  assignedStaffName: string | null;
   starred: boolean;
   /** Número visible del ticket vinculado (PLT-… u OST-… si vino del sistema anterior). */
   ticketNumber?: string | null;
@@ -329,7 +323,7 @@ export interface EmailListResponse {
   pageSize: number;
   total: number;
   totalPages: number;
-  counts: { all: number; unlinked: number; linked: number; unanswered: number; mine: number; unassigned: number };
+  counts: { all: number; unlinked: number; linked: number; unanswered: number };
   folderCounts: EmailFolderCounts;
 }
 
@@ -363,8 +357,6 @@ export interface EmailFolderCounts {
   starred: FolderCount;
   trash: FolderCount;
   sent: FolderCount;
-  /** Asignadas a quien consulta y sin abrir desde entonces, en cualquier carpeta. */
-  assignedUnseen: number;
 }
 
 /** Aviso en vivo de un correo recibido: lo justo para sonar y avisar en el escritorio. */
@@ -377,16 +369,6 @@ export interface InboxArrival {
   hasAttachments: boolean;
   /** Región del correo: un supervisor recibe los de las dos y solo avisa de la que está viendo. */
   regionId?: number | null;
-}
-
-/** Aviso en vivo de que a esta persona le asignaron una conversacion. */
-export interface EmailAssignment {
-  emailId: number;
-  subject: string;
-  fromEmail: string;
-  fromName: string | null;
-  assignedStaffId: number;
-  assignedByName: string;
 }
 
 /** Cada id representa a su conversacion entera, como en las acciones sueltas. */

@@ -4,9 +4,8 @@ import { TaskChip } from "../../../components/app/TaskChip";
 import { TicketChip } from "../../../components/app/TicketChip";
 import { Button } from "../../../components/shadcn/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../../../components/shadcn/tooltip";
-import type { EmailDetailResponse, EmailNoteResponse } from "../../../types/api";
+import type { EmailDetailResponse } from "../../../types/api";
 import type { EmailLinkedTask } from "../../../types/tasks";
-import { AssignmentControl } from "../ConversationTools";
 import { MailToolbarIconButton } from "../MailToolbarIconButton";
 import { TOOL_BUTTON_CLASS } from "./detailStyles";
 import { ticketsNote } from "./emailThread";
@@ -22,15 +21,13 @@ export interface EmailDetailToolbarProps {
   onToggleStar: () => void;
   onMove: (kind: MoveKind) => void;
   onDeleteForever: () => void;
-  onAssigned: (staffId: number | null, name: string | null) => void;
-  onNoteAdded: (note: EmailNoteResponse) => void;
   ticket: { justCreated: boolean; creating: boolean; onSettled: () => void; onCreate: () => void };
   tasks: { items: EmailLinkedTask[]; justCreatedId: number | null; creating: boolean; onSettled: () => void; onCreate: () => void };
   exportMenu: { notesCount: number; open: boolean; onOpenChange: (open: boolean) => void; onExport: (includeNotes: boolean) => void };
   onClose: () => void;
 }
 
-/** Barra del correo: destacar y mover a la izquierda; asignación, ticket, tareas, exportar y cerrar a la derecha. */
+/** Barra del correo: destacar y mover a la izquierda; ticket, tareas, exportar y cerrar a la derecha. */
 export function EmailDetailToolbar(props: EmailDetailToolbarProps) {
   const { email, isStarred, permissions, actions } = props;
   const isInInbox = email.folder === "Inbox";
@@ -89,16 +86,6 @@ export function EmailDetailToolbar(props: EmailDetailToolbarProps) {
       </div>
 
       <div className="ml-auto flex items-center gap-1.5">
-        {permissions.manage && (
-          <AssignmentControl
-            emailId={email.id}
-            assignedStaffId={email.assignedStaffId ?? null}
-            assignedStaffName={email.assignedStaffName ?? null}
-            onChanged={props.onAssigned}
-            onNoteAdded={props.onNoteAdded}
-          />
-        )}
-
         <TicketChip
           ticketId={email.ticketId}
           provenance={email.origin === "Tickets" ? "thread" : "manual"}

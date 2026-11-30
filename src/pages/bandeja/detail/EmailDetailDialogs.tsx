@@ -77,7 +77,6 @@ export function CreateTicketFromEmail({
       senderEmail={isOutbound ? (email.toEmails[0] ?? email.fromEmail) : email.fromEmail}
       senderName={isOutbound ? undefined : (email.fromName ?? undefined)}
       emailDirection={isOutbound ? "outbound" : "inbound"}
-      initialAssignedStaffId={email.assignedStaffId}
       onClose={onClose}
       onCreated={onCreated}
     />

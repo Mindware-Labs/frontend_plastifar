@@ -133,8 +133,6 @@ export function EmailDetailPane({ emailId, starred: starredProp, onTicketCreated
     onToggleStar: () => void actions.toggleStar(),
     onMove: (kind) => void actions.move(kind),
     onDeleteForever: () => setConfirmingDelete(true),
-    onAssigned: (staffId, name) => setEmail({ ...email, assignedStaffId: staffId, assignedStaffName: name }),
-    onNoteAdded: handleNoteAdded,
     ticket: {
       justCreated: justCreatedTicketId !== null && justCreatedTicketId === email.ticketId,
       creating: creatingTicket,

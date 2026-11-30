@@ -9,7 +9,6 @@ interface InboxFilterBarProps {
   ticketFilter: TicketFilter;
   onSelectFilter: (filter: TicketFilter) => void;
   counts: EmailListResponse["counts"] | undefined;
-  assignedUnseen: number | undefined;
   transition: ReturnType<typeof useSelectionTransition>;
   canManage: boolean;
   canDelete: boolean;
@@ -25,7 +24,6 @@ export function InboxFilterBar({
   ticketFilter,
   onSelectFilter,
   counts,
-  assignedUnseen,
   transition,
   canManage,
   canDelete,
@@ -42,7 +40,6 @@ export function InboxFilterBar({
             ticketFilter={ticketFilter}
             onSelect={onSelectFilter}
             counts={counts}
-            assignedUnseen={assignedUnseen}
             exiting={transition.tabsExiting}
             animateIn={transition.hasExitedOnce}
           />

@@ -73,9 +73,6 @@ export const emailsApi = {
 
   markRead: (id: number) => apiRequest<void>(`/api/emails/${id}/read`, { method: "POST" }),
 
-  // Limpia el "recien asignada" de quien la abre; a nadie mas le toca verla desaparecer.
-  markAssignmentSeen: (id: number) => apiRequest<void>(`/api/emails/${id}/assign/seen`, { method: "POST" }),
-
   get: (id: number) => apiRequest<EmailDetailResponse>(`/api/emails/${id}`),
 
   /** Cuerpo completo de un correo del hilo: el detalle solo trae un extracto de cada uno. */
@@ -122,13 +119,7 @@ export const emailsApi = {
   retry: (id: number) =>
     apiRequest<EmailThreadMessageResponse>(`/api/emails/${id}/retry`, { method: "POST" }),
 
-  // ---- Conversacion: quien la atiende, notas, exportar ----
-
-  assign: (id: number, staffId: number | null) =>
-    apiRequest<{ assignedStaffId: number | null; assignedStaffName: string | null }>(`/api/emails/${id}/assign`, {
-      method: "POST",
-      body: JSON.stringify({ staffId }),
-    }),
+  // ---- Conversacion: notas, exportar ----
 
   notes: (id: number) => apiRequest<EmailNoteResponse[]>(`/api/emails/${id}/notes`),
 

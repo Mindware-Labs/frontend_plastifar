@@ -2,7 +2,6 @@ import { createContext, useContext } from "react";
 import type {
   AppNotification,
   ComposingPresence,
-  EmailAssignment,
   EmailFolderCounts,
   InboxArrival,
   TicketAssignmentNotice,
@@ -13,7 +12,6 @@ import type {
 
 export type Listener = () => void;
 export type ArrivalListener = (arrival: InboxArrival) => void;
-export type AssignmentListener = (assignment: EmailAssignment) => void;
 export type ComposingListener = (presence: ComposingPresence) => void;
 export type TicketAssignmentListener = (notice: TicketAssignmentNotice) => void;
 export type TicketStatusChangeListener = (notice: TicketStatusChangeNotice) => void;
@@ -30,7 +28,6 @@ export interface EmailCountsValue {
   /** Correo recibido, con remitente y asunto: para sonar o avisar en el escritorio. */
   onInboxReceived: (listener: ArrivalListener) => () => void;
   /** Le asignaron una conversacion a esta persona: para sonar o avisar en el escritorio. */
-  onInboxAssigned: (listener: AssignmentListener) => () => void;
   /** Otra persona empezo o dejo de escribir en una conversacion. */
   onComposing: (listener: ComposingListener) => () => void;
   /** Avisa al resto que se esta escribiendo (o ya no) en esta conversacion. */
@@ -59,7 +56,6 @@ export const EmailCountsContext = createContext<EmailCountsValue>({
   refresh: () => undefined,
   onInboxChanged: () => () => undefined,
   onInboxReceived: () => () => undefined,
-  onInboxAssigned: () => () => undefined,
   onComposing: () => () => undefined,
   setComposing: () => undefined,
   whoIsComposing: () => Promise.resolve([]),

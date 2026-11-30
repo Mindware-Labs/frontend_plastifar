@@ -10,7 +10,6 @@ import { getViewRegion } from "../lib/regionView";
 import type {
   AppNotification,
   ComposingPresence,
-  EmailAssignment,
   EmailFolderCounts,
   InboxArrival,
   TicketAssignmentNotice,
@@ -21,7 +20,6 @@ import type {
 import {
   EmailCountsContext,
   type ArrivalListener,
-  type AssignmentListener,
   type ComposingListener,
   type Listener,
   type NotificationListener,
@@ -58,7 +56,6 @@ export function EmailCountsProvider({ children }: { children: ReactNode }) {
   const setCounts = useCallback((next: EmailFolderCounts) => setStored({ view: getViewRegion(), counts: next }), []);
   const listeners = useRef(new Set<Listener>());
   const arrivalListeners = useRef(new Set<ArrivalListener>());
-  const assignmentListeners = useRef(new Set<AssignmentListener>());
   const composingListeners = useRef(new Set<ComposingListener>());
   // Un supervisor recibe los avisos de todas las regiones: solo suenan los de la que está viendo (fase 4).
   const { region } = useCurrentRegion();
@@ -100,11 +97,6 @@ export function EmailCountsProvider({ children }: { children: ReactNode }) {
   const onInboxReceived = useCallback((listener: ArrivalListener) => {
     arrivalListeners.current.add(listener);
     return () => arrivalListeners.current.delete(listener) as unknown as void;
-  }, []);
-
-  const onInboxAssigned = useCallback((listener: AssignmentListener) => {
-    assignmentListeners.current.add(listener);
-    return () => assignmentListeners.current.delete(listener) as unknown as void;
   }, []);
 
   const onComposing = useCallback((listener: ComposingListener) => {
@@ -195,10 +187,6 @@ export function EmailCountsProvider({ children }: { children: ReactNode }) {
       arrivalListeners.current.forEach((listener) => listener(arrival));
     }
 
-    function assigned(assignment: EmailAssignment) {
-      assignmentListeners.current.forEach((listener) => listener(assignment));
-    }
-
     function composing(presence: ComposingPresence) {
       composingListeners.current.forEach((listener) => listener(presence));
     }
@@ -240,7 +228,6 @@ export function EmailCountsProvider({ children }: { children: ReactNode }) {
 
     connection.on("inbox:changed", announce);
     connection.on("inbox:received", received);
-    connection.on("inbox:assigned", assigned);
     connection.on("inbox:composing", composing);
     connection.on("tickets:changed", ticketChanged);
     connection.on("tickets:assigned", ticketAssigned);
@@ -302,7 +289,6 @@ export function EmailCountsProvider({ children }: { children: ReactNode }) {
       if (retryTimer !== null) window.clearTimeout(retryTimer);
       connection.off("inbox:changed", announce);
       connection.off("inbox:received", received);
-      connection.off("inbox:assigned", assigned);
       connection.off("inbox:composing", composing);
       connection.off("tickets:changed", ticketChanged);
       connection.off("tickets:assigned", ticketAssigned);
@@ -324,7 +310,6 @@ export function EmailCountsProvider({ children }: { children: ReactNode }) {
         refresh,
         onInboxChanged,
         onInboxReceived,
-        onInboxAssigned,
         onComposing,
         setComposing,
         whoIsComposing,

@@ -184,37 +184,6 @@ export function ConversationRow({
 
         <div className="line-clamp-1 w-full text-[11.5px] text-zinc-400">{email.preview}</div>
 
-        {email.assignedStaffName && (
-          <div className="mt-0.5 flex w-full flex-wrap items-center gap-1">
-            <span
-              title={
-                email.assignedUnseen
-                  ? `Te asignaron esta conversación · Atiende ${email.assignedStaffName}`
-                  : `Atiende ${email.assignedStaffName}`
-              }
-              className={`ml-auto inline-flex items-center gap-1 text-[10.5px] font-medium ${
-                email.assignedUnseen ? "text-brand-red font-semibold" : "text-zinc-400"
-              }`}
-            >
-              {email.assignedUnseen && (
-                <span
-                  aria-hidden
-                  className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand-red shadow-[0_0_6px_rgba(228,0,43,0.5)]"
-                />
-              )}
-              <span
-                className={
-                  email.assignedUnseen
-                    ? "flex size-3.5 items-center justify-center rounded-full text-[8px] font-bold bg-red-100 text-red-700"
-                    : "flex size-3.5 items-center justify-center rounded-full text-[8px] font-bold bg-zinc-100 text-zinc-600"
-                }
-              >
-                {initialsFromName(email.assignedStaffName)}
-              </span>
-              {email.assignedStaffName.split(" ")[0]}
-            </span>
-          </div>
-        )}
       </div>
 
       {selectable && (

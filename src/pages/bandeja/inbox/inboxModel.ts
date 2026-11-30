@@ -1,7 +1,7 @@
 import type { EmailBulkAction, EmailListResponse } from "../../../types/api";
 
 export type FolderKey = "inbox" | "archived" | "starred" | "trash" | "sent";
-export type TicketFilter = "todos" | "sin-ticket" | "sin-responder" | "mios";
+export type TicketFilter = "todos" | "sin-ticket" | "sin-responder";
 
 export const FOLDER_META: Record<FolderKey, { title: string; emptyText: string }> = {
   inbox: { title: "Bandeja", emptyText: "Todavía no llegó ningún correo." },
@@ -26,7 +26,6 @@ export const PRIMARY_FILTERS: TicketFilterOption[] = [
 /** Vistas del menú «Más». */
 export const SECONDARY_FILTERS: TicketFilterOption[] = [
   { key: "sin-ticket", label: "Sin ticket", countKey: "unlinked" },
-  { key: "mios", label: "Míos", countKey: "mine" },
 ];
 
 export function conversationCount(count: number, singular: string, plural: string): string {

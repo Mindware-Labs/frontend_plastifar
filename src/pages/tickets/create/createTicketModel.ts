@@ -27,7 +27,6 @@ export const CREATE_TICKET_SLA_ID = "create-ticket-sla";
 
 export function createTicketDefaults(input: {
   initialSubject?: string;
-  initialAssignedStaffId?: number | null;
   initialMessage: string;
 }): CreateTicketValues {
   return {
@@ -37,7 +36,7 @@ export function createTicketDefaults(input: {
     subject: input.initialSubject ?? "",
     slaPolicyId: "",
     departmentId: "",
-    assignedStaffId: input.initialAssignedStaffId ? String(input.initialAssignedStaffId) : "",
+    assignedStaffId: "",
     initialMessage: input.initialMessage,
   };
 }

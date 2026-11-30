@@ -63,7 +63,7 @@ export interface NavItem {
   /**
    * Carpeta de correo cuyo contador se pinta al final del renglon. Es la lista
    * explicita y no `keyof EmailFolderCounts` porque ese tipo incluye
-   * `assignedUnseen`, que es un numero suelto y no una carpeta navegable.
+   * solo carpetas navegables.
    */
   folder?: MailFolderKey;
   /** Permiso que exige la ruta. Ausente = abierta a todo el personal. */

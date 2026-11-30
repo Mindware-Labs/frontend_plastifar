@@ -94,7 +94,7 @@ export function BandejaPage({ folder }: BandejaPageProps) {
     setComposing(true);
   };
 
-  // Abrir una conversacion la marca leida, y si se la acaban de asignar, tambien "vista".
+  // Abrir una conversacion la marca leida.
   function handleOpen(email: EmailSummaryResponse) {
     if (composing) setComposing(false);
     setSelectedId(email.id);
@@ -106,12 +106,6 @@ export function BandejaPage({ folder }: BandejaPageProps) {
         .catch(() => undefined);
     }
 
-    if (email.assignedUnseen) {
-      emailsApi
-        .markAssignmentSeen(email.id)
-        .then(() => refresh())
-        .catch(() => undefined);
-    }
   }
 
   // En teléfono la conversación y el redactor son capas a pantalla completa: «atrás» las cierra en vez de salir de Bandeja.
@@ -205,7 +199,6 @@ export function BandejaPage({ folder }: BandejaPageProps) {
                   ticketFilter={ticketFilter}
                   onSelect={setTicketFilter}
                   counts={data.counts}
-                  assignedUnseen={counts?.assignedUnseen}
                 />
               ) : undefined
             }
@@ -299,7 +292,6 @@ export function BandejaPage({ folder }: BandejaPageProps) {
               data={data}
               folderTotal={counts?.[folder]?.total ?? data?.total ?? 0}
               folderUnread={counts?.[folder]?.unread ?? 0}
-              assignedUnseen={counts?.assignedUnseen}
               ticketFilter={ticketFilter}
               onSelectFilter={setTicketFilter}
             />
@@ -334,7 +326,6 @@ export function BandejaPage({ folder }: BandejaPageProps) {
                   ticketFilter={ticketFilter}
                   onSelectFilter={setTicketFilter}
                   counts={data.counts}
-                  assignedUnseen={counts?.assignedUnseen}
                   transition={transition}
                   canManage={canMailManage}
                   canDelete={canMailDelete}

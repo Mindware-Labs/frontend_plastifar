@@ -43,7 +43,6 @@ export interface CreateTicketModalProps {
   senderEmail?: string;
   senderName?: string;
   emailDirection?: "inbound" | "outbound";
-  initialAssignedStaffId?: number | null;
 }
 
 const FORM_ID = "create-ticket-form";
@@ -58,7 +57,6 @@ export function CreateTicketModal({
   senderEmail,
   senderName,
   emailDirection = "inbound",
-  initialAssignedStaffId,
 }: CreateTicketModalProps) {
   const { user } = useAuth();
   const currentStaffId = user?.staffId ?? 0;
@@ -80,7 +78,7 @@ export function CreateTicketModal({
   } = useForm<CreateTicketValues>({
     resolver: zodResolver(createTicketSchema),
     mode: "onTouched",
-    defaultValues: createTicketDefaults({ initialSubject, initialAssignedStaffId, initialMessage: normalizedInitialMessage }),
+    defaultValues: createTicketDefaults({ initialSubject, initialMessage: normalizedInitialMessage }),
   });
 
   const { policies: slaPolicies, loading: slaPoliciesLoading } = useActiveSlaPolicies("Ticket");

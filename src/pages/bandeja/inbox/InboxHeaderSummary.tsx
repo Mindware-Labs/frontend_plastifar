@@ -8,7 +8,6 @@ interface InboxHeaderSummaryProps {
   data: EmailListResponse | null;
   folderTotal: number;
   folderUnread: number;
-  assignedUnseen: number | undefined;
   ticketFilter: TicketFilter;
   onSelectFilter: (filter: TicketFilter) => void;
 }
@@ -19,14 +18,13 @@ const SEPARATOR = (
   </span>
 );
 
-/** Etiquetas de la cabecera: total, sin leer y, en la bandeja, sin responder y míos; cada una filtra. */
+/** Etiquetas de la cabecera: total, sin leer y, en la bandeja, sin responder; cada una filtra. */
 export function InboxHeaderSummary({
   folder,
   folderTitle,
   data,
   folderTotal,
   folderUnread,
-  assignedUnseen,
   ticketFilter,
   onSelectFilter,
 }: InboxHeaderSummaryProps) {
@@ -81,21 +79,6 @@ export function InboxHeaderSummary({
         </>
       )}
 
-      {folder === "inbox" && (Boolean(assignedUnseen) || ticketFilter === "mios") && (
-        <>
-          {SEPARATOR}
-          <HeaderTag
-            label="míos"
-            count={data.counts.mine}
-            active={ticketFilter === "mios"}
-            onClick={() => onSelectFilter("mios")}
-            tone="blue"
-            dot
-            dotPulse={Boolean(assignedUnseen)}
-            title="Filtrar por mis conversaciones asignadas"
-          />
-        </>
-      )}
     </div>
   );
 }

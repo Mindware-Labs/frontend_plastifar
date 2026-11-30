@@ -1,7 +1,6 @@
 import { Archive, ArchiveRestore, ArrowLeft, LoaderCircle, Star, Trash2, type LucideIcon } from "lucide-react";
 import { TaskChip } from "../../../components/app/TaskChip";
 import { TicketChip } from "../../../components/app/TicketChip";
-import { AssignmentControl } from "../ConversationTools";
 import type { EmailDetailToolbarProps } from "./EmailDetailToolbar";
 import { ticketsNote } from "./emailThread";
 import { ExportConversationMenu } from "./ExportConversationMenu";
@@ -113,25 +112,13 @@ export function PhoneEmailTopBar(props: EmailDetailToolbarProps) {
   );
 }
 
-/** Quién atiende, el ticket y las tareas vinculadas, en una tira que se desplaza en horizontal bajo el encabezado. */
+/** El ticket y las tareas vinculadas, en una tira que se desplaza en horizontal bajo el encabezado. */
 export function PhoneConversationStrip(props: EmailDetailToolbarProps) {
   const { email, permissions } = props;
   const originNote = ticketsNote(email);
 
   return (
     <div className="no-scrollbar flex shrink-0 items-center gap-2 overflow-x-auto border-y border-line bg-zinc-50/50 px-4 py-2 [&_a]:min-h-9 [&_button]:min-h-9">
-      {permissions.manage && (
-        <div className="shrink-0">
-          <AssignmentControl
-            emailId={email.id}
-            assignedStaffId={email.assignedStaffId ?? null}
-            assignedStaffName={email.assignedStaffName ?? null}
-            onChanged={props.onAssigned}
-            onNoteAdded={props.onNoteAdded}
-          />
-        </div>
-      )}
-
       <TicketChip
         ticketId={email.ticketId}
         provenance={email.origin === "Tickets" ? "thread" : "manual"}

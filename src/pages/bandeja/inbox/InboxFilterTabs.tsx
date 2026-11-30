@@ -6,7 +6,6 @@ interface InboxFilterTabsProps {
   ticketFilter: TicketFilter;
   onSelect: (filter: TicketFilter) => void;
   counts: EmailListResponse["counts"] | undefined;
-  assignedUnseen: number | undefined;
   /** Sale animada porque entra la barra de selección. */
   exiting: boolean;
   /** Tras la primera salida, volver a entrar también se anima. */
@@ -14,7 +13,7 @@ interface InboxFilterTabsProps {
 }
 
 /** Pestañas Todos y Pendientes más el menú de vistas secundarias. */
-export function InboxFilterTabs({ ticketFilter, onSelect, counts, assignedUnseen, exiting, animateIn }: InboxFilterTabsProps) {
+export function InboxFilterTabs({ ticketFilter, onSelect, counts, exiting, animateIn }: InboxFilterTabsProps) {
   return (
     <div
       className={`col-start-1 row-start-1 grid grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)_minmax(0,1fr)] gap-1.5 w-full h-8 items-center ${
@@ -53,7 +52,6 @@ export function InboxFilterTabs({ ticketFilter, onSelect, counts, assignedUnseen
         options={SECONDARY_FILTERS}
         activeKey={ticketFilter}
         counts={counts}
-        assignedUnseen={assignedUnseen}
         onSelect={onSelect}
       />
     </div>

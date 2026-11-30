@@ -1,4 +1,4 @@
-import { Bell, Hourglass, LoaderCircle, Mail, Ticket, UserRoundCheck, Volume2 } from "lucide-react";
+import { Bell, Hourglass, LoaderCircle, Mail, Ticket, Volume2 } from "lucide-react";
 import { useEffect, useState, type ComponentType, type ReactNode } from "react";
 import { useModalAnimation } from "../../hooks/useModalAnimation";
 import { useNotifyPrefs } from "../../hooks/useNotifyPrefs";
@@ -129,7 +129,6 @@ const desktopStatus: Record<DesktopState, { tone: "ok" | "warn" | "neutral"; tex
 /** Lo que dispara un aviso hoy, tal como lo escucha InboxAlerts. */
 const EVENTS: Array<{ icon: Glyph; title: string; hint: string }> = [
   { icon: Mail, title: "Correo nuevo", hint: "Entra a la bandeja de entrada" },
-  { icon: UserRoundCheck, title: "Correo asignado", hint: "Alguien te pasa una conversación" },
   { icon: Ticket, title: "Ticket asignado", hint: "Queda bajo tu responsabilidad" },
   { icon: Hourglass, title: "SLA por vencer o vencido", hint: "De tus tickets asignados" },
 ];

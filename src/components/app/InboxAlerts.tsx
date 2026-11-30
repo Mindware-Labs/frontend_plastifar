@@ -5,7 +5,6 @@ import {
   playChime,
   readPrefs,
   showArrival,
-  showAssignment,
   showStoredNotification,
   showTicketAssignment,
   showTicketSlaAlert,
@@ -13,7 +12,7 @@ import {
 
 /** Escucha eventos en vivo de correos, tickets y tareas para notificaciones. */
 export function InboxAlerts() {
-  const { onInboxReceived, onInboxAssigned, onTicketAssigned, onTicketSlaAlert, onNotification } =
+  const { onInboxReceived, onTicketAssigned, onTicketSlaAlert, onNotification } =
     useEmailCounts();
   const navigate = useNavigate();
 
@@ -56,23 +55,6 @@ export function InboxAlerts() {
         }
       }),
     [onInboxReceived, navigate],
-  );
-
-  useEffect(
-    () =>
-      onInboxAssigned((assignment) => {
-        const prefs = readPrefs();
-        if (prefs.sound) playChime();
-
-        const away = document.visibilityState !== "visible" || !document.hasFocus();
-        if (prefs.desktop && away) {
-          showAssignment(assignment, () => {
-            window.focus();
-            navigate(`/bandeja?correo=${assignment.emailId}`);
-          });
-        }
-      }),
-    [onInboxAssigned, navigate],
   );
 
   useEffect(
