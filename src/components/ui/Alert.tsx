@@ -1,8 +1,8 @@
-import { CircleAlert, Info, ShieldCheck, TriangleAlert } from "lucide-react";
+import { CircleAlert, Info, ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
 
 interface AlertProps {
-  variant: "error" | "warning" | "success" | "info";
+  variant: "error" | "success" | "info";
   children: ReactNode;
   className?: string;
 }
@@ -13,12 +13,6 @@ const variants = {
     role: "alert",
     containerClass: "border-red-200/80 bg-red-50/80 text-red-700",
     iconClass: "text-brand-red",
-  },
-  warning: {
-    icon: TriangleAlert,
-    role: "note",
-    containerClass: "border-amber-200/80 bg-amber-50/80 text-amber-800",
-    iconClass: "text-amber-600",
   },
   success: {
     icon: ShieldCheck,

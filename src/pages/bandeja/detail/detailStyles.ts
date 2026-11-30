@@ -12,9 +12,3 @@ export const COMPOSER_OPENER_CLASS =
 /** Chip de adjunto del correo o de un mensaje del hilo. */
 export const ATTACHMENT_CHIP_CLASS =
   "group inline-flex items-center gap-1.5 rounded-edge border border-line bg-canvas px-2 py-1 text-[11.5px] text-brand-gray outline-none transition-[background-color,border-color,color] hover:border-brand-red/35 hover:bg-white hover:text-ink";
-
-export const SPOOFING_WARNING =
-  "Este correo no pasó la verificación de remitente (SPF/DKIM/DMARC): podría ser una suplantación.";
-
-export const UNVERIFIED_SENDER_WARNING =
-  "No se pudo verificar el remitente. Puede deberse al reenvío; confírmalo antes de actuar si pide pagos o datos.";

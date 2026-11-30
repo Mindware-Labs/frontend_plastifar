@@ -1,10 +1,9 @@
 import { Paperclip, ShieldAlert } from "lucide-react";
 import { Separator } from "../../../components/shadcn/separator";
-import { Alert } from "../../../components/ui/Alert";
 import { EmailBodyFrame } from "../../../components/ui/EmailBodyFrame";
 import { formatBytes } from "../../../lib/format";
 import type { EmailAttachmentResponse, EmailDetailResponse } from "../../../types/api";
-import { ATTACHMENT_CHIP_CLASS, SPOOFING_WARNING, UNVERIFIED_SENDER_WARNING } from "./detailStyles";
+import { ATTACHMENT_CHIP_CLASS } from "./detailStyles";
 
 interface EmailBodyProps {
   email: EmailDetailResponse;
@@ -14,18 +13,10 @@ interface EmailBodyProps {
   fit?: boolean;
 }
 
-/** Aviso de suplantación y cuerpo del correo: HTML aislado en iframe, texto plano o aviso de vacío. */
+/** Cuerpo del correo: HTML aislado en iframe, texto plano o aviso de vacío. */
 export function EmailBody({ email, frameInert, fit = false }: EmailBodyProps) {
   return (
     <>
-      {email.direction === "Inbound" && email.authFailed && (
-        <div className="shrink-0 px-4 pb-2 pt-2" title={email.authResult ?? undefined}>
-          <Alert variant={email.authUnverified ? "warning" : "error"}>
-            {email.authUnverified ? UNVERIFIED_SENDER_WARNING : SPOOFING_WARNING}
-          </Alert>
-        </div>
-      )}
-
       {email.bodyHtml ? (
         <EmailBodyFrame
           key={email.id}

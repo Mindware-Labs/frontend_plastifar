@@ -275,8 +275,6 @@ export interface EmailDetailResponse {
   authResult: string | null;
   /** true si spf, dkim o dmarc marcaron fail: el remitente podría estar suplantado. */
   authFailed: boolean;
-  /** true si el fallo es solo "no se pudo comprobar": aviso suave en vez de rojo. */
-  authUnverified?: boolean;
   /** Bandeja | Tickets. En un entrante, el modulo del envio que el cliente contesto. */
   origin: string;
 }
@@ -303,8 +301,6 @@ export interface EmailThreadMessageResponse {
   attachments: EmailAttachmentResponse[];
   authResult: string | null;
   authFailed: boolean;
-  /** true si el fallo es solo "no se pudo comprobar": aviso suave en vez de rojo. */
-  authUnverified?: boolean;
   /** Bandeja | Tickets. En un entrante, el modulo del envio que el cliente contesto. */
   origin: string;
   /** En el hilo del detalle el cuerpo no viaja: indica si hay HTML que pedir a /body. */
