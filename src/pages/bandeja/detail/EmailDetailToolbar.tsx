@@ -82,12 +82,13 @@ export function EmailDetailToolbar(props: EmailDetailToolbarProps) {
           </>
         )}
 
-        {originNote && !email.ticketId && <TicketsOriginPopover note={originNote} ticketId={email.ticketId} />}
+        {originNote && !email.ticketId && <TicketsOriginPopover note={originNote} ticketId={email.ticketId} ticketNumber={email.ticketNumber} />}
       </div>
 
       <div className="ml-auto flex items-center gap-1.5">
         <TicketChip
           ticketId={email.ticketId}
+          ticketNumber={email.ticketNumber}
           provenance={email.origin === "Tickets" ? "thread" : "manual"}
           note={originNote}
           justCreated={props.ticket.justCreated}

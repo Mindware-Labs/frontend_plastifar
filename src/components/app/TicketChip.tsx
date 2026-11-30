@@ -1,13 +1,14 @@
 import { ArrowUpRight, Check, Ticket, TicketPlus } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { formatTicketCode } from "../../lib/format";
 
 /** thread: la conversación nació en Tickets; manual: creado desde este correo. */
 export type TicketProvenance = "thread" | "manual";
 
 interface TicketChipProps {
   ticketId: number | null;
+  /** Número real del ticket; no se deduce del id, que no coincide con él. */
+  ticketNumber?: string | null;
   provenance?: TicketProvenance;
   /** Detalle del origen para el título, cuando el pie de una línea no basta. */
   note?: string | null;
@@ -60,6 +61,7 @@ function Seal({ tone, children }: { tone: "rest" | "created"; children: React.Re
 
 export function TicketChip({
   ticketId,
+  ticketNumber,
   provenance = "manual",
   note,
   size = "md",
@@ -82,16 +84,18 @@ export function TicketChip({
     return () => window.clearTimeout(timer);
   }, [justCreated]);
 
+  const code = ticketNumber || "Ticket";
+
   // Fila de lista: un punto rojo y el código, sin acción propia porque la fila ya es el enlace.
   if (size === "xs") {
     if (!ticketId) return null;
     return (
       <span
-        title={`Ticket ${formatTicketCode(ticketId)}`}
+        title={`Ticket ${code}`}
         className={`inline-flex h-4 shrink-0 items-center gap-1 rounded-[5px] border border-zinc-200 bg-white pl-1 pr-1.5 font-heading text-[9.5px] font-bold tabular-nums tracking-[0.02em] text-zinc-700`}
       >
         <span aria-hidden className="size-1.5 rounded-full bg-brand-red" />
-        {formatTicketCode(ticketId)}
+        {code}
       </span>
     );
   }
@@ -114,7 +118,6 @@ export function TicketChip({
     );
   }
 
-  const code = formatTicketCode(ticketId);
   const eyebrow = confirming ? "Ticket creado" : eyebrowByProvenance[provenance];
   const title =
     note ?? (provenance === "thread" ? `Ver el ticket ${code}` : `Ticket ${code}, creado a partir de este correo`);

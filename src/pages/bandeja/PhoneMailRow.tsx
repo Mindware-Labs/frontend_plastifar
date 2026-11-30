@@ -213,7 +213,7 @@ export function PhoneMailRow({
                 {email.attachmentCount}
               </span>
             )}
-            <TicketChip size="xs" ticketId={email.ticketId} />
+            <TicketChip size="xs" ticketId={email.ticketId} ticketNumber={email.ticketNumber} />
           </div>
         )}
 

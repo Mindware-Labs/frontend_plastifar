@@ -14,6 +14,7 @@ interface ThreadMessageViewProps {
   message: EmailThreadMessageResponse;
   fetchedBody: FetchedBody;
   ticketId: number | null;
+  ticketNumber?: string | null;
   canRetrySend: boolean;
   retrying: boolean;
   onRetrySend: (messageId: number) => void;
@@ -27,6 +28,7 @@ export function ThreadMessageView({
   message,
   fetchedBody,
   ticketId,
+  ticketNumber,
   canRetrySend,
   retrying,
   onRetrySend,
@@ -62,7 +64,7 @@ export function ThreadMessageView({
             <span className="sm:hidden"> · {formatDateTime(message.createdAt)}</span>
           </p>
         </div>
-        {originNote && <TicketsOriginPopover note={originNote} ticketId={ticketId} />}
+        {originNote && <TicketsOriginPopover note={originNote} ticketId={ticketId} ticketNumber={ticketNumber} />}
         <span className="shrink-0 whitespace-nowrap text-[11px] font-medium text-faint max-sm:hidden">{formatDateTime(message.createdAt)}</span>
         <button
           type="button"

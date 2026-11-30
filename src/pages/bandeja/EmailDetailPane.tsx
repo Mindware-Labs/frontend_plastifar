@@ -195,6 +195,7 @@ export function EmailDetailPane({ emailId, starred: starredProp, onTicketCreated
       message={openMessage}
       fetchedBody={thread.bodies[openMessage.id]}
       ticketId={email.ticketId}
+      ticketNumber={email.ticketNumber}
       canRetrySend={canMailSend}
       retrying={actions.retrying}
       onRetrySend={(messageId) => void actions.retry(messageId)}
@@ -268,7 +269,7 @@ export function EmailDetailPane({ emailId, starred: starredProp, onTicketCreated
           email={email}
           onClose={() => setCreatingTicket(false)}
           onCreated={(created) => {
-            setEmail({ ...email, ticketId: created.id });
+            setEmail({ ...email, ticketId: created.id, ticketNumber: created.code });
             setJustCreatedTicketId(created.id);
             onTicketCreated();
             setCreatingTicket(false);

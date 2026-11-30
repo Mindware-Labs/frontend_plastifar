@@ -2,15 +2,15 @@ import { ArrowUpRight, Ticket as TicketIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Popover, PopoverContent, PopoverTrigger } from "../../../components/shadcn/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../../../components/shadcn/tooltip";
-import { formatTicketCode } from "../../../lib/format";
 
 interface TicketsOriginPopoverProps {
   note: string;
   ticketId: number | null;
+  ticketNumber?: string | null;
 }
 
 /** Indicador «Origen: Tickets» con la explicación y, si hay ticket, el acceso a él. */
-export function TicketsOriginPopover({ note, ticketId }: TicketsOriginPopoverProps) {
+export function TicketsOriginPopover({ note, ticketId, ticketNumber }: TicketsOriginPopoverProps) {
   return (
     <Popover>
       <Tooltip>
@@ -54,7 +54,7 @@ export function TicketsOriginPopover({ note, ticketId }: TicketsOriginPopoverPro
                 className="group flex w-full items-center justify-between rounded-edge border border-brand-red/25 bg-brand-red/[0.04] px-3 py-1.5 text-xs font-semibold text-brand-red-dark shadow-2xs transition-all hover:border-brand-red hover:bg-brand-red hover:text-white cursor-pointer"
                 title="Abrir este ticket en el módulo de Tickets"
               >
-                <span>Ver ticket {formatTicketCode(ticketId)}</span>
+                <span>Ver ticket {ticketNumber}</span>
                 <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </Link>
             </div>

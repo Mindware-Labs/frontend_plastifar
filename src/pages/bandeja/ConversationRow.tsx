@@ -177,7 +177,7 @@ export function ConversationRow({
                   {email.attachmentCount}
                 </span>
               )}
-              <TicketChip size="xs" ticketId={email.ticketId} />
+              <TicketChip size="xs" ticketId={email.ticketId} ticketNumber={email.ticketNumber} />
             </div>
           )}
         </div>

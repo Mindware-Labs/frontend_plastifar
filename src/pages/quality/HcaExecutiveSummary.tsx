@@ -48,7 +48,7 @@ export function HcaExecutiveSummary({
                     to="/tickets"
                     className="font-mono font-medium text-ink hover:text-brand-red transition-colors"
                   >
-                    #{sheet.ticketId}
+                    {sheet.ticketNumber}
                   </Link>
                 </>
               )}

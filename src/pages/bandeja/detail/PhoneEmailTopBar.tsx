@@ -121,6 +121,7 @@ export function PhoneConversationStrip(props: EmailDetailToolbarProps) {
     <div className="no-scrollbar flex shrink-0 items-center gap-2 overflow-x-auto border-y border-line bg-zinc-50/50 px-4 py-2 [&_a]:min-h-9 [&_button]:min-h-9">
       <TicketChip
         ticketId={email.ticketId}
+        ticketNumber={email.ticketNumber}
         provenance={email.origin === "Tickets" ? "thread" : "manual"}
         note={originNote}
         justCreated={props.ticket.justCreated}
@@ -139,7 +140,7 @@ export function PhoneConversationStrip(props: EmailDetailToolbarProps) {
         />
       )}
 
-      {originNote && !email.ticketId && <TicketsOriginPopover note={originNote} ticketId={email.ticketId} />}
+      {originNote && !email.ticketId && <TicketsOriginPopover note={originNote} ticketId={email.ticketId} ticketNumber={email.ticketNumber} />}
     </div>
   );
 }

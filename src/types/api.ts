@@ -235,6 +235,7 @@ export interface EmailSummaryResponse {
   preview: string;
   createdAt: string;
   ticketId: number | null;
+  ticketNumber?: string | null;
   attachmentCount: number;
   /** Cuantos correos tiene la conversacion, contando los nuestros. */
   messageCount: number;
