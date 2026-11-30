@@ -15,3 +15,6 @@ export const ATTACHMENT_CHIP_CLASS =
 
 export const SPOOFING_WARNING =
   "Este correo no pasó la verificación de remitente (SPF/DKIM/DMARC): podría ser una suplantación.";
+
+export const UNVERIFIED_SENDER_WARNING =
+  "No se pudo verificar el remitente. Puede deberse al reenvío; confírmalo antes de actuar si pide pagos o datos.";

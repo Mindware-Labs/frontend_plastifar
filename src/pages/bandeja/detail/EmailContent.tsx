@@ -4,7 +4,7 @@ import { Alert } from "../../../components/ui/Alert";
 import { EmailBodyFrame } from "../../../components/ui/EmailBodyFrame";
 import { formatBytes } from "../../../lib/format";
 import type { EmailAttachmentResponse, EmailDetailResponse } from "../../../types/api";
-import { ATTACHMENT_CHIP_CLASS, SPOOFING_WARNING } from "./detailStyles";
+import { ATTACHMENT_CHIP_CLASS, SPOOFING_WARNING, UNVERIFIED_SENDER_WARNING } from "./detailStyles";
 
 interface EmailBodyProps {
   email: EmailDetailResponse;
@@ -20,7 +20,9 @@ export function EmailBody({ email, frameInert, fit = false }: EmailBodyProps) {
     <>
       {email.direction === "Inbound" && email.authFailed && (
         <div className="shrink-0 px-4 pb-2 pt-2" title={email.authResult ?? undefined}>
-          <Alert variant="error">{SPOOFING_WARNING}</Alert>
+          <Alert variant={email.authUnverified ? "warning" : "error"}>
+            {email.authUnverified ? UNVERIFIED_SENDER_WARNING : SPOOFING_WARNING}
+          </Alert>
         </div>
       )}
 

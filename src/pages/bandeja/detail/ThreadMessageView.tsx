@@ -5,7 +5,7 @@ import { Button as PfButton } from "../../../components/ui/Button";
 import { EmailBodyFrame } from "../../../components/ui/EmailBodyFrame";
 import { DELIVERY_LABELS, formatBytes, formatDateTime } from "../../../lib/format";
 import type { EmailAttachmentResponse, EmailThreadMessageResponse } from "../../../types/api";
-import { ATTACHMENT_CHIP_CLASS, SPOOFING_WARNING } from "./detailStyles";
+import { ATTACHMENT_CHIP_CLASS, SPOOFING_WARNING, UNVERIFIED_SENDER_WARNING } from "./detailStyles";
 import { ALERTING_STATUSES, getThreadMessageBadge, openMessageContent, ticketsNote, type FetchedBody } from "./emailThread";
 import { TicketsOriginPopover } from "./TicketsOriginPopover";
 import { ScrollFadeArea } from "../../../components/ui/ScrollFadeArea";
@@ -100,7 +100,9 @@ export function ThreadMessageView({
 
       {message.direction === "Inbound" && message.authFailed && (
         <div className="shrink-0 border-b border-line px-4 py-2" title={message.authResult ?? undefined}>
-          <Alert variant="error">{SPOOFING_WARNING}</Alert>
+          <Alert variant={message.authUnverified ? "warning" : "error"}>
+            {message.authUnverified ? UNVERIFIED_SENDER_WARNING : SPOOFING_WARNING}
+          </Alert>
         </div>
       )}
 
