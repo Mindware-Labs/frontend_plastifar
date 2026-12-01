@@ -4,6 +4,7 @@ import type { ActionPlanItem, CorrectiveActionSheet, HcaParticipant } from "../.
 import {
   buildDefaultValues,
   buildSheetRequest,
+  changedParticipants,
   completePlanRows,
   hcaSheetCode,
   newParticipantPayloads,
@@ -12,8 +13,12 @@ import {
   planStaffLabels,
   removedParticipantIds,
   resolveSheetRefs,
+  restoreDraftValues,
   sheetRefsProblem,
+  withoutPendingFiles,
 } from "./hcaFormValues.ts";
+import { evidenceFileProblem } from "../../../lib/hcaEvidence.ts";
+import { takenParticipantReason } from "./hcaParticipants.ts";
 import { defaultCreatorParticipant, emptyPlanRow, hcaFormSchema } from "./hcaSchema.ts";
 import { hcaModalMaxWidth, stepForField } from "./hcaSteps.ts";
 
@@ -100,8 +105,56 @@ describe("filas guardadas", () => {
     assert.deepEqual(planStaffLabels(items), { 1: "Ana" });
   });
 
+  it("una acción con archivos exige qué, quién y cuándo, y el borrador no los guarda", () => {
+    const values = buildDefaultValues({ sheet: undefined, defaults: undefined, ticketProductLineId: null, user });
+    const withFile = {
+      ...values,
+      responsibleStaffId: "3",
+      description: "Saco roto en el lote 44 del cliente",
+      planItems: [{ ...emptyPlanRow(), evidenceFiles: [new File(["x"], "foto.jpg")] }],
+    };
+    assert.equal(hcaFormSchema.safeParse(withFile).success, false);
+    assert.deepEqual(withoutPendingFiles(withFile).planItems[0].evidenceFiles, []);
+    const old = { ...values, planItems: [{ description: "x" }] } as unknown as typeof values;
+    assert.deepEqual(restoreDraftValues(old).planItems[0].evidence, []);
+  });
+
+  it("admite videos grandes y rechaza fotos pesadas o tipos ajenos", () => {
+    const mb = 1024 * 1024;
+    assert.equal(evidenceFileProblem([{ name: "falla.MP4", size: 90 * mb }]), null);
+    assert.match(evidenceFileProblem([{ name: "falla.mp4", size: 101 * mb }]) ?? "", /100 MB/);
+    assert.match(evidenceFileProblem([{ name: "foto.jpg", size: 11 * mb }]) ?? "", /10 MB/);
+    assert.match(evidenceFileProblem([{ name: "virus.exe", size: 1 }]) ?? "", /no se admite/);
+  });
+
+  it("no admite repetir participantes y marca los ya elegidos en la lista", () => {
+    const values = buildDefaultValues({ sheet: undefined, defaults: undefined, ticketProductLineId: null, user });
+    const base = { ...values, responsibleStaffId: "3", description: "Saco roto en el lote 44 del cliente" };
+    const person = { kind: "personal" as const, staffId: "7", name: "" };
+    const external = { kind: "manual" as const, staffId: "", name: "Externo" };
+    const result = hcaFormSchema.safeParse({
+      ...base,
+      participants: [person, external, { ...person }, { ...external, name: "externo" }],
+    });
+    assert.deepEqual(result.error?.issues.map((i) => i.path.join(".")), ["participants.2.staffId", "participants.3.name"]);
+
+    const rows = [person, { ...person, staffId: "9" }];
+    assert.equal(takenParticipantReason(rows, 1, "7"), "Ya seleccionado");
+    assert.equal(takenParticipantReason(rows, 0, "7"), undefined);
+    assert.equal(takenParticipantReason(rows, 1, "8"), undefined);
+  });
+
   it("sin participantes guardados propone al usuario actual", () => {
     assert.deepEqual(participantRowsFromSheet([], user), [defaultCreatorParticipant(user)]);
+  });
+
+  it("carga todos los participantes guardados, sin tope", () => {
+    const saved = [1, 2, 3, 4, 5].map((id) => ({ id, staffId: null, name: `Persona ${id}` })) as unknown as HcaParticipant[];
+    const rows = participantRowsFromSheet(saved, user);
+    assert.deepEqual(rows.map((row) => row.serverId), [1, 2, 3, 4, 5]);
+    const values = buildDefaultValues({ sheet: undefined, defaults: undefined, ticketProductLineId: null, user });
+    const result = hcaFormSchema.safeParse({ ...values, responsibleStaffId: "3", description: "Saco roto en el lote 44 del cliente", participants: rows });
+    assert.equal(result.success, true);
   });
 });
 
@@ -157,6 +210,29 @@ describe("plan y participantes al guardar", () => {
     ];
     assert.deepEqual(removedParticipantIds(original, rows), [2]);
     assert.deepEqual(newParticipantPayloads(rows), [{ staffId: null, name: "Externo" }]);
+  });
+});
+
+describe("changedParticipants", () => {
+  const original = [
+    { id: 1, staffId: 5, name: "Ana Pérez" },
+    { id: 2, staffId: null, name: "Externo" },
+  ] as HcaParticipant[];
+  const rows = participantRowsFromSheet(original, user);
+
+  it("ignora los renglones sin cambios", () => {
+    assert.deepEqual(changedParticipants(original, rows), []);
+  });
+
+  it("detecta el cambio de persona y primero libera el lugar que otro va a ocupar", () => {
+    const changes = changedParticipants(original, [
+      { ...rows[0], kind: "manual", staffId: "", name: "externo" },
+      { ...rows[1], name: "Otro externo" },
+    ]);
+    assert.deepEqual(changes, [
+      { id: 2, data: { staffId: null, name: "Otro externo" } },
+      { id: 1, data: { staffId: null, name: "externo" } },
+    ]);
   });
 });
 

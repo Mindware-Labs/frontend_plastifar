@@ -10,7 +10,8 @@ export function HcaStepper({ step, onSelect }: { step: HcaStep; onSelect: (step:
       steps={STEPS.map((n) => ({ id: n, label: HCA_STEP_LABELS[n].title, hint: HCA_STEP_LABELS[n].hint, enabled: n <= step }))}
       current={step}
       onSelect={onSelect}
-      className="max-w-2xl gap-1.5"
+      className="max-w-5xl gap-1.5"
+      fullText
     />
   );
 }

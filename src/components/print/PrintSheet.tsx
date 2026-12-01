@@ -44,6 +44,8 @@ export function PrintSheet({
   title,
   backLabel = "Volver",
   onBack,
+  preparing = false,
+  screenExtras,
   children,
 }: {
   orientation: Orientation;
@@ -52,6 +54,10 @@ export function PrintSheet({
   title?: string;
   backLabel?: string;
   onBack?: () => void;
+  /** Mientras el documento carga contenido (p. ej. fotos), no se descarga ni se imprime. */
+  preparing?: boolean;
+  /** Contenido solo de pantalla bajo la hoja: no sale en el PDF ni al imprimir. */
+  screenExtras?: ReactNode;
   children: ReactNode;
 }) {
   const navigate = useNavigate();
@@ -189,7 +195,7 @@ export function PrintSheet({
 
   // Se ejecuta exactamente una vez si se entra en mode=pdf
   useEffect(() => {
-    if (autoTriggeredRef.current) return;
+    if (autoTriggeredRef.current || preparing) return;
     if (window.location.search.includes("mode=pdf")) {
       autoTriggeredRef.current = true;
       const timer = window.setTimeout(() => {
@@ -197,7 +203,7 @@ export function PrintSheet({
       }, 600);
       return () => window.clearTimeout(timer);
     }
-  }, [handleDownloadPdf]);
+  }, [handleDownloadPdf, preparing]);
 
   const displayTitle = title || document.title.split("·")[0]?.trim() || "Documento Oficial";
 
@@ -330,12 +336,14 @@ export function PrintSheet({
             size="sm"
             variant="secondary"
             onClick={handleDownloadPdf}
-            disabled={downloading}
+            disabled={downloading || preparing}
             className="gap-1.5 text-zinc-700 border-zinc-200 bg-white hover:bg-zinc-50 hover:border-zinc-300 active:scale-95 disabled:opacity-50 cursor-pointer shadow-2xs font-medium"
             title="Guardar como archivo PDF"
           >
             <FileDown className="size-3.5 text-zinc-500 shrink-0" />
-            <span className="max-sm:hidden">{downloading ? "Generando…" : "Descargar PDF"}</span>
+            <span className="max-sm:hidden">
+              {downloading ? "Generando…" : preparing ? "Preparando…" : "Descargar PDF"}
+            </span>
             <span className="sm:hidden">{downloading ? "…" : "PDF"}</span>
           </Button>
 
@@ -344,6 +352,7 @@ export function PrintSheet({
             size="sm"
             variant="primary"
             onClick={() => window.print()}
+            disabled={preparing}
             className="gap-1.5 active:scale-95 cursor-pointer shadow-xs font-semibold"
             title="Abrir diálogo de impresión nativo"
           >
@@ -367,6 +376,7 @@ export function PrintSheet({
         >
           {children}
         </div>
+        {screenExtras && <div className={`no-print print:hidden mx-auto mt-4 ${layout.sheet}`}>{screenExtras}</div>}
       </main>
     </div>
   );

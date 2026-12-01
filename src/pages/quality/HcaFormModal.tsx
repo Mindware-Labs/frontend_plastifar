@@ -24,7 +24,9 @@ import {
   buildDefaultValues,
   buildSheetRequest,
   resolveSheetRefs,
+  restoreDraftValues,
   sheetRefsProblem,
+  withoutPendingFiles,
   type HcaDefaults,
 } from "./form/hcaFormValues";
 import { HcaInlineHeader } from "./form/HcaInlineHeader";
@@ -124,9 +126,9 @@ export function HcaFormModal({
     formCode: HCA_FORM_CONTROL.code,
     caseCode: caseCode ?? "",
     receiptAction: "guardar-borrador-hca",
-    snapshot: () => ({ step: steps.step, values: getValues() }),
+    snapshot: () => ({ step: steps.step, values: withoutPendingFiles(getValues()) }),
     restore: (saved) => {
-      reset(saved.values);
+      reset(restoreDraftValues(saved.values));
       if (typeof saved.step === "number" && saved.step >= 1 && saved.step <= 4) steps.setStep(saved.step);
     },
   });
@@ -147,7 +149,7 @@ export function HcaFormModal({
       return;
     }
     try {
-      const saved = await saveHcaSheet({
+      const { sheet: saved, evidenceFailures } = await saveHcaSheet({
         sheetId: sheet?.id,
         request: buildSheetRequest(submitted, refs, sheet?.ticketId ?? defaults?.ticketId ?? null),
         planRows: submitted.planItems,
@@ -160,6 +162,13 @@ export function HcaFormModal({
         title: isEdit ? "HCA actualizada" : "HCA creada",
         detail: `PF-FOR-109 · ${saved.number}`,
       });
+      if (evidenceFailures.length > 0) {
+        receipts.failed({
+          action: "error-evidencias-hca",
+          title: "Evidencias sin guardar",
+          detail: `Edita ${saved.number} para reintentar. ${evidenceFailures.join(" · ")}`,
+        });
+      }
       const hostTicketId = Number(saved.ticketId ?? defaults?.ticketId ?? 0);
       if (shouldPromptEnterpriseFormHostClose(formHostKind, hostTicketId, hostTaskId, ticketStatus, hostTaskStatus)) {
         setClosePromptFor(saved);
@@ -191,6 +200,7 @@ export function HcaFormModal({
         stateOf={stateOf}
         sheet={sheet}
         elaboradoLabel={elaboradoLabel}
+        currentUser={user}
         plants={plants}
         ticketProducts={ticketProducts}
         onProductChange={(productId) => void proposeProductLine(productId)}
@@ -206,7 +216,14 @@ export function HcaFormModal({
         ticketClientName={ticketClientName}
       />
     ) : step === 3 ? (
-      <ActionPlanStep control={control} register={register} errors={errors} plan={plan} loadingExtras={extras.loading} />
+      <ActionPlanStep
+        control={control}
+        register={register}
+        errors={errors}
+        plan={plan}
+        currentUser={user}
+        loadingExtras={extras.loading}
+      />
     ) : (
       <ParticipantsStep
         control={control}

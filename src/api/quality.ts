@@ -1,4 +1,4 @@
-import { apiRequest, toQuery } from "./client";
+import { apiBlob, apiRequest, toQuery } from "./client";
 import type { AttachmentLinkResponse } from "../types/api";
 import type {
   ActionPlanItem,
@@ -171,6 +171,10 @@ export const qualityApi = {
         })}`,
       ),
 
+    /** Bytes de una foto de evidencia, para dibujarla en el PDF y el Excel. */
+    evidenceImage: (id: number, attachmentId: number) =>
+      apiBlob(`/api/quality/plan-items/${id}/attachments/${attachmentId}/content`),
+
     removeEvidence: (id: number, attachmentId: number) =>
       apiRequest<void>(`/api/quality/plan-items/${id}/attachments/${attachmentId}`, { method: "DELETE" }),
   },
@@ -197,6 +201,8 @@ export const qualityApi = {
         method: "POST",
         body: JSON.stringify(data),
       }),
+    update: (id: number, data: SaveParticipantRequest) =>
+      apiRequest<HcaParticipant>(`/api/quality/participants/${id}`, { method: "PUT", body: JSON.stringify(data) }),
     remove: (id: number) => apiRequest<void>(`/api/quality/participants/${id}`, { method: "DELETE" }),
     acknowledge: (id: number) =>
       apiRequest<HcaParticipant>(`/api/quality/participants/${id}/acknowledge`, { method: "POST" }),

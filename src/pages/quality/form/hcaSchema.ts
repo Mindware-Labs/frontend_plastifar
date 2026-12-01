@@ -1,8 +1,8 @@
 import { z } from "zod";
+import type { PlanItemAttachment } from "../../../types/quality";
 
 export const MAX_CAUSES = 20;
 export const MAX_PLAN_ROWS = 20;
-export const MAX_PARTICIPANTS = 2;
 
 const planRowSchema = z
   .object({
@@ -13,6 +13,11 @@ const planRowSchema = z
     responsibleManualName: z.string().trim().max(160, "Máximo 160 caracteres"),
     dueDate: z.string(),
     evidenceNotes: z.string().trim().max(2000, "Máximo 2000 caracteres"),
+    /** Archivos elegidos y aún sin subir; el borrador no los conserva. */
+    evidenceFiles: z.array(z.custom<File>()),
+    /** Archivos ya guardados en el servidor y cuáles de ellos se quitan al guardar. */
+    evidence: z.array(z.custom<PlanItemAttachment>()),
+    removedEvidenceIds: z.array(z.number()),
   })
   .superRefine((row, ctx) => {
     // Una fila en blanco se ignora; en cuanto se toca, se exige completa.
@@ -21,7 +26,8 @@ const planRowSchema = z
       row.responsibleStaffId !== "" ||
       row.responsibleManualName.trim() !== "" ||
       row.dueDate !== "" ||
-      row.evidenceNotes.trim() !== "";
+      row.evidenceNotes.trim() !== "" ||
+      row.evidenceFiles.length > 0;
     if (!started) return;
     if (row.description.trim().length < 10) {
       ctx.addIssue({ code: "custom", path: ["description"], message: "Describe la acción: al menos 10 caracteres" });
@@ -87,7 +93,18 @@ export const hcaFormSchema = z
       )
       .max(MAX_CAUSES, "Una hoja admite hasta 20 causas"),
     planItems: z.array(planRowSchema).max(MAX_PLAN_ROWS),
-    participants: z.array(participantRowSchema).max(MAX_PARTICIPANTS),
+    participants: z.array(participantRowSchema).superRefine((rows, ctx) => {
+      rows.forEach((row, index) => {
+        const previous = rows.slice(0, index);
+        const repeated =
+          row.kind === "personal"
+            ? row.staffId !== "" && previous.some((other) => other.kind === "personal" && other.staffId === row.staffId)
+            : row.name !== "" && previous.some((other) => other.name.toLowerCase() === row.name.toLowerCase());
+        if (!repeated) return;
+        const path = [index, row.kind === "personal" ? "staffId" : "name"];
+        ctx.addIssue({ code: "custom", path, message: "Ya figura entre los participantes" });
+      });
+    }),
     comments: z.string().trim().max(4000, "Máximo 4000 caracteres"),
   })
   .superRefine((values, ctx) => {
@@ -116,6 +133,9 @@ export function emptyPlanRow(): HcaPlanRowValues {
     responsibleManualName: "",
     dueDate: "",
     evidenceNotes: "",
+    evidenceFiles: [],
+    evidence: [],
+    removedEvidenceIds: [],
   };
 }
 

@@ -2,11 +2,13 @@ import {
   Building2,
   CheckCircle2,
   ClipboardList,
+  Images,
   Layers,
   MessageSquare,
   ShieldCheck,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { HcaEvidenceGallery } from "../../components/quality/HcaEvidenceGallery";
 import { formatDay } from "../../lib/dates";
 import { isHcaOverdue, isPlanItemOverdue } from "../../lib/quality";
 import type { ActionPlanItem, CorrectiveActionSheet } from "../../types/quality";
@@ -205,6 +207,16 @@ export function HcaExecutiveSummary({
               ))}
             </SummaryTable>
           </div>
+        </div>
+      )}
+
+      {planItems.some((item) => item.attachments.length > 0) && (
+        <div className="rounded-xl border border-line bg-white p-4 shadow-2xs">
+          <div className="flex items-center gap-2 border-b border-line-soft pb-2.5 mb-3">
+            <Images className="h-4 w-4 text-faint" />
+            <h4 className={sectionTitleClass}>Evidencias</h4>
+          </div>
+          <HcaEvidenceGallery planItems={planItems} />
         </div>
       )}
 

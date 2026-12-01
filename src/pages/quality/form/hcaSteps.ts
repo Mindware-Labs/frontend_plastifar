@@ -6,7 +6,7 @@ export const HCA_STEP_LABELS: Record<HcaStep, { title: string; hint: string }> =
   1: { title: "Identificación", hint: "Código, fechas y responsables" },
   2: { title: "Hecho y causas", hint: "Descripción del hallazgo" },
   3: { title: "Plan de acción", hint: "Qué, quién y cuándo" },
-  4: { title: "Participantes", hint: "Elaboró, otro participante y comentarios" },
+  4: { title: "Participantes", hint: "Elaboró, otros participantes y comentarios" },
 };
 
 /** Campos que valida cada paso al intentar avanzar (el 4 valida todo el formulario). */

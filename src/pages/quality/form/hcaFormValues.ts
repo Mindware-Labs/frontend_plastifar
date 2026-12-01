@@ -59,6 +59,9 @@ export function planRowsFromServer(items: ActionPlanItem[]): HcaPlanRowValues[] 
     responsibleManualName: item.responsibleManualName ?? "",
     dueDate: item.dueDate,
     evidenceNotes: item.evidenceNotes ?? "",
+    evidenceFiles: [],
+    evidence: item.attachments ?? [],
+    removedEvidenceIds: [],
   }));
 }
 
@@ -71,7 +74,7 @@ export function planStaffLabels(items: ActionPlanItem[]): Record<number, string>
 
 export function participantRowsFromSheet(participants: HcaParticipant[], user: CurrentUser): HcaParticipantRowValues[] {
   if (participants.length === 0) return [defaultCreatorParticipant(user)];
-  return participants.slice(0, 2).map((p) => ({
+  return participants.map((p) => ({
     serverId: p.id,
     kind: p.staffId ? "personal" : "manual",
     staffId: p.staffId ? String(p.staffId) : "",
@@ -143,6 +146,16 @@ export function sheetRefsProblem(refs: ReturnType<typeof resolveSheetRefs>, dete
   return null;
 }
 
+/** El borrador se guarda como texto: los archivos elegidos no sobreviven, así que no se incluyen. */
+export function withoutPendingFiles(values: HcaFormValues): HcaFormValues {
+  return { ...values, planItems: values.planItems.map((row) => ({ ...row, evidenceFiles: [] })) };
+}
+
+/** Un borrador anterior a las evidencias no trae esos campos. */
+export function restoreDraftValues(values: HcaFormValues): HcaFormValues {
+  return { ...values, planItems: values.planItems.map((row) => ({ ...emptyPlanRow(), ...row, evidenceFiles: [] })) };
+}
+
 const orNull = (value: string) => (value.trim() === "" ? null : value.trim());
 
 export function buildSheetRequest(
@@ -192,14 +205,42 @@ export function removedParticipantIds(original: HcaParticipant[], rows: HcaParti
   return original.filter((p) => !kept.has(p.id)).map((p) => p.id);
 }
 
+const hasParticipantData = (row: HcaParticipantRowValues) =>
+  row.kind === "personal" ? row.staffId !== "" : row.name.trim().length >= 3;
+
+const participantPayload = (row: HcaParticipantRowValues): SaveParticipantRequest => ({
+  staffId: row.kind === "personal" ? Number(row.staffId) : null,
+  name: row.kind === "manual" ? row.name.trim() : null,
+});
+
 /** Participantes nuevos con datos suficientes para darlos de alta. */
 export function newParticipantPayloads(rows: HcaParticipantRowValues[]): SaveParticipantRequest[] {
-  return rows
-    .filter((row) => !row.serverId && (row.kind === "personal" ? row.staffId !== "" : row.name.trim().length >= 3))
-    .map((row) => ({
-      staffId: row.kind === "personal" ? Number(row.staffId) : null,
-      name: row.kind === "manual" ? row.name.trim() : null,
-    }));
+  return rows.filter((row) => !row.serverId && hasParticipantData(row)).map(participantPayload);
+}
+
+/** El servidor rechaza repetidos: indica si `data` ocupa el lugar que hoy tiene `holder`. */
+const takesPlaceOf = (data: SaveParticipantRequest, holder: HcaParticipant) =>
+  data.staffId != null ? data.staffId === holder.staffId : data.name?.toLowerCase() === holder.name.toLowerCase();
+
+/** Participantes guardados en cuyo renglón ahora figura otra persona, primero los que liberan un lugar. */
+export function changedParticipants(
+  original: HcaParticipant[],
+  rows: HcaParticipantRowValues[],
+): { id: number; data: SaveParticipantRequest }[] {
+  const pending = rows.flatMap((row) => {
+    const before = original.find((p) => p.id === row.serverId);
+    if (!before || !hasParticipantData(row)) return [];
+    const data = participantPayload(row);
+    const same = data.staffId != null ? data.staffId === before.staffId : !before.staffId && data.name === before.name;
+    return same ? [] : [{ before, data }];
+  });
+  const ordered: { id: number; data: SaveParticipantRequest }[] = [];
+  while (pending.length > 0) {
+    const free = pending.findIndex((c) => !pending.some((o) => o !== c && takesPlaceOf(c.data, o.before)));
+    const [next] = pending.splice(Math.max(free, 0), 1);
+    ordered.push({ id: next.before.id, data: next.data });
+  }
+  return ordered;
 }
 
 /** «HCA-0012» a partir del número guardado, se haya guardado con prefijo o sin él. */

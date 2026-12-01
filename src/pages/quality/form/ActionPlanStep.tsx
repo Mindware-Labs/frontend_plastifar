@@ -7,6 +7,7 @@ import { DateField, TEXTAREA_AUTO_GROW_CLASS, TextAreaField } from "../../../com
 import type { AppleListPhase } from "../../../hooks/useAppleListMotion";
 import { AutoGrowTextarea } from "../../../components/ui/AutoGrowTextarea";
 import { HcaFormBlock } from "../HcaFormBlock";
+import { EvidenceFilesField } from "./EvidenceFilesField";
 import { HCA_LINE_MIN_PX, HCA_TABLE_FIELD } from "./hcaLayout";
 import { MAX_PLAN_ROWS, type HcaFormValues } from "./hcaSchema";
 import { StaffOrNameCell } from "./StaffOrNameCell";
@@ -19,12 +20,16 @@ interface ActionPlanStepProps {
   register: UseFormRegister<HcaFormValues>;
   errors: FieldErrors<HcaFormValues>;
   plan: ReturnType<typeof useHcaPlanRows>;
+  /** Usuario actual; sin ficha de colaborador no se ofrece autoasignarse. */
+  currentUser: { staffId?: number; firstName?: string; lastName?: string } | null;
   /** En edición, mientras llega el plan guardado. */
   loadingExtras: boolean;
 }
 
 /** Paso 3: tabla qué/quién/cuándo del plan de acción y, debajo, la evidencia de cada acción. */
-export function ActionPlanStep({ control, register, errors, plan, loadingExtras }: ActionPlanStepProps) {
+export function ActionPlanStep({ control, register, errors, plan, currentUser, loadingExtras }: ActionPlanStepProps) {
+  const selfId = currentUser?.staffId ? String(currentUser.staffId) : null;
+  const selfName = [currentUser?.firstName, currentUser?.lastName].filter(Boolean).join(" ") || undefined;
   const planValues = useWatch({ control, name: "planItems" });
   const rowCount = plan.fields.length;
 
@@ -37,8 +42,8 @@ export function ActionPlanStep({ control, register, errors, plan, loadingExtras 
             <colgroup className="max-sm:hidden">
               <col className="w-9" />
               <col />
-              <col className="w-[17rem]" />
-              <col className="w-[11rem]" />
+              <col className="w-[13.5rem] lg:w-[17rem] xl:w-[19rem]" />
+              <col className="w-[9.75rem] lg:w-[11rem]" />
               <col className="w-9" />
             </colgroup>
             <thead className="max-sm:hidden">
@@ -102,6 +107,9 @@ export function ActionPlanStep({ control, register, errors, plan, loadingExtras 
                           name: `planItems.${index}.responsibleManualName`,
                         }}
                         lookupMode="sistema"
+                        self={
+                          selfId ? { staffId: selfId, name: selfName, assign: () => plan.assignStaff(index, selfId) } : undefined
+                        }
                         ids={{
                           lookup: `hca-plan-who-${planField.id}`,
                           manual: `hca-plan-who-manual-${planField.id}`,
@@ -177,7 +185,8 @@ export function ActionPlanStep({ control, register, errors, plan, loadingExtras 
 
       <HcaFormBlock label="Evidencias">
         <p className="text-xs text-faint mb-3 leading-relaxed">
-          Describe cómo se implementó cada acción. Los archivos adjuntos se gestionan desde la ficha de la HCA una vez guardada.
+          Describe cómo se implementó cada acción y adjunta fotos, videos o archivos. La acción debe tener qué, quién y cuándo; el
+          borrador no conserva los archivos.
         </p>
         <div className="space-y-3">
           {plan.fields.map((field, index) => (
@@ -192,6 +201,7 @@ export function ActionPlanStep({ control, register, errors, plan, loadingExtras 
                   error={errors.planItems?.[index]?.evidenceNotes?.message}
                   {...register(`planItems.${index}.evidenceNotes`)}
                 />
+                <EvidenceFilesField control={control} index={index} />
               </div>
             </AppleMotionBlock>
           ))}

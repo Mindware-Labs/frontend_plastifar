@@ -21,6 +21,8 @@ interface WizardStepperProps<N extends number> {
    * pista desde `sm`. Por defecto título y pista aparecen desde `md`.
    */
   compactLabels?: boolean;
+  /** Los textos largos pasan a otra línea en lugar de recortarse. */
+  fullText?: boolean;
 }
 
 /** Pasos del asistente: el actual en rojo, los hechos en verde con su conector. */
@@ -30,7 +32,9 @@ export function WizardStepper<N extends number>({
   onSelect,
   className = "max-w-2xl gap-1",
   compactLabels = false,
+  fullText = false,
 }: WizardStepperProps<N>) {
+  const overflow = fullText ? "text-balance leading-snug" : "truncate";
   return (
     <ol className={`mx-auto flex w-full items-center select-none ${className}`} aria-label="Pasos del formulario">
       {steps.map((item, idx) => {
@@ -53,13 +57,13 @@ export function WizardStepper<N extends number>({
             </span>
             <span className={`min-w-0 flex-col text-left ${compactLabels ? "flex" : "hidden md:flex"}`}>
               <span
-                className={`truncate font-heading text-[12px] font-semibold transition-colors ${
+                className={`${overflow} font-heading text-[12px] font-semibold transition-colors ${
                   isCurrent ? "text-ink" : isCompleted ? "text-zinc-700" : "text-faint"
                 }`}
               >
                 {item.label}
               </span>
-              <span className={`truncate text-[10px] text-faint ${compactLabels ? "hidden sm:inline" : ""}`}>
+              <span className={`${overflow} text-[10px] text-faint ${compactLabels ? "hidden sm:inline" : ""}`}>
                 {item.hint}
               </span>
             </span>

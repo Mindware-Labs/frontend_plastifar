@@ -14,6 +14,16 @@ interface TaskEvidenceUploadProps {
   label?: string;
   dropzoneTitle?: string;
   dropzoneHint?: string;
+  /** Reglas propias en lugar de los límites de tareas: devuelve el motivo de rechazo. */
+  validate?: (incoming: File[]) => string | null;
+  accept?: string;
+  limitHint?: string;
+}
+
+function taskLimitProblem(current: File[], incoming: File[]): string | null {
+  if (incoming.some((f) => f.size > MAX_TASK_EVIDENCE_SINGLE)) return "Máx. 10 MB por archivo";
+  const total = [...current, ...incoming].reduce((acc, f) => acc + f.size, 0);
+  return total > MAX_TASK_EVIDENCE_TOTAL ? "Total supera 25 MB" : null;
 }
 
 export function TaskEvidenceUpload({
@@ -23,6 +33,9 @@ export function TaskEvidenceUpload({
   label = "Archivos de evidencia (opcional)",
   dropzoneTitle = "Haz clic para adjuntar evidencias",
   dropzoneHint = "Imágenes (PNG, JPG), reportes en PDF, hojas de Excel, etc.",
+  validate,
+  accept,
+  limitHint = "Máx. 10 MB por archivo",
 }: TaskEvidenceUploadProps) {
   const [isDragging, setIsDragging] = useState(false);
   const {
@@ -37,17 +50,9 @@ export function TaskEvidenceUpload({
     onReportError?.(null);
 
     const newFiles = Array.from(selected);
-    for (const f of newFiles) {
-      if (f.size > MAX_TASK_EVIDENCE_SINGLE) {
-        onReportError?.("Máx. 10 MB por archivo");
-        return;
-      }
-    }
-
-    const currentTotal = files.reduce((acc, f) => acc + f.size, 0);
-    const incomingTotal = newFiles.reduce((acc, f) => acc + f.size, 0);
-    if (currentTotal + incomingTotal > MAX_TASK_EVIDENCE_TOTAL) {
-      onReportError?.("Total supera 25 MB");
+    const problem = validate ? validate(newFiles) : taskLimitProblem(files, newFiles);
+    if (problem) {
+      onReportError?.(problem);
       return;
     }
 
@@ -59,13 +64,14 @@ export function TaskEvidenceUpload({
     <div className="space-y-2">
       <div className="flex items-center justify-between">
         <span className="font-heading text-[11px] font-semibold text-zinc-500">{label}</span>
-        <span className="text-[11px] text-faint">Máx. 10 MB por archivo</span>
+        <span className="text-[11px] text-faint">{limitHint}</span>
       </div>
 
       <input
         ref={fileInputRef}
         type="file"
         multiple
+        accept={accept}
         className="hidden"
         onChange={(e) => {
           handleFilesSelected(e.target.files);

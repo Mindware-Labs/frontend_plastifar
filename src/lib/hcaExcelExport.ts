@@ -2,6 +2,8 @@ import type { ActionPlanItem, CorrectiveActionSheet } from "../types/quality";
 import { qualityApi } from "../api/quality";
 import { formatDay } from "./dates";
 import { caseReferenceColumnLabel } from "./formCaseReference";
+import { isEvidencePhoto, isEvidenceVideo } from "./hcaEvidence";
+import { loadEvidencePhotos } from "./hcaEvidencePhotos";
 import { hcaProductLabel } from "./hcaForm109";
 
 export async function downloadWorkbook(wb: any, filename: string): Promise<void> {
@@ -17,6 +19,67 @@ export async function downloadWorkbook(wb: any, filename: string): Promise<void>
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
+}
+
+/** Letra de las plantillas oficiales (PF-FOR-034, 068 y 291). */
+const DOCUMENT_FONT = "Trebuchet MS";
+
+/** La plantilla 109 trae celdas en Arial: todo el libro sale con la letra de los demás formatos, sin tocar tamaños. */
+function applyDocumentFont(wb: any): void {
+  const withFont = (font: any) => ({ ...font, name: DOCUMENT_FONT, family: 2, scheme: undefined });
+  wb.eachSheet((ws: any) => {
+    ws.eachRow({ includeEmpty: true }, (row: any) => {
+      row.eachCell({ includeEmpty: true }, (cell: any) => {
+        // Copia del estilo: la plantilla comparte el mismo objeto entre celdas.
+        cell.style = { ...cell.style, font: withFont(cell.font) };
+        const runs = cell.value?.richText;
+        if (runs) cell.value = { richText: runs.map((run: any) => ({ ...run, font: withFont(run.font) })) };
+      });
+    });
+  });
+}
+
+/** Ancho máximo de una foto en el anexo y alto en px de un renglón de 15 pt. */
+const ANNEX_PHOTO_PX = 520;
+const ROW_PX = 20;
+
+/** Anexo en hoja aparte, sin tocar la plantilla: fotos incrustadas y los videos por su nombre. */
+async function addEvidenceSheet(wb: any, items: ActionPlanItem[]): Promise<void> {
+  const photos = await loadEvidencePhotos(items);
+  const videos = items.flatMap((item, index) =>
+    item.attachments.filter(isEvidenceVideo).map((file) => `Acción ${index + 1}. Video disponible en el sistema: ${file.fileName}`),
+  );
+  if (photos.length === 0 && videos.length === 0) return;
+
+  const ws = wb.addWorksheet("Evidencias", {
+    pageSetup: { orientation: "portrait", fitToPage: true, fitToWidth: 1, fitToHeight: 0 },
+  });
+  ws.getColumn(1).width = 90;
+  let row = 1;
+  const write = (text: string, bold = false) => {
+    const cell = ws.getCell(`A${row}`);
+    cell.value = text;
+    cell.font = { name: "Trebuchet MS", size: bold ? 11 : 10, bold };
+    cell.alignment = { wrapText: true, vertical: "top" };
+    row += 1;
+  };
+
+  write("Evidencias de la implementación de las acciones", true);
+  row += 1;
+  for (const photo of photos) {
+    write(`Acción ${photo.action}. ${photo.fileName}`, true);
+    if (!photo.image) {
+      write("No se pudo cargar la foto.");
+    } else {
+      const { dataUrl, width, height } = photo.image;
+      const scale = Math.min(1, ANNEX_PHOTO_PX / Math.max(width, height));
+      const ext = { width: Math.round(width * scale), height: Math.round(height * scale) };
+      ws.addImage(wb.addImage({ base64: dataUrl, extension: "jpeg" }), { tl: { col: 0, row: row - 1 }, ext });
+      row += Math.ceil(ext.height / ROW_PX);
+    }
+    row += 1;
+  }
+  videos.forEach((line) => write(line));
 }
 
 /**
@@ -171,12 +234,12 @@ export async function exportHcaToExcel(
   const evidenceCells = ["B31", "F31", "G31", "H31"];
   evidences.slice(0, 4).forEach((ev, idx) => {
     const cellCoord = evidenceCells[idx];
+    const others = ev.attachments.filter((a) => !isEvidencePhoto(a) && !isEvidenceVideo(a));
     const lines = [
       ev.description,
       ev.evidenceNotes || "",
-      ev.attachments && ev.attachments.length > 0
-        ? `Adjuntos: ${ev.attachments.map((a) => a.fileName).join(", ")}`
-        : "",
+      others.length > 0 ? `Adjuntos: ${others.map((a) => a.fileName).join(", ")}` : "",
+      others.length < ev.attachments.length ? "Ver la hoja «Evidencias»." : "",
     ].filter(Boolean);
     ws.getCell(cellCoord).value = lines.join("\n");
     ws.getCell(cellCoord).alignment = { wrapText: true, vertical: "top" };
@@ -191,14 +254,16 @@ export async function exportHcaToExcel(
 
   const participantFont = { name: "Trebuchet MS", size: 10 };
   const participants = fullSheet.participants ?? [];
-  participants.slice(0, 4).forEach((p, idx) => {
+  // La plantilla trae cuatro renglones: del cuarto en adelante comparten el último.
+  const participantRows = participants.length > 4 ? [0, 1, 2].map((i) => [participants[i]]).concat([participants.slice(3)]) : participants.map((p) => [p]);
+  participantRows.forEach((group, idx) => {
     const r = 36 + idx;
-    ws.getRow(r).height = 22;
-    ws.getCell(`B${r}`).value = p.name;
+    ws.getRow(r).height = Math.max(22, group.length * 15);
+    ws.getCell(`B${r}`).value = group.map((p) => p.name).join("\n");
     ws.getCell(`B${r}`).font = participantFont;
-    ws.getCell(`F${r}`).value = p.acknowledgedAt
-      ? `Confirmó en el sistema el ${formatDay(p.acknowledgedAt.slice(0, 10))}`
-      : "";
+    ws.getCell(`F${r}`).value = group
+      .map((p) => (p.acknowledgedAt ? `Confirmó en el sistema el ${formatDay(p.acknowledgedAt.slice(0, 10))}` : ""))
+      .join("\n");
     ws.getCell(`F${r}`).font = participantFont;
     ws.getCell(`B${r}`).alignment = { wrapText: true, vertical: "middle" };
     ws.getCell(`F${r}`).alignment = { wrapText: true, vertical: "middle" };
@@ -235,8 +300,12 @@ export async function exportHcaToExcel(
   // 7. Control documental en pie de página
   if (ws.headerFooter) {
     const emitter = fullSheet.createdByName || fullSheet.responsibleName || "";
-    ws.headerFooter.oddFooter = `&LRevisión: 00\nSustituye a: N/A&CÚltima revisión: N/A\nEmitido por: ${emitter}&RFecha emisión: 17 .04.2015\nPF-FOR-109`;
+    const font = '&"Trebuchet MS,Regular"';
+    ws.headerFooter.oddFooter = `&L${font}Revisión: 00\nSustituye a: N/A&C${font}Última revisión: N/A\nEmitido por: ${emitter}&R${font}Fecha emisión: 17 .04.2015\nPF-FOR-109`;
   }
+
+  await addEvidenceSheet(wb, items);
+  applyDocumentFont(wb);
 
   await downloadWorkbook(wb, `PF-FOR-109_${fullSheet.number}.xlsx`);
 }

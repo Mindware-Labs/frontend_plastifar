@@ -1,10 +1,14 @@
+import { useEffect, useState } from "react";
 import { Logo } from "../Logo";
 import { PrintSheet } from "../print/PrintSheet";
 import { padRows } from "../print/rows";
 import { formatDay } from "../../lib/dates";
+import { isEvidencePhoto, isEvidenceVideo } from "../../lib/hcaEvidence";
 import { exportHcaToExcel } from "../../lib/hcaExcelExport";
+import { loadEvidencePhotos, type EvidencePhoto } from "../../lib/hcaEvidencePhotos";
 import { hcaProductLabel } from "../../lib/hcaForm109";
 import type { ActionPlanItem, CorrectiveActionSheet } from "../../types/quality";
+import { HcaEvidenceGallery } from "./HcaEvidenceGallery";
 
 /** Control documental del pie del PF-FOR-109, tal como está en la plantilla oficial (V0). */
 const FORM_CONTROL = {
@@ -38,6 +42,21 @@ export function HcaDocumentSheet({
   const rawEvidences = planItems.filter((item) => item.evidenceNotes || (item.attachments && item.attachments.length > 0));
   const evidences = padRows(rawEvidences, 4);
   const participants = padRows(sheet.participants, 4);
+  const videos = planItems.flatMap((item, index) =>
+    item.attachments.filter(isEvidenceVideo).map((file) => ({ ...file, action: index + 1 })),
+  );
+  const [loaded, setLoaded] = useState<{ source: ActionPlanItem[]; photos: EvidencePhoto[] } | null>(null);
+  const photos = loaded?.source === planItems ? loaded.photos : null;
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadEvidencePhotos(planItems).then((result) => {
+      if (!cancelled) setLoaded({ source: planItems, photos: result });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [planItems]);
 
   return (
     <PrintSheet
@@ -47,8 +66,17 @@ export function HcaDocumentSheet({
       backLabel={backLabel}
       filename={`${FORM_CONTROL.code}_${sheet.number}.pdf`}
       onExportExcel={() => exportHcaToExcel(sheet, planItems)}
+      preparing={photos === null}
+      screenExtras={
+        planItems.some((item) => item.attachments.length > 0) ? (
+          <div className="rounded-lg bg-white p-4 ring-1 ring-zinc-900/[0.05]">
+            <p className="mb-3 font-heading text-[12px] font-semibold text-zinc-900">Evidencias en el sistema</p>
+            <HcaEvidenceGallery planItems={planItems} />
+          </div>
+        ) : null
+      }
     >
-      <div className="font-['Trebuchet_MS',sans-serif] text-black">
+      <div className="text-black">
         {/* CABECERA (A1:H5): Logotipo, Título HCA y Datos */}
         <header className="avoid-break mb-1.5 grid grid-cols-[145px_100px_1fr_1fr] border-2 border-black @max-2xl:grid-cols-2">
           {/* A1:B5 Logotipo */}
@@ -201,13 +229,17 @@ export function HcaDocumentSheet({
                     <>
                       <p className="font-semibold text-zinc-900 leading-tight">{item.description}</p>
                       {item.evidenceNotes && <p className="mt-1 whitespace-pre-line text-zinc-700">{item.evidenceNotes}</p>}
-                      {item.attachments && item.attachments.length > 0 && (
-                        <p
-                          className="mt-1 text-[9px] text-zinc-500 truncate"
-                          title={item.attachments.map((a) => a.fileName).join(", ")}
-                        >
-                          Adjuntos: {item.attachments.map((a) => a.fileName).join(", ")}
+                      {item.attachments.some((a) => !isEvidencePhoto(a) && !isEvidenceVideo(a)) && (
+                        <p className="mt-1 text-[9px] text-zinc-500 break-words">
+                          Adjuntos:{" "}
+                          {item.attachments
+                            .filter((a) => !isEvidencePhoto(a) && !isEvidenceVideo(a))
+                            .map((a) => a.fileName)
+                            .join(", ")}
                         </p>
+                      )}
+                      {item.attachments.some((a) => isEvidencePhoto(a) || isEvidenceVideo(a)) && (
+                        <p className="mt-1 text-[9px] text-zinc-500">Ver anexo de evidencias.</p>
                       )}
                     </>
                   ) : (
@@ -263,6 +295,46 @@ export function HcaDocumentSheet({
             {sheet.comments ?? ""}
           </div>
         </section>
+
+        {/* ANEXO: fotos de evidencia; los videos solo se nombran porque se ven en el sistema */}
+        {((photos?.length ?? 0) > 0 || videos.length > 0) && (
+          <section className="mb-1.5 border-2 border-black">
+            <h2 className="border-b border-black py-1 text-center text-[10.5px] font-bold uppercase tracking-wider">
+              Anexo · Evidencias fotográficas y de video
+            </h2>
+            {photos && photos.length > 0 && (
+              <div className="grid grid-cols-2 gap-2 p-2">
+                {photos.map((photo) => (
+                  <figure key={photo.id} className="avoid-break flex flex-col border border-black p-1.5">
+                    {photo.image ? (
+                      <img
+                        src={photo.image.dataUrl}
+                        width={photo.image.width}
+                        height={photo.image.height}
+                        alt={photo.fileName}
+                        className="mx-auto h-auto max-h-[280px] w-auto max-w-full"
+                      />
+                    ) : (
+                      <p className="py-6 text-center text-[10px] italic text-zinc-600">No se pudo cargar la foto.</p>
+                    )}
+                    <figcaption className="mt-auto pt-1 text-[9.5px] break-words">
+                      <span className="font-bold">Acción {photo.action}.</span> {photo.fileName}
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            )}
+            {videos.length > 0 && (
+              <ul className="space-y-0.5 p-2 text-[10px]">
+                {videos.map((video) => (
+                  <li key={video.id} className="break-words">
+                    <span className="font-bold">Acción {video.action}.</span> Video disponible en el sistema: {video.fileName}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
 
         {/* CONTROL DOCUMENTAL EN EL PIE DE PÁGINA (PF-FOR-109) */}
         <footer className="mt-3 grid grid-cols-3 border-t border-black pt-1.5 text-[10px] text-zinc-800 leading-normal @max-2xl:grid-cols-1 @max-2xl:gap-2">

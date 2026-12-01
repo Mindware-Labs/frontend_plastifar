@@ -51,6 +51,11 @@ export interface LookupSelectProps {
   resolveSelectedLabel?: (value: string) => Promise<string | null>;
   placeholder?: string;
   searchPlaceholder?: string;
+  /**
+   * Motivo por el que una opción se ve pero no se puede elegir. Se consulta al
+   * pintar y otra vez al elegir, así que siempre responde con lo vigente.
+   */
+  disabledReason?: (value: string) => string | undefined;
   /** Texto de la opcion que vacia la seleccion. Sin esto no se ofrece. */
   clearLabel?: string;
   /** Productos del ticket: abre el panel con pestañas ticket / catálogo completo. */
@@ -62,6 +67,8 @@ export interface LookupSelectProps {
   className?: string;
   /** Elemento o botón de acción integrado a la derecha dentro del control */
   rightAction?: ReactNode;
+  /** `rightAction` trae dos botones: el texto les deja el doble de sitio. */
+  wideRightAction?: boolean;
   "aria-label"?: string;
   "aria-describedby"?: string;
   "aria-invalid"?: boolean;
@@ -97,12 +104,14 @@ export function LookupSelect({
   searchPlaceholder = "Escribe para buscar…",
   clearLabel,
   recommendedOptions,
+  disabledReason,
   size = "md",
   state = "idle",
   disabled,
   id,
   className = "",
   rightAction,
+  wideRightAction = false,
   "aria-label": ariaLabel,
   "aria-describedby": ariaDescribedBy,
   "aria-invalid": ariaInvalid,
@@ -153,6 +162,8 @@ export function LookupSelect({
 
   const onTicketTab = ticketTabEnabled && sourceTab === "ticket";
   const options = onTicketTab ? ticketOptions : result.options;
+  const isBlocked = (option: LookupOption) => disabledReason?.(option.value) !== undefined;
+  const firstEnabled = (list: LookupOption[]) => list.findIndex((option) => !isBlocked(option));
 
   const currentLabel =
     value === ""
@@ -207,7 +218,7 @@ export function LookupSelect({
       .then((next) => {
         if (cancelled) return;
         setResult(next);
-        setActiveIndex(next.options.length > 0 ? 0 : -1);
+        setActiveIndex(firstEnabled(next.options));
       })
       .catch(() => {
         if (cancelled) return;
@@ -261,7 +272,7 @@ export function LookupSelect({
 
   function commit(index: number) {
     const option = options[index];
-    if (!option) return;
+    if (!option || isBlocked(option)) return;
     setPicked(option);
     onChange(option.value, option);
     closeList();
@@ -317,12 +328,12 @@ export function LookupSelect({
     listRef.current?.children[activeIndex]?.scrollIntoView({ block: "nearest" });
   }, [open, activeIndex]);
 
+  /** Siguiente opción elegible en esa dirección; sin ninguna, se queda donde estaba. */
   function move(from: number, step: number) {
-    if (options.length === 0) return -1;
-    const next = from + step;
-    if (next < 0) return 0;
-    if (next >= options.length) return options.length - 1;
-    return next;
+    for (let next = from + step; next >= 0 && next < options.length; next += step) {
+      if (!isBlocked(options[next])) return next;
+    }
+    return from >= 0 ? from : firstEnabled(options);
   }
 
   function handleInputKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
@@ -337,11 +348,11 @@ export function LookupSelect({
         return;
       case "Home":
         event.preventDefault();
-        setActiveIndex(options.length > 0 ? 0 : -1);
+        setActiveIndex(firstEnabled(options));
         return;
       case "End":
         event.preventDefault();
-        setActiveIndex(options.length - 1);
+        setActiveIndex(move(options.length, -1));
         return;
       case "Enter":
         event.preventDefault();
@@ -404,7 +415,7 @@ export function LookupSelect({
         onClick={() => (open ? closeList() : openList())}
         onKeyDown={handleTriggerKeyDown}
         className={`${controlBase} ${stateClasses[resolvedState]} ${controlSizes[size]}
-          flex items-center justify-between gap-2 pl-3 ${rightAction ? "pr-8" : "pr-2.5"} font-medium
+          flex items-center justify-between gap-2 pl-3 ${rightAction ? (wideRightAction ? "pr-14" : "pr-8") : "pr-2.5"} font-medium
           transition-colors duration-150 ease-out
           focus-visible:ring-3 focus-visible:ring-brand-red/25
           ${open ? "border-zinc-300 bg-zinc-50/80 text-zinc-900 shadow-2xs" : ""}
@@ -551,6 +562,8 @@ export function LookupSelect({
               {options.map((option, index) => {
                 const isSelected = option.value === value;
                 const isActive = index === activeIndex;
+                const reason = disabledReason?.(option.value);
+                const blocked = reason !== undefined;
 
                 return (
                   <li
@@ -559,11 +572,18 @@ export function LookupSelect({
                     id={`${listId}-${index}`}
                     role="option"
                     aria-selected={isSelected}
-                    onMouseEnter={() => setActiveIndex(index)}
+                    aria-disabled={blocked || undefined}
+                    onMouseEnter={() => {
+                      if (!blocked) setActiveIndex(index);
+                    }}
                     onClick={() => commit(index)}
-                    className={`flex cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-2
+                    className={`flex items-center justify-between gap-2 rounded-md px-2.5 py-2
                       text-[13px] transition-colors
-                      ${isActive ? "bg-zinc-100 text-zinc-900 font-medium" : "text-zinc-700 hover:bg-zinc-100/70"}
+                      ${
+                        blocked
+                          ? "cursor-not-allowed text-faint"
+                          : `cursor-pointer ${isActive ? "bg-zinc-100 text-zinc-900 font-medium" : "text-zinc-700 hover:bg-zinc-100/70"}`
+                      }
                       ${isSelected ? "font-semibold text-zinc-900" : ""}`}
                   >
                     <span className="flex min-w-0 flex-col gap-0.5">
@@ -574,6 +594,11 @@ export function LookupSelect({
                         </span>
                       )}
                     </span>
+                    {blocked && (
+                      <span className="shrink-0 rounded-[5px] border border-zinc-200 bg-zinc-100 px-1.5 py-0.5 text-[10.5px] font-medium text-zinc-500">
+                        {reason}
+                      </span>
+                    )}
                     {isSelected && <Check aria-hidden className="h-4 w-4 shrink-0 text-brand-red" />}
                   </li>
                 );

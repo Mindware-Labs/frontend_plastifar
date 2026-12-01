@@ -1,11 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useFieldArray, type Control, type UseFormGetValues, type UseFormSetValue } from "react-hook-form";
-import { prefersReducedMotion } from "../../../hooks/motion";
 import { useAppleListMotion } from "../../../hooks/useAppleListMotion";
 import { COMPOSER_FIELD_ENTER_MS, COMPOSER_FIELD_EXIT_MS } from "../../bandeja/useComposerFieldMotion";
-import { emptyParticipant, emptyPlanRow, MAX_CAUSES, MAX_PARTICIPANTS, MAX_PLAN_ROWS, type HcaFormValues } from "./hcaSchema";
+import { emptyParticipant, emptyPlanRow, MAX_CAUSES, MAX_PLAN_ROWS, type HcaFormValues } from "./hcaSchema";
 
-const LIST_ROW_REMOVE_MS = 280;
 const ROW_MOTION = { minItems: 1, enterMs: COMPOSER_FIELD_ENTER_MS, exitMs: COMPOSER_FIELD_EXIT_MS };
 
 type Labels = Record<string, string>;
@@ -74,6 +72,12 @@ export function useHcaPlanRows(
     else setValue(`planItems.${index}.responsibleManualName`, "");
   };
 
+  /** Pone a esa persona como responsable de la acción, aunque la fila estuviera en nombre escrito. */
+  const assignStaff = (index: number, staffId: string) => {
+    changeMode(index, "sistema");
+    setValue(`planItems.${index}.responsibleStaffId`, staffId, { shouldDirty: true, shouldTouch: true, shouldValidate: true });
+  };
+
   return {
     fields: fields.fields,
     replace: fields.replace,
@@ -81,6 +85,7 @@ export function useHcaPlanRows(
     add,
     remove,
     changeMode,
+    assignStaff,
     pickLabels,
     pickLabel: (rowId: string, label: string | null) => setPickLabels((prev) => withLabel(prev, rowId, label)),
     serverLabels,
@@ -88,70 +93,32 @@ export function useHcaPlanRows(
   };
 }
 
-/** Participantes del paso 4: «Elaboró» fijo y, como mucho, otro; quitarlo se anima antes de borrar la fila. */
+/** Participantes del paso 4: «Elaboró» fijo y los demás sin límite, con la misma entrada y salida que las causas. */
 export function useHcaParticipants(
   control: Control<HcaFormValues>,
   getValues: UseFormGetValues<HcaFormValues>,
   setValue: UseFormSetValue<HcaFormValues>,
 ) {
   const fields = useFieldArray({ control, name: "participants" });
+  const keys = useMemo(() => fields.fields.map((field) => field.id), [fields.fields]);
+  const motion = useAppleListMotion(keys, ROW_MOTION);
   const [pickLabels, setPickLabels] = useState<Labels>({});
-  const [removingIds, setRemovingIds] = useState<Set<string>>(() => new Set());
-  const [enteringIds, setEnteringIds] = useState<Set<string>>(() => new Set());
-  const prevIdsRef = useRef<string[] | null>(null);
-  const removeTimersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
-
+  // El borrado es diferido: se busca la fila en la lista vigente, no en la del clic.
+  const fieldsRef = useRef(fields.fields);
   useEffect(() => {
-    const timers = removeTimersRef.current;
-    return () => {
-      for (const timer of timers.values()) clearTimeout(timer);
-      timers.clear();
-    };
-  }, []);
-
-  // Las filas recién agregadas (no las que llegan al cargar) entran con animación.
-  useEffect(() => {
-    const ids = fields.fields.map((field) => field.id);
-    const previous = prevIdsRef.current;
-    prevIdsRef.current = ids;
-    if (previous === null) return;
-    const added = ids.filter((id) => !previous.includes(id));
-    if (added.length === 0 || prefersReducedMotion()) return;
-    setEnteringIds((prev) => new Set([...prev, ...added]));
+    fieldsRef.current = fields.fields;
   }, [fields.fields]);
 
-  const forgetLabel = (rowId: string) => setPickLabels((prev) => withLabel(prev, rowId, null));
-
-  const add = () => {
-    if (fields.fields.length < MAX_PARTICIPANTS) fields.append(emptyParticipant());
-  };
+  const add = () => fields.append(emptyParticipant());
 
   const remove = (index: number) => {
-    if (index <= 0) return;
     const fieldId = fields.fields[index]?.id;
-    if (!fieldId) {
-      fields.remove(index);
-      return;
-    }
-    if (removingIds.has(fieldId)) return;
-    if (prefersReducedMotion()) {
-      fields.remove(index);
-      forgetLabel(fieldId);
-      return;
-    }
-    setRemovingIds((prev) => new Set(prev).add(fieldId));
-    const timer = setTimeout(() => {
-      const currentIndex = fields.fields.findIndex((field) => field.id === fieldId);
-      if (currentIndex >= 0) fields.remove(currentIndex);
-      setRemovingIds((prev) => {
-        const next = new Set(prev);
-        next.delete(fieldId);
-        return next;
-      });
-      forgetLabel(fieldId);
-      removeTimersRef.current.delete(fieldId);
-    }, LIST_ROW_REMOVE_MS);
-    removeTimersRef.current.set(fieldId, timer);
+    if (index <= 0 || !fieldId) return;
+    motion.requestRemove(fieldId, () => {
+      const current = fieldsRef.current.findIndex((field) => field.id === fieldId);
+      if (current >= 0) fields.remove(current);
+      setPickLabels((prev) => withLabel(prev, fieldId, null));
+    });
   };
 
   const changeKind = (index: number, kind: "personal" | "manual") => {
@@ -167,8 +134,7 @@ export function useHcaParticipants(
     add,
     remove,
     changeKind,
-    removingIds,
-    enteringIds,
+    motion,
     pickLabels,
     pickLabel: (rowId: string, label: string | null) =>
       setPickLabels((prev) => (label ? { ...prev, [rowId]: label } : withLabel(prev, rowId, null))),

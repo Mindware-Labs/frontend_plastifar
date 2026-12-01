@@ -1,4 +1,4 @@
-import { PenLine, Users } from "lucide-react";
+import { PenLine, UserCheck, Users } from "lucide-react";
 import {
   Controller,
   useWatch,
@@ -30,6 +30,8 @@ interface IdentificationStepProps {
   sheet: CorrectiveActionSheet | undefined;
   /** Quien elaboró la hoja (o el usuario actual en alta). */
   elaboradoLabel: string;
+  /** Usuario actual; sin ficha de colaborador no se ofrece autoasignarse. */
+  currentUser: { staffId?: number; firstName?: string; lastName?: string } | null;
   plants: Plant[];
   ticketProducts: TicketProductResponse[] | undefined;
   onProductChange: (productId: string) => void;
@@ -131,8 +133,12 @@ export function IdentificationStep(props: IdentificationStepProps) {
 }
 
 /** Responsable de la hoja: del sistema o escrito a mano; al cambiar de modo se limpia el otro valor. */
-function ResponsibleField({ control, register, setValue, errors, stateOf, sheet }: IdentificationStepProps) {
+function ResponsibleField({ control, register, setValue, errors, stateOf, sheet, currentUser }: IdentificationStepProps) {
   const mode = useWatch({ control, name: "responsibleMode" }) ?? "sistema";
+  const staffId = useWatch({ control, name: "responsibleStaffId" });
+  const selfId = currentUser?.staffId ? String(currentUser.staffId) : "";
+  const selfName = [currentUser?.firstName, currentUser?.lastName].filter(Boolean).join(" ") || undefined;
+  const isSelfAssigned = selfId !== "" && mode === "sistema" && staffId === selfId;
 
   const changeMode = (next: "sistema" | "manual") => {
     if (next === mode) return;
@@ -141,17 +147,38 @@ function ResponsibleField({ control, register, setValue, errors, stateOf, sheet 
     else setValue("responsibleManualName", "");
   };
 
+  const assignToSelf = () => {
+    changeMode("sistema");
+    setValue("responsibleStaffId", selfId, { shouldDirty: true, shouldTouch: true, shouldValidate: true });
+  };
+
   const errorMessage = errors.responsibleStaffId?.message ?? errors.responsibleManualName?.message;
 
   return (
     <div className="px-3 py-2 flex flex-col gap-1.5">
-      <label
-        htmlFor={mode === "sistema" ? "hca-responsible-select" : "hca-responsible-manual"}
-        className="font-heading text-[11.5px] font-semibold text-faint flex items-center"
-      >
-        <span>Responsable</span>
-        <span className="ml-1 text-brand-red">*</span>
-      </label>
+      <div className="flex items-center justify-between gap-2">
+        <label
+          htmlFor={mode === "sistema" ? "hca-responsible-select" : "hca-responsible-manual"}
+          className="font-heading text-[11.5px] font-semibold text-faint flex items-center"
+        >
+          <span>Responsable</span>
+          <span className="ml-1 text-brand-red">*</span>
+        </label>
+        {selfId !== "" && (
+          <button
+            type="button"
+            onClick={assignToSelf}
+            className={`inline-flex shrink-0 items-center gap-1 text-[11.5px] font-medium transition-colors ${
+              isSelfAssigned
+                ? "cursor-default font-semibold text-brand-red"
+                : "cursor-pointer text-zinc-500 hover:text-zinc-900 hover:underline"
+            }`}
+          >
+            <UserCheck className="size-3.5 text-brand-red" aria-hidden />
+            {isSelfAssigned ? "Asignado a mí ✓" : "Autoasignarme a mí"}
+          </button>
+        )}
+      </div>
       {mode === "sistema" ? (
         <Controller
           name="responsibleStaffId"
@@ -164,7 +191,9 @@ function ResponsibleField({ control, register, setValue, errors, stateOf, sheet 
               selectedLabel={
                 sheet?.responsibleStaffId != null && String(sheet.responsibleStaffId) === field.value
                   ? sheet.responsibleName
-                  : undefined
+                  : field.value === selfId
+                    ? selfName
+                    : undefined
               }
               onChange={(value) => field.onChange(value)}
               onBlur={field.onBlur}

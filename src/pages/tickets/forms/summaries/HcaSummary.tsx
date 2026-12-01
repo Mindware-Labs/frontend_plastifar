@@ -1,3 +1,4 @@
+import { HcaEvidenceGallery } from "../../../../components/quality/HcaEvidenceGallery";
 import { formatDay } from "../../../../lib/dates";
 import { buildHcaHechoText, hcaProductLabel } from "../../../../lib/hcaForm109";
 import { TaskScopeCodeKpi } from "../../../../lib/taskFormPresentation";
@@ -76,6 +77,13 @@ export function HcaSummary({ sheet: s, planItems, scope }: HcaSummaryProps) {
       )}
 
       <HcaActionPlanSection planItems={planItems} />
+      {planItems?.some((item) => item.attachments.length > 0) && (
+        <SummarySection heading={<SectionTitle>Evidencias</SectionTitle>} aside={<FormCodeMark code="PF-FOR-109" />}>
+          <div className="p-4">
+            <HcaEvidenceGallery planItems={planItems} />
+          </div>
+        </SummarySection>
+      )}
       {participants.length > 0 && <HcaParticipantsSection participants={participants} />}
     </div>
   );

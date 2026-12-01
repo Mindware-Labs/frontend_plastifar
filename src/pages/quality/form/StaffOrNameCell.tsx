@@ -1,4 +1,4 @@
-import { PenLine, Users } from "lucide-react";
+import { PenLine, UserCheck, Users } from "lucide-react";
 import { Controller, useWatch, type Control, type UseFormRegister } from "react-hook-form";
 import { ControlInput } from "../../../components/ui/ControlInput";
 import { LookupSelect } from "../../../components/ui/LookupSelect";
@@ -37,6 +37,10 @@ interface StaffOrNameCellProps {
   onSwitchToManual: (manual: boolean) => void;
   staffError?: string;
   manualError?: string;
+  /** Usuario actual: añade un botón para asignarse junto al de escribir el nombre. */
+  self?: { staffId: string; name: string | undefined; assign: () => void };
+  /** Personas que salen en la lista pero no se pueden elegir, con su motivo. */
+  disabledReason?: (staffId: string) => string | undefined;
 }
 
 /** Celda de tabla para una persona: se busca entre el personal activo o se escribe su nombre. */
@@ -44,6 +48,26 @@ export function StaffOrNameCell(props: StaffOrNameCellProps) {
   const { control, paths, ids, copy, staffError, manualError } = props;
   const mode = useWatch({ control, name: paths.mode }) ?? props.lookupMode;
   const fieldError = staffError ?? manualError;
+  const staffId = useWatch({ control, name: paths.staffId });
+  const self = props.self;
+  const isSelf = self !== undefined && mode === props.lookupMode && staffId === self.staffId;
+
+  const selfButton = self ? (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation();
+        props.onPickLabel(self.name ?? null);
+        self.assign();
+      }}
+      title={isSelf ? "Asignado a mí" : "Autoasignarme"}
+      aria-label={isSelf ? "Asignado a mí" : "Autoasignarme"}
+      aria-pressed={isSelf}
+      className={`${SWITCH_BUTTON_CLASS} ${isSelf ? "!bg-brand-red/10 !text-brand-red" : ""}`}
+    >
+      <UserCheck className="h-3.5 w-3.5" />
+    </button>
+  ) : null;
 
   return (
     <div className="min-w-0 w-full">
@@ -60,6 +84,7 @@ export function StaffOrNameCell(props: StaffOrNameCellProps) {
               value={field.value}
               selectedLabel={props.pickLabel ?? props.staffLabel}
               onChange={(value, option) => {
+                if (props.disabledReason?.(value) !== undefined) return;
                 field.onChange(value);
                 props.onPickLabel(option?.label ?? null);
               }}
@@ -67,22 +92,27 @@ export function StaffOrNameCell(props: StaffOrNameCellProps) {
               placeholder={copy.lookupPlaceholder}
               searchPlaceholder="Buscar por nombre…"
               search={searchActiveStaff}
+              disabledReason={props.disabledReason}
               resolveSelectedLabel={resolveStaffLabel}
               clearLabel={copy.clearLabel}
               state={staffError ? "error" : "idle"}
+              wideRightAction={self !== undefined}
               rightAction={
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    props.onSwitchToManual(true);
-                  }}
-                  title="Escribir nombre manualmente"
-                  aria-label="Escribir nombre manualmente"
-                  className={SWITCH_BUTTON_CLASS}
-                >
-                  <PenLine className="h-3.5 w-3.5" />
-                </button>
+                <div className="flex items-center gap-0.5">
+                  {selfButton}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      props.onSwitchToManual(true);
+                    }}
+                    title="Escribir nombre manualmente"
+                    aria-label="Escribir nombre manualmente"
+                    className={SWITCH_BUTTON_CLASS}
+                  >
+                    <PenLine className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               }
             />
           )}
@@ -95,18 +125,21 @@ export function StaffOrNameCell(props: StaffOrNameCellProps) {
             aria-labelledby={ids.labelledBy}
             placeholder={copy.manualPlaceholder}
             state={manualError ? "error" : "idle"}
-            className="w-full pr-8"
+            className={`w-full ${self ? "pr-14" : "pr-8"}`}
             {...props.register(paths.name)}
           />
-          <button
-            type="button"
-            onClick={() => props.onSwitchToManual(false)}
-            title="Buscar usuario en el sistema"
-            aria-label="Buscar usuario en el sistema"
-            className={`absolute right-1.5 top-1/2 -translate-y-1/2 ${SWITCH_BUTTON_CLASS}`}
-          >
-            <Users className="h-3.5 w-3.5" />
-          </button>
+          <div className="absolute right-1.5 top-1/2 flex -translate-y-1/2 items-center gap-0.5">
+            {selfButton}
+            <button
+              type="button"
+              onClick={() => props.onSwitchToManual(false)}
+              title="Buscar usuario en el sistema"
+              aria-label="Buscar usuario en el sistema"
+              className={SWITCH_BUTTON_CLASS}
+            >
+              <Users className="h-3.5 w-3.5" />
+            </button>
+          </div>
         </div>
       )}
       {fieldError ? (
