@@ -17,6 +17,7 @@ export function StaffToolbar({ directory, departmentOptions }: { directory: Staf
       />
 
       <FilterDropdown
+        triggerLabel={departmentId === "todos" ? "Departamento" : undefined}
         title="Seleccionar departamento"
         aria-label="Filtrar por departamento"
         value={String(departmentId)}

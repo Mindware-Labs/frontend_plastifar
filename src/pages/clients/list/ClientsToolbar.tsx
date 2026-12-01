@@ -31,6 +31,7 @@ export function ClientsToolbar({ directory, salesRepLabel }: ClientsToolbarProps
         title="Seleccionar vendedor"
         aria-label="Filtrar por vendedor"
         placeholder="Todos los vendedores"
+        triggerLabel="Vendedor"
         searchPlaceholder="Buscar vendedor…"
         defaultIcon={<UserCheck className="h-3.5 w-3.5 text-subtle" />}
         value={salesRepId === "todos" ? "" : salesRepId}
@@ -41,6 +42,7 @@ export function ClientsToolbar({ directory, salesRepLabel }: ClientsToolbarProps
       />
 
       <FilterDropdown
+        triggerLabel={type === "todos" ? "Tipo" : undefined}
         title="Seleccionar tipo"
         aria-label="Filtrar por tipo"
         value={type}

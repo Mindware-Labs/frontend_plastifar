@@ -323,6 +323,8 @@ export interface LookupFilterDropdownProps {
   className?: string;
   /** Ocupa todo el ancho de su contenedor, con un alto táctil (paneles de filtros en móvil). */
   block?: boolean;
+  /** Texto del botón sin valor elegido, p. ej. el nombre del filtro; la opción de la lista sigue usando `placeholder`. */
+  triggerLabel?: string;
 }
 
 /**
@@ -342,6 +344,7 @@ export function LookupFilterDropdown({
   "aria-label": ariaLabel,
   className = "",
   block = false,
+  triggerLabel,
 }: LookupFilterDropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [anchor, setAnchor] = useState<Anchor | null>(null);
@@ -487,7 +490,7 @@ export function LookupFilterDropdown({
     };
   }, [isOpen, closeDropdown, panelRef]);
 
-  const displayLabel = currentLabel ?? placeholder;
+  const displayLabel = currentLabel ?? triggerLabel ?? placeholder;
 
   return (
     <div className={`relative ${block ? "w-full" : "shrink-0"} ${className}`}>

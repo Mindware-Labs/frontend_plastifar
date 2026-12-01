@@ -74,6 +74,7 @@ export function DepartmentsToolbar({
             className="w-full sm:w-[280px]"
           />
           <FilterDropdown
+            triggerLabel={typeChip === "todos" ? "Tipo" : undefined}
             title="Seleccionar tipo"
             aria-label="Filtrar por tipo de departamento"
             value={typeChip}
@@ -82,6 +83,7 @@ export function DepartmentsToolbar({
             options={DEPARTMENT_TYPE_OPTIONS}
           />
           <FilterDropdown
+            triggerLabel={selectedSedeId === "todas" ? "Sede" : undefined}
             title="Seleccionar sede"
             aria-label="Filtrar por sede"
             value={selectedSedeId}

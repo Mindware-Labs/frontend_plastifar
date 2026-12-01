@@ -477,6 +477,7 @@ export function ClaimsPage() {
 
               <FilterDropdown
                 title="Seleccionar motivo"
+                triggerLabel={reason === "todos" ? "Motivo" : undefined}
                 aria-label="Filtrar por motivo del reclamo"
                 value={reason}
                 onChange={setReason}
@@ -491,6 +492,7 @@ export function ClaimsPage() {
 
               <FilterDropdown
                 title="Seleccionar planta"
+                triggerLabel={plantId === "todas" ? "Planta" : undefined}
                 aria-label="Filtrar por planta involucrada"
                 value={plantId}
                 onChange={setPlantId}
@@ -507,6 +509,7 @@ export function ClaimsPage() {
                 title="Seleccionar cliente"
                 aria-label="Filtrar por cliente"
                 placeholder="Todos los clientes"
+                triggerLabel="Cliente"
                 searchPlaceholder="Buscar cliente…"
                 defaultIcon={<Building2 className="h-3.5 w-3.5 text-zinc-500" />}
                 value={clientId === "todos" ? "" : clientId}
@@ -520,6 +523,7 @@ export function ClaimsPage() {
                 to={to}
                 onFromChange={setFrom}
                 onToChange={setTo}
+                placeholder="Fecha"
                 aria-label="Filtrar por fecha"
               />
 

@@ -33,6 +33,7 @@ export function HcaListToolbar({ directory, plantOptions, productLineOptions }: 
         title="Seleccionar cliente"
         aria-label="Filtrar por cliente"
         placeholder="Todos los clientes"
+        triggerLabel="Cliente"
         searchPlaceholder="Buscar cliente…"
         defaultIcon={<Building2 className="h-3.5 w-3.5 text-faint" />}
         value={clientId === "todos" ? "" : clientId}
@@ -43,6 +44,7 @@ export function HcaListToolbar({ directory, plantOptions, productLineOptions }: 
 
       <FilterDropdown
         title="Planta"
+        triggerLabel={plantId === "todas" ? "Planta" : undefined}
         aria-label="Filtrar por planta"
         options={plantOptions}
         value={plantId}
@@ -54,6 +56,7 @@ export function HcaListToolbar({ directory, plantOptions, productLineOptions }: 
 
       <FilterDropdown
         title="Línea de producto"
+        triggerLabel={productLineId === "todas" ? "Línea de producto" : undefined}
         aria-label="Filtrar por línea de producto"
         options={productLineOptions}
         value={productLineId}
@@ -68,6 +71,7 @@ export function HcaListToolbar({ directory, plantOptions, productLineOptions }: 
         to={to}
         onFromChange={directory.setFrom}
         onToChange={directory.setTo}
+        placeholder="Fecha"
         aria-label="Filtrar por fecha de detección"
       />
 

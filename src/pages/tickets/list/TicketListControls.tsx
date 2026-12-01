@@ -184,6 +184,7 @@ export function TicketListControls({
               className="w-[260px] sm:w-[290px]"
             />
             <TicketFilterDropdown
+              triggerLabel={criteria.departmentId === "todos" ? "Departamento" : undefined}
               title="Seleccionar departamento"
               value={String(criteria.departmentId)}
               onChange={(next) => criteria.setDepartmentId(next === "todos" ? "todos" : Number(next))}
@@ -194,6 +195,7 @@ export function TicketListControls({
               searchPlaceholder="Buscar departamento…"
             />
             <TicketFilterDropdown
+              triggerLabel={criteria.priority === "todas" ? "Prioridad" : undefined}
               title="Seleccionar prioridad"
               value={criteria.priority}
               onChange={criteria.setPriority}
@@ -202,6 +204,7 @@ export function TicketListControls({
               aria-label="Filtrar por prioridad"
             />
             <TicketFilterDropdown
+              triggerLabel={criteria.topicId === "todos" ? "Motivo" : undefined}
               title="Seleccionar motivo"
               value={String(criteria.topicId)}
               onChange={(next) => criteria.setTopicId(next === "todos" ? "todos" : Number(next))}

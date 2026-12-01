@@ -21,6 +21,7 @@ export function DiscrepancyListToolbar({ directory }: { directory: DiscrepancyDi
         title="Seleccionar cliente"
         aria-label="Filtrar por cliente"
         placeholder="Todos los clientes"
+        triggerLabel="Cliente"
         searchPlaceholder="Buscar cliente…"
         defaultIcon={<Building2 className="h-3.5 w-3.5 text-faint" />}
         value={clientId === "todos" ? "" : clientId}
@@ -34,6 +35,7 @@ export function DiscrepancyListToolbar({ directory }: { directory: DiscrepancyDi
         to={to}
         onFromChange={directory.setFrom}
         onToChange={directory.setTo}
+        placeholder="Fecha"
         aria-label="Filtrar por fecha"
       />
 

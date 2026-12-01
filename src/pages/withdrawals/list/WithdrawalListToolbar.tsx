@@ -29,6 +29,7 @@ export function WithdrawalListToolbar({ directory }: { directory: WithdrawalDire
         title="Seleccionar cliente"
         aria-label="Filtrar por cliente"
         placeholder="Todos los clientes"
+        triggerLabel="Cliente"
         searchPlaceholder="Buscar cliente…"
         defaultIcon={<Building2 className="h-3.5 w-3.5 text-faint" />}
         value={clientId}
@@ -41,6 +42,7 @@ export function WithdrawalListToolbar({ directory }: { directory: WithdrawalDire
         title="Filtrar por autor"
         aria-label="Filtrar por autor que registró"
         placeholder="Registrado por (todos)"
+        triggerLabel="Registrado por"
         searchPlaceholder="Buscar colaborador…"
         defaultIcon={<UserCheck className="h-3.5 w-3.5 text-faint" />}
         value={sellerId}
@@ -51,6 +53,7 @@ export function WithdrawalListToolbar({ directory }: { directory: WithdrawalDire
 
       <FilterDropdown
         title="Seleccionar motivo"
+        triggerLabel={reason === "" ? "Motivo" : undefined}
         aria-label="Filtrar por motivo"
         value={reason}
         onChange={directory.setReason}
@@ -63,6 +66,7 @@ export function WithdrawalListToolbar({ directory }: { directory: WithdrawalDire
         to={to}
         onFromChange={directory.setFrom}
         onToChange={directory.setTo}
+        placeholder="Fecha"
         aria-label="Filtrar por fecha"
       />
 

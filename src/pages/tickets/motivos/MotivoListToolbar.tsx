@@ -20,6 +20,7 @@ export function MotivoListToolbar({ catalog }: { catalog: MotivoCatalog }) {
         className="w-[280px]"
       />
       <TicketFilterDropdown
+        triggerLabel={departmentId === "todos" ? "Departamento" : undefined}
         title="Seleccionar departamento"
         value={String(departmentId)}
         onChange={(next) => catalog.setDepartmentId(next === "todos" ? "todos" : Number(next))}
@@ -30,6 +31,7 @@ export function MotivoListToolbar({ catalog }: { catalog: MotivoCatalog }) {
         searchPlaceholder="Buscar departamento…"
       />
       <TicketFilterDropdown
+        triggerLabel={priority === "todas" ? "Prioridad" : undefined}
         title="Seleccionar prioridad"
         value={priority}
         onChange={catalog.setPriority}

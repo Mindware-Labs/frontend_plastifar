@@ -73,6 +73,7 @@ export function TaskTemplatesPanel() {
       />
       {canManage && (
         <FilterDropdown
+          triggerLabel={status === "todas" ? "Estado" : undefined}
           title="Seleccionar estado"
           aria-label="Filtrar por estado"
           value={status}

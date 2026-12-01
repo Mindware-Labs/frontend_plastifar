@@ -468,6 +468,7 @@ export function PermissionsView({
           />
           <div className="grid grid-cols-2 gap-2">
             <FilterDropdown
+              triggerLabel={module === "todos" ? "Módulo" : undefined}
               title="Seleccionar módulo"
               aria-label="Filtrar por módulo"
               value={module}
@@ -510,6 +511,7 @@ export function PermissionsView({
           />
 
           <FilterDropdown
+            triggerLabel={module === "todos" ? "Módulo" : undefined}
             title="Seleccionar módulo"
             aria-label="Filtrar por módulo"
             value={module}

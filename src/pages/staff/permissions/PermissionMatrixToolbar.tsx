@@ -1,6 +1,7 @@
+import { Layers } from "lucide-react";
+import { FilterDropdown } from "../../../components/ui/FilterDropdown";
 import { SearchInput } from "../../../components/ui/SearchInput";
 import { SegmentedFilter } from "../../../components/ui/SegmentedFilter";
-import { Select } from "../../../components/ui/Select";
 import type { PermissionStatusFilter } from "./effectivePermissionsModel";
 
 interface PermissionMatrixToolbarProps {
@@ -39,19 +40,20 @@ export function PermissionMatrixToolbar({
           aria-label="Filtrar por estado del permiso"
         />
 
-        <div className="w-56">
-          <Select
-            size="sm"
-            value={module}
-            onChange={onModuleChange}
-            options={[
-              { value: "todos", label: `Todos los módulos (${modules.length})` },
-              ...modules.map((m) => ({ value: m, label: m })),
-            ]}
-            placeholder="Filtrar por módulo"
-            aria-label="Filtrar por módulo"
-          />
-        </div>
+        <FilterDropdown
+          triggerLabel={module === "todos" ? "Módulo" : undefined}
+          title="Seleccionar módulo"
+          aria-label="Filtrar por módulo"
+          value={module}
+          onChange={onModuleChange}
+          searchable
+          searchPlaceholder="Buscar módulo…"
+          defaultIcon={<Layers className="h-3.5 w-3.5 text-zinc-500" />}
+          options={[
+            { value: "todos", label: `Todos los módulos (${modules.length})` },
+            ...modules.map((m) => ({ value: m, label: m })),
+          ]}
+        />
       </div>
 
       <div className="w-full sm:w-64">
