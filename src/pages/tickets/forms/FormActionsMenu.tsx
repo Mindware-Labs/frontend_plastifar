@@ -1,16 +1,12 @@
-import { ArrowLeftRight, ArrowUpRight, ChevronDown, MoreHorizontal, Pencil } from "lucide-react";
+import { ArrowLeftRight, ChevronDown, MoreHorizontal, Pencil } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
 import { Button } from "../../../components/ui/Button";
 import { useDisclosureMotion } from "../../../hooks/useDisclosureMotion";
 import { createPortal } from "../../../lib/portal";
-import { formDetailPath } from "./formRoutes";
 import type { RegisteredFormItem } from "./formTypes";
 
 const ITEM_CLASS =
   "flex w-full items-center gap-2.5 px-3 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 transition-colors cursor-pointer text-left";
-const LINK_ITEM_CLASS =
-  "flex w-full items-center justify-between px-3 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 transition-colors";
 
 const MENU_WIDTH = 208;
 const VIEWPORT_GUTTER = 8;
@@ -21,7 +17,7 @@ interface FormActionsMenuProps {
   onMigrate: (form: RegisteredFormItem) => void;
 }
 
-/** «Más opciones» del formulario: editar, cambiar de formato y abrir su ficha completa. */
+/** «Más opciones» del formulario: editar y cambiar de formato. */
 export function FormActionsMenu({ form, onEdit, onMigrate }: FormActionsMenuProps) {
   const [open, setOpen] = useState(false);
   const [anchor, setAnchor] = useState<{ top: number; left: number; originX: number } | null>(null);
@@ -72,8 +68,6 @@ export function FormActionsMenu({ form, onEdit, onMigrate }: FormActionsMenuProp
     setOpen(false);
     action();
   };
-  const detailPath = formDetailPath(form);
-  const opensInEditor = form.type === "hca" || form.type === "reclamacion";
 
   return (
     <div className="relative" ref={containerRef}>
@@ -121,29 +115,6 @@ export function FormActionsMenu({ form, onEdit, onMigrate }: FormActionsMenuProp
               <ArrowLeftRight className="size-3.5 text-amber-600" />
               <span>Cambiar de formulario</span>
             </button>
-
-            <div className="my-1 border-t border-zinc-100" />
-
-            {opensInEditor || !detailPath ? (
-              <button
-                type="button"
-                data-motion-item
-                onClick={run(() => onEdit(form))}
-                className="flex w-full items-center justify-between px-3 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 transition-colors cursor-pointer text-left"
-              >
-                <span className="flex items-center gap-2.5">
-                  <ArrowUpRight className="size-3.5 text-zinc-500" />
-                  <span>{form.type === "hca" ? "Editar HCA" : "Ver ficha completa"}</span>
-                </span>
-              </button>
-            ) : (
-              <Link to={detailPath} data-motion-item onClick={() => setOpen(false)} className={LINK_ITEM_CLASS}>
-                <span className="flex items-center gap-2.5">
-                  <ArrowUpRight className="size-3.5 text-zinc-500" />
-                  <span>Ver ficha completa</span>
-                </span>
-              </Link>
-            )}
           </div>,
           document.body,
         )}

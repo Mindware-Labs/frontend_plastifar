@@ -3,6 +3,7 @@ import { EnterpriseSummaryDrawer } from "../../components/app/EnterpriseSummaryD
 import type { EnterpriseListReturnRecord } from "../../lib/enterpriseListReturn";
 import { normalizeWithdrawalStatus } from "../../lib/withdrawals";
 import { WithdrawalExecutiveSummary } from "./WithdrawalExecutiveSummary";
+import { enterpriseFormDashboardPath } from "../../lib/enterpriseFormRoutes";
 
 interface WithdrawalSummaryDrawerProps {
   withdrawalId: number;
@@ -25,7 +26,7 @@ export function WithdrawalSummaryDrawer({ withdrawalId, onClose, getReturnSnapsh
       }
       printPath={`/retiros/${withdrawalId}?documento=1`}
       fullView={(detail) => ({
-        url: `/tickets/${detail.withdrawal.ticketId}?tab=formularios&form=withdrawal-${detail.withdrawal.id}&openForm=1`,
+        url: enterpriseFormDashboardPath("withdrawal", detail.withdrawal.id, detail.withdrawal.ticketId),
         ticketId: detail.withdrawal.ticketId,
       })}
       onClose={onClose}

@@ -2,6 +2,7 @@ import { claimsApi } from "../../api/claims";
 import { EnterpriseSummaryDrawer } from "../../components/app/EnterpriseSummaryDrawer";
 import type { EnterpriseListReturnRecord } from "../../lib/enterpriseListReturn";
 import { ClaimExecutiveSummary } from "./ClaimExecutiveSummary";
+import { enterpriseFormDashboardPath } from "../../lib/enterpriseFormRoutes";
 
 interface ClaimSummaryDrawerProps {
   claimId: number;
@@ -22,7 +23,7 @@ export function ClaimSummaryDrawer({ claimId, onClose, getReturnSnapshot }: Clai
       }
       printPath={`/reclamaciones/${claimId}?documento=1`}
       fullView={(detail) => ({
-        url: `/tickets/${detail.claim.ticketId}?tab=formularios&form=claim-${detail.claim.id}&openForm=1`,
+        url: enterpriseFormDashboardPath("claim", detail.claim.id, detail.claim.ticketId),
         ticketId: detail.claim.ticketId,
       })}
       onClose={onClose}

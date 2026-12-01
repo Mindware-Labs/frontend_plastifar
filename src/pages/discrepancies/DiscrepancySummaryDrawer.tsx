@@ -3,6 +3,7 @@ import { EnterpriseSummaryDrawer } from "../../components/app/EnterpriseSummaryD
 import { normalizeDiscrepancyStatus } from "../../lib/discrepancies";
 import type { EnterpriseListReturnRecord } from "../../lib/enterpriseListReturn";
 import { DiscrepancyExecutiveSummary } from "./DiscrepancyExecutiveSummary";
+import { enterpriseFormDashboardPath } from "../../lib/enterpriseFormRoutes";
 
 interface DiscrepancySummaryDrawerProps {
   discrepancyId: number;
@@ -29,7 +30,7 @@ export function DiscrepancySummaryDrawer({
       }
       printPath={`/discrepancias/${discrepancyId}?documento=1`}
       fullView={(detail) => ({
-        url: `/tickets/${detail.discrepancy.ticketId}?tab=formularios&form=discrepancy-${detail.discrepancy.id}&openForm=1`,
+        url: enterpriseFormDashboardPath("discrepancy", detail.discrepancy.id, detail.discrepancy.ticketId),
         ticketId: detail.discrepancy.ticketId,
       })}
       onClose={onClose}

@@ -75,11 +75,11 @@ export function TicketFormsTab({
     setEditor(newFormEditor(FORM_TYPE_BY_PICKER[pickerKey], newFormContext));
   const openExistingForm = (form: RegisteredFormItem) => setEditor(existingFormEditor(form));
 
-  // `?openForm=<formato>` abre uno nuevo; `?openForm=1` junto a `?form=` abre uno registrado.
+  // `?openForm=<formato>` abre uno nuevo en blanco.
   useNewFormUrlCommand(openNewForm);
   const drafts = useEnterpriseFormDrafts(ticket.id);
   const forms = useTicketForms({ ticketId: ticket.id, read, scopeKind: scope.kind, onHasFormsChanged });
-  const { activeForm, activeIndex, direction, select } = useRegisteredFormSelection(forms.registeredForms, openExistingForm);
+  const { activeForm, activeIndex, direction, select } = useRegisteredFormSelection(forms.registeredForms);
   useActiveHcaPlan(activeForm?.type === "hca" ? activeForm.data.id : null, forms.hcaPlans, forms.loadHcaPlan);
 
   const suggested = ticket.topicSuggestedForm;

@@ -8,6 +8,7 @@ import { formatAmount } from "../../../lib/numbers";
 import type { WithdrawalSummary } from "../../../types/withdrawals";
 import { WithdrawalStatusBadge } from "../WithdrawalStatusBadge";
 import type { WithdrawalSortKey } from "./withdrawalListModel";
+import { enterpriseFormDashboardPath } from "../../../lib/enterpriseFormRoutes";
 
 interface WithdrawalTableProps {
   rows: WithdrawalSummary[];
@@ -20,7 +21,7 @@ interface WithdrawalTableProps {
   onOpenDocument: (id: number) => void;
 }
 
-/** Tabla de solicitudes de retiro; la fila abre el resumen lateral y el número, la ficha completa. */
+/** Tabla de solicitudes de retiro; la fila abre el resumen lateral y el número, el dashboard en su ticket. */
 export function WithdrawalTable({
   rows,
   sortOf,
@@ -73,7 +74,7 @@ export function WithdrawalTable({
                 </Td>
                 <Td>
                   <Link
-                    to={`/retiros/${item.id}`}
+                    to={enterpriseFormDashboardPath("withdrawal", item.id, item.ticketId)}
                     onClick={(event) => event.stopPropagation()}
                     className="whitespace-nowrap font-mono text-[12px] font-medium text-ink hover:text-brand-red"
                   >

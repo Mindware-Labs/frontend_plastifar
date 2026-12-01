@@ -15,13 +15,6 @@ export function formPrintPath(form: RegisteredFormItem): string {
   }
 }
 
-/** Ficha completa en su módulo; reclamaciones y HCA se abren en el editor del ticket, no en otra página. */
-export function formDetailPath(form: RegisteredFormItem): string | null {
-  if (form.type === "retiro") return `/retiros/${form.data.id}`;
-  if (form.type === "discrepancia") return `/discrepancias/${form.data.discrepancy.id}`;
-  return null;
-}
-
 /** Interpreta `?openForm=` (clave del selector o un alias en minúsculas) como formulario nuevo que abrir. */
 export function pickerKeyFromOpenFormParam(value: string): EnterpriseFormPickerKey | null {
   const lower = value.toLowerCase();

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { formDetailPath, formPrintPath, pickerKeyFromOpenFormParam } from "./formRoutes.ts";
+import { formPrintPath, pickerKeyFromOpenFormParam } from "./formRoutes.ts";
 import { buildFormScope, summaryKpiGridClass } from "./formScope.ts";
 import { existingFormEditor, newFormEditor, type RegisteredFormItem } from "./formTypes.ts";
 import { sortOfficialForms } from "./officialFormsCatalog.ts";
@@ -14,11 +14,6 @@ describe("rutas de formularios", () => {
   it("imprime cada formato en su módulo", () => {
     assert.equal(formPrintPath(claimForm), "/reclamaciones/3/imprimir");
     assert.equal(formPrintPath(discrepancyForm), "/discrepancias/9/imprimir");
-  });
-
-  it("solo retiros y discrepancias tienen ficha propia", () => {
-    assert.equal(formDetailPath(discrepancyForm), "/discrepancias/9");
-    assert.equal(formDetailPath(claimForm), null);
   });
 
   it("acepta claves del selector y alias en minúsculas en ?openForm=", () => {

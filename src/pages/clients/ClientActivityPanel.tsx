@@ -26,6 +26,7 @@ import { DiscrepancyStatusBadge } from "../discrepancies/DiscrepancyStatusBadge"
 import { HcaStatusBadge } from "../quality/StatusBadges";
 import { TaskStatusCell } from "../tasks/taskCells";
 import { WithdrawalStatusBadge } from "../withdrawals/WithdrawalStatusBadge";
+import { enterpriseFormDashboardPath } from "../../lib/enterpriseFormRoutes";
 
 const RECENT = 5;
 
@@ -114,7 +115,7 @@ const MODULES: ActivityModule[] = [
         openLabel: "abiertas",
         rows: page.items.map((c) => ({
           id: c.id,
-          to: `/reclamaciones/${c.id}`,
+          to: enterpriseFormDashboardPath("claim", c.id, c.ticketId),
           reference: c.ticketNumber,
           title: c.reasonOther?.trim() || c.reason,
           date: c.claimDate,
@@ -139,7 +140,7 @@ const MODULES: ActivityModule[] = [
         note: page.counts.withFinding > 0 ? `${page.counts.withFinding} con hallazgo de seguridad` : undefined,
         rows: page.items.map((d) => ({
           id: d.id,
-          to: `/discrepancias/${d.id}`,
+          to: enterpriseFormDashboardPath("discrepancy", d.id, d.ticketId),
           reference: d.number,
           title: `${d.lineCount} ${d.lineCount === 1 ? "línea" : "líneas"} · ticket ${d.ticketNumber}`,
           date: d.createdAt,
@@ -163,7 +164,7 @@ const MODULES: ActivityModule[] = [
         openLabel: "en curso",
         rows: page.items.map((w) => ({
           id: w.id,
-          to: `/retiros/${w.id}`,
+          to: enterpriseFormDashboardPath("withdrawal", w.id, w.ticketId),
           reference: w.number,
           title: `${w.reason} · ${w.lineCount} ${w.lineCount === 1 ? "línea" : "líneas"}`,
           date: w.requestDate,
@@ -187,7 +188,7 @@ const MODULES: ActivityModule[] = [
         openLabel: "abiertas",
         rows: page.items.map((s) => ({
           id: s.id,
-          to: `/calidad/hca/${s.id}`,
+          to: s.ticketId != null ? enterpriseFormDashboardPath("sheet", s.id, s.ticketId) : `/calidad/hca/${s.id}`,
           reference: s.number,
           title: s.description,
           date: s.detectedAt,

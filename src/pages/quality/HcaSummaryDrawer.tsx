@@ -3,6 +3,7 @@ import { EnterpriseSummaryDrawer } from "../../components/app/EnterpriseSummaryD
 import type { EnterpriseListReturnRecord } from "../../lib/enterpriseListReturn";
 import { normalizeHcaStatus } from "../../lib/quality";
 import { HcaExecutiveSummary } from "./HcaExecutiveSummary";
+import { enterpriseFormDashboardPath } from "../../lib/enterpriseFormRoutes";
 
 interface HcaSummaryDrawerProps {
   sheetId: number;
@@ -28,7 +29,7 @@ export function HcaSummaryDrawer({ sheetId, onClose, getReturnSnapshot }: HcaSum
       fullView={(detail) =>
         detail.sheet.ticketId != null
           ? {
-              url: `/tickets/${detail.sheet.ticketId}?tab=formularios&form=sheet-${detail.sheet.id}&openForm=1`,
+              url: enterpriseFormDashboardPath("sheet", detail.sheet.id, detail.sheet.ticketId),
               ticketId: detail.sheet.ticketId,
             }
           : { url: `/calidad/hca/${sheetId}`, ticketId: null }

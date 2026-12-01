@@ -8,6 +8,7 @@ import { isHcaOverdue } from "../../../lib/quality";
 import type { CorrectiveActionSheet } from "../../../types/quality";
 import { HcaStatusBadge } from "../StatusBadges";
 import type { HcaSortKey } from "./hcaListModel";
+import { enterpriseFormDashboardPath } from "../../../lib/enterpriseFormRoutes";
 
 interface HcaTableProps {
   rows: CorrectiveActionSheet[];
@@ -20,7 +21,7 @@ interface HcaTableProps {
   onOpenDocument: (id: number) => void;
 }
 
-/** Tabla de HCA; la fila abre el resumen lateral y el código, la ficha completa. */
+/** Tabla de HCA; la fila abre el resumen lateral y el código, el dashboard en su ticket. */
 export function HcaTable({
   rows,
   sortOf,
@@ -66,7 +67,7 @@ export function HcaTable({
                 </Td>
                 <Td>
                   <Link
-                    to={`/calidad/hca/${item.id}`}
+                    to={item.ticketId != null ? enterpriseFormDashboardPath("sheet", item.id, item.ticketId) : `/calidad/hca/${item.id}`}
                     onClick={(event) => event.stopPropagation()}
                     className="whitespace-nowrap font-mono text-[12px] font-medium text-ink hover:text-brand-red"
                   >

@@ -12,7 +12,6 @@ export function useNewFormUrlCommand(onOpenNew: (pickerKey: EnterpriseFormPicker
     const formToOpen = searchParams.get("openForm");
     if (!formToOpen) return;
     const pickerKey = pickerKeyFromOpenFormParam(formToOpen);
-    // `openForm=1` abre uno ya registrado y lo consume la selección de `?form=`.
     if (!pickerKey) return;
     const next = new URLSearchParams(searchParams);
     next.delete("openForm");

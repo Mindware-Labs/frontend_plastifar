@@ -56,6 +56,7 @@ import { ClaimSummaryDrawer } from "./ClaimSummaryDrawer";
 import { ClaimCard } from "./list/ClaimCard";
 import { ClaimFiltersSheet, type ClaimFiltersState } from "./list/ClaimFiltersSheet";
 import { DEFAULT_CLAIM_SORT_VALUE, type ClaimSortKey } from "./list/claimListModel";
+import { enterpriseFormDashboardPath } from "../../lib/enterpriseFormRoutes";
 
 type ChipKey = "todas" | ClaimStatus;
 
@@ -610,7 +611,7 @@ export function ClaimsPage() {
                       </Td>
                       <Td>
                         <Link
-                          to={`/reclamaciones/${claim.id}`}
+                          to={enterpriseFormDashboardPath("claim", claim.id, claim.ticketId)}
                           onClick={(event) => event.stopPropagation()}
                           className="whitespace-nowrap font-mono text-[12px] font-medium text-ink hover:text-brand-red"
                         >

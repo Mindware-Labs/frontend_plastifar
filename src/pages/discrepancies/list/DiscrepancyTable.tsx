@@ -8,6 +8,7 @@ import { formatDay } from "../../../lib/dates";
 import type { DiscrepancySummary } from "../../../types/discrepancies";
 import { DiscrepancyStatusBadge } from "../DiscrepancyStatusBadge";
 import type { DiscrepancySortKey } from "./discrepancyListModel";
+import { enterpriseFormDashboardPath } from "../../../lib/enterpriseFormRoutes";
 
 interface DiscrepancyTableProps {
   rows: DiscrepancySummary[];
@@ -20,7 +21,7 @@ interface DiscrepancyTableProps {
   onOpenDocument: (id: number) => void;
 }
 
-/** Tabla de investigaciones; la fila abre el resumen lateral y el número, la ficha completa. */
+/** Tabla de investigaciones; la fila abre el resumen lateral y el número, el dashboard en su ticket. */
 export function DiscrepancyTable({
   rows,
   sortOf,
@@ -71,7 +72,7 @@ export function DiscrepancyTable({
                 </Td>
                 <Td>
                   <Link
-                    to={`/discrepancias/${item.id}`}
+                    to={enterpriseFormDashboardPath("discrepancy", item.id, item.ticketId)}
                     onClick={(event) => event.stopPropagation()}
                     className="whitespace-nowrap font-mono text-[12px] font-medium text-ink hover:text-brand-red"
                   >
