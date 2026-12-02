@@ -59,7 +59,7 @@ const AGE_STEPS = [
   { key: "stale" as const, label: "Más de 3 días", short: "> 3 d", color: "#1B3F9E" },
 ];
 
-/** Vista de la lista de tickets (`?estado=`) de cada estado; «Reenvío de producto» no tiene una. */
+/** Vista de la lista de tickets (`?estado=`) de cada estado; sin vista, la fila no es pulsable. */
 const LIST_VIEW: Record<string, string> = { Abierto: "abiertos", EnEsperaDelCliente: "espera" };
 
 export function TicketByState() {
@@ -74,7 +74,7 @@ export function TicketByState() {
   const rows = stateAging.map((r) => ({
     ...r,
     state: nombreDeEstado(r.state),
-    view: LIST_VIEW[r.state] ?? r.state,
+    view: LIST_VIEW[r.state],
     total: r.fresh + r.aging + r.stale,
   }));
   const max = Math.max(...rows.map((r) => r.total), 1);
@@ -93,7 +93,7 @@ export function TicketByState() {
       area="states"
       icon={Layers}
       title="Estados de tickets"
-      hint="Cuántos tickets hay en cada estado y cuánto llevan ahí. Cuanto más oscura la barra, más viejo el ticket. Click en un estado para filtrar la bandeja."
+      hint="Cuántos tickets hay en cada estado y cuánto llevan ahí. Cuanto más oscura la barra, más viejo el ticket. Click en «Abierto» o «En espera del cliente» para filtrar la bandeja."
       right={
         <span className="cx-dup" style={{ ...T.caption, ...NUM, color: C.body }}>
           {n(total)} vivos
@@ -103,21 +103,8 @@ export function TicketByState() {
       <ul className="cx-rows">
         {rows.map((row) => {
           const detail = AGE_STEPS.map((step) => `${step.label.toLowerCase()}: ${n(row[step.key])}`).join(" · ");
-          return (
-            <li key={row.state}>
-              <button
-                type="button"
-                className="cx-link cx-bar-row"
-                title={`${row.state} — ${detail}`}
-                aria-label={`${row.state}: ${row.total} tickets (${detail}). Ver en la bandeja`}
-                onClick={() =>
-                  applyFilter({
-                    kind: "estado",
-                    value: row.view,
-                    label: `los tickets en ${row.state.toLowerCase()}`,
-                  })
-                }
-              >
+          const content = (
+            <>
                 <span className="cx-bar-line">
                   <span className="cx-truncate" style={{ ...T.label, color: C.body, flex: 1 }}>
                     {row.state}
@@ -135,7 +122,28 @@ export function TicketByState() {
                     />
                   ))}
                 </span>
-              </button>
+            </>
+          );
+          const view = row.view;
+          return (
+            <li key={row.state}>
+              {view ? (
+                <button
+                  type="button"
+                  className="cx-link cx-bar-row"
+                  title={`${row.state} — ${detail}`}
+                  aria-label={`${row.state}: ${row.total} tickets (${detail}). Ver en la bandeja`}
+                  onClick={() =>
+                    applyFilter({ kind: "estado", value: view, label: `los tickets en ${row.state.toLowerCase()}` })
+                  }
+                >
+                  {content}
+                </button>
+              ) : (
+                <div className="cx-bar-row" style={{ cursor: "default" }} title={`${row.state} — ${detail}`}>
+                  {content}
+                </div>
+              )}
             </li>
           );
         })}

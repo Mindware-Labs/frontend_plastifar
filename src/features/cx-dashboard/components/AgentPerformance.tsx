@@ -47,7 +47,7 @@ export function AgentPerformance() {
       area="agents"
       icon={Users}
       title="Carga por responsable"
-      hint="Por responsable: tickets resueltos en la ventana, su cola de ahora y cuántos de esos están vencidos. Click en una persona para ver sus tickets."
+      hint="Por responsable: tickets resueltos en la ventana, su cola de ahora y cuántos de esos están vencidos. Click en una persona para ver su cola."
       right={
         <div className="cx-seg" role="group" aria-label="Ordenar por">
           {ORDERS.map((order) => (
@@ -82,13 +82,14 @@ export function AgentPerformance() {
                     <button
                       type="button"
                       className="cx-link cx-agent-grid cx-agent-row"
-                      title={`Ver los tickets de ${a.name} · ${a.role}`}
+                      title={`Ver la cola de ${a.name} · ${a.role}`}
                       aria-label={`${a.name}, ${a.role}: ${a.closed} resueltos, ${a.open} en cola, ${a.overdue} vencidos`}
                       onClick={() =>
                         applyFilter({
                           kind: "responsable",
                           value: String(a.id),
-                          label: `los tickets de ${a.name}`,
+                          name: a.name,
+                          label: `la cola de ${a.name}`,
                         })
                       }
                     >

@@ -2,45 +2,36 @@ import { useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 
 /**
- * Navegación desde el tablero hacia las listas que producen cada cifra.
+ * Navegación desde el tablero hacia la lista que produce cada cifra.
  *
- * Ya NO es un no-op. `TicketsPage` hidrata su filtro desde `?estado=`, así que
- * un click en «19 vencidos» abre la bandeja mostrando esos 19 — que es lo único
- * que justifica que la cifra sea clicable.
- *
- * Los valores de `estado` son exactamente las claves de `TicketFilterKey`:
- * `todos · abiertos · por-vencer · vencidos · espera · cerrados`. No hay
- * traducción en el medio a propósito: un mapa entre dos vocabularios es un
- * sitio donde se desincronizan.
- *
- * ------------------------------------------------------------------
- * LO QUE TODAVÍA NO FILTRA
- * ------------------------------------------------------------------
- * Tema, canal y responsable llevan a la bandeja completa. `TicketQuery` ya
- * acepta `topicId`, `assignedStaffId` y el canal, pero `TicketsPage` sólo lee
- * `estado` de la URL; extenderlo es repetir el mismo patrón tres veces. Hasta
- * entonces el destino es honesto —la bandeja— y el rótulo del enlace lo dice.
+ * Solo es pulsable lo que la lista puede mostrar tal cual. `estado` usa las claves de
+ * `TicketFilterKey`, y `origen=todos` va siempre porque el tablero cuenta también el histórico.
  */
-
 export type DashboardFilter =
   | { kind: "estado"; value: string; label: string }
-  | { kind: "tema"; value: string; label: string }
-  | { kind: "responsable"; value: string; label: string }
-  | { kind: "canal"; value: string; label: string };
+  /** La cola de una persona: sus tickets sin cerrar. */
+  | { kind: "responsable"; value: string; name: string; label: string };
 
 /** A dónde lleva cada filtro. */
 export function pathFor(filter: DashboardFilter): string {
-  switch (filter.kind) {
-    case "estado":
-      return `/tickets?estado=${encodeURIComponent(filter.value)}`;
-    default:
-      // Tema, canal y responsable: la bandeja sin acotar, todavía.
-      return "/tickets";
+  const params = new URLSearchParams({ origen: "todos" });
+  if (filter.kind === "estado") {
+    params.set("estado", filter.value);
+  } else {
+    params.set("responsable", filter.value);
+    params.set("estado", "vivos");
   }
+  return `/tickets?${params}`;
 }
 
-/** Navega al destino de un filtro del tablero. */
+/** Navega al destino de un filtro del tablero; el nombre del responsable viaja en el estado, no en la URL. */
 export function useApplyFilter() {
   const navigate = useNavigate();
-  return useCallback((filter: DashboardFilter) => navigate(pathFor(filter)), [navigate]);
+  return useCallback(
+    (filter: DashboardFilter) =>
+      navigate(pathFor(filter), {
+        state: filter.kind === "responsable" ? { responsableNombre: filter.name } : undefined,
+      }),
+    [navigate],
+  );
 }

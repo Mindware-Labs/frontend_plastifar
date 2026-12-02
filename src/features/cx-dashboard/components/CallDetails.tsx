@@ -1,6 +1,5 @@
 import { Radio } from "lucide-react";
 import { useDashboard } from "../dashboardContext";
-import { useApplyFilter } from "../filters";
 import { C, NUM, SERIES, T, n } from "../styles";
 import { Delta, Panel } from "./primitives";
 
@@ -20,8 +19,6 @@ import { Delta, Panel } from "./primitives";
  */
 
 export function CallDetails() {
-  const applyFilter = useApplyFilter();
-
   const { channels: CHANNELS } = useDashboard();
 
   const total = CHANNELS.reduce((sum, c) => sum + c.value, 0);
@@ -44,18 +41,7 @@ export function CallDetails() {
       <ul className="cx-rows">
         {CHANNELS.map((channel, i) => (
           <li key={channel.label}>
-            <button
-              type="button"
-              className="cx-link cx-bar-row"
-              title={`Ver los tickets de ${channel.label}`}
-              onClick={() =>
-                applyFilter({
-                  kind: "canal",
-                  value: channel.label,
-                  label: `los tickets de ${channel.label}`,
-                })
-              }
-            >
+            <div className="cx-bar-row" style={{ cursor: "default" }}>
               <span className="cx-bar-line">
                 <span className="cx-truncate" style={{ flex: 1, ...T.label, color: C.body }}>
                   {channel.label}
@@ -99,7 +85,7 @@ export function CallDetails() {
                   }}
                 />
               </span>
-            </button>
+            </div>
           </li>
         ))}
       </ul>

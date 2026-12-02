@@ -2,7 +2,17 @@ import type { SortDir } from "../../../components/ui/DataTable";
 import type { TicketListItemResponse } from "../../../types/api";
 import type { TicketFilterOption } from "../TicketFilterDropdown";
 
-export type TicketFilterKey = "todos" | "abiertos" | "por-vencer" | "vencidos" | "espera" | "cerrados";
+export type TicketFilterKey =
+  | "todos"
+  | "vivos"
+  | "abiertos"
+  | "por-vencer"
+  | "vencidos"
+  | "espera"
+  | "cerrados"
+  | "en-curso"
+  | "espera-en-plazo"
+  | "reenvio";
 export type TicketSortKey = "numero" | "asunto" | "cliente" | "departamento" | "prioridad" | "estado" | "sla" | "actividad";
 export interface TicketSort {
   key: TicketSortKey;
@@ -39,11 +49,63 @@ export function parseSortValue(value: string): TicketSort | null {
   return key && (dir === "asc" || dir === "desc") ? { key, dir } : null;
 }
 
-const FILTER_KEYS: readonly TicketFilterKey[] = ["todos", "abiertos", "por-vencer", "vencidos", "espera", "cerrados"];
+/** Nombre de cada vista de estado en su chip. */
+export const FILTER_LABELS: Record<TicketFilterKey, string> = {
+  todos: "Todos",
+  vivos: "Sin cerrar",
+  abiertos: "Abiertos",
+  "por-vencer": "Por vencer",
+  vencidos: "Vencidos",
+  espera: "En espera del cliente",
+  cerrados: "Cerrados",
+  "en-curso": "En curso",
+  "espera-en-plazo": "En espera en plazo",
+  reenvio: "Reenvío de producto",
+};
 
-/** Vista de estado que pide la URL (`?estado=`, p. ej. desde el tablero); null si no es una de las vistas. */
+/** Valores de `?canal=` y su nombre en pantalla. */
+export const CHANNEL_LABELS = { Correo: "Correo", Telefono: "Teléfono", Manual: "Manual", Portal: "Portal" } as const;
+export type TicketChannelKey = keyof typeof CHANNEL_LABELS;
+
+/** Parámetros con los que un enlace puede fijar los criterios de la lista. */
+export const ARRIVAL_PARAMS = ["estado", "responsable", "canal", "desde", "origen", "tema"] as const;
+
+/** Vista de estado que pide la URL (`?estado=`); null si no es una de las vistas. */
 export function parseFilterKey(value: string | null): TicketFilterKey | null {
-  return FILTER_KEYS.find((key) => key === value) ?? null;
+  return value && Object.hasOwn(FILTER_LABELS, value) ? (value as TicketFilterKey) : null;
+}
+
+/** Criterios con los que se llega desde un enlace. */
+export interface TicketArrival {
+  filter: TicketFilterKey;
+  staffId: number | null;
+  channel: TicketChannelKey | null;
+  fromDate: string | null;
+  topicId: number | null;
+  includeHistory: boolean;
+}
+
+const positiveInt = (value: string | null) => (Number.isInteger(Number(value)) && Number(value) > 0 ? Number(value) : null);
+
+/** `AAAA-MM-DD` que exista en el calendario; null en otro caso. */
+function validDate(value: string | null): string | null {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const parsed = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(value) ? value : null;
+}
+
+/** Lee los parámetros de llegada; null si la URL no trae ninguno. Los valores inválidos se ignoran. */
+export function parseArrival(params: URLSearchParams): TicketArrival | null {
+  if (!ARRIVAL_PARAMS.some((name) => params.has(name))) return null;
+  const channel = params.get("canal");
+  return {
+    filter: parseFilterKey(params.get("estado")) ?? "todos",
+    staffId: positiveInt(params.get("responsable")),
+    channel: channel && Object.hasOwn(CHANNEL_LABELS, channel) ? (channel as TicketChannelKey) : null,
+    fromDate: validDate(params.get("desde")),
+    topicId: positiveInt(params.get("tema")),
+    includeHistory: params.get("origen") === "todos",
+  };
 }
 
 const CLIENT_COLORS = [

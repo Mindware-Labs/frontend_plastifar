@@ -24,7 +24,8 @@ interface Band {
   value: number;
   color: string;
   hint: string;
-  filter: DashboardFilter;
+  /** Sin él, la lista no tiene una vista igual a este tramo y no es pulsable. */
+  filter?: DashboardFilter;
 }
 
 export function TicketByStage() {
@@ -50,7 +51,6 @@ export function TicketByStage() {
       value: stage.onTrack,
       color: hueFor("cumplido").mark,
       hint: "con plazo holgado",
-      filter: { kind: "estado", value: "abiertos", label: "los tickets en curso" },
     },
     {
       key: "upcoming",
@@ -74,7 +74,6 @@ export function TicketByStage() {
       value: stage.waiting,
       color: C.neutralMark,
       hint: "del cliente",
-      filter: { kind: "estado", value: "espera", label: "los tickets en espera" },
     },
   ];
 
@@ -85,7 +84,7 @@ export function TicketByStage() {
       area="stage"
       icon={Gauge}
       title="Cumplimiento de plazo"
-      hint="Reparto de los tickets vivos según su estado de plazo. Click en un estado para filtrar la bandeja."
+      hint="Reparto de los tickets vivos según su estado de plazo. Click en «Por vencer» o «Vencidos» para filtrar la bandeja."
       right={
         <span className="cx-dup" style={{ ...T.caption, ...NUM, color: C.body }}>
           {n(live)} vivos
@@ -109,19 +108,11 @@ export function TicketByStage() {
       </div>
 
       <ul className="cx-legend">
-        {bands.map((b) => (
-          <li key={b.key}>
-            <button
-              type="button"
-              className="cx-link cx-legend-item"
-              title={`Ver ${b.filter.label}`}
-              onClick={() => applyFilter(b.filter)}
-              onMouseEnter={() => setHover(b.key)}
-              onMouseLeave={() => setHover(null)}
-              onFocus={() => setHover(b.key)}
-              onBlur={() => setHover(null)}
-              style={{ opacity: hover !== null && hover !== b.key ? 0.5 : 1 }}
-            >
+        {bands.map((b) => {
+          const { filter } = b;
+          const opacity = hover !== null && hover !== b.key ? 0.5 : 1;
+          const content = (
+            <>
               <span className="cx-legend-name">
                 <span aria-hidden className="cx-dot" style={{ background: b.color }} />
                 <span className="cx-truncate" style={{ ...T.caption, color: C.body }}>
@@ -134,9 +125,37 @@ export function TicketByStage() {
                   {live === 0 ? "—" : `${Math.round((b.value / live) * 100)}%`}
                 </span>
               </span>
-            </button>
-          </li>
-        ))}
+            </>
+          );
+          return (
+            <li key={b.key}>
+              {filter ? (
+                <button
+                  type="button"
+                  className="cx-link cx-legend-item"
+                  title={`Ver ${filter.label}`}
+                  onClick={() => applyFilter(filter)}
+                  onMouseEnter={() => setHover(b.key)}
+                  onMouseLeave={() => setHover(null)}
+                  onFocus={() => setHover(b.key)}
+                  onBlur={() => setHover(null)}
+                  style={{ opacity }}
+                >
+                  {content}
+                </button>
+              ) : (
+                <div
+                  className="cx-legend-item"
+                  onMouseEnter={() => setHover(b.key)}
+                  onMouseLeave={() => setHover(null)}
+                  style={{ opacity, cursor: "default" }}
+                >
+                  {content}
+                </div>
+              )}
+            </li>
+          );
+        })}
       </ul>
 
       {/* En reposo dice lo único accionable; al enfocar un tramo, lo explica. */}
@@ -232,7 +251,7 @@ function StageGauge({
           opacity={hover === null || hover === band.key ? 1 : 0.3}
           onMouseEnter={() => onHover(band.key)}
           onMouseLeave={() => onHover(null)}
-          style={{ cursor: "pointer", transition: "opacity .15s" }}
+          style={{ transition: "opacity .15s" }}
         />
       ))}
 

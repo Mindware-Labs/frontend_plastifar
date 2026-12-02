@@ -1,5 +1,5 @@
 import { Building2, Plus, SlidersHorizontal, Tag, X } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { NavToggleButton } from "../../../components/app/NavToggleButton";
 import { Button } from "../../../components/ui/Button";
 import { ListSortMenu } from "../../../components/ui/ListSortMenu";
@@ -32,6 +32,8 @@ interface TicketListControlsProps {
   /** Solo teléfono: el alta de ticket va en esta fila, porque la cabecera se desplaza con la lista. */
   showCreate: boolean;
   onCreate: () => void;
+  /** Botón de los filtros puestos por un enlace; no pinta nada si no hay. */
+  appliedFilters: ReactNode;
 }
 
 /** Criterios de la lista en una línea; con tickets marcados la sustituye la barra de acciones en lote. */
@@ -49,6 +51,7 @@ export function TicketListControls({
   resultCount,
   showCreate,
   onCreate,
+  appliedFilters,
 }: TicketListControlsProps) {
   const [filtersOpen, setFiltersOpen] = useState(false);
   // En teléfono esta fila lleva la hamburguesa: la franja global se oculta y no hay fila extra.
@@ -122,6 +125,8 @@ export function TicketListControls({
                   </span>
                 )}
               </button>
+
+              {appliedFilters}
 
               {showCreate && (
                 <Button
@@ -214,6 +219,7 @@ export function TicketListControls({
               searchable
               searchPlaceholder="Buscar motivo…"
             />
+            {appliedFilters}
             {criteria.hasActiveFilters && (
               <button
                 type="button"

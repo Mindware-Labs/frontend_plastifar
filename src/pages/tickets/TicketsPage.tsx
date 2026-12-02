@@ -5,6 +5,7 @@ import { useIsMobile } from "../../hooks/useIsMobile";
 import { usePermissions } from "../../hooks/usePermissions";
 import { useSelectionTransition } from "../../hooks/useSelectionTransition";
 import { CreateTicketModal } from "./CreateTicketModal";
+import { TicketAppliedFilters } from "./list/TicketAppliedFilters";
 import { TicketBulkModals } from "./list/TicketBulkModals";
 import { TicketCardGrid } from "./list/TicketCardGrid";
 import { TicketListControls } from "./list/TicketListControls";
@@ -44,9 +45,20 @@ export function TicketsPage({ origin = "plastifar" }: TicketsPageProps) {
   // La barra de seleccion entra y sale animada sobre el sitio de los criterios, como en correo.
   const transition = useSelectionTransition(selection.isSelecting, selection.selectedIds.size, selection.pageState);
   const { listMotionKey, listEnterMotion } = useOriginTransition(origin, () => {
-    criteria.setFilter("todos");
     selection.clearSelection();
+    // Si se cambia de pestaña porque llega un enlace, mandan sus criterios.
+    if (criteria.arriving) return;
+    criteria.setFilter("todos");
+    criteria.clearLinkOnly();
+    if (criteria.linkTopicId !== null) criteria.setTopicId("todos");
   });
+  // Un enlace sobre la lista ya montada empieza en la primera página y sin selección.
+  const [seenArrivals, setSeenArrivals] = useState(criteria.arrivals);
+  if (criteria.arrivals !== seenArrivals) {
+    setSeenArrivals(criteria.arrivals);
+    selection.clearSelection();
+    list.setPage(1);
+  }
   const cardsGridRef = useCardGridPageTurn(visibleIds);
   const bulk = useTicketBulkActions({
     bulkModal,
@@ -97,6 +109,14 @@ export function TicketsPage({ origin = "plastifar" }: TicketsPageProps) {
       resultCount={list.data?.total}
       showCreate={canCreate}
       onCreate={() => setCreateModalOpen(true)}
+      appliedFilters={
+        <TicketAppliedFilters
+          criteria={criteria}
+          topicOptions={topics.options}
+          rowStaffName={list.rows.find((row) => row.assignedStaffId === criteria.staff?.id)?.assignedStaffName}
+          phone={phone}
+        />
+      }
     />
   );
 

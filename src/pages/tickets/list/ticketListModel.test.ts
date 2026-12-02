@@ -5,6 +5,7 @@ import {
   cardDepartmentLabel,
   clientDotColor,
   pageSelectionState,
+  parseArrival,
   parseFilterKey,
   parseSortValue,
   togglePageSelection,
@@ -27,6 +28,35 @@ describe("parseFilterKey", () => {
     assert.equal(parseFilterKey("por-vencer"), "por-vencer");
     assert.equal(parseFilterKey("cualquier-cosa"), null);
     assert.equal(parseFilterKey(null), null);
+  });
+});
+
+describe("parseArrival", () => {
+  const none = { filter: "todos", staffId: null, channel: null, fromDate: null, topicId: null, includeHistory: false };
+
+  it("lee todos los parámetros juntos", () => {
+    const query = "origen=todos&responsable=7&estado=vencidos&canal=Telefono&desde=2026-11-02&tema=3";
+    assert.deepEqual(parseArrival(new URLSearchParams(query)), {
+      filter: "vencidos",
+      staffId: 7,
+      channel: "Telefono",
+      fromDate: "2026-11-02",
+      topicId: 3,
+      includeHistory: true,
+    });
+  });
+
+  it("acepta las vistas nuevas y se activa con un solo parámetro", () => {
+    for (const filter of ["en-curso", "espera-en-plazo", "reenvio", "vivos"]) {
+      assert.deepEqual(parseArrival(new URLSearchParams({ estado: filter })), { ...none, filter });
+    }
+    assert.deepEqual(parseArrival(new URLSearchParams("canal=Portal")), { ...none, channel: "Portal" });
+  });
+
+  it("descarta valores inválidos y no se activa sin parámetros propios", () => {
+    const query = "estado=toString&responsable=abc&canal=Fax&desde=2026-02-30&tema=-1";
+    assert.deepEqual(parseArrival(new URLSearchParams(query)), none);
+    assert.equal(parseArrival(new URLSearchParams("tab=notas")), null);
   });
 });
 

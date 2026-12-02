@@ -523,19 +523,21 @@ export interface TicketQuery {
   page: number;
   pageSize: number;
   search?: string;
-  /** todos | abiertos | por-vencer | vencidos | espera | cerrados */
+  /** todos | vivos | abiertos | por-vencer | vencidos | espera | cerrados | en-curso | espera-en-plazo | reenvio */
   status?: string;
   departmentId?: number;
   assignedStaffId?: number;
   priority?: string;
   topicId?: number;
+  /** Correo | Telefono | Manual | Portal */
+  channel?: string;
   clientId?: number;
   fromDate?: string;
   toDate?: string;
   /** numero | asunto | cliente | departamento | prioridad | estado | sla | actividad */
   sort?: string;
   dir?: "asc" | "desc";
-  /** plastifar | legacy */
+  /** plastifar | legacy; sin él, ambos */
   origin?: string;
 }
 
