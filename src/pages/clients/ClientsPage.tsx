@@ -254,67 +254,69 @@ export function ClientsPage() {
   }
 
   return (
-    <div>
+    <div className="flex h-full min-h-0 flex-col">
       {header}
 
       {notices}
 
-      {/* Criterios, tabla y pie en una sola superficie; la barra sigue visible mientras carga. */}
-      <ListPanel
-        selection={
-          canWrite
-            ? {
-                count: selection.selected.length,
-                pageState: selection.pageState,
-                onTogglePage: selection.toggleAllOnPage,
-                onClear: selection.clearSelection,
-                actions: bulkActions,
+      <div className="min-h-0 flex-1 overflow-y-auto pb-8">
+        {/* Criterios, tabla y pie en una sola superficie; la barra sigue visible mientras carga. */}
+        <ListPanel
+          selection={
+            canWrite
+              ? {
+                  count: selection.selected.length,
+                  pageState: selection.pageState,
+                  onTogglePage: selection.toggleAllOnPage,
+                  onClear: selection.clearSelection,
+                  actions: bulkActions,
+                }
+              : undefined
+          }
+          toolbar={<ClientsToolbar directory={directory} salesRepLabel={repLabel} />}
+          footer={
+            <ServerPagination
+              data={directory.data}
+              loading={listLoading}
+              onPageChange={directory.setPage}
+              onPageSizeChange={directory.setPageSize}
+              noun="clientes"
+            />
+          }
+        >
+          {/* Con error de carga no se muestra el esqueleto. */}
+          {listLoading ? (
+            error === null && <TableSkeleton rows={directory.pageSize} columns={9} />
+          ) : rows.length === 0 ? (
+            <EmptyResult
+              icon={Building2}
+              message={
+                directory.unfiltered
+                  ? "Todavía no hay clientes registrados."
+                  : "Ningún cliente coincide con este filtro o búsqueda."
               }
-            : undefined
-        }
-        toolbar={<ClientsToolbar directory={directory} salesRepLabel={repLabel} />}
-        footer={
-          <ServerPagination
-            data={directory.data}
-            loading={listLoading}
-            onPageChange={directory.setPage}
-            onPageSizeChange={directory.setPageSize}
-            noun="clientes"
-          />
-        }
-      >
-        {/* Con error de carga no se muestra el esqueleto. */}
-        {listLoading ? (
-          error === null && <TableSkeleton rows={directory.pageSize} columns={9} />
-        ) : rows.length === 0 ? (
-          <EmptyResult
-            icon={Building2}
-            message={
-              directory.unfiltered
-                ? "Todavía no hay clientes registrados."
-                : "Ningún cliente coincide con este filtro o búsqueda."
-            }
-            onClear={directory.unfiltered ? undefined : directory.clearFilters}
-          />
-        ) : (
-          <ClientsTable
-            rows={rows}
-            canWrite={canWrite}
-            sortOf={directory.sortOf}
-            pageState={selection.pageState}
-            onTogglePage={selection.toggleAllOnPage}
-            selectedIds={selection.selectedIds}
-            onToggleSelect={selection.toggleSelection}
-            busyId={busyId}
-            salesRepLabel={repLabel}
-            onOpen={openClient}
-            onReassign={setReassigning}
-            onEdit={setModal}
-            onToggleActive={askToggle}
-            onDelete={askDelete}
-          />
-        )}
-      </ListPanel>
+              onClear={directory.unfiltered ? undefined : directory.clearFilters}
+            />
+          ) : (
+            <ClientsTable
+              rows={rows}
+              canWrite={canWrite}
+              sortOf={directory.sortOf}
+              pageState={selection.pageState}
+              onTogglePage={selection.toggleAllOnPage}
+              selectedIds={selection.selectedIds}
+              onToggleSelect={selection.toggleSelection}
+              busyId={busyId}
+              salesRepLabel={repLabel}
+              onOpen={openClient}
+              onReassign={setReassigning}
+              onEdit={setModal}
+              onToggleActive={askToggle}
+              onDelete={askDelete}
+            />
+          )}
+        </ListPanel>
+      </div>
 
       {dialogs}
     </div>

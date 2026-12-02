@@ -176,61 +176,63 @@ export function DiscrepanciesPage() {
 
       {notices}
 
-      <ListPanel
-        toolbar={
-          selectedIds.size > 0 ? (
-            <TableSelectionBar
-              count={selectedIds.size}
-              pageState={pageState}
-              busy={bulk.busy}
-              onTogglePage={togglePage}
-              onClear={clearSelection}
-              actions={bulk.actions}
+      <div className="min-h-0 flex-1 overflow-y-auto pb-8">
+        <ListPanel
+          toolbar={
+            selectedIds.size > 0 ? (
+              <TableSelectionBar
+                count={selectedIds.size}
+                pageState={pageState}
+                busy={bulk.busy}
+                onTogglePage={togglePage}
+                onClear={clearSelection}
+                actions={bulk.actions}
+              />
+            ) : (
+              <DiscrepancyListToolbar directory={directory} />
+            )
+          }
+          footer={
+            data !== null && (
+              <Pagination
+                loading={listLoading}
+                page={data.page}
+                pageSize={data.pageSize}
+                total={data.total}
+                totalPages={data.totalPages}
+                onPageChange={directory.setPage}
+                onPageSizeChange={directory.setPageSize}
+                noun="investigaciones"
+                nounSingular="investigación"
+              />
+            )
+          }
+        >
+          {listLoading ? (
+            error === null && <TableSkeleton rows={directory.filters.pageSize} columns={9} />
+          ) : rows.length === 0 ? (
+            <ListEmptyState
+              icon={ShieldAlert}
+              isFiltered={!directory.unfiltered}
+              filteredTitle="Ninguna investigación coincide con este filtro o búsqueda."
+              onClearFilters={directory.clearFilters}
+              emptyTitle="Todavía no hay investigaciones registradas."
+              emptyDescription="Se registran desde el ticket: abre el ticket y entra a la pestaña «Discrepancia de carga»."
             />
           ) : (
-            <DiscrepancyListToolbar directory={directory} />
-          )
-        }
-        footer={
-          data !== null && (
-            <Pagination
-              loading={listLoading}
-              page={data.page}
-              pageSize={data.pageSize}
-              total={data.total}
-              totalPages={data.totalPages}
-              onPageChange={directory.setPage}
-              onPageSizeChange={directory.setPageSize}
-              noun="investigaciones"
-              nounSingular="investigación"
+            <DiscrepancyTable
+              rows={rows}
+              sortOf={directory.sortOf}
+              pageState={pageState}
+              onTogglePage={togglePage}
+              selectedIds={selectedIds}
+              onToggleSelect={toggleSelect}
+              onOpenSummary={directory.setSummaryId}
+              onOpenDocument={(id) => navigate(`/discrepancias/${id}`)}
             />
-          )
-        }
-      >
-        {listLoading ? (
-          error === null && <TableSkeleton rows={directory.filters.pageSize} columns={9} />
-        ) : rows.length === 0 ? (
-          <ListEmptyState
-            icon={ShieldAlert}
-            isFiltered={!directory.unfiltered}
-            filteredTitle="Ninguna investigación coincide con este filtro o búsqueda."
-            onClearFilters={directory.clearFilters}
-            emptyTitle="Todavía no hay investigaciones registradas."
-            emptyDescription="Se registran desde el ticket: abre el ticket y entra a la pestaña «Discrepancia de carga»."
-          />
-        ) : (
-          <DiscrepancyTable
-            rows={rows}
-            sortOf={directory.sortOf}
-            pageState={pageState}
-            onTogglePage={togglePage}
-            selectedIds={selectedIds}
-            onToggleSelect={toggleSelect}
-            onOpenSummary={directory.setSummaryId}
-            onOpenDocument={(id) => navigate(`/discrepancias/${id}`)}
-          />
-        )}
-      </ListPanel>
+          )}
+        </ListPanel>
+      </div>
 
       {drawer}
     </div>

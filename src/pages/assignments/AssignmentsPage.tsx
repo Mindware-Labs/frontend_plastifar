@@ -130,52 +130,54 @@ export function AssignmentsPage() {
       {header}
       {notices}
 
-      <ListPanel
-        toolbar={
-          <div className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            {tabs}
-            <SearchInput
-              value={directory.search}
-              onChange={directory.setSearch}
-              placeholder={SEARCH_PLACEHOLDER}
-              className="w-full sm:w-[320px]"
+      <div className="min-h-0 flex-1 overflow-y-auto pb-8">
+        <ListPanel
+          toolbar={
+            <div className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2">
+              {tabs}
+              <SearchInput
+                value={directory.search}
+                onChange={directory.setSearch}
+                placeholder={SEARCH_PLACEHOLDER}
+                className="w-full sm:w-[320px]"
+              />
+            </div>
+          }
+          footer={
+            <ServerPagination
+              data={data}
+              loading={listLoading}
+              onPageChange={directory.setPage}
+              onPageSizeChange={directory.setPageSize}
+              noun={noun}
+              nounSingular={singular}
             />
-          </div>
-        }
-        footer={
-          <ServerPagination
-            data={data}
-            loading={listLoading}
-            onPageChange={directory.setPage}
-            onPageSizeChange={directory.setPageSize}
-            noun={noun}
-            nounSingular={singular}
-          />
-        }
-      >
-        {listLoading ? (
-          error === null && <TableSkeleton rows={directory.pageSize} columns={6} />
-        ) : rows.length === 0 ? (
-          <ListEmptyState
-            icon={UserCheck}
-            isFiltered={directory.searching}
-            filteredTitle={NO_MATCH}
-            onClearFilters={() => directory.setSearch("")}
-            emptyTitle={emptyTitle(view, state)}
-            emptyDescription={state === "pendientes" ? EMPTY_DESCRIPTION : undefined}
-          />
-        ) : (
-          <AssignmentTable
-            rows={rows}
-            view={view}
-            done={done}
-            dir={directory.dir}
-            onToggleDir={directory.toggleDir}
-            linkState={ticketState}
-            onOpen={(path) => navigate(path, { state: ticketState })}
-          />
-        )}
-      </ListPanel>
+          }
+        >
+          {listLoading ? (
+            error === null && <TableSkeleton rows={directory.pageSize} columns={6} />
+          ) : rows.length === 0 ? (
+            <ListEmptyState
+              icon={UserCheck}
+              isFiltered={directory.searching}
+              filteredTitle={NO_MATCH}
+              onClearFilters={() => directory.setSearch("")}
+              emptyTitle={emptyTitle(view, state)}
+              emptyDescription={state === "pendientes" ? EMPTY_DESCRIPTION : undefined}
+            />
+          ) : (
+            <AssignmentTable
+              rows={rows}
+              view={view}
+              done={done}
+              dir={directory.dir}
+              onToggleDir={directory.toggleDir}
+              linkState={ticketState}
+              onOpen={(path) => navigate(path, { state: ticketState })}
+            />
+          )}
+        </ListPanel>
+      </div>
     </>
   );
 }

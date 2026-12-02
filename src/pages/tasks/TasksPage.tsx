@@ -191,59 +191,61 @@ export function TasksPage() {
       {header}
       {notices}
 
-      <ListPanel
-        selection={
-          selectedIds.size > 0
-            ? {
-                count: selectedIds.size,
-                pageState,
-                busy: Boolean(bulk.bulkModal),
-                onTogglePage: togglePage,
-                onClear: clearSelection,
-                actions: bulk.actions,
-              }
-            : undefined
-        }
-        toolbar={<TaskListToolbar directory={directory} />}
-        footer={
-          data !== null && (
-            <Pagination
-              loading={listLoading}
-              page={data.page}
-              pageSize={data.pageSize}
-              total={data.total}
-              totalPages={data.totalPages}
-              onPageChange={directory.setPage}
-              onPageSizeChange={directory.setPageSize}
-              noun="tareas"
+      <div className="min-h-0 flex-1 overflow-y-auto pb-8">
+        <ListPanel
+          selection={
+            selectedIds.size > 0
+              ? {
+                  count: selectedIds.size,
+                  pageState,
+                  busy: Boolean(bulk.bulkModal),
+                  onTogglePage: togglePage,
+                  onClear: clearSelection,
+                  actions: bulk.actions,
+                }
+              : undefined
+          }
+          toolbar={<TaskListToolbar directory={directory} />}
+          footer={
+            data !== null && (
+              <Pagination
+                loading={listLoading}
+                page={data.page}
+                pageSize={data.pageSize}
+                total={data.total}
+                totalPages={data.totalPages}
+                onPageChange={directory.setPage}
+                onPageSizeChange={directory.setPageSize}
+                noun="tareas"
+              />
+            )
+          }
+        >
+          {listLoading ? (
+            error === null && <TableSkeleton rows={directory.filters.pageSize} columns={9} />
+          ) : rows.length === 0 ? (
+            <ListEmptyState
+              icon={ListTodo}
+              isFiltered={!directory.unfiltered}
+              filteredTitle="Ninguna tarea coincide con este filtro o búsqueda."
+              onClearFilters={directory.clearFilters}
+              emptyTitle="Todavía no hay tareas."
+              emptyDescription="Créalas con «Nueva tarea» o desde el detalle de un ticket."
             />
-          )
-        }
-      >
-        {listLoading ? (
-          error === null && <TableSkeleton rows={directory.filters.pageSize} columns={9} />
-        ) : rows.length === 0 ? (
-          <ListEmptyState
-            icon={ListTodo}
-            isFiltered={!directory.unfiltered}
-            filteredTitle="Ninguna tarea coincide con este filtro o búsqueda."
-            onClearFilters={directory.clearFilters}
-            emptyTitle="Todavía no hay tareas."
-            emptyDescription="Créalas con «Nueva tarea» o desde el detalle de un ticket."
-          />
-        ) : (
-          <TaskTable
-            rows={rows}
-            sortOf={directory.sortOf}
-            departmentPathById={directory.departmentPathById}
-            pageState={pageState}
-            onTogglePage={togglePage}
-            selectedIds={selectedIds}
-            onToggleSelect={toggleSelect}
-            onOpen={openTask}
-          />
-        )}
-      </ListPanel>
+          ) : (
+            <TaskTable
+              rows={rows}
+              sortOf={directory.sortOf}
+              departmentPathById={directory.departmentPathById}
+              pageState={pageState}
+              onTogglePage={togglePage}
+              selectedIds={selectedIds}
+              onToggleSelect={toggleSelect}
+              onOpen={openTask}
+            />
+          )}
+        </ListPanel>
+      </div>
 
       {dialogs}
     </>

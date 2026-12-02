@@ -176,61 +176,63 @@ export function WithdrawalsPage() {
 
       {notices}
 
-      <ListPanel
-        toolbar={
-          selectedIds.size > 0 ? (
-            <TableSelectionBar
-              count={selectedIds.size}
-              pageState={pageState}
-              busy={bulk.busy}
-              onTogglePage={togglePage}
-              onClear={clearSelection}
-              actions={bulk.actions}
+      <div className="min-h-0 flex-1 overflow-y-auto pb-8">
+        <ListPanel
+          toolbar={
+            selectedIds.size > 0 ? (
+              <TableSelectionBar
+                count={selectedIds.size}
+                pageState={pageState}
+                busy={bulk.busy}
+                onTogglePage={togglePage}
+                onClear={clearSelection}
+                actions={bulk.actions}
+              />
+            ) : (
+              <WithdrawalListToolbar directory={directory} />
+            )
+          }
+          footer={
+            data !== null && (
+              <Pagination
+                loading={listLoading}
+                page={data.page}
+                pageSize={data.pageSize}
+                total={data.total}
+                totalPages={data.totalPages}
+                onPageChange={directory.setPage}
+                onPageSizeChange={directory.setPageSize}
+                noun="solicitudes"
+                nounSingular="solicitud"
+              />
+            )
+          }
+        >
+          {listLoading ? (
+            error === null && <TableSkeleton rows={directory.filters.pageSize} columns={9} />
+          ) : rows.length === 0 ? (
+            <ListEmptyState
+              icon={PackageMinus}
+              isFiltered={!directory.unfiltered}
+              filteredTitle="Ninguna solicitud coincide con este filtro o búsqueda."
+              onClearFilters={directory.clearFilters}
+              emptyTitle="Todavía no hay solicitudes de retiro registradas."
+              emptyDescription="Se registran desde el ticket: abre el ticket y entra a la pestaña «Retiro de mercancía»."
             />
           ) : (
-            <WithdrawalListToolbar directory={directory} />
-          )
-        }
-        footer={
-          data !== null && (
-            <Pagination
-              loading={listLoading}
-              page={data.page}
-              pageSize={data.pageSize}
-              total={data.total}
-              totalPages={data.totalPages}
-              onPageChange={directory.setPage}
-              onPageSizeChange={directory.setPageSize}
-              noun="solicitudes"
-              nounSingular="solicitud"
+            <WithdrawalTable
+              rows={rows}
+              sortOf={directory.sortOf}
+              pageState={pageState}
+              onTogglePage={togglePage}
+              selectedIds={selectedIds}
+              onToggleSelect={toggleSelect}
+              onOpenSummary={directory.setSummaryId}
+              onOpenDocument={(id) => navigate(`/retiros/${id}`)}
             />
-          )
-        }
-      >
-        {listLoading ? (
-          error === null && <TableSkeleton rows={directory.filters.pageSize} columns={9} />
-        ) : rows.length === 0 ? (
-          <ListEmptyState
-            icon={PackageMinus}
-            isFiltered={!directory.unfiltered}
-            filteredTitle="Ninguna solicitud coincide con este filtro o búsqueda."
-            onClearFilters={directory.clearFilters}
-            emptyTitle="Todavía no hay solicitudes de retiro registradas."
-            emptyDescription="Se registran desde el ticket: abre el ticket y entra a la pestaña «Retiro de mercancía»."
-          />
-        ) : (
-          <WithdrawalTable
-            rows={rows}
-            sortOf={directory.sortOf}
-            pageState={pageState}
-            onTogglePage={togglePage}
-            selectedIds={selectedIds}
-            onToggleSelect={toggleSelect}
-            onOpenSummary={directory.setSummaryId}
-            onOpenDocument={(id) => navigate(`/retiros/${id}`)}
-          />
-        )}
-      </ListPanel>
+          )}
+        </ListPanel>
+      </div>
 
       {drawer}
     </div>

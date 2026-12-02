@@ -164,61 +164,63 @@ export function HcasPage() {
 
       {notices}
 
-      <ListPanel
-        toolbar={
-          selectedIds.size > 0 ? (
-            <TableSelectionBar
-              count={selectedIds.size}
-              pageState={pageState}
-              busy={bulk.busy}
-              onTogglePage={togglePage}
-              onClear={clearSelection}
-              actions={bulk.actions}
+      <div className="min-h-0 flex-1 overflow-y-auto pb-8">
+        <ListPanel
+          toolbar={
+            selectedIds.size > 0 ? (
+              <TableSelectionBar
+                count={selectedIds.size}
+                pageState={pageState}
+                busy={bulk.busy}
+                onTogglePage={togglePage}
+                onClear={clearSelection}
+                actions={bulk.actions}
+              />
+            ) : (
+              <HcaListToolbar directory={directory} plantOptions={plantOptions} productLineOptions={productLineOptions} />
+            )
+          }
+          footer={
+            data !== null && (
+              <Pagination
+                loading={listLoading}
+                page={data.page}
+                pageSize={data.pageSize}
+                total={data.total}
+                totalPages={data.totalPages}
+                onPageChange={directory.setPage}
+                onPageSizeChange={directory.setPageSize}
+                noun="HCA"
+                nounSingular="HCA"
+              />
+            )
+          }
+        >
+          {listLoading ? (
+            error === null && <TableSkeleton rows={directory.filters.pageSize} columns={8} />
+          ) : rows.length === 0 ? (
+            <ListEmptyState
+              icon={ShieldCheck}
+              isFiltered={!directory.unfiltered}
+              filteredTitle="Ninguna HCA coincide con este filtro o búsqueda."
+              onClearFilters={directory.clearAllFilters}
+              emptyTitle="Todavía no hay HCA registradas."
+              emptyDescription="Las HCA se generan y gestionan derivadas directamente desde un ticket o reclamación."
             />
           ) : (
-            <HcaListToolbar directory={directory} plantOptions={plantOptions} productLineOptions={productLineOptions} />
-          )
-        }
-        footer={
-          data !== null && (
-            <Pagination
-              loading={listLoading}
-              page={data.page}
-              pageSize={data.pageSize}
-              total={data.total}
-              totalPages={data.totalPages}
-              onPageChange={directory.setPage}
-              onPageSizeChange={directory.setPageSize}
-              noun="HCA"
-              nounSingular="HCA"
+            <HcaTable
+              rows={rows}
+              sortOf={directory.sortOf}
+              pageState={pageState}
+              onTogglePage={togglePage}
+              selectedIds={selectedIds}
+              onToggleSelect={toggleSelect}
+              onOpenSummary={directory.setSummarySheetId}
+              onOpenDocument={(id) => navigate(`/calidad/hca/${id}?documento=1`)}
             />
-          )
-        }
-      >
-        {listLoading ? (
-          error === null && <TableSkeleton rows={directory.filters.pageSize} columns={8} />
-        ) : rows.length === 0 ? (
-          <ListEmptyState
-            icon={ShieldCheck}
-            isFiltered={!directory.unfiltered}
-            filteredTitle="Ninguna HCA coincide con este filtro o búsqueda."
-            onClearFilters={directory.clearAllFilters}
-            emptyTitle="Todavía no hay HCA registradas."
-            emptyDescription="Las HCA se generan y gestionan derivadas directamente desde un ticket o reclamación."
-          />
-        ) : (
-          <HcaTable
-            rows={rows}
-            sortOf={directory.sortOf}
-            pageState={pageState}
-            onTogglePage={togglePage}
-            selectedIds={selectedIds}
-            onToggleSelect={toggleSelect}
-            onOpenSummary={directory.setSummarySheetId}
-            onOpenDocument={(id) => navigate(`/calidad/hca/${id}?documento=1`)}
-          />
-        )}
-      </ListPanel>
+          )}
+        </ListPanel>
+      </div>
 
       {drawer}
     </div>

@@ -456,223 +456,225 @@ export function ClaimsPage() {
 
       {notices}
 
-      <ListPanel
-        toolbar={
-          selectedIds.size > 0 ? (
-            <TableSelectionBar
-              count={selectedIds.size}
-              pageState={pageState}
-              busy={bulkBusy}
-              onTogglePage={togglePage}
-              onClear={clearSelection}
-              actions={bulkActions}
+      <div className="min-h-0 flex-1 overflow-y-auto pb-8">
+        <ListPanel
+          toolbar={
+            selectedIds.size > 0 ? (
+              <TableSelectionBar
+                count={selectedIds.size}
+                pageState={pageState}
+                busy={bulkBusy}
+                onTogglePage={togglePage}
+                onClear={clearSelection}
+                actions={bulkActions}
+              />
+            ) : (
+              <>
+                <SearchInput
+                  value={search}
+                  onChange={setSearch}
+                  placeholder="Ticket, cliente, factura, PO o producto…"
+                  className="w-[280px]"
+                />
+
+                <FilterDropdown
+                  title="Seleccionar motivo"
+                  triggerLabel={reason === "todos" ? "Motivo" : undefined}
+                  aria-label="Filtrar por motivo del reclamo"
+                  value={reason}
+                  onChange={setReason}
+                  searchable
+                  searchPlaceholder="Buscar motivo…"
+                  defaultIcon={<Tag className="h-3.5 w-3.5 text-zinc-500" />}
+                  options={[
+                    { value: "todos", label: "Todos los motivos" },
+                    ...topics.map((topic) => ({ value: String(topic.id), label: topic.name })),
+                  ]}
+                />
+
+                <FilterDropdown
+                  title="Seleccionar planta"
+                  triggerLabel={plantId === "todas" ? "Planta" : undefined}
+                  aria-label="Filtrar por planta involucrada"
+                  value={plantId}
+                  onChange={setPlantId}
+                  searchable
+                  searchPlaceholder="Buscar planta…"
+                  defaultIcon={<Factory className="h-3.5 w-3.5 text-zinc-500" />}
+                  options={[
+                    { value: "todas", label: "Todas las plantas" },
+                    ...plants.map((plant) => ({ value: String(plant.id), label: plant.name })),
+                  ]}
+                />
+
+                <LookupFilterDropdown
+                  title="Seleccionar cliente"
+                  aria-label="Filtrar por cliente"
+                  placeholder="Todos los clientes"
+                  triggerLabel="Cliente"
+                  searchPlaceholder="Buscar cliente…"
+                  defaultIcon={<Building2 className="h-3.5 w-3.5 text-zinc-500" />}
+                  value={clientId === "todos" ? "" : clientId}
+                  onChange={(value) => setClientId(value === "" ? "todos" : value)}
+                  search={searchClients}
+                  resolveSelectedLabel={resolveClientLabel}
+                />
+
+                <DateRangeFilterDropdown
+                  from={from}
+                  to={to}
+                  onFromChange={setFrom}
+                  onToChange={setTo}
+                  placeholder="Fecha"
+                  aria-label="Filtrar por fecha"
+                />
+
+                {(search || filtrosPuestos > 0) && (
+                  <ClearFiltersButton
+                    onClick={() => {
+                      setSearch("");
+                      clearNarrowFilters();
+                    }}
+                  />
+                )}
+              </>
+            )
+          }
+          footer={
+            data !== null && (
+              <Pagination
+                loading={listLoading}
+                page={data.page}
+                pageSize={data.pageSize}
+                total={data.total}
+                totalPages={data.totalPages}
+                onPageChange={setPage}
+                onPageSizeChange={setPageSize}
+                noun="reclamaciones"
+                nounSingular="reclamación"
+              />
+            )
+          }
+        >
+          {listLoading ? (
+            error === null && <TableSkeleton rows={pageSize} columns={8} />
+          ) : rows.length === 0 ? (
+            <ListEmptyState
+              icon={ClipboardList}
+              isFiltered={!unfiltered}
+              filteredTitle="Ninguna reclamación coincide con este filtro o búsqueda."
+              onClearFilters={() => {
+                setSearch("");
+                clearNarrowFilters();
+              }}
+              emptyTitle="Todavía no hay reclamaciones registradas."
+              emptyDescription="Se registran desde el ticket: abre el ticket de la reclamación y entra a su pestaña «Reclamación»."
             />
           ) : (
-            <>
-              <SearchInput
-                value={search}
-                onChange={setSearch}
-                placeholder="Ticket, cliente, factura, PO o producto…"
-                className="w-[280px]"
-              />
-
-              <FilterDropdown
-                title="Seleccionar motivo"
-                triggerLabel={reason === "todos" ? "Motivo" : undefined}
-                aria-label="Filtrar por motivo del reclamo"
-                value={reason}
-                onChange={setReason}
-                searchable
-                searchPlaceholder="Buscar motivo…"
-                defaultIcon={<Tag className="h-3.5 w-3.5 text-zinc-500" />}
-                options={[
-                  { value: "todos", label: "Todos los motivos" },
-                  ...topics.map((topic) => ({ value: String(topic.id), label: topic.name })),
-                ]}
-              />
-
-              <FilterDropdown
-                title="Seleccionar planta"
-                triggerLabel={plantId === "todas" ? "Planta" : undefined}
-                aria-label="Filtrar por planta involucrada"
-                value={plantId}
-                onChange={setPlantId}
-                searchable
-                searchPlaceholder="Buscar planta…"
-                defaultIcon={<Factory className="h-3.5 w-3.5 text-zinc-500" />}
-                options={[
-                  { value: "todas", label: "Todas las plantas" },
-                  ...plants.map((plant) => ({ value: String(plant.id), label: plant.name })),
-                ]}
-              />
-
-              <LookupFilterDropdown
-                title="Seleccionar cliente"
-                aria-label="Filtrar por cliente"
-                placeholder="Todos los clientes"
-                triggerLabel="Cliente"
-                searchPlaceholder="Buscar cliente…"
-                defaultIcon={<Building2 className="h-3.5 w-3.5 text-zinc-500" />}
-                value={clientId === "todos" ? "" : clientId}
-                onChange={(value) => setClientId(value === "" ? "todos" : value)}
-                search={searchClients}
-                resolveSelectedLabel={resolveClientLabel}
-              />
-
-              <DateRangeFilterDropdown
-                from={from}
-                to={to}
-                onFromChange={setFrom}
-                onToChange={setTo}
-                placeholder="Fecha"
-                aria-label="Filtrar por fecha"
-              />
-
-              {(search || filtrosPuestos > 0) && (
-                <ClearFiltersButton
-                  onClick={() => {
-                    setSearch("");
-                    clearNarrowFilters();
-                  }}
-                />
-              )}
-            </>
-          )
-        }
-        footer={
-          data !== null && (
-            <Pagination
-              loading={listLoading}
-              page={data.page}
-              pageSize={data.pageSize}
-              total={data.total}
-              totalPages={data.totalPages}
-              onPageChange={setPage}
-              onPageSizeChange={setPageSize}
-              noun="reclamaciones"
-              nounSingular="reclamación"
-            />
-          )
-        }
-      >
-        {listLoading ? (
-          error === null && <TableSkeleton rows={pageSize} columns={8} />
-        ) : rows.length === 0 ? (
-          <ListEmptyState
-            icon={ClipboardList}
-            isFiltered={!unfiltered}
-            filteredTitle="Ninguna reclamación coincide con este filtro o búsqueda."
-            onClearFilters={() => {
-              setSearch("");
-              clearNarrowFilters();
-            }}
-            emptyTitle="Todavía no hay reclamaciones registradas."
-            emptyDescription="Se registran desde el ticket: abre el ticket de la reclamación y entra a su pestaña «Reclamación»."
-          />
-        ) : (
-          <div className="plf-results-in">
-            <DataTable>
-              <thead>
-                <HeadRow>
-                  <Th className="w-9 px-2 text-center">
-                    <SelectBox
-                      checked={pageState}
-                      label={pageState === true ? "Quitar selección de la página" : "Seleccionar toda la página"}
-                      onToggle={togglePage}
-                    />
-                  </Th>
-                  <Th sort={sortOf("ticket")}>Ticket</Th>
-                  <Th sort={sortOf("cliente")}>Cliente</Th>
-                  <Th sort={sortOf("fecha")}>Fecha</Th>
-                  <Th>Motivo</Th>
-                  <Th>Plantas</Th>
-                  <Th className="text-right" sort={sortOf("total")}>
-                    Total
-                  </Th>
-                  <Th>Estado</Th>
-                  <Th className="w-24 text-right">Acciones</Th>
-                </HeadRow>
-              </thead>
-              <tbody>
-                {rows.map((claim) => {
-                  const isChecked = selectedIds.has(claim.id);
-                  return (
-                    <Row
-                      key={claim.id}
-                      className={`cursor-pointer ${isChecked ? "bg-brand-red/[0.03]" : ""}`}
-                      onClick={() => setSummaryClaimId(claim.id)}
-                    >
-                      <Td className="w-9 px-2 text-center" onClick={(e) => e.stopPropagation()}>
-                        <SelectBox
-                          checked={isChecked}
-                          label={`Seleccionar reclamación ${claim.ticketNumber}`}
-                          onToggle={() => toggleSelect(claim.id)}
-                        />
-                      </Td>
-                      <Td>
-                        <Link
-                          to={enterpriseFormDashboardPath("claim", claim.id, claim.ticketId)}
-                          onClick={(event) => event.stopPropagation()}
-                          className="whitespace-nowrap font-mono text-[12px] font-medium text-ink hover:text-brand-red"
-                        >
-                          {claim.ticketNumber}
-                        </Link>
-                      </Td>
-                      <Td className="text-[12.5px] text-brand-gray">
-                        <span title={claim.clientName} className="block max-w-[200px] truncate">
-                          {claim.clientName}
-                        </span>
-                      </Td>
-                      <Td className="whitespace-nowrap text-[12.5px] tabular-nums text-brand-gray">
-                        {formatDay(claim.claimDate)}
-                      </Td>
-                      <Td className="text-[12.5px] text-brand-gray">
-                        {topicRequiresOther(claim.reason) && claim.reasonOther ? (
-                          <span title={claim.reasonOther}>Otros · {claim.reasonOther}</span>
-                        ) : (
-                          claim.reason
-                        )}
-                      </Td>
-                      <Td className="text-[12.5px] text-brand-gray">
-                        <span title={claim.plants.join(", ")} className="block max-w-[180px] truncate">
-                          {claim.plants.join(", ") || "—"}
-                        </span>
-                      </Td>
-                      <Td className="whitespace-nowrap text-right text-[12.5px] font-medium tabular-nums text-ink">
-                        {claim.currency ? formatAmount(claim.totalAmount, claim.currency) : "—"}
-                      </Td>
-                      <Td>
-                        <span className="flex items-center gap-2">
-                          <ClaimStatusBadge status={claim.status} />
-                          {claim.hasHca && (
-                            <Tooltip content="Tiene una HCA ligada al ticket">
-                              <ClipboardList aria-hidden className="h-3.5 w-3.5 text-faint" />
-                            </Tooltip>
+            <div className="plf-results-in">
+              <DataTable>
+                <thead>
+                  <HeadRow>
+                    <Th className="w-9 px-2 text-center">
+                      <SelectBox
+                        checked={pageState}
+                        label={pageState === true ? "Quitar selección de la página" : "Seleccionar toda la página"}
+                        onToggle={togglePage}
+                      />
+                    </Th>
+                    <Th sort={sortOf("ticket")}>Ticket</Th>
+                    <Th sort={sortOf("cliente")}>Cliente</Th>
+                    <Th sort={sortOf("fecha")}>Fecha</Th>
+                    <Th>Motivo</Th>
+                    <Th>Plantas</Th>
+                    <Th className="text-right" sort={sortOf("total")}>
+                      Total
+                    </Th>
+                    <Th>Estado</Th>
+                    <Th className="w-24 text-right">Acciones</Th>
+                  </HeadRow>
+                </thead>
+                <tbody>
+                  {rows.map((claim) => {
+                    const isChecked = selectedIds.has(claim.id);
+                    return (
+                      <Row
+                        key={claim.id}
+                        className={`cursor-pointer ${isChecked ? "bg-brand-red/[0.03]" : ""}`}
+                        onClick={() => setSummaryClaimId(claim.id)}
+                      >
+                        <Td className="w-9 px-2 text-center" onClick={(e) => e.stopPropagation()}>
+                          <SelectBox
+                            checked={isChecked}
+                            label={`Seleccionar reclamación ${claim.ticketNumber}`}
+                            onToggle={() => toggleSelect(claim.id)}
+                          />
+                        </Td>
+                        <Td>
+                          <Link
+                            to={enterpriseFormDashboardPath("claim", claim.id, claim.ticketId)}
+                            onClick={(event) => event.stopPropagation()}
+                            className="whitespace-nowrap font-mono text-[12px] font-medium text-ink hover:text-brand-red"
+                          >
+                            {claim.ticketNumber}
+                          </Link>
+                        </Td>
+                        <Td className="text-[12.5px] text-brand-gray">
+                          <span title={claim.clientName} className="block max-w-[200px] truncate">
+                            {claim.clientName}
+                          </span>
+                        </Td>
+                        <Td className="whitespace-nowrap text-[12.5px] tabular-nums text-brand-gray">
+                          {formatDay(claim.claimDate)}
+                        </Td>
+                        <Td className="text-[12.5px] text-brand-gray">
+                          {topicRequiresOther(claim.reason) && claim.reasonOther ? (
+                            <span title={claim.reasonOther}>Otros · {claim.reasonOther}</span>
+                          ) : (
+                            claim.reason
                           )}
-                        </span>
-                      </Td>
-                      <Td>
-                        <div className="flex h-7 items-center justify-end gap-1" onClick={(event) => event.stopPropagation()}>
-                          <RowAction
-                            label={`Ver resumen ejecutivo de ${claim.ticketNumber}`}
-                            icon={Eye}
-                            onClick={() => setSummaryClaimId(claim.id)}
-                          />
-                          <RowAction
-                            label={`Documento oficial de ${claim.ticketNumber}`}
-                            icon={FileText}
-                            onClick={() => navigate(`/reclamaciones/${claim.id}`)}
-                          />
-                        </div>
-                      </Td>
-                    </Row>
-                  );
-                })}
-              </tbody>
-            </DataTable>
-          </div>
-        )}
-      </ListPanel>
+                        </Td>
+                        <Td className="text-[12.5px] text-brand-gray">
+                          <span title={claim.plants.join(", ")} className="block max-w-[180px] truncate">
+                            {claim.plants.join(", ") || "—"}
+                          </span>
+                        </Td>
+                        <Td className="whitespace-nowrap text-right text-[12.5px] font-medium tabular-nums text-ink">
+                          {claim.currency ? formatAmount(claim.totalAmount, claim.currency) : "—"}
+                        </Td>
+                        <Td>
+                          <span className="flex items-center gap-2">
+                            <ClaimStatusBadge status={claim.status} />
+                            {claim.hasHca && (
+                              <Tooltip content="Tiene una HCA ligada al ticket">
+                                <ClipboardList aria-hidden className="h-3.5 w-3.5 text-faint" />
+                              </Tooltip>
+                            )}
+                          </span>
+                        </Td>
+                        <Td>
+                          <div className="flex h-7 items-center justify-end gap-1" onClick={(event) => event.stopPropagation()}>
+                            <RowAction
+                              label={`Ver resumen ejecutivo de ${claim.ticketNumber}`}
+                              icon={Eye}
+                              onClick={() => setSummaryClaimId(claim.id)}
+                            />
+                            <RowAction
+                              label={`Documento oficial de ${claim.ticketNumber}`}
+                              icon={FileText}
+                              onClick={() => navigate(`/reclamaciones/${claim.id}`)}
+                            />
+                          </div>
+                        </Td>
+                      </Row>
+                    );
+                  })}
+                </tbody>
+              </DataTable>
+            </div>
+          )}
+        </ListPanel>
+      </div>
 
       {drawer}
     </div>
