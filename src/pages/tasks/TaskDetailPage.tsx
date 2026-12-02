@@ -1,9 +1,12 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { tasksApi } from "../../api/tasks";
 import { NavToggleClaim } from "../../components/app/HeaderNavToggle";
 import { TaskDetailSkeleton } from "../../components/ui/Skeleton";
 import { useAuth } from "../../context/useAuth";
 import { usePermissions } from "../../hooks/usePermissions";
+import type { TaskAttachment } from "../../types/tasks";
+import { AttachmentPreviewModal } from "../bandeja/AttachmentPreviewModal";
 import { TaskDataTab } from "./detail/data/TaskDataTab";
 import { TaskActionModals } from "./detail/modals/TaskActionModals";
 import { TaskInstructionsModal } from "./detail/modals/TaskInstructionsModal";
@@ -14,7 +17,6 @@ import { InvalidTaskId, TaskLoadError } from "./detail/TaskDetailFallback";
 import { TaskDetailHeader, TaskHeaderBadges } from "./detail/TaskDetailHeader";
 import { buildTaskTimeline, canReadTaskForms, isTaskFormsTab, type TaskAction } from "./detail/taskDetailModel";
 import { TaskSubjectBar } from "./detail/TaskSubjectBar";
-import { useOpenTaskAttachment } from "./detail/useOpenTaskAttachment";
 import { useTaskDetailData } from "./detail/useTaskDetailData";
 import { useTaskDetailTab } from "./detail/useTaskDetailTab";
 import { useTaskDocumentView } from "./detail/useTaskDocumentView";
@@ -36,7 +38,7 @@ export function TaskDetailPage() {
   const canReadForms = task ? canReadTaskForms(can, task.departmentId) : false;
   const { formTicket, formTicketError, refreshFormTicket } = useTaskFormTicket({ id, task, setTask, canReadForms });
   const [viewingDocumentForm, setViewingDocumentForm] = useTaskDocumentView();
-  const openAttachment = useOpenTaskAttachment(task?.id);
+  const [preview, setPreview] = useState<{ attachments: TaskAttachment[]; index: number } | null>(null);
   const [hasForms, setHasForms] = useState<boolean | null>(null);
   const [action, setAction] = useState<TaskAction | null>(null);
   const [showTimeline, setShowTimeline] = useState(false);
@@ -60,7 +62,13 @@ export function TaskDetailPage() {
   const evidenceAttachments = attachmentsByKind(task.attachments, "Evidencia");
   const noteAttachments = mapSeguimientoAttachmentsToComments(task.comments, task.attachments);
   const formsTabActive = isTaskFormsTab(activeTab);
-  const openAttachmentById = (attachmentId: number) => void openAttachment(attachmentId);
+  // Las flechas del visor recorren los adjuntos del mismo tipo que el abierto.
+  const openAttachmentById = (attachmentId: number) => {
+    const kind = task.attachments.find((a) => a.id === attachmentId)?.kind;
+    if (!kind) return;
+    const attachments = attachmentsByKind(task.attachments, kind);
+    setPreview({ attachments, index: attachments.findIndex((a) => a.id === attachmentId) });
+  };
   const reloadTask = () => load({ silent: true });
   const forceRefreshForms = () => void refreshFormTicket({ force: true });
 
@@ -163,6 +171,18 @@ export function TaskDetailPage() {
           attachments={initialAttachments}
           onOpenAttachment={openAttachmentById}
           onClose={() => setShowFullInstructions(false)}
+        />
+      )}
+
+      {/* Va después de las instrucciones para quedar por encima cuando se abre desde ellas. */}
+      {preview && (
+        <AttachmentPreviewModal
+          sourceId={task.id}
+          loadLink={(attachmentId, download) => tasksApi.attachmentLink(task.id, attachmentId, download)}
+          attachments={preview.attachments}
+          index={preview.index}
+          onIndexChange={(index) => setPreview({ ...preview, index })}
+          onClose={() => setPreview(null)}
         />
       )}
 

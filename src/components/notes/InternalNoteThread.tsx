@@ -11,6 +11,7 @@ import { TEXTAREA_AUTO_GROW_CLASS } from "../ui/Field";
 import { autoResizeTextarea } from "../../lib/autoResizeTextarea";
 import { formatDateTime, formatEmailListDate } from "../../lib/format";
 import { buildNoteThread, type ThreadNote } from "../../lib/noteThread";
+import { NoteBody } from "./NoteBody";
 
 const REPLY_TEXTAREA_MIN_PX = 36;
 const NOTE_REPLY_THREAD_GAP_PX = 10;
@@ -255,13 +256,13 @@ function NoteCard<T extends InternalNoteThreadItem>({
           (collapsible ? (
             <AppleMotionBlock phase={bodyPhaseFor(note.id)} rowPreset="composer">
               <div className={`${bodyPad} text-[12px] leading-snug text-zinc-800`}>
-                <p className="whitespace-pre-wrap">{note.body}</p>
+                <NoteBody text={note.body} />
                 {renderExtra?.(note)}
               </div>
             </AppleMotionBlock>
           ) : (
             <div className={`${bodyPad} text-[12px] leading-snug text-zinc-800`}>
-              <p className="whitespace-pre-wrap">{note.body}</p>
+              <NoteBody text={note.body} />
               {renderExtra?.(note)}
             </div>
           ))}

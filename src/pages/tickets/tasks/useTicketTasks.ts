@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { ticketsApi } from "../../../api/tickets";
 import { useReceipts } from "../../../context/useReceipts";
-import type { TicketTaskAttachmentResponse, TicketTaskCommentResponse, TicketTaskResponse } from "../../../types/api";
+import type { TicketTaskCommentResponse, TicketTaskResponse } from "../../../types/api";
 import { mergeTaskComment } from "./ticketTasksModel";
 
 interface UseTicketTasksOptions {
@@ -13,7 +13,7 @@ interface UseTicketTasksOptions {
   onActivity?: () => void;
 }
 
-/** Tareas del ticket y sus acciones, cada una con su recibo; los fallos de apertura y reapertura van al aviso. */
+/** Tareas del ticket y sus acciones, cada una con su recibo; los fallos de reapertura van al aviso. */
 export function useTicketTasks({ ticketId, latestAddedComment, onTasksCountChanged, onActivity }: UseTicketTasksOptions) {
   const receipts = useReceipts();
   const [tasks, setTasks] = useState<TicketTaskResponse[]>([]);
@@ -103,15 +103,6 @@ export function useTicketTasks({ ticketId, latestAddedComment, onTasksCountChang
     onActivity?.();
   }
 
-  async function openEvidence(taskId: number, attachment: TicketTaskAttachmentResponse) {
-    try {
-      const link = await ticketsApi.taskAttachmentLink(ticketId, taskId, attachment.id, false);
-      if (link.url) window.open(link.url, "_blank", "noopener,noreferrer");
-    } catch (err) {
-      setToastError(err instanceof Error ? err.message : "Error al abrir el archivo.");
-    }
-  }
-
   return {
     refresh: () => setAttempt((n) => n + 1),
     tasks,
@@ -125,6 +116,5 @@ export function useTicketTasks({ ticketId, latestAddedComment, onTasksCountChang
     progressSaved,
     reopenTask,
     deleteTask,
-    openEvidence,
   };
 }

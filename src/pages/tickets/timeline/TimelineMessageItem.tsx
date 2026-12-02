@@ -1,4 +1,5 @@
 import { Lock, Mail, Send, User, type LucideIcon } from "lucide-react";
+import { NoteBody } from "../../../components/notes/NoteBody";
 import type { TicketAttachmentResponse, TicketDetailResponse, TicketMessageResponse } from "../../../types/api";
 import { FormattedTicketBody } from "../FormattedTicketBody";
 import { AttachmentChip } from "../TicketMessageCard";
@@ -39,7 +40,11 @@ export function TimelineMessageItem({ message, stepNumber, ticket, originLabel, 
       />
 
       <div className="mt-2 text-[12.5px] leading-relaxed text-zinc-800">
-        <FormattedTicketBody text={message.bodyText} html={message.bodyHtml} />
+        {message.direction.toLowerCase() === "interna" && message.bodyText ? (
+          <NoteBody text={message.bodyText} />
+        ) : (
+          <FormattedTicketBody text={message.bodyText} html={message.bodyHtml} />
+        )}
       </div>
 
       {message.attachments.length > 0 && (

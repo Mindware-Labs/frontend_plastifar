@@ -1,5 +1,6 @@
 import { ListFilter, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { ticketsApi } from "../../api/tickets";
 import { Button } from "../../components/ui/Button";
 import { EmptyResult } from "../../components/ui/EmptyResult";
 import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
@@ -7,6 +8,7 @@ import { SegmentedFilter } from "../../components/ui/SegmentedFilter";
 import { TicketTasksSkeleton } from "../../components/ui/Skeleton";
 import { Toast } from "../../components/ui/Toast";
 import type { TicketTaskCommentResponse, TicketTaskResponse } from "../../types/api";
+import { AttachmentPreviewModal } from "../bandeja/AttachmentPreviewModal";
 import { CompleteTaskModal } from "./CompleteTaskModal";
 import { NewTaskDialog } from "../tasks/create/NewTaskDialog";
 import { TicketTaskCard } from "./tasks/TicketTaskCard";
@@ -57,6 +59,8 @@ export function TicketTasksTab({
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [taskToComplete, setTaskToComplete] = useState<TicketTaskResponse | null>(null);
   const [taskToDelete, setTaskToDelete] = useState<TicketTaskResponse | null>(null);
+
+  const [preview, setPreview] = useState<{ task: TicketTaskResponse; index: number } | null>(null);
 
   const data = useTicketTasks({ ticketId, latestAddedComment, onTasksCountChanged, onActivity });
   const { tasks } = data;
@@ -152,7 +156,9 @@ export function TicketTasksTab({
               onUpdate={() => setTaskToComplete(task)}
               onDelete={() => setTaskToDelete(task)}
               onToggleComments={() => onToggleTaskComments?.(task)}
-              onOpenAttachment={(attachment) => void data.openEvidence(task.id, attachment)}
+              onOpenAttachment={(attachment) =>
+                setPreview({ task, index: task.attachments.findIndex((a) => a.id === attachment.id) })
+              }
             />
           ))}
         </div>
@@ -186,6 +192,19 @@ export function TicketTasksTab({
           cancelLabel="Cancelar"
           onConfirm={() => data.deleteTask(taskToDelete)}
           onClose={() => setTaskToDelete(null)}
+        />
+      )}
+
+      {preview && (
+        <AttachmentPreviewModal
+          sourceId={preview.task.id}
+          loadLink={(attachmentId, download) =>
+            ticketsApi.taskAttachmentLink(ticketId, preview.task.id, attachmentId, download)
+          }
+          attachments={preview.task.attachments}
+          index={preview.index}
+          onIndexChange={(index) => setPreview({ ...preview, index })}
+          onClose={() => setPreview(null)}
         />
       )}
 

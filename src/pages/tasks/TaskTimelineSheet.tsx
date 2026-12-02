@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { TimelineDrawer } from "../../components/app/TimelineDrawer";
+import { NoteBody } from "../../components/notes/NoteBody";
 import { Button } from "../../components/ui/Button";
 import { SegmentedFilter } from "../../components/ui/SegmentedFilter";
 import { formatDateTime } from "../../lib/format";
@@ -140,9 +141,7 @@ export function TaskTimelineSheet({
               Nota interna
             </span>
           </div>
-          <p className="mt-2 whitespace-pre-wrap text-[12.5px] leading-relaxed text-ink">
-            {comment.comment}
-          </p>
+          <NoteBody text={comment.comment} className="mt-2 text-[12.5px] leading-relaxed text-ink" />
         </div>
       </li>
     );

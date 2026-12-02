@@ -1,5 +1,6 @@
 import { ChevronDown, StickyNote } from "lucide-react";
 import type { Ref } from "react";
+import { noteLinksPreview } from "../../../lib/noteLinks";
 import type { EmailNoteResponse } from "../../../types/api";
 import { formatNoteTime } from "./conversationNotesModel";
 
@@ -55,7 +56,7 @@ export function NotesStackCard({ ref, latestNote, count, open, onToggle }: Notes
             <span className="shrink-0 text-amber-300">·</span>
             <span className="shrink-0 font-medium text-amber-800/80">{formatNoteTime(latestNote.createdAt)}</span>
           </div>
-          <p className="truncate text-[11.5px] leading-snug text-amber-950/90 font-normal max-sm:text-[13.5px]">{latestNote.body}</p>
+          <p className="truncate text-[11.5px] leading-snug text-amber-950/90 font-normal max-sm:text-[13.5px]">{noteLinksPreview(latestNote.body)}</p>
         </div>
 
         <div className="flex shrink-0 items-center gap-1">
