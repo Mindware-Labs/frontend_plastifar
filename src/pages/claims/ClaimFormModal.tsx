@@ -258,7 +258,7 @@ export function ClaimFormModal({
         if (!(e.metaKey || e.ctrlKey) || e.key !== "Enter") return;
         e.preventDefault();
         if (step < 5) void steps.next();
-        else void handleSubmit(onSubmit)();
+        else if (!isSubmitting) void handleSubmit(onSubmit)();
       }}
       noValidate
       className="flex min-w-0 flex-col gap-3 text-left"

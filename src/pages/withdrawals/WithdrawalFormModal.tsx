@@ -207,6 +207,7 @@ export function WithdrawalFormModal({
   }
 
   async function handleSubmit() {
+    if (saving) return;
     setBanner(null);
     const { errors: validation, firstErrorStep } = validateWithdrawal(requestFields, lines, today());
     setErrors(validation);
