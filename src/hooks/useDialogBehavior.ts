@@ -77,7 +77,11 @@ export function useDialogBehavior(panelRef: RefObject<HTMLElement | null>, onClo
       // en el primer campo, disparando errores de validación nada más abrir la modal.
       requestAnimationFrame(() => {
         if (!panel || !document.contains(panel)) {
-          previouslyFocused?.focus();
+          // Sin preventScroll, enfocar el boton que abrio el dialogo desplaza
+          // cualquier ancestro que lo recorte, aunque sea `overflow-hidden`: el
+          // <main> del layout lo es, y si la cabecera desborda (p. ej. «Nuevo
+          // cliente» en /clientes) quedaba corrido en horizontal tras cerrar.
+          previouslyFocused?.focus({ preventScroll: true });
         }
       });
     };
