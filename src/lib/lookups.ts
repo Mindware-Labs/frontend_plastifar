@@ -98,8 +98,9 @@ const staffLabelCache = new Map<string, string>();
 export async function resolveStaffLabel(value: string): Promise<string | null> {
   const cached = staffLabelCache.get(value);
   if (cached !== undefined) return cached;
-  const person = await staffApi.getById(Number(value));
-  const label = `${person.firstName} ${person.lastName}`;
+  // /options/{id} y no /staff/{id}: este último exige ser admin (o la propia ficha),
+  // y un usuario de clientes o calidad nunca veía el nombre del vendedor.
+  const { name: label } = await staffApi.optionById(Number(value));
   staffLabelCache.set(value, label);
   return label;
 }

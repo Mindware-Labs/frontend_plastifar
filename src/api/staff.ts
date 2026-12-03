@@ -36,6 +36,9 @@ export interface StaffQuery {
 export const staffApi = {
   getById: (id: number) => apiRequest<StaffResponse>(`/api/staff/${id}`),
 
+  /** Solo el nombre, para pintar un selector: cualquier sesión puede pedirlo, sin staff.read. */
+  optionById: (id: number) => apiRequest<{ id: number; name: string }>(`/api/staff/options/${id}`),
+
   list: (query: StaffQuery) => apiRequest<StaffListResponse>(`/api/staff${toQuery({ ...query })}`),
 
   create: (data: CreateStaffRequest) =>
