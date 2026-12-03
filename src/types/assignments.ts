@@ -21,6 +21,7 @@ export interface AssignmentItem {
   assignedAt: string;
   /** Pendiente y todavía sin abrir. */
   isNew: boolean;
+  createdAt: string;
 }
 
 /** Pendientes, vencidas y terminadas de la pestaña; total, tickets y tareas del estado elegido. */

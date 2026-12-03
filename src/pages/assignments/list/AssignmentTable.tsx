@@ -20,26 +20,30 @@ interface AssignmentTableProps {
 
 const FIRST_COLUMN: Record<AssignmentView, string> = { todos: "Asignación", tickets: "Ticket", tareas: "Tarea" };
 
-/** Tabla de asignaciones; las columnas cambian con la pestaña y la fila abre el ticket. */
+/** Tabla de asignaciones, una línea por fila; las columnas cambian con la pestaña y la fila abre el ticket. */
 export function AssignmentTable({ rows, view, done, dir, onToggleDir, linkState, onOpen }: AssignmentTableProps) {
   const withClient = view !== "tareas";
   const withPriority = view !== "tareas";
-  const withTaskColumns = view === "tareas";
-  // En portátil estrecho se retiran las columnas de contexto para que el título respire.
+  const withAssigner = view === "tareas";
+  // En pantallas estrechas se retiran las columnas de contexto para que el título respire.
   const wide = "hidden xl:table-cell";
+  const widest = "hidden 2xl:table-cell";
+  const date = "whitespace-nowrap tabular-nums text-zinc-600";
 
   return (
     <div className="plf-results-in">
-      <DataTable tableClassName="min-w-[720px]">
+      <DataTable tableClassName="min-w-[960px]">
         <thead>
           <HeadRow>
-            <Th className="w-[34%] pl-4">{FIRST_COLUMN[view]}</Th>
-            {withTaskColumns && <Th>Ticket</Th>}
+            <Th className="w-[30%] pl-4">{FIRST_COLUMN[view]}</Th>
+            <Th>{view === "tickets" ? "Número" : "Ticket"}</Th>
             {withClient && <Th className="w-[18%]">Cliente</Th>}
             <Th className={wide}>Departamento</Th>
             {withPriority && <Th>Prioridad</Th>}
-            {withTaskColumns && <Th className={wide}>Asignada por</Th>}
+            {withAssigner && <Th className={wide}>Asignada por</Th>}
             <Th>Estado</Th>
+            <Th>{view === "tickets" ? "Creado" : "Creada"}</Th>
+            <Th className={widest}>{view === "tickets" ? "Asignado" : "Asignada"}</Th>
             <Th sort={{ dir, onToggle: onToggleDir }} className="pr-4">
               {done ? "Terminada" : "Fecha límite"}
             </Th>
@@ -50,41 +54,24 @@ export function AssignmentTable({ rows, view, done, dir, onToggleDir, linkState,
             const path = assignmentPath(item);
             return (
               <Row key={`${item.kind}-${item.id}`} onClick={() => onOpen(path)} className="cursor-pointer">
-                <Td className="w-[34%] max-w-0 py-2.5 pl-4">
+                <Td className="w-[30%] max-w-0 py-2.5 pl-4">
                   <span className="flex items-center gap-2.5">
                     <KindMark kind={item.kind} />
+                    {item.isNew && <NewMark />}
                     <Link
                       to={path}
                       state={linkState}
                       onClick={(event) => event.stopPropagation()}
-                      className="block min-w-0 rounded-edge outline-none focus-visible:ring-3 focus-visible:ring-brand-red/20"
+                      title={item.title}
+                      className={`block min-w-0 truncate rounded-edge text-[13px] text-ink outline-none hover:underline focus-visible:ring-3 focus-visible:ring-brand-red/20 ${item.isNew ? "font-bold" : "font-medium"}`}
                     >
-                      <span className="flex items-center gap-1.5">
-                        {item.isNew && <NewMark />}
-                        <span
-                          title={item.title}
-                          className={`truncate text-[13px] text-ink hover:underline ${item.isNew ? "font-bold" : "font-medium"}`}
-                        >
-                          {item.title}
-                        </span>
-                      </span>
-                      {!withTaskColumns && (
-                        <span title={item.ticketSubject} className="block truncate text-[12px] tabular-nums text-brand-gray">
-                          {item.kind === "ticket" ? item.ticketNumber : `Tarea de ${item.ticketNumber}`}
-                          {` · Asignada el ${formatDayOfInstant(item.assignedAt)}`}
-                        </span>
-                      )}
+                      {item.title}
                     </Link>
                   </span>
                 </Td>
-                {withTaskColumns && (
-                  <Td>
-                    <span className="block whitespace-nowrap font-mono text-[12px] font-medium text-ink">{item.ticketNumber}</span>
-                    <span title={item.ticketSubject} className="block max-w-[160px] truncate text-[11.5px] text-faint xl:max-w-[220px]">
-                      {item.ticketSubject}
-                    </span>
-                  </Td>
-                )}
+                <Td className="whitespace-nowrap font-mono text-[12px] font-medium text-ink">
+                  <span title={item.ticketSubject}>{item.ticketNumber}</span>
+                </Td>
                 {withClient && (
                   <Td className="w-[18%] max-w-0">
                     <span title={item.clientName ?? undefined} className="block truncate text-zinc-700">
@@ -92,19 +79,25 @@ export function AssignmentTable({ rows, view, done, dir, onToggleDir, linkState,
                     </span>
                   </Td>
                 )}
-                <Td className={`${wide} whitespace-nowrap text-zinc-700`}>{item.departmentName}</Td>
+                <Td className={`${wide} whitespace-nowrap text-zinc-700`}>
+                  <span title={item.departmentName} className="block max-w-[180px] truncate">
+                    {item.departmentName}
+                  </span>
+                </Td>
                 {withPriority && (
-                  <Td>
+                  <Td className="whitespace-nowrap">
                     {item.priority ? <PriorityCell priority={item.priority} /> : <span className="text-zinc-400">—</span>}
                   </Td>
                 )}
-                {withTaskColumns && (
+                {withAssigner && (
                   <Td className={`${wide} whitespace-nowrap text-zinc-700`}>{item.createdByName ?? "—"}</Td>
                 )}
                 <Td className="whitespace-nowrap">
                   <AssignmentStatusCell item={item} />
                 </Td>
-                <Td className="pr-4">
+                <Td className={date}>{formatDayOfInstant(item.createdAt)}</Td>
+                <Td className={`${widest} ${date}`}>{formatDayOfInstant(item.assignedAt)}</Td>
+                <Td className="whitespace-nowrap pr-4">
                   <AssignmentDate item={item} done={done} inline />
                 </Td>
               </Row>
