@@ -179,7 +179,10 @@ export function ReportsPage() {
 
   const [report, setReport] = useState<ReportDefinition>(() => findReport(linked, canAudit));
   const [criteria, setCriteria] = useState<ReportCriteria>(() => criteriaFromUrl(searchParams));
-  const [isPanelOpen, setPanelOpen] = useState(false);
+  /** Borrador del panel: reporte y criterios que solo cuentan al pulsar «Generar». */
+  const [panelDraft, setPanelDraft] = useState<{ report: ReportDefinition; criteria: ReportCriteria } | null>(
+    null,
+  );
   const [isPickerOpen, setPickerOpen] = useState(false);
   /** Criteria when the phone sheet opened: closing it regenerates only if they changed. */
   const [criteriaAtOpen, setCriteriaAtOpen] = useState<ReportCriteria | null>(null);
@@ -330,7 +333,6 @@ export function ReportsPage() {
   }
 
   function applyFromPanel() {
-    setPanelOpen(false);
     setPage(1);
     syncUrl(report, criteria);
     generate(report, criteria, 1, pageSize);
@@ -345,6 +347,22 @@ export function ReportsPage() {
     setPage(1);
     syncUrl(target, values);
     generate(target, values, 1, pageSize);
+  }
+
+  /**
+   * El panel trabaja sobre una copia: cambiar ahi de reporte o de criterios no
+   * toca lo que se ve hasta pulsar «Generar». Cerrarlo (aspa o Escape) descarta
+   * la copia; antes la pantalla pintaba el resultado anterior bajo el titulo del
+   * reporte nuevo, y el CSV y la paginacion usaban criterios sin aplicar.
+   */
+  function openPanel() {
+    setPanelDraft({ report, criteria });
+  }
+
+  function applyPanelDraft() {
+    if (panelDraft === null) return;
+    setPanelDraft(null);
+    openReport(panelDraft.report, panelDraft.criteria);
   }
 
   /** Abre el resumen con un rango dado, sin pasar por el panel. */
@@ -470,7 +488,7 @@ export function ReportsPage() {
 
   const reportActions = (
     <>
-      <Button size="sm" variant="secondary" onClick={() => setPanelOpen(true)}>
+      <Button size="sm" variant="secondary" onClick={openPanel}>
         <SlidersHorizontal className="h-[15px] w-[15px]" />
         Cambiar criterios
       </Button>
@@ -544,7 +562,7 @@ export function ReportsPage() {
                 {reportActions}
               </div>
             ) : (
-              <Button size="sm" onClick={() => setPanelOpen(true)}>
+              <Button size="sm" onClick={openPanel}>
                 <SlidersHorizontal className="h-[15px] w-[15px]" />
                 Generar reporte
               </Button>
@@ -620,7 +638,7 @@ export function ReportsPage() {
               </Button>
               <Button
                 variant="secondary"
-                onClick={() => (phone ? setPickerOpen(true) : setPanelOpen(true))}
+                onClick={() => (phone ? setPickerOpen(true) : openPanel())}
                 className="max-sm:h-11"
               >
                 Elegir otro reporte
@@ -709,36 +727,37 @@ export function ReportsPage() {
         />
       )}
 
-      {isPanelOpen && (
+      {panelDraft !== null && (
         <Drawer
           title="Generar reporte"
           description="Elige el reporte y acota lo que quieras medir."
-          onClose={() => setPanelOpen(false)}
+          onClose={() => setPanelDraft(null)}
           animated
           footer={
             <>
-              <Button variant="secondary" onClick={() => setCriteria(emptyCriteria())}>
+              <Button
+                variant="secondary"
+                onClick={() => setPanelDraft((d) => (d === null ? d : { ...d, criteria: emptyCriteria() }))}
+              >
                 Limpiar
               </Button>
-              <Button onClick={applyFromPanel} isLoading={isGenerating}>
+              <Button onClick={applyPanelDraft} isLoading={isGenerating}>
                 Generar reporte
               </Button>
             </>
           }
         >
           <ReportFilters
-            report={report}
+            report={panelDraft.report}
             canAudit={canAudit}
             onSelectReport={(id) => {
               // Cambiar de reporte limpia los criterios: los del anterior podian
               // no existir siquiera en el nuevo, y arrastrar un territorio a un
               // reporte de HCA no acota nada pero deja creer que si.
-              const next = findReport(id, canAudit);
-              setReport(next);
-              setCriteria(emptyCriteria());
+              setPanelDraft({ report: findReport(id, canAudit), criteria: emptyCriteria() });
             }}
-            criteria={criteria}
-            onChange={setCriteria}
+            criteria={panelDraft.criteria}
+            onChange={(next) => setPanelDraft((d) => (d === null ? d : { ...d, criteria: next }))}
             reference={reference}
           />
         </Drawer>
