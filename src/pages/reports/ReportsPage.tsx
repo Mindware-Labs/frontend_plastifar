@@ -23,7 +23,7 @@ import { ErrorRetry } from "../../components/ui/ErrorRetry";
 import { Pagination } from "../../components/ui/Pagination";
 import { SegmentedFilter } from "../../components/ui/SegmentedFilter";
 import { usePermissions } from "../../hooks/usePermissions";
-import { REPORT_CATALOG, type ReportDefinition } from "../../types/reports";
+import { REPORT_CATALOG, type ReportDefinition, type ReportFilterKey } from "../../types/reports";
 import type { ProductLine } from "../../types/settings";
 import { ReportFilters, type ReferenceData, type ReportCriteria } from "./ReportFilters";
 import { AuditSliceResult, ClientsResult, QualityResult, SlaResult, VerdictsResult } from "./results";
@@ -52,6 +52,8 @@ import { PhoneReportBar, ReportCriteriaSheet, ReportPickerSheet } from "./phone/
  * El reporte generado viaja en `?reporte=` y su periodo en `?desde=` y
  * `?hasta=`: es algo que la gente se pasa por chat, y sin el rango el enlace
  * abria con los 30 dias por defecto y mostraba otra cifra que la compartida.
+ * Por la misma razon viajan los recortes que el reporte honra (`?cliente=`,
+ * `?linea=`, `?responsable=`, `?vendedor=`, `?tipo=`, `?activos=`).
  */
 
 const DEFAULT_REPORT = "resumen-periodo";
@@ -66,6 +68,33 @@ function rangeFromUrl(params: URLSearchParams): { from: string; to: string } | u
   if (!from || !to || !ISO_DAY.test(from) || !ISO_DAY.test(to)) return undefined;
   if (to < from || to > maxToFor(from)) return undefined;
   return { from, to };
+}
+
+const NUMERIC_ID = /^\d+$/;
+
+/** Recortes que viajan en la direccion: filtro del reporte -> parametro -> campo. */
+const URL_NARROWERS = [
+  { filter: "client", param: "cliente", field: "clientId" },
+  { filter: "productLine", param: "linea", field: "productLineId" },
+  { filter: "responsible", param: "responsable", field: "responsibleStaffId" },
+  { filter: "salesRep", param: "vendedor", field: "salesRepStaffId" },
+] as const satisfies readonly {
+  filter: ReportFilterKey;
+  param: string;
+  field: keyof ReportCriteria;
+}[];
+
+/** Los criterios de la direccion: rango y recortes, descartando lo que no valida. */
+function criteriaFromUrl(params: URLSearchParams): ReportCriteria {
+  const criteria = emptyCriteria(rangeFromUrl(params));
+  for (const { param, field } of URL_NARROWERS) {
+    const value = params.get(param);
+    if (value && NUMERIC_ID.test(value)) criteria[field] = value;
+  }
+  const type = params.get("tipo");
+  if (type && CLIENT_TYPES.some((option) => option.value === type)) criteria.clientType = type;
+  criteria.activeOnly = params.get("activos") === "1";
+  return criteria;
 }
 
 /** Atajos del resumen: los cortes que una supervisora pide de verdad. */
@@ -149,7 +178,7 @@ export function ReportsPage() {
   const linked = searchParams.get("reporte");
 
   const [report, setReport] = useState<ReportDefinition>(() => findReport(linked, canAudit));
-  const [criteria, setCriteria] = useState<ReportCriteria>(() => emptyCriteria(rangeFromUrl(searchParams)));
+  const [criteria, setCriteria] = useState<ReportCriteria>(() => criteriaFromUrl(searchParams));
   const [isPanelOpen, setPanelOpen] = useState(false);
   const [isPickerOpen, setPickerOpen] = useState(false);
   /** Criteria when the phone sheet opened: closing it regenerates only if they changed. */
@@ -276,22 +305,27 @@ export function ReportsPage() {
   useEffect(() => {
     if (canRead && linked !== null) {
       const target = findReport(linked, canAudit);
-      generate(target, emptyCriteria(rangeFromUrl(searchParams)), 1, 25);
+      generate(target, criteriaFromUrl(searchParams), 1, 25);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [canRead]);
 
-  /** Escribe en la direccion lo que se esta viendo: reporte y, si lo usa, su rango. */
+  /** Escribe en la direccion lo que se esta viendo: reporte y los criterios que honra. */
   function syncUrl(target: ReportDefinition, values: ReportCriteria) {
     const next = new URLSearchParams(searchParams);
+    const setOrDelete = (key: string, value: string, honored: boolean) => {
+      if (honored && value !== "") next.set(key, value);
+      else next.delete(key);
+    };
     next.set("reporte", target.id);
-    if (target.filters.includes("range")) {
-      next.set("desde", values.from);
-      next.set("hasta", values.to);
-    } else {
-      next.delete("desde");
-      next.delete("hasta");
+    const hasRange = target.filters.includes("range");
+    setOrDelete("desde", values.from, hasRange);
+    setOrDelete("hasta", values.to, hasRange);
+    for (const { filter, param, field } of URL_NARROWERS) {
+      setOrDelete(param, values[field], target.filters.includes(filter));
     }
+    setOrDelete("tipo", values.clientType, target.filters.includes("clientType"));
+    setOrDelete("activos", values.activeOnly ? "1" : "", target.filters.includes("activeOnly"));
     setSearchParams(next, { replace: true });
   }
 
@@ -498,7 +532,7 @@ export function ReportsPage() {
                 ? report.filters.includes("range")
                   ? rangeLabel(criteria.from, criteria.to)
                   : report.family
-                : `${available} reportes disponibles · ${blocked} esperando la Bandeja de tickets`}
+                : `${available} reportes disponibles · ${blocked} pendientes de construir`}
             </span>
           }
           action={
@@ -594,7 +628,7 @@ export function ReportsPage() {
             </div>
             <p className="flex items-center gap-1.5 text-[12px] text-faint">
               <Lock aria-hidden className="h-3.5 w-3.5" />
-              {available} disponibles · {blocked} esperando la Bandeja de tickets
+              {available} disponibles · {blocked} pendientes de construir
             </p>
           </div>
         )}

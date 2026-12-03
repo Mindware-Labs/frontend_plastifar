@@ -25,6 +25,9 @@ export function AuditSliceResult({
     );
   }
 
+  // 1-based position of the first row on this page, for the "a–b de X" footnote.
+  const firstShown = (data.page - 1) * data.pageSize + 1;
+
   return (
     <>
       <div className={`mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3 ${TILE_GRID_PHONE}`}>
@@ -103,8 +106,8 @@ export function AuditSliceResult({
 
       {data.total > data.items.length && (
         <p className="mt-2 text-[12px] text-faint">
-          Se muestran las {data.items.length} más recientes de {data.total}. «Exportar CSV» genera
-          el período completo en el servidor, no solo esta página.
+          Entradas {firstShown}–{firstShown + data.items.length - 1} de {data.total}. «Exportar CSV»
+          genera el período completo en el servidor, no solo esta página.
         </p>
       )}
     </>

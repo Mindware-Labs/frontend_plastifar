@@ -138,7 +138,7 @@ export function ReportPickerSheet({
                           {entry.name}
                         </span>
                         <span className="text-[12px] leading-snug text-subtle">
-                          {blocked ? `Aún no disponible: espera ${entry.blockedBy}.` : entry.description}
+                          {blocked ? `Aún no disponible: ${entry.blockedBy}.` : entry.description}
                         </span>
                       </span>
                       {active && <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-brand-red" />}
