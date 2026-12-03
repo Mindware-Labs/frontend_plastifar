@@ -8,6 +8,7 @@ import { decodeAccessToken } from "../lib/jwt";
 import { parseDepartmentAccess } from "../lib/permissions";
 import { AuthContext, type AuthUser } from "./useAuth";
 import { setViewRegion } from "../lib/regionView";
+import { markSignedOut } from "../lib/postLogin";
 
 function userFromToken(accessToken: string | null): AuthUser | null {
   if (!accessToken) return null;
@@ -112,10 +113,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Cada sesión empieza en la región propia (división Guatemala, fase 4).
     setViewRegion(null);
     const response = await authApi.login({ email, password });
+    markSignedOut(false);
     tokenStore.setTokens(response.accessToken, response.refreshToken);
   }
 
   function logout() {
+    markSignedOut(true);
     setViewRegion(null);
     const refreshToken = tokenStore.getRefreshToken();
 

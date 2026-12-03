@@ -18,25 +18,16 @@ export function TicketClientCard({ ticket, recipientEmail, onEdit }: TicketClien
       icon={Building2}
       title="Cliente y Contacto"
       aside={
-        (ticket.clientCode || onEdit) && (
-          <span className="flex items-center gap-1.5">
-            {ticket.clientCode && (
-              <span className="font-mono text-[11px] font-medium text-zinc-500 bg-white border border-zinc-200/80 px-2 py-0.5 rounded shadow-2xs tabular-nums">
-                #{ticket.clientCode}
-              </span>
-            )}
-            {onEdit && (
-              <button
-                type="button"
-                onClick={onEdit}
-                title={ticket.clientId ? "Cambiar cliente o contacto" : "Asignar cliente"}
-                className="inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-2.5 text-[11px] font-medium text-zinc-600 shadow-2xs outline-none transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900 active:scale-95 focus-visible:ring-2 focus-visible:ring-brand-red/25 motion-reduce:active:scale-100"
-              >
-                <Pencil className="size-3 text-zinc-400" />
-                <span>{ticket.clientId ? "Cambiar" : "Asignar"}</span>
-              </button>
-            )}
-          </span>
+        onEdit && (
+          <button
+            type="button"
+            onClick={onEdit}
+            title={ticket.clientId ? "Cambiar cliente o contacto" : "Asignar cliente"}
+            className="inline-flex h-6 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md border border-zinc-200 bg-white px-2.5 text-[11px] font-medium text-zinc-600 shadow-2xs outline-none transition-colors hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900 active:scale-95 focus-visible:ring-2 focus-visible:ring-brand-red/25 motion-reduce:active:scale-100"
+          >
+            <Pencil className="size-3 text-zinc-400" />
+            <span>{ticket.clientId ? "Cambiar" : "Asignar"}</span>
+          </button>
         )
       }
     >
@@ -106,15 +97,22 @@ function ClientIdentity({ ticket, recipientEmail }: TicketClientCardProps) {
             <span className="block truncate text-[13.5px] font-bold text-zinc-900 leading-tight" title={ticket.clientName}>
               {ticket.clientName}
             </span>
-            {ticket.clientId && (
-              <Link
-                to={`/clientes/${ticket.clientId}`}
-                className="inline-flex items-center gap-1 text-[11.5px] text-brand-red font-medium hover:underline mt-0.5"
-              >
-                <span>Ver ficha de cliente</span>
-                <ArrowRight className="size-3" />
-              </Link>
-            )}
+            <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              {ticket.clientCode && (
+                <span className="whitespace-nowrap font-mono text-[11px] font-medium text-zinc-500 tabular-nums">
+                  #{ticket.clientCode}
+                </span>
+              )}
+              {ticket.clientId && (
+                <Link
+                  to={`/clientes/${ticket.clientId}`}
+                  className="inline-flex items-center gap-1 whitespace-nowrap text-[11.5px] text-brand-red font-medium hover:underline"
+                >
+                  <span>Ver ficha de cliente</span>
+                  <ArrowRight className="size-3" />
+                </Link>
+              )}
+            </div>
           </div>
         </div>
       </div>

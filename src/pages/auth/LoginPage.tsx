@@ -12,6 +12,7 @@ import { PasswordField, TextField, type FieldState } from "../../components/ui/F
 import { useAuth } from "../../context/useAuth";
 import { useAuthLockout } from "../../hooks/useAuthLockout";
 import { authLockout } from "../../lib/authLockout";
+import { destinationAfterLogin } from "../../lib/postLogin";
 import { AuthLayout } from "../../layouts/AuthLayout";
 
 const schema = z.object({
@@ -58,8 +59,7 @@ export function LoginPage() {
     formState: { errors, touchedFields, isSubmitting },
   } = useForm<FormValues>({ resolver: zodResolver(schema), mode: "onTouched" });
 
-  const requested = (location.state as { from?: string } | null)?.from;
-  const from = requested && requested.startsWith("/") && !requested.startsWith("//") ? requested : "/";
+  const from = destinationAfterLogin(location.state);
 
   function stateOf(field: keyof FormValues): FieldState {
     if (field === "email" && emailBlurError) return "error";

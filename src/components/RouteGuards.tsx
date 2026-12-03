@@ -5,6 +5,7 @@ import { useAuthLockout } from "../hooks/useAuthLockout";
 import { usePermissions } from "../hooks/usePermissions";
 import { AuthLayout } from "../layouts/AuthLayout";
 import type { PermissionKey } from "../lib/permissions";
+import { destinationAfterLogin, loginState } from "../lib/postLogin";
 import { AuthLockNotice } from "./auth/AuthLockNotice";
 import { PrintSheetSkeleton } from "./print/PrintSheetSkeleton";
 import { Alert } from "./ui/Alert";
@@ -60,7 +61,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
     );
   }
   if (!user && !AUTH_BYPASS) {
-    return <Navigate to="/login" state={{ from: location.pathname + location.search }} replace />;
+    return <Navigate to="/login" state={loginState(location.pathname + location.search)} replace />;
   }
 
   // Bloqueo por intentos fallidos: ninguna vista del panel se pinta mientras dure, aunque haya sesion.
@@ -78,9 +79,11 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
 /** Solo sin sesion: con una abierta, las pantallas de acceso no tienen sentido. */
 export function GuestRoute({ children }: { children: ReactNode }) {
   const { user, isLoading } = useAuth();
+  const location = useLocation();
 
   if (isLoading) return <RestoringSession variant="auth" />;
-  if (user) return <Navigate to="/" replace />;
+  // Al entrar, este redirect se adelanta al del formulario: tiene que llevar al mismo destino.
+  if (user) return <Navigate to={destinationAfterLogin(location.state)} replace />;
 
   return <>{children}</>;
 }
