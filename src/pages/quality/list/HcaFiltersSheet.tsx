@@ -1,4 +1,4 @@
-import { Building2, Factory, Layers } from "lucide-react";
+import { Building2, Factory, Layers, Package } from "lucide-react";
 import { PhoneFilterSheet, SheetField, SheetSortFields } from "../../../components/phone-list/PhoneFilterSheet";
 import {
   DateRangeFilterDropdown,
@@ -6,7 +6,7 @@ import {
   LookupFilterDropdown,
   type FilterOption,
 } from "../../../components/ui/FilterDropdown";
-import { resolveClientLabel, searchClients } from "../../../lib/lookups";
+import { resolveClientLabel, resolveProductLabel, searchClients, searchProducts } from "../../../lib/lookups";
 import { HCA_SORT_OPTIONS } from "./hcaListModel";
 import type { HcaDirectory } from "./useHcaDirectory";
 
@@ -19,7 +19,7 @@ interface HcaFiltersSheetProps {
 
 /** Panel de filtros y orden de las HCA para teléfono. */
 export function HcaFiltersSheet({ directory, plantOptions, productLineOptions, onClose }: HcaFiltersSheetProps) {
-  const { clientId, plantId, productLineId, from, to, pageSize } = directory.filters;
+  const { clientId, productId, plantId, productLineId, from, to, pageSize } = directory.filters;
   const total = directory.data?.total;
 
   return (
@@ -42,6 +42,21 @@ export function HcaFiltersSheet({ directory, plantOptions, productLineOptions, o
           onChange={(value) => directory.setClientId(value === "" ? "todos" : value)}
           search={searchClients}
           resolveSelectedLabel={resolveClientLabel}
+        />
+      </SheetField>
+
+      <SheetField label="Producto">
+        <LookupFilterDropdown
+          block
+          title="Seleccionar producto"
+          aria-label="Filtrar por producto"
+          placeholder="Todos los productos"
+          searchPlaceholder="Código o descripción…"
+          defaultIcon={<Package className="h-4 w-4 text-zinc-500" />}
+          value={productId === "todos" ? "" : productId}
+          onChange={(value) => directory.setProductId(value === "" ? "todos" : value)}
+          search={searchProducts}
+          resolveSelectedLabel={resolveProductLabel}
         />
       </SheetField>
 

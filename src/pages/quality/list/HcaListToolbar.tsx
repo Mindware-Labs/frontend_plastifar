@@ -1,4 +1,4 @@
-import { Building2, Factory, Layers } from "lucide-react";
+import { Building2, Factory, Layers, Package } from "lucide-react";
 import {
   ClearFiltersButton,
   DateRangeFilterDropdown,
@@ -7,7 +7,7 @@ import {
   type FilterOption,
 } from "../../../components/ui/FilterDropdown";
 import { SearchInput } from "../../../components/ui/SearchInput";
-import { resolveClientLabel, searchClients } from "../../../lib/lookups";
+import { resolveClientLabel, resolveProductLabel, searchClients, searchProducts } from "../../../lib/lookups";
 import type { HcaDirectory } from "./useHcaDirectory";
 
 interface HcaListToolbarProps {
@@ -16,9 +16,9 @@ interface HcaListToolbarProps {
   productLineOptions: FilterOption[];
 }
 
-/** Búsqueda, cliente, planta, línea de producto, rango de fechas y limpiar. */
+/** Búsqueda, cliente, producto, planta, línea de producto, rango de fechas y limpiar. */
 export function HcaListToolbar({ directory, plantOptions, productLineOptions }: HcaListToolbarProps) {
-  const { search, clientId, plantId, productLineId, from, to } = directory.filters;
+  const { search, clientId, productId, plantId, productLineId, from, to } = directory.filters;
 
   return (
     <>
@@ -40,6 +40,19 @@ export function HcaListToolbar({ directory, plantOptions, productLineOptions }: 
         onChange={(value) => directory.setClientId(value === "" ? "todos" : value)}
         search={searchClients}
         resolveSelectedLabel={resolveClientLabel}
+      />
+
+      <LookupFilterDropdown
+        title="Seleccionar producto"
+        aria-label="Filtrar por producto"
+        placeholder="Todos los productos"
+        triggerLabel="Producto"
+        searchPlaceholder="Código o descripción…"
+        defaultIcon={<Package className="h-3.5 w-3.5 text-faint" />}
+        value={productId === "todos" ? "" : productId}
+        onChange={(value) => directory.setProductId(value === "" ? "todos" : value)}
+        search={searchProducts}
+        resolveSelectedLabel={resolveProductLabel}
       />
 
       <FilterDropdown

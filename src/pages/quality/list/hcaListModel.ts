@@ -34,6 +34,7 @@ export const HCA_SORT_OPTIONS: ListSortOption[] = [
 export interface HcaFilters {
   search: string;
   clientId: string;
+  productId: string;
   plantId: string;
   productLineId: string;
   from: string;
@@ -43,13 +44,14 @@ export interface HcaFilters {
   sort: { key: HcaSortKey; dir: "asc" | "desc" };
 }
 
-export const EMPTY_NARROW_FILTERS = { clientId: "todos", plantId: "todas", productLineId: "todas", from: "", to: "" };
+export const EMPTY_NARROW_FILTERS = { clientId: "todos", productId: "todos", plantId: "todas", productLineId: "todas", from: "", to: "" };
 
 export function hcaCriteria(filters: HcaFilters, debouncedSearch: string): Omit<HcaQuery, "page"> {
   return {
     pageSize: filters.pageSize,
     search: debouncedSearch || undefined,
     clientId: filters.clientId === "todos" ? undefined : Number(filters.clientId),
+    productId: filters.productId === "todos" ? undefined : Number(filters.productId),
     plantId: filters.plantId === "todas" ? undefined : Number(filters.plantId),
     productLineId: filters.productLineId === "todas" ? undefined : Number(filters.productLineId),
     from: filters.from || undefined,
@@ -60,10 +62,11 @@ export function hcaCriteria(filters: HcaFilters, debouncedSearch: string): Omit<
   };
 }
 
-/** Filtros del panel activos (cliente, planta, línea y fechas cuentan uno cada uno). */
-export function narrowFiltersCount(filters: Pick<HcaFilters, "clientId" | "plantId" | "productLineId" | "from" | "to">): number {
+/** Filtros del panel activos (cliente, producto, planta, línea y fechas cuentan uno cada uno). */
+export function narrowFiltersCount(filters: Pick<HcaFilters, "clientId" | "productId" | "plantId" | "productLineId" | "from" | "to">): number {
   return (
     (filters.clientId !== "todos" ? 1 : 0) +
+    (filters.productId !== "todos" ? 1 : 0) +
     (filters.plantId !== "todas" ? 1 : 0) +
     (filters.productLineId !== "todas" ? 1 : 0) +
     (filters.from || filters.to ? 1 : 0)
@@ -75,6 +78,7 @@ export function parseHcaListState(state: Record<string, unknown>): Partial<HcaFi
   const parsed: Partial<HcaFilters> = {};
   if (typeof state.search === "string") parsed.search = state.search;
   if (typeof state.clientId === "string") parsed.clientId = state.clientId;
+  if (typeof state.productId === "string") parsed.productId = state.productId;
   if (typeof state.plantId === "string") parsed.plantId = state.plantId;
   if (typeof state.productLineId === "string") parsed.productLineId = state.productLineId;
   if (typeof state.from === "string") parsed.from = state.from;
@@ -91,6 +95,7 @@ export function hcaListState(filters: HcaFilters, page: number, summaryId: numbe
   return {
     search: filters.search,
     clientId: filters.clientId,
+    productId: filters.productId,
     plantId: filters.plantId,
     productLineId: filters.productLineId,
     from: filters.from,

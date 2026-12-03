@@ -20,6 +20,7 @@ import {
 export function useHcaDirectory() {
   const [search, setSearch] = useState("");
   const [clientId, setClientId] = useState("todos");
+  const [productId, setProductId] = useState("todos");
   const [plantId, setPlantId] = useState("todas");
   const [productLineId, setProductLineId] = useState("todas");
   const [from, setFrom] = useState("");
@@ -30,7 +31,7 @@ export function useHcaDirectory() {
   const [summarySheetId, setSummarySheetId] = useState<number | null>(null);
   const debouncedSearch = useDebouncedValue(search).trim();
 
-  const filters: HcaFilters = { search, clientId, plantId, productLineId, from, to, chip, pageSize, sort };
+  const filters: HcaFilters = { search, clientId, productId, plantId, productLineId, from, to, chip, pageSize, sort };
 
   const { data, isStale, error, page, setPage, refresh } = usePagedList<HcaQuery, SheetListResponse>({
     fetch: qualityApi.sheets.list,
@@ -46,6 +47,7 @@ export function useHcaDirectory() {
       const restored = parseHcaListState(state);
       if (restored.search !== undefined) setSearch(restored.search);
       if (restored.clientId !== undefined) setClientId(restored.clientId);
+      if (restored.productId !== undefined) setProductId(restored.productId);
       if (restored.plantId !== undefined) setPlantId(restored.plantId);
       if (restored.productLineId !== undefined) setProductLineId(restored.productLineId);
       if (restored.from !== undefined) setFrom(restored.from);
@@ -64,6 +66,7 @@ export function useHcaDirectory() {
 
   const clearNarrowFilters = () => {
     setClientId("todos");
+    setProductId("todos");
     setPlantId("todas");
     setProductLineId("todas");
     setFrom("");
@@ -74,6 +77,7 @@ export function useHcaDirectory() {
     filters,
     setSearch,
     setClientId,
+    setProductId,
     setPlantId,
     setProductLineId,
     setFrom,

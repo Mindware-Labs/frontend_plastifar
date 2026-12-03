@@ -148,6 +148,7 @@ export interface HcaQuery {
   pageSize?: number;
   search?: string;
   clientId?: number;
+  productId?: number;
   plantId?: number;
   productLineId?: number;
   from?: string;
