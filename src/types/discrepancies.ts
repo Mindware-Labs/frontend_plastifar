@@ -95,6 +95,8 @@ export interface DiscrepancySummary {
 }
 
 export interface DiscrepancyLineInput {
+  /** Línea guardada que se conserva; sin id se crea una nueva y las no enviadas se borran. */
+  id?: number | null;
   productId: number;
   invoiceRef: string;
   claimRef: string | null;

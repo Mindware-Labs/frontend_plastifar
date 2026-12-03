@@ -177,6 +177,19 @@ describe("buildSaveRequest", () => {
       ["F-1", 6, 0, null, null, null, "Ana"],
     );
   });
+
+  it("manda el id de las líneas guardadas y null en las nuevas", () => {
+    const base = { ...emptyLine("", ""), productId: "3", invoiceRef: "F-1", quantity: "2", dispatcherName: "Ana" };
+    const request = buildSaveRequest(
+      { ticketId: "1", note: "", lines: [{ ...base, serverId: 41 }, base] },
+      allNegativeChecks(),
+      "2026-11-01",
+    );
+    assert.deepEqual(
+      (request.lines ?? []).map((l) => l.id),
+      [41, null],
+    );
+  });
 });
 
 describe("ticketLabel", () => {

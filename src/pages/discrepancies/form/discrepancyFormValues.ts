@@ -27,6 +27,7 @@ function lineFromExisting(line: DiscrepancyLine, defaults: LineDefaults): Discre
   const isSurplus = line.surplusQuantity > 0;
   const qty = isSurplus ? String(line.surplusQuantity) : line.shortageQuantity > 0 ? String(line.shortageQuantity) : "";
   return {
+    serverId: line.id,
     productId: String(line.productId),
     invoiceRef: line.invoiceRef,
     claimRef: line.claimRef || defaults.claimRef || "",
@@ -89,6 +90,8 @@ export function buildSaveRequest(
   return {
     note: blank(composeNote(discrepancyDate, values.note)),
     lines: values.lines.map((line) => ({
+      // El servidor empareja por id: sin él, editar una línea la borraría y crearía otra.
+      id: line.serverId ?? null,
       productId: Number(line.productId),
       invoiceRef: line.invoiceRef.trim(),
       claimRef: blank(line.claimRef),

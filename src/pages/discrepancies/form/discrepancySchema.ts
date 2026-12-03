@@ -11,6 +11,8 @@ const quantity = z
 // Espejo de DiscrepancyRules.ValidateLines (docs/plan/06, sección 13).
 const lineSchema = z
   .object({
+    /** Id de la línea ya guardada; el servidor empareja por él al editar. */
+    serverId: z.number().optional(),
     productId: z.string().min(1, "Elige el producto"),
     invoiceRef: z.string().trim().min(1, "Indica la factura").max(40, "Máximo 40 caracteres"),
     claimRef: z.string().trim().max(20, "Máximo 20 caracteres"),
