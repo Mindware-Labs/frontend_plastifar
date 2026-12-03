@@ -24,18 +24,27 @@ type Order = (typeof ORDERS)[number];
 /** A partir de aquí la lista se parte en dos columnas para caber sin scroll. */
 const ONE_COLUMN_MAX = 4;
 
+/** Cuántas personas caben: dos columnas de cuatro filas. */
+const MAX_ROWS = 8;
+
 export function AgentPerformance() {
   const applyFilter = useApplyFilter();
   const { agents: AGENTS } = useDashboard();
   const [sortBy, setSortBy] = useState<Order>("Resueltos");
   const sorted = useMemo(() => {
     const list = [...AGENTS];
-    if (sortBy === "Vencidos") return list.sort((a, b) => b.overdue - a.overdue);
-    if (sortBy === "En cola") return list.sort((a, b) => b.open - a.open);
-    return list.sort((a, b) => b.closed - a.closed);
+    /* El servidor manda a todos los que tienen trabajo; el recorte va DESPUÉS
+       de ordenar, para que «Vencidos» muestre a quien más vencidos tiene aunque
+       no esté entre los que más resolvieron. */
+    if (sortBy === "Vencidos") list.sort((a, b) => b.overdue - a.overdue);
+    else if (sortBy === "En cola") list.sort((a, b) => b.open - a.open);
+    else list.sort((a, b) => b.closed - a.closed);
+    return list.slice(0, MAX_ROWS);
   }, [AGENTS, sortBy]);
 
   const maxClosed = Math.max(...AGENTS.map((a) => a.closed), 1);
+  /* Ordenado por vencidos, el click abre los vencidos de la persona; si no, su cola. */
+  const overdueView = sortBy === "Vencidos";
 
   /* En dos columnas se lee bajando por la primera y luego por la segunda. */
   const split = sorted.length > ONE_COLUMN_MAX;
@@ -47,7 +56,7 @@ export function AgentPerformance() {
       area="agents"
       icon={Users}
       title="Carga por responsable"
-      hint="Por responsable: tickets resueltos en la ventana, su cola de ahora y cuántos de esos están vencidos. Click en una persona para ver su cola."
+      hint="Por responsable: tickets resueltos en la ventana, su cola de ahora y cuántos de esos están vencidos. Muestra los ocho primeros del orden elegido. Click en una persona para ver su cola (o sus vencidos, si se ordena por vencidos)."
       right={
         <div className="cx-seg" role="group" aria-label="Ordenar por">
           {ORDERS.map((order) => (
@@ -82,14 +91,15 @@ export function AgentPerformance() {
                     <button
                       type="button"
                       className="cx-link cx-agent-grid cx-agent-row"
-                      title={`Ver la cola de ${a.name} · ${a.role}`}
+                      title={`Ver ${overdueView ? "los vencidos" : "la cola"} de ${a.name} · ${a.role}`}
                       aria-label={`${a.name}, ${a.role}: ${a.closed} resueltos, ${a.open} en cola, ${a.overdue} vencidos`}
                       onClick={() =>
                         applyFilter({
                           kind: "responsable",
                           value: String(a.id),
                           name: a.name,
-                          label: `la cola de ${a.name}`,
+                          estado: overdueView ? "vencidos" : "vivos",
+                          label: `${overdueView ? "los vencidos" : "la cola"} de ${a.name}`,
                         })
                       }
                     >

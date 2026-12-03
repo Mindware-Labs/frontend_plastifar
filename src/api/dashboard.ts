@@ -86,6 +86,8 @@ export interface DashboardDistribution {
 }
 
 export interface DashboardChannel extends DashboardDistribution {
+  /** Valor del enum (`Telefono`): lo que entiende el filtro `?canal=` de la lista. `label` es el nombre en pantalla. */
+  key: string;
   /**
    * Variación contra la ventana anterior, en porcentaje.
    *
@@ -120,13 +122,17 @@ export interface DashboardStateAging {
 }
 
 export interface DashboardResponse {
-  range: { days: number };
+  /** `from`: primer día de la ventana en la región (AAAA-MM-DD), para enlazar la lista con `?desde=`. */
+  range: { days: number; from: string };
   counts: DashboardCounts;
   stage: DashboardStage;
   attention: DashboardAttention;
   tasks: DashboardTasks;
   trend: DashboardTrendPoint[];
+  /** Los cinco temas con más tickets en la ventana. */
   topics: DashboardDistribution[];
+  /** Tickets con tema en la ventana, de TODOS los temas: el total contra el que se lee `topics`. */
+  topicTotal: number;
   channels: DashboardChannel[];
   agents: DashboardAgent[];
   stateAging: DashboardStateAging[];

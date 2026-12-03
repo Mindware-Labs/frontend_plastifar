@@ -51,13 +51,14 @@ export function TicketByStage() {
       value: stage.onTrack,
       color: hueFor("cumplido").mark,
       hint: "con plazo holgado",
+      filter: { kind: "estado", value: "en-curso", label: "los tickets en curso" },
     },
     {
       key: "upcoming",
       label: "Por vencer",
       value: stage.upcoming,
       color: hueFor("porVencer").mark,
-      hint: "vencen hoy",
+      hint: "vencen en las próximas 24 h",
       filter: { kind: "estado", value: "por-vencer", label: "los tickets por vencer" },
     },
     {
@@ -73,7 +74,8 @@ export function TicketByStage() {
       label: "En espera",
       value: stage.waiting,
       color: C.neutralMark,
-      hint: "del cliente",
+      hint: "del cliente, en plazo",
+      filter: { kind: "estado", value: "espera-en-plazo", label: "los tickets en espera del cliente en plazo" },
     },
   ];
 
@@ -84,7 +86,7 @@ export function TicketByStage() {
       area="stage"
       icon={Gauge}
       title="Cumplimiento de plazo"
-      hint="Reparto de los tickets vivos según su estado de plazo. Click en «Por vencer» o «Vencidos» para filtrar la bandeja."
+      hint="Reparto de los tickets vivos según su estado de plazo. Click en un tramo para ver sus tickets."
       right={
         <span className="cx-dup" style={{ ...T.caption, ...NUM, color: C.body }}>
           {n(live)} vivos
@@ -101,6 +103,7 @@ export function TicketByStage() {
           bands={gaugeOrder(bands)}
           hover={hover}
           onHover={setHover}
+          onSelect={(band) => band.filter && applyFilter(band.filter)}
           share={share}
           onTime={onTime}
           live={live}
@@ -203,6 +206,7 @@ function StageGauge({
   bands,
   hover,
   onHover,
+  onSelect,
   share,
   onTime,
   live,
@@ -210,6 +214,8 @@ function StageGauge({
   bands: Band[];
   hover: string | null;
   onHover: (key: string | null) => void;
+  /** El click en un tramo lleva a la misma lista que su fila de la leyenda (que es la vía de teclado). */
+  onSelect: (band: Band) => void;
   share: number;
   onTime: number;
   live: number;
@@ -251,7 +257,8 @@ function StageGauge({
           opacity={hover === null || hover === band.key ? 1 : 0.3}
           onMouseEnter={() => onHover(band.key)}
           onMouseLeave={() => onHover(null)}
-          style={{ transition: "opacity .15s" }}
+          onClick={() => onSelect(band)}
+          style={{ cursor: band.filter ? "pointer" : "default", transition: "opacity .15s" }}
         />
       ))}
 
