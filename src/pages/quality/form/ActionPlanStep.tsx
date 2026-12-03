@@ -152,7 +152,9 @@ export function ActionPlanStep({ control, register, errors, plan, currentUser, l
                       innerClassName="px-1 py-1.5 flex items-center justify-center min-h-[38px]"
                       className="align-middle border-l border-line-soft text-center max-sm:absolute max-sm:right-0 max-sm:top-1 max-sm:!w-auto max-sm:border-l-0"
                     >
-                      {rowCount > 1 ? (
+                      {/* Una acción ya guardada no se puede quitar: el servidor no tiene
+                          baja para ellas y al guardar volvía a aparecer. */}
+                      {rowCount > 1 && planValues?.[index]?.serverId === undefined ? (
                         <button
                           type="button"
                           title="Quitar acción"
