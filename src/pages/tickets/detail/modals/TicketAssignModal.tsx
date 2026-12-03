@@ -36,6 +36,7 @@ export function TicketAssignModal({
   const needsStaff = assignableStaff.length === 0;
   const [loadingStaff, setLoadingStaff] = useState(needsStaff);
   const [settle, triggerSettle] = useSettle();
+  const unchanged = selectedStaffId === (ticket.assignedStaffId ? String(ticket.assignedStaffId) : "");
 
   // Si la carga inicial de la ficha falló, la lista se pide al abrir.
   useEffect(() => {
@@ -47,6 +48,7 @@ export function TicketAssignModal({
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
+    if (unchanged) return;
     try {
       setAssigning(true);
       setError(null);
@@ -90,6 +92,7 @@ export function TicketAssignModal({
             form="assign-ticket-form"
             size="sm"
             isLoading={assigning}
+            disabled={unchanged}
             tone={error ? "ink" : "primary"}
             toneLabel={error}
           >
