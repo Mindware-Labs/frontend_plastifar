@@ -7,7 +7,7 @@ import { MetaPill } from "../../tickets/list/TicketCardCompact";
 
 interface SedeCardProps {
   sede: Sede;
-  /** Without settings.write the card has no checkbox and no actions. */
+  /** Without sedes.write (or settings.write) the card has no checkbox and no actions. */
   canWrite: boolean;
   checked: boolean;
   /** A row or bulk action is in flight: the card dims and ignores taps. */

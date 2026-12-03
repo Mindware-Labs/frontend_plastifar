@@ -38,7 +38,7 @@ function depthOf(department: DepartmentResponse): number {
 /** Department catalog; on phones, cards that keep the hierarchy readable. */
 export function DepartmentsPage() {
   const { can } = usePermissions();
-  const canWrite = can("settings.write");
+  const canWrite = can("departments.write") || can("settings.write");
   const phone = useIsMobile(639);
 
   const [modal, setModal] = useState<"nuevo" | DepartmentResponse | null>(null);

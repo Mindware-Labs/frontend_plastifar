@@ -13,7 +13,7 @@ interface DepartmentCardProps {
   depth: number;
   /** Name of the parent when it is known; a child whose parent is off this page still shows its depth. */
   parentName: string | null;
-  /** Without settings.write the card has no checkbox and no actions. */
+  /** Without departments.write (or settings.write) the card has no checkbox and no actions. */
   canWrite: boolean;
   checked: boolean;
   /** A row action is in flight: the card dims and ignores taps. */

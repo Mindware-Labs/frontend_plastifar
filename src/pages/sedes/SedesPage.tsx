@@ -38,7 +38,7 @@ const NO_SEDES: Sede[] = [];
 /** Catalog of physical sedes; on phones, cards. */
 export function SedesPage() {
   const { can } = usePermissions();
-  const canWrite = can("settings.write");
+  const canWrite = can("sedes.write") || can("settings.write");
   const phone = useIsMobile(639);
 
   const receipts = useReceipts();
