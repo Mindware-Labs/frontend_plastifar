@@ -43,16 +43,28 @@ export function defaultRange(): DateRange {
  */
 export const MAX_RANGE_MONTHS = 12;
 
+/**
+ * Suma meses como `DateOnly.AddMonths` en el servidor: si el dia no existe en
+ * el mes de llegada, se queda en el ultimo. `Date.setMonth` desborda al mes
+ * siguiente (29 feb + 12 meses = 1 mar) y el formulario ofrecia un dia que el
+ * servidor rechaza.
+ */
+function addMonthsClamped(iso: string, months: number): string {
+  const date = new Date(`${iso}T12:00:00`);
+  const day = date.getDate();
+  date.setDate(1);
+  date.setMonth(date.getMonth() + months);
+  const lastDay = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+  date.setDate(Math.min(day, lastDay));
+  return localIso(date);
+}
+
 /** El ultimo dia que el servidor acepta para un «desde» dado. */
 export function maxToFor(from: string): string {
-  const date = new Date(`${from}T12:00:00`);
-  date.setMonth(date.getMonth() + MAX_RANGE_MONTHS);
-  return localIso(date);
+  return addMonthsClamped(from, MAX_RANGE_MONTHS);
 }
 
 /** El primer dia que el servidor acepta para un «hasta» dado. */
 export function minFromFor(to: string): string {
-  const date = new Date(`${to}T12:00:00`);
-  date.setMonth(date.getMonth() - MAX_RANGE_MONTHS);
-  return localIso(date);
+  return addMonthsClamped(to, -MAX_RANGE_MONTHS);
 }
