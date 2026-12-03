@@ -60,7 +60,7 @@ export function useClientRowActions({ confirm, refresh }: UseClientRowActionsOpt
     });
   }
 
-  /** RF-C4: el servidor rechaza con 409 si tiene contactos (o tickets, cuando exista esa tabla). */
+  /** RF-C4: el servidor rechaza con 409 si tiene tickets abiertos; sus contactos se eliminan con él. */
   function askDelete(client: Client) {
     confirm(client.id, {
       tone: "danger",
