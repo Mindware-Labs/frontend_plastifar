@@ -105,7 +105,5 @@ export const clientsApi = {
       apiRequest<Contact>(`/api/contacts/${id}`, { method: "PUT", body: JSON.stringify(data) }),
 
     makePrimary: (id: number) => apiRequest<void>(`/api/contacts/${id}/make-primary`, { method: "POST" }),
-
-    remove: (id: number) => apiRequest<void>(`/api/contacts/${id}`, { method: "DELETE" }),
   },
 };
