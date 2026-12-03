@@ -63,7 +63,7 @@ export const DEFAULT_PERMISSION_GROUPS: PermissionGroup[] = [
     permissions: [
       { key: "quality.read", label: "Ver HCA en tickets", hint: "Consultar hojas de corrección vinculadas a tickets", reserved: false },
       { key: "quality.write", label: "Crear y editar HCA", hint: "Abrir hojas y cargar el plan de acción desde el ticket", requires: "quality.read", reserved: false },
-      { key: "quality.approve", label: "Aprobar acciones de calidad", hint: "Reservado para flujos de aprobación de calidad", requires: "quality.read", reserved: true },
+      { key: "quality.approve", label: "Aprobar acciones de calidad", hint: "Reservado para flujos de aprobación de calidad", requires: "quality.read", reserved: false },
     ],
   },
   {
