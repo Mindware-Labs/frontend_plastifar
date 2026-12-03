@@ -208,14 +208,17 @@ export function removedParticipantIds(original: HcaParticipant[], rows: HcaParti
 const hasParticipantData = (row: HcaParticipantRowValues) =>
   row.kind === "personal" ? row.staffId !== "" : row.name.trim().length >= 3;
 
-const participantPayload = (row: HcaParticipantRowValues): SaveParticipantRequest => ({
+export const participantPayload = (row: HcaParticipantRowValues): SaveParticipantRequest => ({
   staffId: row.kind === "personal" ? Number(row.staffId) : null,
   name: row.kind === "manual" ? row.name.trim() : null,
 });
 
+/** Renglón aún sin guardar con datos suficientes para darlo de alta. */
+export const isNewParticipant = (row: HcaParticipantRowValues) => !row.serverId && hasParticipantData(row);
+
 /** Participantes nuevos con datos suficientes para darlos de alta. */
 export function newParticipantPayloads(rows: HcaParticipantRowValues[]): SaveParticipantRequest[] {
-  return rows.filter((row) => !row.serverId && hasParticipantData(row)).map(participantPayload);
+  return rows.filter(isNewParticipant).map(participantPayload);
 }
 
 /** El servidor rechaza repetidos: indica si `data` ocupa el lugar que hoy tiene `holder`. */

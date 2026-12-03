@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState, type KeyboardEvent } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { ApiError } from "../../api/client";
 import { EnterpriseFormSaveDraftConfirmModal } from "../../components/app/EnterpriseFormSaveDraftConfirmModal";
@@ -136,6 +136,12 @@ export function HcaFormModal({
   const stateOf = (field: keyof HcaFormValues): FieldState =>
     errors[field] ? "error" : touchedFields[field] ? "valid" : "idle";
 
+  /**
+   * Hoja dada de alta en un intento que luego fallo (una accion o un participante):
+   * el reintento la sigue como edicion en vez de crear otra HCA duplicada.
+   */
+  const createdSheetIdRef = useRef<number | undefined>(undefined);
+
   const finish = (saved: CorrectiveActionSheet) => {
     setClosePromptFor(null);
     exitWithSaved(saved);
@@ -150,11 +156,35 @@ export function HcaFormModal({
     }
     try {
       const { sheet: saved, evidenceFailures } = await saveHcaSheet({
-        sheetId: sheet?.id,
+        sheetId: sheet?.id ?? createdSheetIdRef.current,
         request: buildSheetRequest(submitted, refs, sheet?.ticketId ?? defaults?.ticketId ?? null),
         planRows: submitted.planItems,
         participantRows: submitted.participants,
         originalParticipants: extras.originalParticipantsRef.current,
+        // Lo que ya quedo guardado se anota en el formulario: si un paso
+        // posterior falla, reintentar no repite altas.
+        progress: {
+          onSheetSaved: (id) => {
+            if (!isEdit) createdSheetIdRef.current = id;
+          },
+          onPlanItemSaved: (index, itemId) => {
+            const row = submitted.planItems[index];
+            setValue(`planItems.${index}.serverId`, itemId);
+            setValue(`planItems.${index}.evidenceFiles`, []);
+            setValue(
+              `planItems.${index}.evidence`,
+              row.evidence.filter((file) => !row.removedEvidenceIds.includes(file.id)),
+            );
+            setValue(`planItems.${index}.removedEvidenceIds`, []);
+          },
+          onParticipantRemoved: (id) => {
+            extras.originalParticipantsRef.current = extras.originalParticipantsRef.current.filter((p) => p.id !== id);
+          },
+          onParticipantAdded: (index, participant) => {
+            setValue(`participants.${index}.serverId`, participant.id);
+            extras.originalParticipantsRef.current = [...extras.originalParticipantsRef.current, participant];
+          },
+        },
       });
       clearEnterpriseFormDraft(draftStorageKey);
       receipts.done({

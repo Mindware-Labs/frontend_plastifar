@@ -4,7 +4,8 @@ import type { CorrectiveActionSheet, HcaParticipant } from "../../../types/quali
 import {
   changedParticipants,
   completePlanRows,
-  newParticipantPayloads,
+  isNewParticipant,
+  participantPayload,
   planItemPayload,
   removedParticipantIds,
 } from "./hcaFormValues";
@@ -18,6 +19,21 @@ interface SaveHcaInput {
   participantRows: HcaParticipantRowValues[];
   /** Participantes como estaban al abrir, para saber cuáles se quitaron. */
   originalParticipants: HcaParticipant[];
+  /**
+   * Avisos de cada paso que ya quedó en el servidor. Si un paso posterior falla,
+   * el formulario los anota para que reintentar continúe como edición de lo ya
+   * guardado y no dé de alta otra hoja, otra acción u otro participante.
+   */
+  progress?: SaveHcaProgress;
+}
+
+export interface SaveHcaProgress {
+  onSheetSaved?: (sheetId: number) => void;
+  /** `index` es la posición del renglón en `planRows`. */
+  onPlanItemSaved?: (index: number, itemId: number) => void;
+  onParticipantRemoved?: (participantId: number) => void;
+  /** `index` es la posición del renglón en `participantRows`. */
+  onParticipantAdded?: (index: number, participant: HcaParticipant) => void;
 }
 
 export interface SaveHcaResult {
@@ -53,25 +69,33 @@ export async function saveHcaSheet({
   planRows,
   participantRows,
   originalParticipants,
+  progress,
 }: SaveHcaInput): Promise<SaveHcaResult> {
   const saved = sheetId ? await qualityApi.sheets.update(sheetId, request) : await qualityApi.sheets.create(request);
+  progress?.onSheetSaved?.(saved.id);
 
   const evidenceFailures: string[] = [];
-  for (const row of completePlanRows(planRows)) {
+  const complete = new Set(completePlanRows(planRows));
+  for (const [index, row] of planRows.entries()) {
+    if (!complete.has(row)) continue;
     const payload = planItemPayload(row);
     const item = row.serverId
       ? await qualityApi.planItems.update(row.serverId, payload)
       : await qualityApi.planItems.create(saved.id, payload);
     evidenceFailures.push(...(await saveEvidence(item.id, row)));
+    progress?.onPlanItemSaved?.(index, item.id);
   }
   for (const id of removedParticipantIds(originalParticipants, participantRows)) {
     await qualityApi.participants.remove(id);
+    progress?.onParticipantRemoved?.(id);
   }
   for (const { id, data } of changedParticipants(originalParticipants, participantRows)) {
     await qualityApi.participants.update(id, data);
   }
-  for (const payload of newParticipantPayloads(participantRows)) {
-    await qualityApi.participants.add(saved.id, payload);
+  for (const [index, row] of participantRows.entries()) {
+    if (!isNewParticipant(row)) continue;
+    const participant = await qualityApi.participants.add(saved.id, participantPayload(row));
+    progress?.onParticipantAdded?.(index, participant);
   }
 
   return { sheet: (await qualityApi.sheets.get(saved.id)).sheet, evidenceFailures };
