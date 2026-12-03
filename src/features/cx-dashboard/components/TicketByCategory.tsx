@@ -27,7 +27,7 @@ const BAR = SERIES[0];
 
 export function TicketByCategory() {
   const [off, setOff] = useState<string[]>([]);
-  const { topics: TOPICS } = useDashboard();
+  const { topics: TOPICS, topicTotal } = useDashboard();
 
   const toggle = (label: string) =>
     setOff((current) =>
@@ -37,7 +37,12 @@ export function TicketByCategory() {
   // Orden por cifra, desempate por nombre: el orden no depende de cómo llegue el arreglo.
   const sorted = [...TOPICS].sort((a, b) => b.value - a.value || a.label.localeCompare(b.label, "es"));
   const included = sorted.filter((t) => !off.includes(t.label));
-  const total = included.reduce((sum, t) => sum + t.value, 0);
+  /* El total es el de TODOS los temas (lo manda el servidor) menos los excluidos aquí:
+     sumar solo los cinco dibujados inflaba los porcentajes. Sin `topicTotal`
+     (servidor anterior al cambio) se cae a la suma de los cinco. */
+  const excluded = sorted.filter((t) => off.includes(t.label)).reduce((sum, t) => sum + t.value, 0);
+  const all = topicTotal ?? sorted.reduce((sum, t) => sum + t.value, 0);
+  const total = Math.max(all - excluded, 0);
   const max = Math.max(...included.map((t) => t.value), 1);
 
   return (
@@ -45,7 +50,7 @@ export function TicketByCategory() {
       area="topics"
       icon={Tags}
       title="Tickets por tema"
-      hint="Los cinco temas con más tickets en la ventana. Pulsa un tema para excluirlo del total o volver a incluirlo."
+      hint="Los cinco temas con más tickets en la ventana; el total y los porcentajes cuentan todos los temas. Pulsa un tema para excluirlo del total o volver a incluirlo."
       right={
         off.length > 0 ? (
           <button

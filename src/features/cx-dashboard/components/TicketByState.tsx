@@ -60,7 +60,11 @@ const AGE_STEPS = [
 ];
 
 /** Vista de la lista de tickets (`?estado=`) de cada estado; sin vista, la fila no es pulsable. */
-const LIST_VIEW: Record<string, string> = { Abierto: "abiertos", EnEsperaDelCliente: "espera" };
+const LIST_VIEW: Record<string, string> = {
+  Abierto: "abiertos",
+  EnEsperaDelCliente: "espera",
+  ReenvioDeProducto: "reenvio",
+};
 
 export function TicketByState() {
   const applyFilter = useApplyFilter();
@@ -93,7 +97,7 @@ export function TicketByState() {
       area="states"
       icon={Layers}
       title="Estados de tickets"
-      hint="Cuántos tickets hay en cada estado y cuánto llevan ahí. Cuanto más oscura la barra, más viejo el ticket. Click en «Abierto» o «En espera del cliente» para filtrar la bandeja."
+      hint="Cuántos tickets hay en cada estado y cuánto llevan ahí. Cuanto más oscura la barra, más viejo el ticket. Click en un estado para ver sus tickets."
       right={
         <span className="cx-dup" style={{ ...T.caption, ...NUM, color: C.body }}>
           {n(total)} vivos

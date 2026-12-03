@@ -1,5 +1,6 @@
 import { Radio } from "lucide-react";
 import { useDashboard } from "../dashboardContext";
+import { useApplyFilter } from "../filters";
 import { C, NUM, SERIES, T, n } from "../styles";
 import { Delta, Panel } from "./primitives";
 
@@ -19,7 +20,8 @@ import { Delta, Panel } from "./primitives";
  */
 
 export function CallDetails() {
-  const { channels: CHANNELS } = useDashboard();
+  const applyFilter = useApplyFilter();
+  const { channels: CHANNELS, range } = useDashboard();
 
   const total = CHANNELS.reduce((sum, c) => sum + c.value, 0);
   const max = Math.max(...CHANNELS.map((c) => c.value), 1);
@@ -35,13 +37,26 @@ export function CallDetails() {
       area="channels"
       icon={Radio}
       title="Tickets por canal"
-      hint="Por dónde entran los tickets y cómo cambió respecto al periodo anterior."
+      hint="Por dónde entran los tickets y cómo cambió respecto al periodo anterior. Click en un canal para ver sus tickets."
       right={<span style={{ ...T.caption, ...NUM, color: C.body }}>{n(total)} tickets</span>}
     >
       <ul className="cx-rows">
         {CHANNELS.map((channel, i) => (
           <li key={channel.label}>
-            <div className="cx-bar-row" style={{ cursor: "default" }}>
+            {/* Canal + desde: la lista cuenta los mismos tickets que la fila (creados en la ventana). */}
+            <button
+              type="button"
+              className="cx-link cx-bar-row"
+              title={`Ver los tickets de ${channel.label} de los últimos ${range.days} días`}
+              onClick={() =>
+                applyFilter({
+                  kind: "canal",
+                  value: channel.key,
+                  from: range.from,
+                  label: `los tickets de ${channel.label}`,
+                })
+              }
+            >
               <span className="cx-bar-line">
                 <span className="cx-truncate" style={{ flex: 1, ...T.label, color: C.body }}>
                   {channel.label}
@@ -85,7 +100,7 @@ export function CallDetails() {
                   }}
                 />
               </span>
-            </div>
+            </button>
           </li>
         ))}
       </ul>

@@ -9,17 +9,22 @@ import { useNavigate } from "react-router-dom";
  */
 export type DashboardFilter =
   | { kind: "estado"; value: string; label: string }
-  /** La cola de una persona: sus tickets sin cerrar. */
-  | { kind: "responsable"; value: string; name: string; label: string };
+  /** Los tickets de una persona en una vista (por defecto `vivos`: su cola). */
+  | { kind: "responsable"; value: string; name: string; label: string; estado?: string }
+  /** Los tickets creados por un canal desde `from` (AAAA-MM-DD): la misma ventana que cuenta la tarjeta. */
+  | { kind: "canal"; value: string; from: string; label: string };
 
 /** A dónde lleva cada filtro. */
 export function pathFor(filter: DashboardFilter): string {
   const params = new URLSearchParams({ origen: "todos" });
   if (filter.kind === "estado") {
     params.set("estado", filter.value);
-  } else {
+  } else if (filter.kind === "responsable") {
     params.set("responsable", filter.value);
-    params.set("estado", "vivos");
+    params.set("estado", filter.estado ?? "vivos");
+  } else {
+    params.set("canal", filter.value);
+    params.set("desde", filter.from);
   }
   return `/tickets?${params}`;
 }
