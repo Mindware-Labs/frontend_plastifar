@@ -79,6 +79,8 @@ export function TicketsPage({ origin = "plastifar" }: TicketsPageProps) {
       onSelectFilter={criteria.setFilter}
       showCreate={canCreate && !phone}
       onCreate={() => setCreateModalOpen(true)}
+      includeHistory={criteria.includeHistory}
+      onExcludeHistory={criteria.excludeHistory}
     />
   );
 

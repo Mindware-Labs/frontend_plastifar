@@ -16,6 +16,9 @@ interface TicketsListHeaderProps {
   /** Solo en Actuales y con permiso de crear. */
   showCreate: boolean;
   onCreate: () => void;
+  /** La lista mezcla Actuales e Histórico (llegada con `?origen=todos`). */
+  includeHistory: boolean;
+  onExcludeHistory: () => void;
 }
 
 function TabLabel({ label, count }: { label: string; count: number | undefined }) {
@@ -28,20 +31,36 @@ function TabLabel({ label, count }: { label: string; count: number | undefined }
 }
 
 /**
- * Pestañas Actuales/Histórico con su total, etiquetas de vista por estado y alta de ticket.
+ * Pestañas Actuales/Histórico (y «Todos» si se mezclan) con su total, etiquetas de vista por estado y alta de ticket.
  * Bajo lg las pestañas bajan a su propia fila y las etiquetas salen de la cabecera (las muestra la página).
  * En teléfono el alta de ticket vive en la fila superior de la lista, no aquí.
  */
-export function TicketsListHeader({ origin, counts, filter, onSelectFilter, showCreate, onCreate }: TicketsListHeaderProps) {
+export function TicketsListHeader({
+  origin,
+  counts,
+  filter,
+  onSelectFilter,
+  showCreate,
+  onCreate,
+  includeHistory,
+  onExcludeHistory,
+}: TicketsListHeaderProps) {
   const narrow = useIsMobile(1023);
+  const current = <TabLabel label="Actuales" count={counts?.plastifar} />;
+  const history = { label: <TabLabel label="Histórico" count={counts?.legacy} />, to: TICKETS_LIST_ROUTES.historico, end: true };
+  // Con los dos orígenes a la vista, «Actuales» deja de ser la ruta activa y pasa a quitar el histórico.
+  const sections = includeHistory
+    ? [
+        { label: current, onClick: onExcludeHistory },
+        history,
+        { label: <TabLabel label="Todos" count={counts && counts.plastifar + counts.legacy} />, active: true },
+      ]
+    : [{ label: current, to: TICKETS_LIST_ROUTES.actuales, end: true }, history];
 
   return (
     <ModuleHeader
       title="Tickets"
-      sections={[
-        { label: <TabLabel label="Actuales" count={counts?.plastifar} />, to: TICKETS_LIST_ROUTES.actuales, end: true },
-        { label: <TabLabel label="Histórico" count={counts?.legacy} />, to: TICKETS_LIST_ROUTES.historico, end: true },
-      ]}
+      sections={sections}
       summary={
         narrow ? undefined : (
           <TicketStatusTags origin={origin} counts={counts} filter={filter} onSelectFilter={onSelectFilter} />
