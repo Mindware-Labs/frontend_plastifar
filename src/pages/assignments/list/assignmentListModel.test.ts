@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { assignmentPath, defaultDir, emptyTitle } from "./assignmentListModel.ts";
+import { assignmentPath, defaultDir, emptyTitle, nextDir } from "./assignmentListModel.ts";
 
 describe("listado de asignaciones", () => {
   it("lleva cada fila a su ticket, y las tareas a su pestaña", () => {
@@ -8,10 +8,17 @@ describe("listado de asignaciones", () => {
     assert.equal(assignmentPath({ kind: "task", ticketId: 7 }), "/tickets/7?tab=tareas");
   });
 
-  it("ordena lo pendiente por urgencia y lo terminado por lo reciente", () => {
-    assert.equal(defaultDir("pendientes"), "asc");
-    assert.equal(defaultDir("vencidas"), "asc");
+  it("deja lo pendiente por asignación reciente y lo terminado por cierre reciente", () => {
+    assert.equal(defaultDir("pendientes"), null);
+    assert.equal(defaultDir("vencidas"), null);
     assert.equal(defaultDir("terminadas"), "desc");
+  });
+
+  it("vuelve al orden por asignación tras recorrer la fecha límite", () => {
+    assert.equal(nextDir("pendientes", null), "asc");
+    assert.equal(nextDir("pendientes", "asc"), "desc");
+    assert.equal(nextDir("pendientes", "desc"), "");
+    assert.equal(nextDir("terminadas", "desc"), "asc");
   });
 
   it("concuerda el género del aviso vacío", () => {

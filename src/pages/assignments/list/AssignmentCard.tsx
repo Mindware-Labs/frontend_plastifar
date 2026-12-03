@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import type { AssignmentItem } from "../../../types/assignments";
 import { PriorityCell } from "../../tickets/ticketCells";
 import { assignmentPath } from "./assignmentListModel";
-import { AssignmentDate, AssignmentStatusCell, KindMark } from "./assignmentCells";
+import { AssignmentDate, AssignmentStatusCell, KindMark, NewMark } from "./assignmentCells";
 
 /** Tarjeta de una asignación para teléfono; toda la tarjeta abre el ticket. */
 export function AssignmentCard({ item, done, linkState }: { item: AssignmentItem; done: boolean; linkState: unknown }) {
@@ -14,6 +14,7 @@ export function AssignmentCard({ item, done, linkState }: { item: AssignmentItem
     >
       <span className="flex items-center gap-2">
         <KindMark kind={item.kind} />
+        {item.isNew && <NewMark />}
         <span className="font-mono text-[12px] font-medium text-brand-gray">{item.ticketNumber}</span>
         <span className="ml-auto">
           <AssignmentStatusCell item={item} />

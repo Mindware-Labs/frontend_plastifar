@@ -49,9 +49,17 @@ export const VIEW_NOUNS: Record<AssignmentView, { noun: string; singular: string
   tareas: { noun: "tareas", singular: "tarea" },
 };
 
-/** Sin sentido elegido: lo pendiente va por urgencia y lo terminado, por lo más reciente. */
-export function defaultDir(state: AssignmentState): "asc" | "desc" {
-  return state === "terminadas" ? "desc" : "asc";
+export type AssignmentDir = "asc" | "desc";
+
+/** Sin sentido elegido: lo pendiente va por asignación reciente (la columna de fecha no manda) y lo terminado, por cierre reciente. */
+export function defaultDir(state: AssignmentState): AssignmentDir | null {
+  return state === "terminadas" ? "desc" : null;
+}
+
+/** El orden por fecha límite recorre ascendente, descendente y vuelve a lo recién asignado. */
+export function nextDir(state: AssignmentState, dir: AssignmentDir | null): AssignmentDir | "" {
+  if (state === "terminadas") return dir === "asc" ? "desc" : "asc";
+  return dir === null ? "asc" : dir === "asc" ? "desc" : "";
 }
 
 export function assignmentPath(item: Pick<AssignmentItem, "kind" | "ticketId">): string {

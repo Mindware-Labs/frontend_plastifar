@@ -34,6 +34,7 @@ import { TicketDetailHeader, TicketHeaderBadges } from "./detail/TicketDetailHea
 import { TicketSubjectBar } from "./detail/TicketSubjectBar";
 import { useAssignableStaff } from "./detail/useAssignableStaff";
 import { useDepartmentTree } from "./detail/useDepartmentTree";
+import { useMarkAssignmentSeen } from "./detail/useMarkAssignmentSeen";
 import { useTaskCommentsPanel } from "./detail/useTaskCommentsPanel";
 import { useTicketDetailData } from "./detail/useTicketDetailData";
 import { useTicketDetailTab } from "./detail/useTicketDetailTab";
@@ -61,6 +62,7 @@ export function TicketDetailPage() {
     useTicketDetailData(ticketId);
   const permissions = useTicketPermissions(ticket);
   const [activeTab, setActiveTab] = useTicketDetailTab();
+  useMarkAssignmentSeen(ticket?.id ?? null, activeTab === "tareas");
   const {
     activeTask: activeCommentsTask,
     latestAddedComment,

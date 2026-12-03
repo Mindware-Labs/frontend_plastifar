@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { assignmentsApi, type AssignmentQuery } from "../../../api/assignments";
+import { useEmailCounts } from "../../../context/useEmailCounts";
 import { useDebouncedValue } from "../../../hooks/useDebouncedValue";
 import { usePagedList } from "../../../hooks/usePagedList";
 import { useUrlNumber, useUrlState } from "../../../hooks/useUrlState";
@@ -9,6 +10,7 @@ import {
   ASSIGNMENT_STATES,
   ASSIGNMENT_VIEWS,
   defaultDir,
+  nextDir,
   type AssignmentState,
 } from "./assignmentListModel";
 
@@ -22,11 +24,12 @@ export function useAssignmentDirectory() {
   const [urlPage, setUrlPage] = useUrlNumber("pagina", 1);
   const debouncedSearch = useDebouncedValue(search).trim();
   const dir = chosenDir || defaultDir(state);
+  const { onNotification } = useEmailCounts();
 
   const { data, isStale, error, page, setPage, refresh } = usePagedList<AssignmentQuery, MyAssignmentsResponse>({
     queryKey: ["assignments", "mine"],
     fetch: assignmentsApi.mine,
-    criteria: { view, state, search: debouncedSearch || undefined, dir, pageSize },
+    criteria: { view, state, search: debouncedSearch || undefined, dir: dir ?? undefined, pageSize },
     fallbackError: "No se pudieron cargar tus asignaciones. Vuelve a intentarlo.",
     initialPage: urlPage,
   });
@@ -38,6 +41,9 @@ export function useAssignmentDirectory() {
     const timer = setInterval(refresh, 60_000);
     return () => clearInterval(timer);
   }, [refresh]);
+
+  // Una asignación nueva entra a la lista sin esperar al minuto.
+  useEffect(() => onNotification(() => refresh()), [onNotification, refresh]);
 
   const listLoading = data === null || isStale;
 
@@ -54,7 +60,7 @@ export function useAssignmentDirectory() {
     pageSize,
     setPageSize,
     dir,
-    toggleDir: () => setChosenDir(dir === "asc" ? "desc" : "asc"),
+    toggleDir: () => setChosenDir(nextDir(state, dir)),
     data,
     error,
     page,

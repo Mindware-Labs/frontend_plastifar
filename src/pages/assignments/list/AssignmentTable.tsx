@@ -2,14 +2,16 @@ import { Link } from "react-router-dom";
 import { DataTable, HeadRow, Row, Td, Th, type SortDir } from "../../../components/ui/DataTable";
 import type { AssignmentItem } from "../../../types/assignments";
 import { PriorityCell } from "../../tickets/ticketCells";
+import { formatDayOfInstant } from "../../../lib/dates";
 import { assignmentPath, type AssignmentView } from "./assignmentListModel";
-import { AssignmentDate, AssignmentStatusCell, KindMark } from "./assignmentCells";
+import { AssignmentDate, AssignmentStatusCell, KindMark, NewMark } from "./assignmentCells";
 
 interface AssignmentTableProps {
   rows: AssignmentItem[];
   view: AssignmentView;
   done: boolean;
-  dir: SortDir;
+  /** null: manda la asignación reciente y la columna de fecha no está activa. */
+  dir: SortDir | null;
   onToggleDir: () => void;
   /** Viaja con cada enlace para que la ficha sepa volver a esta vista. */
   linkState: unknown;
@@ -31,9 +33,9 @@ export function AssignmentTable({ rows, view, done, dir, onToggleDir, linkState,
       <DataTable tableClassName="min-w-[720px]">
         <thead>
           <HeadRow>
-            <Th className="w-full pl-4">{FIRST_COLUMN[view]}</Th>
+            <Th className="w-[34%] pl-4">{FIRST_COLUMN[view]}</Th>
             {withTaskColumns && <Th>Ticket</Th>}
-            {withClient && <Th>Cliente</Th>}
+            {withClient && <Th className="w-[18%]">Cliente</Th>}
             <Th className={wide}>Departamento</Th>
             {withPriority && <Th>Prioridad</Th>}
             {withTaskColumns && <Th className={wide}>Asignada por</Th>}
@@ -48,7 +50,7 @@ export function AssignmentTable({ rows, view, done, dir, onToggleDir, linkState,
             const path = assignmentPath(item);
             return (
               <Row key={`${item.kind}-${item.id}`} onClick={() => onOpen(path)} className="cursor-pointer">
-                <Td className="w-full max-w-0 py-2.5 pl-4">
+                <Td className="w-[34%] max-w-0 py-2.5 pl-4">
                   <span className="flex items-center gap-2.5">
                     <KindMark kind={item.kind} />
                     <Link
@@ -57,12 +59,19 @@ export function AssignmentTable({ rows, view, done, dir, onToggleDir, linkState,
                       onClick={(event) => event.stopPropagation()}
                       className="block min-w-0 rounded-edge outline-none focus-visible:ring-3 focus-visible:ring-brand-red/20"
                     >
-                      <span title={item.title} className="block truncate text-[13px] font-medium text-ink hover:underline">
-                        {item.title}
+                      <span className="flex items-center gap-1.5">
+                        {item.isNew && <NewMark />}
+                        <span
+                          title={item.title}
+                          className={`truncate text-[13px] text-ink hover:underline ${item.isNew ? "font-bold" : "font-medium"}`}
+                        >
+                          {item.title}
+                        </span>
                       </span>
                       {!withTaskColumns && (
                         <span title={item.ticketSubject} className="block truncate text-[12px] tabular-nums text-brand-gray">
-                          {item.kind === "ticket" ? item.ticketNumber : `Tarea de ${item.ticketNumber} · ${item.ticketSubject}`}
+                          {item.kind === "ticket" ? item.ticketNumber : `Tarea de ${item.ticketNumber}`}
+                          {` · Asignada el ${formatDayOfInstant(item.assignedAt)}`}
                         </span>
                       )}
                     </Link>
@@ -77,8 +86,8 @@ export function AssignmentTable({ rows, view, done, dir, onToggleDir, linkState,
                   </Td>
                 )}
                 {withClient && (
-                  <Td>
-                    <span title={item.clientName ?? undefined} className="block max-w-[140px] truncate text-zinc-700 xl:max-w-[230px]">
+                  <Td className="w-[18%] max-w-0">
+                    <span title={item.clientName ?? undefined} className="block truncate text-zinc-700">
                       {item.clientName ?? <span className="text-zinc-400">—</span>}
                     </span>
                   </Td>
@@ -96,7 +105,7 @@ export function AssignmentTable({ rows, view, done, dir, onToggleDir, linkState,
                   <AssignmentStatusCell item={item} />
                 </Td>
                 <Td className="pr-4">
-                  <AssignmentDate item={item} done={done} />
+                  <AssignmentDate item={item} done={done} inline />
                 </Td>
               </Row>
             );

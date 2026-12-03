@@ -25,14 +25,23 @@ export function AssignmentStatusCell({ item }: { item: AssignmentItem }) {
   return item.kind === "ticket" ? <StatusCell status={item.status} /> : <TaskStatusCell status={item.status} />;
 }
 
-/** Fecha límite, marcada si ya pasó; en las terminadas, cuándo se cerraron o completaron. */
-export function AssignmentDate({ item, done }: { item: AssignmentItem; done: boolean }) {
+/** Punto de lo asignado que todavía no se ha abierto, como el correo sin leer. */
+export function NewMark() {
+  return (
+    <span title="Sin ver" className="size-2 shrink-0 rounded-full bg-brand-red">
+      <span className="sr-only">Sin ver</span>
+    </span>
+  );
+}
+
+/** Fecha límite, marcada si ya pasó; en las terminadas, cuándo se cerraron o completaron. `inline` la deja en una línea. */
+export function AssignmentDate({ item, done, inline = false }: { item: AssignmentItem; done: boolean; inline?: boolean }) {
   const value = done ? item.finishedAt : item.dueAt;
   if (!value) return <span className="text-[12px] text-zinc-400">{done ? "—" : "Sin fecha límite"}</span>;
   return (
     <span className={`block whitespace-nowrap tabular-nums ${item.isOverdue ? "font-medium text-red-700" : "text-zinc-600"}`}>
-      <span className="block text-[12.5px]">{formatDayOfInstant(value)}</span>
-      <span className={`block text-[11px] ${item.isOverdue ? "" : "text-faint"}`}>
+      <span className={`text-[12.5px] ${inline ? "" : "block"}`}>{formatDayOfInstant(value)}</span>
+      <span className={`text-[11px] ${inline ? "ml-1.5" : "block"} ${item.isOverdue ? "" : "text-faint"}`}>
         {formatTime(value)}
         {item.isOverdue && (item.kind === "ticket" ? " · Vencido" : " · Vencida")}
       </span>

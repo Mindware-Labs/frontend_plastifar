@@ -13,6 +13,7 @@ import {
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
 import { useEmailCounts } from "../../context/useEmailCounts";
+import { useAssignmentUnread } from "../../hooks/useAssignmentUnread";
 import { openOverlay } from "../../hooks/overlayStack";
 import { useDisclosureMotion } from "../../hooks/useDisclosureMotion";
 import { useIsMobile } from "../../hooks/useIsMobile";
@@ -77,7 +78,7 @@ interface Flyout {
   left: number;
 }
 
-/** Contador numérico para correos no leídos. */
+/** Contador numérico para lo no leído: correos y asignaciones. */
 function FolderBadge({
   count,
   isActive,
@@ -102,6 +103,7 @@ function FolderBadge({
 
 
 const collapsedKey = "plf.sidebar-collapsed";
+const ASSIGNMENTS_PATH = "/asignaciones";
 
 /** En navegacion privada leer localStorage lanza: la barra abre expandida. */
 function readCollapsed() {
@@ -189,6 +191,7 @@ function SidebarPanel({ layout, onClose }: SidebarPanelProps) {
     return (group.children ?? []).filter((child) => !child.adminOnly || user?.isAdmin);
   }
   const { counts } = useEmailCounts();
+  const unseenAssignments = useAssignmentUnread();
   const { can } = usePermissions();
 
   /**
@@ -405,9 +408,9 @@ function SidebarPanel({ layout, onClose }: SidebarPanelProps) {
               }`}
             />
             <span className="min-w-0 flex-1 truncate text-left">{group.label}</span>
-            {!open && group.label === "Correo" && pendingMail > 0 && (
+            {!open && groupPending(group) > 0 && (
               <span className="flex h-[18px] min-w-[20px] items-center justify-center rounded-full bg-brand-red px-1.5 font-heading text-[10px] font-bold text-white shadow-[0_1px_4px_rgba(228,0,43,0.28)]">
-                {pendingMail > 99 ? "99+" : pendingMail}
+                {groupPending(group) > 99 ? "99+" : groupPending(group)}
               </span>
             )}
             <ChevronDown
@@ -492,6 +495,12 @@ function SidebarPanel({ layout, onClose }: SidebarPanelProps) {
                           {child.folder && counts && (
                             <FolderBadge count={counts[child.folder]} isActive={showsAccentActive(isActive)} />
                           )}
+                          {child.to === ASSIGNMENTS_PATH && (
+                            <FolderBadge
+                              count={{ total: unseenAssignments, unread: unseenAssignments }}
+                              isActive={showsAccentActive(isActive)}
+                            />
+                          )}
                         </>
                       )}
                     </NavLink>
@@ -538,6 +547,12 @@ function SidebarPanel({ layout, onClose }: SidebarPanelProps) {
   const pendingMail = counts
     ? counts.inbox.unread + counts.archived.unread + counts.starred.unread + counts.trash.unread
     : 0;
+
+  /** Lo pendiente de un grupo: correos sin leer o asignaciones sin ver. */
+  function groupPending(group: NavGroup) {
+    if (group.label === "Correo") return pendingMail;
+    return group.children?.some((child) => child.to === ASSIGNMENTS_PATH) ? unseenAssignments : 0;
+  }
 
   // Solo escritorio anima el ancho; el cajón móvil tiene medidas fijas.
   // `dvh` y no `vh`: en un teléfono `vh` incluye la zona bajo la barra del navegador y el pie quedaba fuera de vista.
@@ -644,9 +659,9 @@ function SidebarPanel({ layout, onClose }: SidebarPanelProps) {
                 />
 
                 {/* Badge con aviso de pendientes en modo contraído */}
-                {group.label === "Correo" && pendingMail > 0 && (
+                {groupPending(group) > 0 && (
                   <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-brand-red px-1 font-heading text-[9.5px] font-bold text-white shadow-[0_2px_6px_rgba(228,0,43,0.5)]">
-                    {pendingMail > 99 ? "99+" : pendingMail}
+                    {groupPending(group) > 99 ? "99+" : groupPending(group)}
                   </span>
                 )}
               </Link>
@@ -703,9 +718,9 @@ function SidebarPanel({ layout, onClose }: SidebarPanelProps) {
               <flyout.group.icon className="h-3.5 w-3.5 text-zinc-400" />
               {flyout.group.label}
             </span>
-            {flyout.group.label === "Correo" && pendingMail > 0 && (
+            {groupPending(flyout.group) > 0 && (
               <span className="rounded-full bg-brand-red/10 px-1.5 py-0.5 font-heading text-[10px] font-bold leading-none text-brand-red">
-                {pendingMail}
+                {groupPending(flyout.group)}
               </span>
             )}
           </div>
@@ -760,6 +775,9 @@ function SidebarPanel({ layout, onClose }: SidebarPanelProps) {
                       <span className="truncate flex-1">{child.label}</span>
                       {child.folder && counts && (
                         <FolderBadge count={counts[child.folder]} isActive={isActive} />
+                      )}
+                      {child.to === ASSIGNMENTS_PATH && (
+                        <FolderBadge count={{ total: unseenAssignments, unread: unseenAssignments }} isActive={isActive} />
                       )}
                     </>
                   )}
