@@ -464,6 +464,11 @@ export function DatePicker({
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
+        // Se escucha en captura: corre antes que el listener de documento del
+        // dialogo (registrado antes, en burbuja) y el Escape cierra solo el
+        // calendario, no el dialogo entero.
+        event.preventDefault();
+        event.stopPropagation();
         close();
         triggerRef.current?.focus();
       }
@@ -506,12 +511,12 @@ export function DatePicker({
       scheduleMeasure();
     }
 
-    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("keydown", handleKeyDown, true);
     document.addEventListener("pointerdown", handlePointerDown);
     window.addEventListener("scroll", handleScroll, true);
     window.addEventListener("resize", handleResize);
     return () => {
-      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("keydown", handleKeyDown, true);
       document.removeEventListener("pointerdown", handlePointerDown);
       window.removeEventListener("scroll", handleScroll, true);
       window.removeEventListener("resize", handleResize);

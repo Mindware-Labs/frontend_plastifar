@@ -29,6 +29,9 @@ export function useDialogBehavior(panelRef: RefObject<HTMLElement | null>, onClo
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
+        // Un desplegable abierto dentro del dialogo (Select, calendario, hora,
+        // orden) ya consumio este Escape para cerrarse solo el: no es para nosotros.
+        if (event.defaultPrevented) return;
         if (overlay.isTop()) closeRef.current();
         return;
       }

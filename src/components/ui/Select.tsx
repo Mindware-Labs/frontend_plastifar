@@ -269,6 +269,9 @@ export function Select({
         return;
       case "Escape":
         event.preventDefault();
+        // Sin esto el Escape sube hasta el listener de documento del dialogo y
+        // lo cierra entero, no solo la lista.
+        event.stopPropagation();
         closeList();
         triggerRef.current?.focus();
         return;
