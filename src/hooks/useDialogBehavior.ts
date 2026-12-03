@@ -2,7 +2,7 @@ import { useEffect, useRef, type RefObject } from "react";
 import { openOverlay } from "./overlayStack";
 
 const focusableSelector =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [contenteditable="true"], [tabindex]:not([tabindex="-1"])';
 
 /** Conducta comun de los dialogos: fondo bloqueado, Escape, foco atrapado y devuelto al cerrar. */
 export function useDialogBehavior(panelRef: RefObject<HTMLElement | null>, onClose: () => void) {
@@ -32,7 +32,7 @@ export function useDialogBehavior(panelRef: RefObject<HTMLElement | null>, onClo
         if (overlay.isTop()) closeRef.current();
         return;
       }
-      if (event.key !== "Tab" || !panel) return;
+      if (event.key !== "Tab" || !panel || !overlay.isTop()) return;
 
       // Trampa de foco: el tabulador no debe escaparse al fondo de la pagina.
       const items = Array.from(panel.querySelectorAll<HTMLElement>(focusableSelector));
@@ -40,11 +40,24 @@ export function useDialogBehavior(panelRef: RefObject<HTMLElement | null>, onClo
 
       const first = items[0];
       const last = items[items.length - 1];
+      const active = document.activeElement;
 
-      if (event.shiftKey && document.activeElement === first) {
+      // Foco fuera del panel y en el fondo (antes del panel en el documento, o en
+      // ningun sitio): se devuelve al dialogo. Lo que queda DESPUES del panel son
+      // capas abiertas desde el propio dialogo (calendario, listas portaleadas) y
+      // gestionan su propio tabulador.
+      const inBackground =
+        !active ||
+        active === document.body ||
+        (!panel.contains(active) &&
+          (panel.compareDocumentPosition(active) & Node.DOCUMENT_POSITION_PRECEDING) !== 0);
+      if (inBackground) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      } else if (event.shiftKey && active === first) {
         event.preventDefault();
         last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
+      } else if (!event.shiftKey && active === last) {
         event.preventDefault();
         first.focus();
       }

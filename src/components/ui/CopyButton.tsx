@@ -1,5 +1,5 @@
 import { Check, Copy } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { copyText } from "../../lib/clipboard";
 
 const baseClass =
@@ -17,12 +17,16 @@ interface CopyButtonProps {
 /** Copia el texto al portapapeles y muestra un check durante 1,5 s. */
 export function CopyButton({ text, label = "Copiar", toneClassName = "text-faint", className }: CopyButtonProps) {
   const [copied, setCopied] = useState(false);
+  const resetTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const toned = `${baseClass} ${toneClassName}`;
+
+  useEffect(() => () => clearTimeout(resetTimer.current), []);
 
   const copy = async () => {
     if (!(await copyText(text))) return;
     setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
+    clearTimeout(resetTimer.current);
+    resetTimer.current = setTimeout(() => setCopied(false), 1500);
   };
 
   return (
